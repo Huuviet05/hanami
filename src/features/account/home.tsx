@@ -86,8 +86,9 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             {label(today.profile.target_level)} · {today.profile.daily_minutes} phút
           </h1>
         </div>
-        <p className="text-sm text-muted">
-          {today.profile.timezone.replaceAll("_", " ")} · {user.email}
+        <p className="inline-flex items-center gap-2 rounded-full border bg-panel px-3 py-1.5 text-xs font-medium text-muted">
+          <Target size={14} className="text-accent" />
+          JLPT {target} · {today.profile.timezone.replaceAll("_", " ")}
         </p>
       </div>
 
@@ -106,6 +107,13 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
               <span>JLPT {target}</span>
             </div>
             <h2>{today.next_action.label}</h2>
+            <p className="hero-phrase" lang="ja">
+              {today.next_action.kind === "practice_kana"
+                ? "あいうえお · かきくけこ"
+                : today.next_action.kind === "review_due" || today.next_action.kind === "review_new"
+                  ? "復習は力なり。"
+                  : "今日も少しずつ。"}
+            </p>
             <p className="mt-2 max-w-md text-sm leading-6 text-[var(--hero-muted)]">
               {today.next_action.reason}
             </p>
@@ -165,6 +173,10 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                     <Link href="/bo-the" className={buttonVariants({ variant: "outline", size: "small" })}>
                       <Layers size={15} />
                       Tạo thẻ mới
+                    </Link>
+                    <Link href="/thong-ke" className={buttonVariants({ variant: "ghost", size: "small" })}>
+                      <BarChart3 size={15} />
+                      Xem thống kê
                     </Link>
                   </div>
                 </div>

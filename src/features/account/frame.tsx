@@ -14,10 +14,10 @@ export function Frame({ children, role }: { children: React.ReactNode; role?: Ro
       <a className="sr-only focus:not-sr-only" href="#main">
         Đến nội dung
       </a>
-      <header className="flex min-h-20 flex-wrap items-center gap-1 border-b sm:gap-2">
-        <Link href="/" className="brand mr-auto min-h-11" aria-label="Hanami · Trang chủ">
-          <Image src={mark} alt="" width={36} height={36} />
-          Hanami
+      <header className="flex min-h-20 flex-wrap items-center gap-0.5 border-b sm:gap-2">
+        <Link href="/" className="brand mr-auto min-h-11 gap-1.5 sm:gap-2.5" aria-label="Hanami · Trang chủ">
+          <Image src={mark} alt="" width={34} height={34} className="shrink-0" />
+          <span className="max-[440px]:hidden">Hanami</span>
         </Link>
         {role && editorial(role) && (
           <>
