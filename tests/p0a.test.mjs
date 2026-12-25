@@ -82,7 +82,7 @@ test("CMS-02 · T02 chặn nhiều dạng khóa kép và nhận diện câu lỗ
 });
 test("CMS-02 · lược đồ JSON ở PostgreSQL và Zod giống nhau", () => {
   const sql = readFileSync(
-    new URL("../supabase/migrations/20261226003000_quiz_and_mistakes.sql", import.meta.url),
+    new URL("../supabase/migrations/20261225173629_quiz_and_mistakes.sql", import.meta.url),
     "utf8",
   );
   assert.deepEqual(

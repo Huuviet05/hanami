@@ -115,7 +115,9 @@ begin
  assert public.save_bookmark(a1,1,0,1,null,'s-02')=2;
  assert public.save_bookmark(a1,2,1,0,'mizu-01',null)=3;
  raw_open:=public.read_attempt(a1);
- assert not (raw_open::text like '%explanation_vi%');
+ assert not ((raw_open->'questions')::text like '%explanation_vi%');
+ assert not ((raw_open->'questions')::text like '%correct_option_id%');
+ assert not ((raw_open->'questions')::text like '%distractor_notes_vi%');
  assert not (raw_open#>'{questions,1}' ? 'particle');
  assert not (raw_open#>'{questions,0}' ? 'answer');
 

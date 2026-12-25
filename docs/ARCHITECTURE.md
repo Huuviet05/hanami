@@ -55,7 +55,7 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 
 ## Làm bài và sửa sai P0/D
 
-- `supabase/migrations/20261226003000_quiz_and_mistakes.sql` mở rộng `public.attempts` (hỗ trợ `mode` gồm `lesson`, `quick`, `kana`, `particle`, `jlpt`, `mistake`; `create_request_id`, `submit_request_id`, `submit_payload_hash`, `result`, `submitted_local_day`), thêm bucket riêng `lesson-media` cho ảnh câu hỏi (`/hinh-anh/[asset]`), và tạo các bảng nội bộ `hanami_private.question_revisions`, `attempt_items`, `mistakes`, `mistake_events` (bật RLS, thu hồi quyền truy cập trực tiếp).
+- `supabase/migrations/20261225173629_quiz_and_mistakes.sql` mở rộng `public.attempts` (hỗ trợ `mode` gồm `lesson`, `quick`, `kana`, `particle`, `jlpt`, `mistake`; `create_request_id`, `submit_request_id`, `submit_payload_hash`, `result`, `submitted_local_day`), thêm bucket riêng `lesson-media` cho ảnh câu hỏi (`/hinh-anh/[asset]`), và tạo các bảng nội bộ `hanami_private.question_revisions`, `attempt_items`, `mistakes`, `mistake_events` (bật RLS, thu hồi quyền truy cập trực tiếp).
 - `hanami_private.current_questions` chỉ lấy câu hỏi từ các `lesson_revisions` mới nhất đã xuất bản và chưa bị gỡ. Khi xuất bản (`publish_lesson`), máy chủ đồng bộ câu hỏi và `sense_snapshot` sang `question_revisions`. `start_lesson` và `retry_lesson` giữ nguyên `revision_id` của lượt đang mở để không trộn phiên bản cũ/mới.
 - Bộ API REST dưới `/api/v1/`:
   - `GET /api/v1/attempts/bank` (`question_bank_count`) đếm câu hợp lệ theo bộ lọc, không trả đáp án.

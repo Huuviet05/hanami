@@ -134,7 +134,7 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 
 ## P0/D · Làm bài và sửa sai · 26/12/2026
 
-Đã xây dựng [migration P0/D](../supabase/migrations/20261226003000_quiz_and_mistakes.sql) và [bộ kiểm thử SQL giao dịch](../supabase/tests/p0d.sql) (mọi thay đổi dùng `ROLLBACK`). Giữ nguyên Firebase Auth, phiên Hanami và toàn bộ chữ ký RPC của P0/A–C.
+Đã áp dụng [migration P0/D](../supabase/migrations/20261225173629_quiz_and_mistakes.sql) lên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, version `20261225173629`) và xác minh [bộ kiểm thử SQL giao dịch](../supabase/tests/p0d.sql) (mọi thay đổi dùng `ROLLBACK`). Giữ nguyên Firebase Auth, phiên Hanami và toàn bộ chữ ký RPC của P0/A–C.
 
 | Yêu cầu | Đã triển khai và kiểm tra |
 | --- | --- |
@@ -155,8 +155,14 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - `TEST_PRODUCTION=1 pnpm test:e2e`: 11/11 ca Chrome đạt (gồm kiểm tra khách bị chặn ở `/luyen-tap`, `/luyen-tap/tro-tu`, `/luyen-tap/[id]`, `/jlpt`, `/so-loi`, `/hinh-anh/test.png`).
 - `pnpm test:accounts` (Firebase Auth Emulator + Next production + PostgREST mô phỏng + fixture tách riêng tại `tests/fixtures/quiz.ts`): 15/15 ca Chrome đạt (9 ca P0/A–C + 6 ca P0/D gồm T07 với ngắt phản hồi khi nộp, retry 2/5 giữ hoàn thành cũ, cross-device restore + 409 `stale_sequence`, T08 qua nhiều ngày, T09 hai tài khoản, IME composition, 6 viewport 360×800 / 390×844 / 640×400 tương đương 200% / 768×1024 / 1366×768 / 1440×900, Light/Dark và `prefers-reduced-motion`).
 - Ảnh chụp rà soát giao diện: [Tạo bài luyện](./preview/d-practice.png), [Quiz 360 × 800](./preview/d-quiz-mobile.png), [Kết quả chế độ tối](./preview/d-result-dark.png), [Luyện Katakana lưới 4×4](./preview/d-kana-quiz.png), [Sổ lỗi](./preview/d-mistakes.png). Đã phát hiện và sửa trực tiếp 3 điểm từ ảnh chụp: độ ưu tiên CSS của số thứ tự trong radio `.quiz-option`, khoảng thở và lưới 4×4 cho hàng Katakana, cùng căn chỉnh baseline của `select` so với nhóm nút.
-- **Giới hạn đã xác minh**: Máy cục bộ chưa đăng nhập Supabase CLI / chưa có `SUPABASE_ACCESS_TOKEN` hoặc Supabase MCP nên chưa áp dụng trực tiếp migration `20261226003000_quiz_and_mistakes.sql` lên dự án Supabase thật và chưa chạy `supabase/tests/p0d.sql` trực tiếp trên PostgreSQL. Dữ liệu kiểm thử (`tests/fixtures/quiz.ts`) hoàn toàn tách khỏi ứng dụng thật; chưa xuất bản bản nháp Gọi món và chưa cấp quyền quản trị.
+- **Xác minh trên Supabase thật (`hanami` · `xhpdijlcdhuoyyinxwxj` · PostgreSQL 17.12)**:
+  - Migration `20261225173629_quiz_and_mistakes.sql` đã áp dụng thành công (tổng 7/7 migration trên `supabase_migrations.schema_migrations`). Đã sửa 2 lỗi tham chiếu cột khi áp dụng/kiểm thử thực tế (`select r.*` trong `hanami_private.practice_overview()` và `hanami_private.mistakes.wrong_count+1` trong `hanami_private.finalize_attempt()`), đồng thời siết assertion trong `supabase/tests/p0d.sql` kiểm tra trực tiếp `raw_open->'questions'` để tránh trùng khóa `explanation_vi` của mục ngữ pháp.
+  - Chạy trực tiếp 3 bộ kiểm thử giao dịch `ROLLBACK`: [p0a.sql](../supabase/tests/p0a.sql) đạt `P0/A+B PASS`, [p0c.sql](../supabase/tests/p0c.sql) đạt `P0/C PASS`, [p0d.sql](../supabase/tests/p0d.sql) đạt `P0/D PASS`.
+  - Bảo toàn dữ liệu sau rollback: `accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `question_revisions: 0`, `attempt_items: 0`, `mistakes: 0`, `mistake_events: 0`, `media_objects: 0`.
+  - Supabase Advisors (`security`, `performance`): 0 lỗi (`ERROR`), 0 cảnh báo (`WARN`). Chỉ có thông báo `INFO`: `rls_enabled_no_policy` (13 bảng nội bộ/khóa truy cập trực tiếp), `unindexed_foreign_keys` (7 khóa ngoại), `unused_index` (3 chỉ mục trên bảng trống).
+  - Đối chiếu `generate_typescript_types` (`schemas: ["public"]`): toàn bộ bảng và RPC P0/D khớp với `src/lib/supabase/database.ts`.
+- **Giới hạn còn lại**: Kho chính thức chưa có bài học đã duyệt (giao diện hiện empty state rõ ràng); chưa xuất bản bản nháp Gọi món và chưa cấp quyền quản trị; dữ liệu kiểm thử (`tests/fixtures/quiz.ts`) hoàn toàn tách khỏi ứng dụng thật; chưa nghe bản thu thương mại thực tế từ Storage và chưa kiểm tra trên điện thoại vật lý.
 
 ## Phần còn lại
 
-Tiếp theo là P0/E về sẵn sàng mở thử (Hôm nay với dữ liệu thật, thống kê kỹ năng ERR-05, báo lỗi/thu hồi học liệu CMS-06/07, xóa tài khoản ACC-08, giám sát OPS-02/03/06/08). Cần áp dụng migration P0/D và chạy `supabase/tests/p0d.sql` trên Supabase phát triển khi có phiên quản trị.
+Tiếp theo là P0/E về sẵn sàng mở thử (Hôm nay với dữ liệu thật, thống kê kỹ năng ERR-05, báo lỗi/thu hồi học liệu CMS-06/07, xóa tài khoản ACC-08, giám sát OPS-02/03/06/08).

@@ -3,7 +3,7 @@
 ## Môi trường đang dùng
 
 - [Firebase Hanami](https://console.firebase.google.com/project/hanami-nihongo-xhpdij/authentication/providers) xác minh email. Ứng dụng web là Hanami Web. Email Link đã bật, `localhost` đã được cho phép. Gói miễn phí có [hạn mức gửi thư đăng nhập](https://firebase.google.com/docs/auth/limits). Khi kiểm thử lặp lại, dùng Emulator.
-- [Supabase hanami](https://supabase.com/dashboard/project/xhpdijlcdhuoyyinxwxj) tại Singapore giữ PostgreSQL và bucket riêng `lesson-audio`. Không cần khóa service role. Dự án cũ `nihongo-studio` độc lập.
+- [Supabase hanami](https://supabase.com/dashboard/project/xhpdijlcdhuoyyinxwxj) tại Singapore giữ PostgreSQL cùng hai bucket riêng `lesson-audio` và `lesson-media`. Không cần khóa service role. Dự án cũ `nihongo-studio` độc lập.
 - Mở [Đăng nhập](http://localhost:3000/dang-nhap) và mở thư trong cùng trình duyệt. Liên kết hết hiệu lực ở Hanami sau 15 phút. Yêu cầu mới thay thế yêu cầu trước trong trình duyệt này. Phiên học hết hạn sau 24 giờ hoặc khi đăng xuất.
 - Tài khoản đầu tiên cũng là người học. Chọn cấp độ, 1–240 phút và múi giờ. Bỏ qua dùng N5, 15 phút, Asia/Ho_Chi_Minh. Người mới học thấy danh mục N5. Không trộn tiến độ mẫu vào tài khoản.
 
@@ -20,7 +20,7 @@ Dùng `.env.example` làm mẫu. Lưu thông số thật trong `.env.local` ho�
 | `DB_SESSION_KEY` | 32 byte ngẫu nhiên khác, biểu diễn hex. Chỉ Next giữ giá trị gốc. Cơ sở dữ liệu giữ SHA-256 |
 | `ENABLE_PREVIEW` | `1` mở bản mẫu cho khách ở máy phát triển. Đặt `0` khi đưa lên mạng |
 
-Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Các migration tiếp theo bổ sung tiến độ, kiểm tra học liệu, bộ thẻ, lịch ôn, ngân hàng câu hỏi, luyện tập và sổ lỗi. Nếu đã cài đủ P0/C, chỉ áp dụng [migration P0/D](../supabase/migrations/20261226003000_quiz_and_mistakes.sql) một lần (bản cập nhật này cũng tạo bucket riêng `lesson-media` cho ảnh câu hỏi). Giữ nguyên khóa phiên đã cấu hình. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
+Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Các migration tiếp theo bổ sung tiến độ, kiểm tra học liệu, bộ thẻ, lịch ôn, ngân hàng câu hỏi, luyện tập và sổ lỗi. Nếu đã cài đủ P0/C, chỉ áp dụng [migration P0/D](../supabase/migrations/20261225173629_quiz_and_mistakes.sql) một lần (bản cập nhật này cũng tạo bucket riêng `lesson-media` cho ảnh câu hỏi). Giữ nguyên khóa phiên đã cấu hình. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"

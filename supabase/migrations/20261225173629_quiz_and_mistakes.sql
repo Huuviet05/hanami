@@ -622,7 +622,7 @@ begin
     v_before_status:=m_row.status;
     v_before_streak:=m_row.correct_day_streak;
     update hanami_private.mistakes set
-     wrong_count=wrong_count+1,
+     wrong_count=hanami_private.mistakes.wrong_count+1,
      status='needs_review',
      correct_day_streak=0,
      last_correct_local_day=null,
@@ -840,7 +840,7 @@ create function hanami_private.practice_overview() returns jsonb language sql st
    'correct',(a.result->>'correct')::int,'total',(a.result->>'total')::int,
    'percent',(a.result->>'percent')::float8
   ) order by a.submitted_at desc)
-  from (select * from public.attempts a, me where a.owner_id=me.id and a.mode<>'lesson' and a.submitted_at is not null order by a.submitted_at desc limit 10) a),'[]'::jsonb)
+  from (select r.* from public.attempts r, me where r.owner_id=me.id and r.mode<>'lesson' and r.submitted_at is not null order by r.submitted_at desc limit 10) a),'[]'::jsonb)
  )
  where (select id from me) is not null
 $$;
