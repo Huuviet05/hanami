@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Database, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, Database, RefreshCw, Search, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/features/quiz/model";
+import { analyzeBackupHealth, formatBytes, formatDurationMs } from "./backup-analysis";
 
 export type HealthPayload = {
   health: {
@@ -55,12 +56,20 @@ const categoryLabels: Record<string, string> = {
   sync: "Đồng bộ",
 };
 
+const backupStatusLabels: Record<string, { label: string; tone: string }> = {
+  succeeded: { label: "Thành công", tone: "correct" },
+  verified: { label: "Đã xác minh", tone: "correct" },
+  running: { label: "Đang chạy", tone: "consolidating" },
+  failed: { label: "Thất bại", tone: "wrong" },
+};
+
 export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
   const [data, setData] = useState(initial);
   const [hours, setHours] = useState(initial.health.window_hours);
   const [lookup, setLookup] = useState("");
   const [loading, setLoading] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const diagnostics = analyzeBackupHealth(data.backup);
 
   async function refresh(nextHours = hours) {
     setLoading(true);
@@ -159,6 +168,77 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
             ? ` · Đang chờ hoàn tất ${data.backup.pending_deletions} yêu cầu xóa tài khoản.`
             : ""}
         </p>
+
+        {!refreshFailed && diagnostics.warnings.length > 0 && (
+          <div className="danger-zone grid gap-2 p-4 text-sm" role="alert">
+            <p className="flex items-center gap-2 font-semibold text-accent">
+              <AlertTriangle size={16} />
+              Cảnh báo vận hành sao lưu ({diagnostics.warnings.length})
+            </p>
+            <ul className="grid list-disc gap-1 pl-5 text-xs leading-5 text-ink">
+              {diagnostics.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {data.backup.recent_runs.length > 0 && (
+          <div className="grid gap-2.5 border-t pt-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Clock size={15} className="text-muted" />
+              Lịch sử chạy gần đây ({data.backup.recent_runs.length})
+            </h3>
+            <div className="grid gap-2">
+              {data.backup.recent_runs.map((run) => {
+                const statusInfo = backupStatusLabels[run.status] ?? {
+                  label: run.status,
+                  tone: "consolidating",
+                };
+                return (
+                  <article key={run.id} className="incident-card grid gap-1.5 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="status-badge" data-tone={statusInfo.tone}>
+                          {statusInfo.label}
+                        </span>
+                        <span className="font-medium">
+                          {run.kind === "full" ? "Sao lưu đầy đủ" : run.kind === "deletions" ? "Danh sách xóa" : run.kind}
+                        </span>
+                      </div>
+                      <span className="text-xs text-muted tabular">
+                        {formatDateTime(run.started_at, "Asia/Ho_Chi_Minh")}
+                      </span>
+                    </div>
+                    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted tabular">
+                      <span>Thời lượng: {formatDurationMs(run.started_at, run.finished_at)}</span>
+                      <span>Kích thước: {formatBytes(run.size_bytes)}</span>
+                      {run.restore_verified_at ? (
+                        <span>
+                          Xác minh: {formatDateTime(run.restore_verified_at, "Asia/Ho_Chi_Minh")}
+                        </span>
+                      ) : (
+                        <span>Chưa xác minh phục hồi</span>
+                      )}
+                      {run.error_summary && <span className="text-accent">Mã lỗi: {run.error_summary}</span>}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-start gap-2 rounded-xl bg-sky p-3 text-xs leading-5 text-ink-blue">
+          <Terminal size={16} className="mt-0.5 shrink-0" />
+          <div className="grid gap-1">
+            <span>Lệnh kiểm tra thủ công an toàn (chỉ đọc, không sửa dữ liệu thật):</span>
+            <p className="flex flex-wrap gap-x-3 gap-y-1">
+              <code>pnpm backup:preflight -- --mode=drill</code>
+              <code>pnpm backup:retention -- --days=30</code>
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className="grid gap-3">

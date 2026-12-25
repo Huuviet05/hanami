@@ -1,16 +1,31 @@
 import { basename } from "node:path";
 import { archive, destination } from "./archive.mjs";
 import { checkConnection, daily } from "./job.mjs";
+import { runPreflight } from "./preflight.mjs";
 import { postgres } from "./process.mjs";
 import { restoreCheck } from "./restore.mjs";
+import { planRetention } from "./retention.mjs";
 
-const [mode, folder, ledger, exportRoot] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const [mode, folder, ledger, exportRoot] = args;
 const {
   HANAMI_BACKUP_DIR: root,
   HANAMI_AGE_RECIPIENT: recipient,
   HANAMI_AGE_IDENTITY: identity,
 } = process.env;
 async function main() {
+  if (mode === "preflight") {
+    const scope = args.find((a) => a.startsWith("--mode="))?.slice(7) ?? "all";
+    const result = await runPreflight({ mode: scope, env: process.env });
+    if (!result.ok) process.exitCode = 1;
+    return result;
+  }
+  if (mode === "retention") {
+    const daysArg = args.find((a) => a.startsWith("--days="))?.slice(7);
+    const retentionDays = daysArg === undefined ? 30 : Number(daysArg);
+    const apply = args.includes("--apply") && !args.includes("--dry-run");
+    return planRetention(root, { retentionDays, apply });
+  }
   if (mode === "verify") {
     if (!folder || !ledger || !identity) throw Error("Thiếu thư mục lưu, danh sách xóa hoặc khóa phục hồi");
     return restoreCheck(folder, ledger, identity, { exportRoot });
@@ -33,7 +48,8 @@ async function main() {
 }
 
 try {
-  console.log(JSON.stringify({ ok: true, ...(await main()) }));
+  const result = await main();
+  console.log(JSON.stringify(result.ok === false ? result : { ok: true, ...result }));
 } catch (error) {
   // Unknown errors (invalid JSON, filesystem, etc.) may contain confidential values.
   const message =

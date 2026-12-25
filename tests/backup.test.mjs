@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, readFile, rm, readdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, readdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { REQUIRED_TABLES, verifyBackupManifest } from "../scripts/backup-verify.mjs";
 import { archive, destination, validateArchive } from "../scripts/backup/archive.mjs";
+import { reconcileFirebaseExport } from "../scripts/backup/firebase-audit.mjs";
 import { checkConnection } from "../scripts/backup/job.mjs";
+import { runPreflight } from "../scripts/backup/preflight.mjs";
 import { restoreCheck } from "../scripts/backup/restore.mjs";
+import { planRetention } from "../scripts/backup/retention.mjs";
 import { checkObject, storageSource } from "../scripts/backup/storage.mjs";
 import { unpackMedia } from "../scripts/backup/media-archive.mjs";
+import { analyzeBackupHealth, formatBytes, formatDurationMs } from "../src/features/monitoring/backup-analysis.ts";
 
 function manifest() {
   return {
@@ -140,4 +144,188 @@ test("OPS-06 · kiểm tra checksum, loại bản sao và ngày yêu cầu xóa 
   await writeFile(join(db, "backup.age"), "tEst");
   await assert.rejects(validateArchive(db, "database"), /checksum/);
   assert.equal(await readFile(join(db, "backup.age"), "utf8"), "tEst");
+});
+
+test("OPS-06 · preflight phân biệt chế độ drill/backup/all và không lộ giá trị bí mật", async () => {
+  const secretToken = "sb_secret_DO_NOT_LEAK_12345";
+  const pass = {
+    nodeVersion: () => "24.0.0",
+    ageVersion: async () => "v1.4.0",
+    ageKeygenAvailable: async () => "v1.4.0",
+    dockerVersion: async () => "29.9.2",
+    pgDumpVersion: async () => "pg_dump (PostgreSQL) 17.12",
+    pgRestoreVersion: async () => "pg_restore (PostgreSQL) 17.12",
+    psqlVersion: async () => "psql (PostgreSQL) 17.12",
+    checkFile: async () => ({ ok: true }),
+    checkDir: async () => ({ freeBytes: 5 * 1024 ** 3 }),
+  };
+
+  const drillOk = await runPreflight({ mode: "drill", env: {}, probes: pass });
+  assert.equal(drillOk.ok, true);
+  assert.equal(drillOk.checks.find((c) => c.id === "pg_tools")?.status, "skip");
+
+  const drillFail = await runPreflight({
+    mode: "drill",
+    env: {},
+    probes: { ...pass, dockerVersion: async () => null },
+  });
+  assert.equal(drillFail.ok, false);
+  assert.equal(drillFail.checks.find((c) => c.id === "docker_daemon")?.status, "fail");
+
+  const oldPg = await runPreflight({
+    mode: "backup",
+    env: {
+      PGHOST: "db.example.invalid",
+      PGUSER: "hanami",
+      PGDATABASE: "postgres",
+      PGSSLMODE: "verify-full",
+      PGSSLROOTCERT: "/ca.crt",
+      PGPASSFILE: "/pgpass",
+      HANAMI_BACKUP_DIR: "/backups",
+      SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+      HANAMI_STORAGE_KEY_FILE: "/storage-key",
+      HANAMI_AGE_RECIPIENT: "age1" + "a".repeat(58),
+      PGPASSWORD: secretToken,
+    },
+    probes: { ...pass, pgDumpVersion: async () => "pg_dump (PostgreSQL) 16.4" },
+  });
+  assert.equal(oldPg.ok, false);
+  assert.equal(oldPg.checks.find((c) => c.id === "pg_tools")?.status, "fail");
+  assert.equal(oldPg.checks.find((c) => c.id === "db_connection")?.status, "fail");
+  assert.equal(JSON.stringify(oldPg).includes(secretToken), false);
+});
+
+test("OPS-06 · retention dry-run mặc định, giữ bản hợp lệ mới nhất và không xóa tệp lạ", async (t) => {
+  const root = await workspace(t);
+  const nowMs = Date.parse("2026-12-26T00:00:00Z");
+  const makeArchive = async (kind, id, daysAgo) => {
+    const dir = join(root, `hanami-${kind}-${id}`);
+    await mkdir(dir);
+    await writeFile(join(dir, "backup.age"), "test");
+    await writeFile(
+      join(dir, "manifest.json"),
+      JSON.stringify({
+        ...manifest(),
+        kind,
+        created_at: new Date(nowMs - daysAgo * 86400000).toISOString(),
+      }),
+    );
+    return `hanami-${kind}-${id}`;
+  };
+
+  const dbOld1 = await makeArchive("database", "00000000-0000-4000-8000-000000000001", 45);
+  const dbOld2 = await makeArchive("database", "00000000-0000-4000-8000-000000000002", 35);
+  const ledgerOnlyOld = await makeArchive("deletions", "00000000-0000-4000-8000-000000000003", 50);
+  const stalePartial = join(root, "hanami-database-00000000-0000-4000-8000-000000000004.partial");
+  await mkdir(stalePartial);
+  const twoDaysAgo = new Date(nowMs - 2 * 86400000);
+  await utimes(stalePartial, twoDaysAgo, twoDaysAgo);
+  await writeFile(join(root, "unrelated.txt"), "keep");
+
+  const dry = await planRetention(root, { retentionDays: 30, nowMs, apply: false });
+  assert.equal(dry.mode, "dry-run");
+  assert.equal(dry.deleted_count, 0);
+  assert.deepEqual(dry.remove.map((r) => r.name), [dbOld1]);
+  assert.equal(dry.keep.some((k) => k.name === dbOld2), true);
+  assert.equal(dry.keep.some((k) => k.name === ledgerOnlyOld), true);
+  assert.equal(dry.warnings.length, 2);
+  assert.equal(dry.ignored_count, 1);
+  assert.equal((await readdir(root)).includes(dbOld1), true);
+
+  const applied = await planRetention(root, { retentionDays: 30, nowMs, apply: true });
+  assert.equal(applied.deleted_count, 2);
+  const left = await readdir(root);
+  assert.equal(left.includes(dbOld1), false);
+  assert.equal(left.includes("hanami-database-00000000-0000-4000-8000-000000000004.partial"), false);
+  assert.equal(left.includes(dbOld2), true);
+  assert.equal(left.includes(ledgerOnlyOld), true);
+  assert.equal(left.includes("unrelated.txt"), true);
+});
+
+test("OPS-06 · đối soát Firebase Auth export phát hiện zombie UID mà không lộ UID hay email", () => {
+  const deletedUid = "firebase-uid-deleted-123";
+  const deletedHash = createHash("sha256").update(deletedUid, "utf8").digest("hex");
+  const clean = reconcileFirebaseExport(
+    { users: [{ localId: "active-uid", email: "active@example.invalid" }] },
+    [deletedHash],
+  );
+  assert.equal(clean.ok, true);
+  assert.equal(clean.zombie_count, 0);
+
+  const zombie = reconcileFirebaseExport(
+    JSON.stringify({
+      users: [
+        { localId: deletedUid, email: "deleted@example.invalid" },
+        { localId: "active-uid", email: "active@example.invalid" },
+      ],
+    }),
+    [`\\x${deletedHash.toUpperCase()}`],
+  );
+  assert.equal(zombie.ok, false);
+  assert.equal(zombie.zombie_count, 1);
+  assert.deepEqual(zombie.zombie_hashes, [deletedHash]);
+  const serialized = JSON.stringify(zombie);
+  assert.equal(serialized.includes(deletedUid), false);
+  assert.equal(serialized.includes("deleted@example.invalid"), false);
+});
+
+test("OPS-06 · phân tích chẩn đoán lịch sử sao lưu (treo, dừng giữa chừng, thiếu checksum, chưa xác minh)", () => {
+  const nowMs = Date.parse("2026-12-26T12:00:00Z");
+  const diagnostics = analyzeBackupHealth(
+    {
+      last_success_at: "2026-12-26T03:00:00Z",
+      last_success_checksum: "a".repeat(64),
+      last_verified_at: "2026-12-25T03:00:00Z",
+      last_failure_at: "2026-12-26T06:00:00Z",
+      stale: false,
+      pending_deletions: 0,
+      recent_runs: [
+        {
+          id: "1",
+          kind: "full",
+          status: "running",
+          started_at: "2026-12-26T09:00:00Z",
+          finished_at: null,
+          size_bytes: null,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+        {
+          id: "2",
+          kind: "full",
+          status: "failed",
+          started_at: "2026-12-26T06:00:00Z",
+          finished_at: null,
+          size_bytes: null,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+        {
+          id: "3",
+          kind: "full",
+          status: "succeeded",
+          started_at: "2026-12-26T03:00:00Z",
+          finished_at: "2026-12-26T03:05:00Z",
+          size_bytes: 0,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+      ],
+    },
+    nowMs,
+  );
+  assert.equal(diagnostics.stalledRuns.length, 1);
+  assert.equal(diagnostics.interruptedRuns.length, 1);
+  assert.equal(diagnostics.incompleteRuns.length, 1);
+  assert.equal(diagnostics.failureNewerThanSuccess, true);
+  assert.equal(diagnostics.restoreUnverified, true);
+  assert.equal(diagnostics.warnings.length, 5);
+  assert.equal(formatBytes(2048), "2.0 KB");
+  assert.equal(formatDurationMs("2026-12-26T03:00:00Z", "2026-12-26T03:02:15Z"), "2 phút 15 giây");
 });

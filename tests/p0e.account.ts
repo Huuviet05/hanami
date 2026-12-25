@@ -232,6 +232,71 @@ test("OPS-06 · chỉ báo 24 giờ, lỗi làm mới và phục hồi trên khu
   status = "ok";
   await refresh.click();
   await expect(page.getByText("Có bản đầy đủ trong 24 giờ")).toBeVisible();
+
+  // Diagnostic warnings & recent_runs rendering on 360px and desktop
+  await page.route("**/api/v1/admin/health?*", async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    const now = Date.now();
+    payload.backup = {
+      last_success_at: new Date(now - 2 * 3600000).toISOString(),
+      last_success_checksum: "a".repeat(64),
+      last_verified_at: new Date(now - 26 * 3600000).toISOString(),
+      last_failure_at: new Date(now - 30 * 60000).toISOString(),
+      stale: false,
+      pending_deletions: 1,
+      recent_runs: [
+        {
+          id: "run-stalled",
+          kind: "full",
+          status: "running",
+          started_at: new Date(now - 2 * 3600000).toISOString(),
+          finished_at: null,
+          size_bytes: null,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+        {
+          id: "run-failed",
+          kind: "full",
+          status: "failed",
+          started_at: new Date(now - 30 * 60000).toISOString(),
+          finished_at: null,
+          size_bytes: null,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+        {
+          id: "run-incomplete",
+          kind: "full",
+          status: "succeeded",
+          started_at: new Date(now - 2 * 3600000).toISOString(),
+          finished_at: new Date(now - 115 * 60000).toISOString(),
+          size_bytes: 0,
+          checksum_sha256: null,
+          restore_verified_at: null,
+          error_summary: null,
+          created_by: "hanami-backup",
+        },
+      ],
+    };
+    return route.fulfill({ response, json: payload });
+  });
+  await refresh.click();
+  await expect(page.getByText(/Cảnh báo vận hành sao lưu \(5\)/)).toBeVisible();
+  await expect(page.getByText(/Lịch sử chạy gần đây \(3\)/)).toBeVisible();
+  await expect(page.getByText(/chạy quá 90 phút/)).toBeVisible();
+  await expect(page.getByText(/dừng giữa chừng/)).toBeVisible();
+  await expect(page.getByText(/thiếu checksum hoặc dung lượng/)).toBeVisible();
+  await expect(page.getByText(/sau bản sao lưu thành công cuối cùng/)).toBeVisible();
+  await expect(page.getByText(/chưa được xác minh diễn tập phục hồi/)).toBeVisible();
+  await fit(page);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await fit(page);
 });
 
 test("ACC-08 · xác thực lại qua Firebase Emulator, hủy được, xóa tài khoản thu hồi phiên và chặn đăng nhập lại", async ({
