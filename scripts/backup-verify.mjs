@@ -24,6 +24,12 @@ export const REQUIRED_TABLES = [
   "deletion_requests",
   "content_reports",
   "content_audit_log",
+  "content_items",
+  "content_item_revisions",
+  "lesson_content_links",
+  "import_batches",
+  "import_batch_items",
+  "import_mapping_presets",
 ];
 
 /**
