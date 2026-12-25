@@ -148,11 +148,33 @@ begin
  -- 6. Asset match & verified link (refuses non-existent Storage file).
  assets := public.match_unlinked_assets(array['VOC-N5-001.mp3']);
  assert jsonb_array_length(assets->'matches') = 1;
+ assert jsonb_array_length(assets->'suggestions') = 0;
  res := public.link_assets_to_content(jsonb_build_object('links', jsonb_build_array(
   jsonb_build_object('item_id', item_chopstick, 'bucket', 'lesson-audio', 'asset_name', 'MISSING-999.mp3'),
   jsonb_build_object('item_id', item_chopstick, 'bucket', 'lesson-audio', 'asset_name', 'VOC-N5-001.mp3')
  )));
  assert (res->>'linked')::int = 1 and jsonb_array_length(res->'errors') = 1;
+
+ -- 6b. Lesson batch import + idempotent replay.
+ res := public.commit_lesson_import_batch(jsonb_build_object(
+  'idempotency_key','batch-lesson-test-01','source_format','json','file_name','lesson.json',
+  'lessons', jsonb_build_array(jsonb_build_object(
+   'id','IMP-LES-001','revision',1,'title_vi','Bài kiểm thử','topic','Giao tiếp','level','N5',
+   'status','draft','source','Tự biên soạn','rights_status','pending_editor_review',
+   'required_steps',jsonb_build_array('read_dialogue','open_word','pass_quiz'),
+   'dialogue',jsonb_build_array(jsonb_build_object('id','s-01','speaker_vi','Bạn','ja','こんにちは。','vi','Xin chào.','audio_asset_id',null,'terms',jsonb_build_array())),
+   'vocabulary',jsonb_build_array(jsonb_build_object('sense_id','w-01','surface','こんにちは','reading','こんにちは','gloss_vi','xin chào','part_of_speech','expression','example_ja','こんにちは。','example_vi','Xin chào.')),
+   'grammar',jsonb_build_array(),
+   'quiz',jsonb_build_object('id','q-01','pass_min_correct',1,'questions',jsonb_build_array(
+    jsonb_build_object('id','q1','level','N5','skill','vocab','jlpt_group','vocab','topic','Giao tiếp','type','single_choice','prompt','Chào?','choices',jsonb_build_object('A','Xin chào','B','Tạm biệt'),'correct_option_id','A','explanation_vi','Lời chào.')
+   ))
+  ))
+ ));
+ assert (res->>'created_count')::int = 1 and (res->>'replayed')::boolean = false;
+ replay := public.commit_lesson_import_batch(jsonb_build_object(
+  'idempotency_key','batch-lesson-test-01','source_format','json','file_name','lesson.json','lessons',jsonb_build_array(jsonb_build_object('id','IMP-LES-001'))
+ ));
+ assert (replay->>'replayed')::boolean = true;
 
  -- 7. Update batch -> undo restores snapshot & archives created items.
  res := public.commit_content_import(jsonb_build_object(
@@ -202,7 +224,7 @@ begin
  ov := public.content_library_overview();
  assert (ov->'by_type'->>'vocabulary')::int = 503;
  assert (ov->>'archived_count')::int = 1;
- assert jsonb_array_length(ov->'recent_imports') = 2;
+ assert jsonb_array_length(ov->'recent_imports') = 3;
 end $$;
 
 rollback;

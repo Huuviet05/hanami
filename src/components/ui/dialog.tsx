@@ -12,6 +12,7 @@ export function Dialog({
   onClose,
   onBack,
   description,
+  size = "default",
 }: {
   open: boolean;
   title: string;
@@ -19,6 +20,7 @@ export function Dialog({
   onClose: () => void;
   onBack?: () => void;
   description?: string;
+  size?: "default" | "wide";
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(title);
@@ -37,7 +39,11 @@ export function Dialog({
     >
       <Primitive.Portal>
         <Primitive.Backdrop className="backdrop fixed inset-0 z-40 bg-black/35" />
-        <Primitive.Popup className="popup fixed top-1/2 left-1/2 z-50 max-h-[88dvh] w-[min(29rem,92vw)] -translate-1/2 overflow-auto rounded-2xl border border-line bg-panel p-5 shadow-xl sm:p-6">
+        <Primitive.Popup
+          className={`popup fixed top-1/2 left-1/2 z-50 max-h-[88dvh] -translate-1/2 overflow-auto rounded-2xl border border-line bg-panel p-5 shadow-xl sm:p-6 ${
+            size === "wide" ? "w-[min(58rem,94vw)]" : "w-[min(29rem,92vw)]"
+          }`}
+        >
           <div className="mb-4 flex items-center justify-between gap-2">
             {onBack && (
               <Button

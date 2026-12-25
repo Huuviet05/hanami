@@ -6,8 +6,10 @@ import {
   ChevronRight,
   Eye,
   FilePlus2,
+  FileSpreadsheet,
   FileUp,
   FolderOpen,
+  History,
   Pencil,
   RefreshCw,
   Search,
@@ -19,20 +21,29 @@ import { formatDateTime } from "@/features/quiz/model";
 import { importDraft } from "./manage";
 import { AssetManager } from "./asset-manager";
 import { revisionStatusMeta, type CmsAsset, type CmsRevisionSummary } from "./cms-types";
+import {
+  ENTITY_LABELS_VI,
+  JLPT_LEVELS,
+  type ContentLibraryOverview,
+  type ImportEntityType,
+} from "./shared/types";
 
 export function CmsCatalog({
   initialItems,
   initialAssets,
+  initialOverview = null,
   loadFailed = false,
   audioReportCounts,
 }: {
   initialItems: CmsRevisionSummary[];
   initialAssets: CmsAsset[];
+  initialOverview?: ContentLibraryOverview | null;
   loadFailed?: boolean;
   audioReportCounts: { revision: string; line: string; total: number }[];
 }) {
   const [items, setItems] = useState(initialItems);
   const [assets, setAssets] = useState(initialAssets);
+  const [overview, setOverview] = useState<ContentLibraryOverview | null>(initialOverview);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
   const [topic, setTopic] = useState("all");
@@ -64,10 +75,17 @@ export function CmsCatalog({
     setRefreshing(true);
     setError(false);
     try {
-      const res = await fetch("/api/v1/admin/lessons", { cache: "no-store" });
+      const [res, ovRes] = await Promise.all([
+        fetch("/api/v1/admin/lessons", { cache: "no-store" }),
+        fetch("/api/v1/admin/content/overview", { cache: "no-store" }),
+      ]);
       if (!res.ok) throw Error();
       const json = (await res.json()) as { items?: CmsRevisionSummary[] };
       setItems(json.items ?? []);
+      if (ovRes.ok) {
+        const ov = (await ovRes.json()) as ContentLibraryOverview;
+        setOverview(ov);
+      }
     } catch {
       setError(true);
     } finally {
@@ -96,6 +114,10 @@ export function CmsCatalog({
           <FilePlus2 size={17} />
           Tạo bài nháp mới
         </Link>
+        <Link href="/quan-tri/hoc-lieu/nhap" className={buttonVariants({ variant: "soft" })}>
+          <FileSpreadsheet size={16} />
+          Nhập hàng loạt
+        </Link>
         <Button
           type="button"
           variant={panel === "import" ? "soft" : "outline"}
@@ -120,7 +142,116 @@ export function CmsCatalog({
         </Button>
       </div>
 
-      <section className="cms-metrics" aria-label="Tổng quan kho học liệu">
+      {overview && (
+        <section className="surface lib-overview" aria-label="Tổng quan Kho học liệu">
+          <div className="lib-overview-counts">
+            <div>
+              <span className="text-xs text-muted">Bài học</span>
+              <strong className="tabular">{overview.lessons_total}</strong>
+              <span className="text-xs text-muted">
+                {overview.lessons_published} xuất bản · {overview.lessons_draft} nháp
+              </span>
+            </div>
+            <div>
+              <span className="text-xs text-muted">Từ vựng</span>
+              <strong className="tabular">{overview.by_type.vocabulary ?? 0}</strong>
+              <Link href="/quan-tri/hoc-lieu/thu-vien?type=vocabulary" className="text-xs text-accent hover:underline">
+                Mở danh sách
+              </Link>
+            </div>
+            <div>
+              <span className="text-xs text-muted">Kanji</span>
+              <strong className="tabular">{overview.by_type.kanji ?? 0}</strong>
+              <Link href="/quan-tri/hoc-lieu/thu-vien?type=kanji" className="text-xs text-accent hover:underline">
+                Mở danh sách
+              </Link>
+            </div>
+            <div>
+              <span className="text-xs text-muted">Ngữ pháp</span>
+              <strong className="tabular">{overview.by_type.grammar ?? 0}</strong>
+              <Link href="/quan-tri/hoc-lieu/thu-vien?type=grammar" className="text-xs text-accent hover:underline">
+                Mở danh sách
+              </Link>
+            </div>
+            <div>
+              <span className="text-xs text-muted">Câu hỏi</span>
+              <strong className="tabular">{overview.by_type.question ?? 0}</strong>
+              <Link href="/quan-tri/hoc-lieu/thu-vien?type=question" className="text-xs text-accent hover:underline">
+                Mở danh sách
+              </Link>
+            </div>
+            <div>
+              <span className="text-xs text-muted">Hội thoại</span>
+              <strong className="tabular">{overview.by_type.dialogue ?? 0}</strong>
+              <Link href="/quan-tri/hoc-lieu/thu-vien?type=dialogue" className="text-xs text-accent hover:underline">
+                Mở danh sách
+              </Link>
+            </div>
+          </div>
+
+          <div className="lib-overview-meta">
+            <div className="grid gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <span>Phân bổ học liệu độc lập theo JLPT</span>
+                <span className="tabular">
+                  {overview.draft_count} nháp · {overview.published_count} xuất bản · {overview.pending_review_count} chờ duyệt quyền ·{" "}
+                  <span className={overview.missing_audio_count > 0 ? "text-accent font-semibold" : "text-success"}>
+                    {overview.missing_audio_count} thiếu âm thanh
+                  </span>
+                </span>
+              </div>
+              <div className="lib-level-strip">
+                {JLPT_LEVELS.map((lv) => {
+                  const count = overview.by_level[lv] ?? 0;
+                  const max = Math.max(1, ...JLPT_LEVELS.map((k) => overview.by_level[k] ?? 0));
+                  const pct = count === 0 ? 0 : Math.max(6, Math.round((count / max) * 100));
+                  return (
+                    <Link
+                      key={lv}
+                      href={`/quan-tri/hoc-lieu/thu-vien?level=${lv}`}
+                      className="lib-level-item"
+                    >
+                      <span className="text-xs font-semibold">{lv}</span>
+                      <span className="lib-level-bar" aria-hidden="true">
+                        <span style={{ width: `${pct}%` }} />
+                      </span>
+                      <span className="text-xs text-muted tabular">{count}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {overview.recent_imports.length > 0 && (
+              <div className="grid gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                    <History size={14} /> Lần nhập gần đây
+                  </span>
+                  <Link href="/quan-tri/hoc-lieu/lich-su-nhap" className="text-xs text-accent hover:underline">
+                    Xem tất cả
+                  </Link>
+                </div>
+                <ul className="lib-recent-imports">
+                  {overview.recent_imports.map((b) => (
+                    <li key={b.id}>
+                      <span className="font-semibold tabular">{b.batch_code}</span>
+                      <span className="text-muted">
+                        {ENTITY_LABELS_VI[b.entity_type as ImportEntityType] ?? b.entity_type} · {b.file_name}
+                      </span>
+                      <span className="tabular text-xs text-muted">
+                        +{b.created_count} mới · {b.updated_count} cập nhật · {b.error_count} lỗi
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="cms-metrics" aria-label="Chỉ số phiên bản bài học">
         <div className="surface p-4">
           <span className="text-xs text-muted">Tổng phiên bản</span>
           <strong className="mt-1 block text-2xl tabular">{items.length}</strong>

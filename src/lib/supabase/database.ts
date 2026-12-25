@@ -273,6 +273,7 @@ export type Database = {
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       change_deck: { Args: { payload: Json }; Returns: Json }
       commit_content_import: { Args: { payload: Json }; Returns: Json }
+      commit_lesson_import_batch: { Args: { payload: Json }; Returns: Json }
       content_audit_history: { Args: { lesson_code?: string }; Returns: Json }
       content_library_overview: {
         Args: Record<PropertyKey, never>

@@ -1,0 +1,658 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Archive,
+  ArchiveRestore,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  FilePlus2,
+  FolderOpen,
+  History,
+  Pencil,
+  RefreshCw,
+  Search,
+  VolumeX,
+} from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { formatDateTime } from "@/features/quiz/model";
+import {
+  CONTENT_STATUS_LABELS_VI,
+  ENTITY_LABELS_VI,
+  JLPT_LEVELS,
+  LIBRARY_ENTITY_TYPES,
+  type ContentItem,
+  type LibraryEntityType,
+} from "../shared/types";
+import { ItemEditorDialog } from "./item-editor-dialog";
+
+type ItemDetail = {
+  item: ContentItem;
+  revisions: {
+    version: number;
+    action: string;
+    reason: string | null;
+    created_at: string;
+  }[];
+  linked_lessons: {
+    lesson_revision_id: string;
+    lesson_id: string;
+    revision: number;
+    title_vi: string;
+    published_at: string | null;
+    linked_version: number;
+  }[];
+};
+
+const PAGE_SIZE = 25;
+
+function statusTone(status: ContentItem["status"]): "correct" | "consolidating" | "wrong" {
+  if (status === "published" || status === "reviewed") return "correct";
+  if (status === "archived") return "wrong";
+  return "consolidating";
+}
+
+export function LibraryTable({
+  initialType = "vocabulary",
+  initialLevel = "",
+  initialItems = [],
+  initialTotal = 0,
+  initialTopics = [],
+}: {
+  initialType?: LibraryEntityType;
+  initialLevel?: string;
+  initialItems?: ContentItem[];
+  initialTotal?: number;
+  initialTopics?: string[];
+}) {
+  const [type, setType] = useState<LibraryEntityType>(initialType);
+  const [items, setItems] = useState<ContentItem[]>(initialItems);
+  const [total, setTotal] = useState(initialTotal);
+  const [topics, setTopics] = useState<string[]>(initialTopics);
+  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [level, setLevel] = useState(initialLevel);
+  const [status, setStatus] = useState("");
+  const [topic, setTopic] = useState("");
+  const [missingMedia, setMissingMedia] = useState(false);
+  const [sort, setSort] = useState<"updated_desc" | "updated_asc" | "created_desc" | "created_asc" | "code_asc">("updated_desc");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [editing, setEditing] = useState<{ open: boolean; item: ContentItem | null }>({ open: false, item: null });
+  const [detail, setDetail] = useState<{ open: boolean; loading: boolean; data: ItemDetail | null }>({
+    open: false,
+    loading: false,
+    data: null,
+  });
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setDebouncedQuery(query.trim());
+      setPage(1);
+    }, 220);
+    return () => window.clearTimeout(id);
+  }, [query]);
+
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const sp = new URLSearchParams();
+      sp.set("item_type", type);
+      sp.set("page", String(page));
+      sp.set("page_size", String(PAGE_SIZE));
+      sp.set("sort", sort);
+      if (debouncedQuery) sp.set("query", debouncedQuery);
+      if (level) sp.set("level", level);
+      if (status) sp.set("status", status);
+      if (topic) sp.set("topic", topic);
+      if (missingMedia) sp.set("missing_media", "1");
+      const res = await fetch(`/api/v1/admin/content?${sp.toString()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error();
+      const json = (await res.json()) as {
+        items: ContentItem[];
+        total: number;
+        topics: string[];
+      };
+      setItems(json.items ?? []);
+      setTotal(json.total ?? 0);
+      setTopics(json.topics ?? []);
+      setSelected(new Set());
+    } catch {
+      setError("Chưa tải được dữ liệu Thư viện học liệu. Thử tải lại.");
+    } finally {
+      setLoading(false);
+    }
+  }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia]);
+
+  useEffect(() => {
+    void fetchItems();
+  }, [fetchItems]);
+
+  async function openDetail(id: string) {
+    setDetail({ open: true, loading: true, data: null });
+    try {
+      const res = await fetch(`/api/v1/admin/content/${id}`, { cache: "no-store" });
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as ItemDetail;
+      setDetail({ open: true, loading: false, data });
+    } catch {
+      setDetail({ open: false, loading: false, data: null });
+      setError("Không tải được chi tiết mục học liệu.");
+    }
+  }
+
+  async function bulkArchive(action: "archive" | "restore") {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    setNotice("");
+    setError("");
+    const res = await fetch("/api/v1/admin/content/archive", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, action }),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      changed?: number;
+      blocked?: { code: string; reason_vi: string }[];
+      message_vi?: string;
+    };
+    if (!res.ok) {
+      setError(json.message_vi || "Không thể thay đổi trạng thái mục đã chọn.");
+      return;
+    }
+    const blockedMsg = json.blocked?.length
+      ? ` ${json.blocked.length} mục bị chặn (${json.blocked[0].code}: ${json.blocked[0].reason_vi}).`
+      : "";
+    setNotice(
+      `${action === "archive" ? "Đã lưu trữ" : "Đã khôi phục"} ${json.changed ?? 0} mục.${blockedMsg}`,
+    );
+    await fetchItems();
+  }
+
+  async function handleExport(format: "xlsx" | "csv" | "json", scope: "selected" | "filtered" | "type") {
+    setExportBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/v1/admin/content/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          format,
+          scope,
+          item_type: type,
+          ids: scope === "selected" ? [...selected] : undefined,
+          filters:
+            scope === "filtered"
+              ? {
+                  item_type: type,
+                  level: level || undefined,
+                  status: status || undefined,
+                  topic: topic || undefined,
+                  missing_media: missingMedia || undefined,
+                  query: debouncedQuery || undefined,
+                }
+              : undefined,
+        }),
+      });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => ({}))) as { message_vi?: string };
+        setError(j.message_vi || "Chức năng xuất tệp chưa sẵn sàng hoặc có lỗi.");
+        return;
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") ?? "";
+      const match = cd.match(/filename="?([^"]+)"?/);
+      const name = match?.[1] ?? `hanami-${type}.${format}`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setExportOpen(false);
+      setNotice(`Đã xuất ${name}.`);
+    } catch {
+      setError("Không thể xuất tệp lúc này.");
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
+  const allChecked = items.length > 0 && items.every((i) => selected.has(i.id));
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  function toggleAll() {
+    if (allChecked) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(items.map((i) => i.id)));
+    }
+  }
+
+  function toggleOne(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Loại học liệu" className="lib-tabs">
+          {LIBRARY_ENTITY_TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={type === t}
+              onClick={() => {
+                setType(t);
+                setTopic("");
+                setPage(1);
+              }}
+            >
+              {ENTITY_LABELS_VI[t]}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" onClick={() => setEditing({ open: true, item: null })}>
+            <FilePlus2 size={16} />
+            Tạo {ENTITY_LABELS_VI[type].toLowerCase()}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setExportOpen(true)}>
+            <Download size={16} />
+            Xuất dữ liệu
+          </Button>
+          <Link href={`/quan-tri/hoc-lieu/nhap?type=${type}`} className={buttonVariants({ variant: "soft" })}>
+            Nhập hàng loạt
+          </Link>
+        </div>
+      </div>
+
+      {notice && (
+        <p role="status" className="rounded-xl bg-sky p-3 text-sm font-semibold text-ink-blue">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <div role="alert" className="danger-zone flex flex-wrap items-center justify-between gap-3 p-3.5 text-sm text-accent">
+          <span className="flex items-center gap-2">
+            <AlertTriangle size={16} />
+            {error}
+          </span>
+          <Button type="button" variant="outline" size="small" onClick={() => void fetchItems()}>
+            Thử lại
+          </Button>
+        </div>
+      )}
+
+      <section className="surface grid gap-4 p-4 sm:p-5" aria-label="Danh sách thư viện học liệu">
+        <div className="cms-filter-bar">
+          <label className="relative min-w-56 flex-1">
+            <span className="sr-only">Tìm Kanji, kana hoặc nghĩa tiếng Việt</span>
+            <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+            <input
+              className="ops-input !mt-0 !pl-9"
+              placeholder="Tìm Kanji, hiragana, katakana, nghĩa (vd: nuoc → nước)…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <label className="setup-field">
+            <span>Cấp độ</span>
+            <select value={level} onChange={(e) => { setLevel(e.target.value); setPage(1); }}>
+              <option value="">Tất cả</option>
+              {JLPT_LEVELS.map((lv) => (
+                <option key={lv} value={lv}>{lv}</option>
+              ))}
+            </select>
+          </label>
+          <label className="setup-field">
+            <span>Trạng thái</span>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+              <option value="">Đang dùng</option>
+              <option value="draft">Bản nháp</option>
+              <option value="reviewed">Đã kiểm duyệt</option>
+              <option value="published">Đã xuất bản</option>
+              <option value="archived">Đã lưu trữ</option>
+              <option value="all">Tất cả</option>
+            </select>
+          </label>
+          {topics.length > 0 && (
+            <label className="setup-field">
+              <span>Chủ đề</span>
+              <select value={topic} onChange={(e) => { setTopic(e.target.value); setPage(1); }}>
+                <option value="">Tất cả chủ đề</option>
+                {topics.map((tp) => <option key={tp} value={tp}>{tp}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="setup-field">
+            <span>Sắp xếp</span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+            >
+              <option value="updated_desc">Mới cập nhật</option>
+              <option value="updated_asc">Cũ cập nhật</option>
+              <option value="created_desc">Mới tạo</option>
+              <option value="created_asc">Cũ tạo</option>
+              <option value="code_asc">Mã A → Z</option>
+            </select>
+          </label>
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={missingMedia}
+              onChange={(e) => { setMissingMedia(e.target.checked); setPage(1); }}
+            />
+            Thiếu media
+          </label>
+          <Button type="button" variant="ghost" size="small" disabled={loading} onClick={() => void fetchItems()}>
+            <RefreshCw size={15} />
+            {loading ? "Đang tải…" : "Làm mới"}
+          </Button>
+        </div>
+
+        {selected.size > 0 && (
+          <div className="lib-bulk-bar" role="region" aria-label="Thao tác hàng loạt">
+            <span className="font-semibold tabular">Đã chọn {selected.size} mục</span>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="small" variant="outline" onClick={() => void handleExport("xlsx", "selected")}>
+                <Download size={14} /> Xuất đã chọn
+              </Button>
+              <Button type="button" size="small" variant="outline" onClick={() => void bulkArchive("archive")}>
+                <Archive size={14} /> Lưu trữ
+              </Button>
+              {status === "archived" || status === "all" ? (
+                <Button type="button" size="small" variant="outline" onClick={() => void bulkArchive("restore")}>
+                  <ArchiveRestore size={14} /> Khôi phục
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        )}
+
+        {items.length === 0 && !loading ? (
+          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed px-5 py-12 text-center">
+            <FolderOpen size={28} className="text-muted" />
+            <h2 className="text-lg font-semibold">
+              Chưa có {ENTITY_LABELS_VI[type].toLowerCase()} khớp bộ lọc
+            </h2>
+            <p className="max-w-md text-sm text-muted">
+              Tạo mới trực tiếp từng mục hoặc dùng Nhập hàng loạt từ tệp Excel, CSV, JSON mẫu của Hanami.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button type="button" size="small" onClick={() => setEditing({ open: true, item: null })}>
+                <FilePlus2 size={15} /> Tạo mục đầu tiên
+              </Button>
+              <Link href={`/quan-tri/hoc-lieu/nhap?type=${type}`} className={buttonVariants({ variant: "outline", size: "small" })}>
+                Mở Nhập hàng loạt
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="lib-table-wrap">
+            <table className="lib-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 40 }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Chọn tất cả dòng trên trang"
+                      checked={allChecked}
+                      onChange={toggleAll}
+                    />
+                  </th>
+                  <th>Mã</th>
+                  <th>{type === "question" ? "Đề bài" : "Nội dung tiếng Nhật"}</th>
+                  <th>{type === "question" ? "Ngữ liệu" : "Cách đọc"}</th>
+                  <th>Nghĩa / lời giải</th>
+                  <th>JLPT</th>
+                  <th>Trạng thái</th>
+                  <th>Media</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((row) => (
+                  <tr key={row.id} data-selected={selected.has(row.id) ? "true" : "false"}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Chọn ${row.code}`}
+                        checked={selected.has(row.id)}
+                        onChange={() => toggleOne(row.id)}
+                      />
+                    </td>
+                    <td className="font-semibold tabular whitespace-nowrap">
+                      {row.code}
+                      <span className="block text-xs font-normal text-muted">v{row.version}</span>
+                    </td>
+                    <td lang={type === "question" ? "vi" : "ja"} className="max-w-xs font-medium">
+                      {row.primary_text}
+                    </td>
+                    <td lang={type === "kanji" ? "vi" : "ja"} className="text-muted">
+                      {row.reading_text || "—"}
+                    </td>
+                    <td className="max-w-xs">{row.meaning_vi || "—"}</td>
+                    <td className="whitespace-nowrap">
+                      {row.level}
+                      <span className="block text-xs text-muted">{row.topic}</span>
+                    </td>
+                    <td>
+                      <span className="status-badge" data-tone={statusTone(row.status)}>
+                        {CONTENT_STATUS_LABELS_VI[row.status]}
+                      </span>
+                      {(row.linked_lessons_count ?? 0) > 0 && (
+                        <span className="mt-1 block text-xs text-muted tabular">
+                          {row.linked_lessons_count} bài dùng
+                        </span>
+                      )}
+                    </td>
+                    <td className="text-xs whitespace-nowrap">
+                      {row.audio_asset_id ? (
+                        <span className={row.audio_exists ? "text-success" : "text-accent inline-flex items-center gap-1"}>
+                          {!row.audio_exists && <VolumeX size={13} />}
+                          {row.audio_exists ? "Có âm" : "Thiếu tệp"}
+                        </span>
+                      ) : type === "vocabulary" || type === "dialogue" ? (
+                        <span className="text-muted">Chưa gắn</span>
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <div className="flex gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="small"
+                          aria-label={`Xem chi tiết ${row.code}`}
+                          onClick={() => void openDetail(row.id)}
+                        >
+                          <Eye size={15} />
+                        </Button>
+                        {row.status !== "published" && row.status !== "archived" && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="small"
+                            aria-label={`Chỉnh sửa ${row.code}`}
+                            onClick={() => setEditing({ open: true, item: row })}
+                          >
+                            <Pencil size={15} />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted tabular">
+          <span>
+            Tổng {total} mục · Trang {page}/{totalPages}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="small"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              <ChevronLeft size={15} /> Trước
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="small"
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Sau <ChevronRight size={15} />
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {editing.open && (
+        <ItemEditorDialog
+          key={editing.item?.id ?? `new-${type}`}
+          open={editing.open}
+          type={type}
+          item={editing.item}
+          onClose={() => setEditing({ open: false, item: null })}
+          onSaved={(msg) => {
+            setEditing({ open: false, item: null });
+            setNotice(msg);
+            void fetchItems();
+          }}
+        />
+      )}
+
+      <Dialog
+        open={detail.open}
+        size="wide"
+        title={detail.data ? `${ENTITY_LABELS_VI[detail.data.item.item_type]} · ${detail.data.item.code}` : "Đang tải chi tiết…"}
+        onClose={() => setDetail({ open: false, loading: false, data: null })}
+      >
+        {detail.loading && <p className="text-sm text-muted">Đang tải thông tin và lịch sử phiên bản…</p>}
+        {detail.data && (
+          <div className="grid gap-5 text-sm">
+            <div className="grid gap-2 rounded-xl border border-line bg-soft p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong lang="ja" className="text-xl">{detail.data.item.primary_text}</strong>
+                {detail.data.item.reading_text && (
+                  <span lang="ja" className="text-muted">({detail.data.item.reading_text})</span>
+                )}
+                <span className="status-badge" data-tone={statusTone(detail.data.item.status)}>
+                  {CONTENT_STATUS_LABELS_VI[detail.data.item.status]}
+                </span>
+              </div>
+              <p>{detail.data.item.meaning_vi || "—"}</p>
+              <p className="text-xs text-muted tabular">
+                {detail.data.item.level} · {detail.data.item.topic} · Bản v{detail.data.item.version} · Nguồn: {detail.data.item.source} · Quyền: {detail.data.item.rights_status === "approved" ? "Đã xác nhận" : "Chờ duyệt"}
+              </p>
+            </div>
+
+            {detail.data.linked_lessons.length > 0 && (
+              <div className="grid gap-2">
+                <h3 className="font-semibold">Bài học đang tham chiếu</h3>
+                <ul className="divide-y rounded-xl border border-line">
+                  {detail.data.linked_lessons.map((l) => (
+                    <li key={l.lesson_revision_id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                      <Link href={`/quan-tri/hoc-lieu/${l.lesson_revision_id}`} className="font-medium text-accent hover:underline">
+                        {l.title_vi} ({l.lesson_id} · bản {l.revision})
+                      </Link>
+                      <span className="text-xs text-muted">
+                        Liên kết từ v{l.linked_version} · {l.published_at ? "Đã xuất bản" : "Bản nháp"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <h3 className="flex items-center gap-1.5 font-semibold">
+                <History size={15} /> Lịch sử phiên bản ({detail.data.revisions.length})
+              </h3>
+              <ul className="divide-y rounded-xl border border-line">
+                {detail.data.revisions.map((rv) => (
+                  <li key={rv.version} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                    <span>
+                      <strong className="tabular">v{rv.version}</strong> · {rv.action}
+                      {rv.reason ? ` — ${rv.reason}` : ""}
+                    </span>
+                    <span className="text-muted tabular">{formatDateTime(rv.created_at, "Asia/Ho_Chi_Minh")}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={exportOpen}
+        title="Xuất dữ liệu học liệu"
+        description="Tệp Excel và CSV tự động vô hiệu hóa ký tự công thức (=, +, -, @) để an toàn khi mở trên Excel."
+        onClose={() => setExportOpen(false)}
+      >
+        <div className="grid gap-3">
+          {(["xlsx", "csv", "json"] as const).map((fmt) => (
+            <div key={fmt} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3">
+              <div>
+                <strong className="uppercase">{fmt}</strong>
+                <p className="text-xs text-muted">
+                  {fmt === "xlsx"
+                    ? "Bảng tính Excel chuẩn định dạng văn bản cho mã ổn định"
+                    : fmt === "csv"
+                      ? "UTF-8 BOM hiển thị chuẩn tiếng Việt và tiếng Nhật"
+                      : "Cấu trúc dữ liệu gốc dễ kiểm tra và nhập lại"}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="small"
+                  variant="outline"
+                  disabled={exportBusy}
+                  onClick={() => void handleExport(fmt, "filtered")}
+                >
+                  Bộ lọc hiện tại
+                </Button>
+                <Button
+                  type="button"
+                  size="small"
+                  disabled={exportBusy}
+                  onClick={() => void handleExport(fmt, "type")}
+                >
+                  Toàn bộ {ENTITY_LABELS_VI[type].toLowerCase()}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Dialog>
+    </div>
+  );
+}
