@@ -11,8 +11,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Không commit `.env.local`, khóa bí mật hoặc dump dữ liệu lên GitHub.
 
 ## 2. Dữ liệu & Nghiệp vụ P0
-- [x] Migration 1–9 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
-- [x] 4 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`) đều đạt trong transaction `ROLLBACK`.
+- [x] Migration 1–10 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
+- [x] 5 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`, `cms`) đều đạt trong transaction `ROLLBACK`.
 - [x] Dashboard `/`: đề xuất ưu tiên thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ; không có dữ liệu giả khi kho trống.
 - [x] `PLN-05`: hiển thị chính xác `X / Y phút` kể cả khi vượt mục tiêu (`18/15`), thanh tiến độ giới hạn `100%`.
 - [x] `ERR-05`: tỷ lệ đúng tính có trọng số (`1/2 + 8/8 = 9/10 = 90%`), không hiện `0%` khi không có dữ liệu.
@@ -23,8 +23,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng (Windows Task Scheduler hoặc Linux systemd), chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md) và [triển khai](./DEPLOYMENT.md).
 
 ## 3. Học liệu trước khi mở cho người dùng thật
-- [x] Làm giàu bản nháp `seed/LES-N5-001.json` đủ trường `topic`, `vocabulary` (5 mục), 5 trường ngữ pháp bắt buộc, `jlpt_group`/`prompt_ja`/`particle` và thêm công cụ `pnpm content:validate` / `pnpm content:report` + tải hình minh họa `lesson-media` trong `/quan-tri/hoc-lieu`.
-- [ ] Biên tập viên/Admin thật xác nhận bản quyền, bổ sung bản thu chính thức (`s-01`, `s-02`) và xuất bản bài học đầu tiên (`LES-N5-001` hiện vẫn ở trạng thái `draft`, `pending_editor_review`).
+- [x] Chuẩn bị 10 bản nháp N5 nguyên bản trong `seed/LES-N5-001..010.json` (52 câu thoại, 90 từ vựng, 19 ngữ pháp đủ 5 trường, 50 câu hỏi) và hoàn thiện trình biên tập CMS + công cụ `pnpm content:validate:all` (kiểm tra magic bytes/dung lượng, không trả `publish_ready=true` khi chưa xác minh media) + `pnpm release:check`.
+- [ ] Biên tập viên/Admin thật xác nhận bản quyền, bổ sung 52 bản thu chính thức (bắt đầu từ 1–3 bài đầu tiên cho đợt Beta kín) và xuất bản bài học. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md) và [BETA_READINESS.md](./BETA_READINESS.md).
 - [ ] Kiểm tra bản quyền và nghe thử toàn bộ tệp âm thanh trong bucket `lesson-audio`.
 - [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
 

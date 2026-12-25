@@ -8,7 +8,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 ## 1. Các dự án đang sử dụng
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
-- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 9/9 migration đã áp dụng)
+- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 10/10 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (chỉ dùng cho Authentication Email Link)
 
 ## 2. Biến môi trường cần khai báo trên nền tảng deploy

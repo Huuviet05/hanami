@@ -80,7 +80,9 @@ Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và t
 - [x] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
 - [ ] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
 
-Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). `OPS-06` đã hoàn thiện công cụ `backup:preflight`, `backup:retention` (dry-run 30 ngày), đối soát Firebase Auth export, mẫu Windows Task Scheduler, cảnh báo chẩn đoán trên `/quan-tri/he-thong` và diễn tập phục hồi PostgreSQL + Storage mẫu. Còn thiếu lịch tự chạy vào kho riêng và diễn tập bằng bản vận hành được phép. Xem [kiểm toán 45 yêu cầu P0](./docs/P0_AUDIT.md), [bằng chứng](./docs/PROGRESS.md#p0-audit), [hướng dẫn sao lưu](./docs/BACKUP_RESTORE.md) và [triển khai](./docs/DEPLOYMENT.md).
+Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). `OPS-06` đã hoàn thiện công cụ `backup:preflight`, `backup:retention` (dry-run 30 ngày, bảo vệ cặp phục hồi đầy đủ `database + deletion ledger`), đối soát Firebase Auth export, mẫu Windows Task Scheduler an toàn với đường dẫn có dấu cách, cảnh báo chẩn đoán trên `/quan-tri/he-thong` và diễn tập phục hồi PostgreSQL + Storage mẫu. Còn thiếu lịch tự chạy vào kho riêng và diễn tập bằng bản vận hành được phép.
+
+*Hạng mục Beta ngoài phạm vi đếm P0:* Đã bổ sung trình biên tập học liệu có cấu trúc (`/quan-tri/hoc-lieu/tao-moi`, `/[id]/sua`), trình quản lý tài nguyên kéo thả, chế độ xem trước bản nháp (`/xem-truoc`), 9 bản nháp N5 nguyên bản mới (tổng 10 bản nháp trong `seed/`), công cụ kiểm tra media nhị phân (`pnpm content:validate:all`) và công cụ kiểm tra sẵn sàng Beta (`pnpm release:check`). Xem [kiểm toán 45 yêu cầu P0](./docs/P0_AUDIT.md), [trạng thái học liệu](./docs/CONTENT_STATUS.md), [sẵn sàng Beta](./docs/BETA_READINESS.md), [hướng dẫn sao lưu](./docs/BACKUP_RESTORE.md) và [triển khai](./docs/DEPLOYMENT.md).
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 

@@ -1,6 +1,8 @@
 # Kiểm toán toàn bộ 45 yêu cầu P0 (P0_AUDIT.md)
 
-**Ngày kiểm toán:** 26/12/2026 (dựa trên trạng thái mã nguồn, Supabase `hanami` `xhpdijlcdhuoyyinxwxj` với 9/9 migration, Firebase `hanami-nihongo-xhpdij`, bộ kiểm thử Node 40/40, Chrome preview/guest 12/12, Chrome account 23/23, SQL 4/4 trong Docker cách ly và diễn tập phục hồi `backup:drill`).
+**Ngày kiểm toán:** 26/12/2026 (cập nhật sau migration #10 `20261225202739_cms_draft_editor`, bộ 10 bản nháp N5 nguyên bản, kiểm tra media nhị phân và `pnpm release:check`). Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): **10/10 migration**, **0 ERROR / 0 WARN** advisors.
+
+*Ghi chú phạm vi:* Trình biên tập CMS, Asset Manager, Draft Preview, 9 bản nháp N5 bổ sung và `pnpm release:check` là các hạng mục chuẩn bị Beta **bổ sung ngoài backlog P0** — không làm thay đổi mẫu số hay tử số **44/45** P0 (`OPS-06` vẫn giữ `[ ]`). Xem thêm [CONTENT_STATUS.md](./CONTENT_STATUS.md) và [BETA_READINESS.md](./BETA_READINESS.md).
 
 **Phân loại trạng thái trung thực:**
 - **Đã triển khai và kiểm thử:** có mã nguồn thật, kiểm thử tự động/tích hợp đạt, không còn lỗi chặn trong phạm vi P0.

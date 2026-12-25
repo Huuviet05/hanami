@@ -55,7 +55,7 @@ HANAMI_STORAGE_KEY_FILE=/etc/hanami/storage.secret
 
    Dùng URL của **cùng dự án** với kết nối PostgreSQL. Tệp `storage.secret` chỉ chứa [khóa bí mật Supabase](https://supabase.com/docs/guides/api/api-keys) riêng cho máy chạy lịch, dạng `sb_secret_…`. Giới hạn quyền đọc tệp như `PGPASSFILE`. Khóa này có đặc quyền cao, giữ ngoài môi trường web, Git và log. Khi cả hai bucket trống, tác vụ không đọc khóa, vì vậy một lần chạy với kho trống chưa chứng minh được quyền tải tệp.
 
-4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30` (luôn giữ lại bản hợp lệ mới nhất của mỗi loại `database` và `deletions`, bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`). Không tự chạy xóa bản thật khi chưa được phép.
+4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30`. Công cụ luôn giữ bản database hợp lệ mới nhất, danh sách xóa hợp lệ mới nhất, **và cặp phục hồi `(database, deletions)` tương thích mới nhất** (ưu tiên định dạng 2 có `storage.age`; nếu không có thì giữ cặp định dạng 1 và cảnh báo rõ). Công cụ bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`. Không tự chạy xóa bản thật khi chưa được phép.
 5. **Tùy chọn A — Linux (systemd):** mẫu gồm [service](../ops/hanami-backup.service) và [timer](../ops/hanami-backup.timer). Xác minh tài khoản `hanami-backup`, đường dẫn Node, bản triển khai ở `/opt/hanami` và mount độc lập `/mnt/hanami-backups`. Service từ chối chạy khi kho chưa gắn. Sau khi cài unit trên máy được phép, chạy thử service một lần rồi mới bật timer.
 
 ```sh
@@ -66,12 +66,12 @@ systemctl enable --now hanami-backup.timer
 systemctl list-timers hanami-backup.timer
 ```
 
-6. **Tùy chọn B — Windows (Task Scheduler):** sao chép [ops/backup.env.example](../ops/backup.env.example) ra **ngoài** thư mục dự án (ví dụ `C:\HanamiSecrets\backup.env`), điền cấu hình thật, bảo vệ quyền NTFS rồi chạy xem trước (không tự đăng ký khi thiếu `-Apply`):
+6. **Tùy chọn B — Windows (Task Scheduler):** sao chép [ops/backup.env.example](../ops/backup.env.example) ra **ngoài** thư mục dự án (ví dụ `C:\HanamiSecrets\backup.env`), điền cấu hình thật, bảo vệ quyền NTFS rồi chạy xem trước. Script đăng ký gọi qua [windows-run-backup.ps1](../ops/windows-run-backup.ps1) để xử lý an toàn đường dẫn có dấu cách/dấu nháy, truyền đúng exit code, không nhúng bí mật vào dòng lệnh và từ chối ghi đè lịch sẵn có trừ khi truyền `-Force`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile C:\HanamiSecrets\backup.env
+powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile "C:\HanamiSecrets\backup.env"
 # Chỉ khi preflight backup PASS mới thêm -Apply để đăng ký lịch 03:00 hằng ngày:
-powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile C:\HanamiSecrets\backup.env -Apply -At "03:00"
+powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile "C:\HanamiSecrets\backup.env" -Apply -At "03:00"
 ```
 
 Xem bảng so sánh chi phí và phương án (Windows, Linux, GitHub Actions, Supabase Pro) tại [DEPLOYMENT.md](./DEPLOYMENT.md#4-so-sánh-phương-án-sao-lưu-tự-động-ops-06).

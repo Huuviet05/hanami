@@ -246,6 +246,38 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - **Tài liệu mới:** [P0_AUDIT.md](./P0_AUDIT.md) (45 yêu cầu P0) và [DEPLOYMENT.md](./DEPLOYMENT.md) (triển khai, Firebase production và so sánh phương án sao lưu).
 - **Kiểm chứng thực tế:** `pnpm lint` (0 lỗi), `pnpm typecheck` (đạt), `pnpm test` (**40/40** ca Node + `check.mjs`), `pnpm build` (35/35 route), `TEST_PRODUCTION=1 pnpm test:e2e` (**12/12** Chrome), `pnpm test:accounts` (**23/23** Chrome), `pnpm backup:sql` (**4/4** PASS), `pnpm backup:drill` (PASS, `4,014s`, 2 tệp Storage 7 byte, SHA-256 `1e2eac3456c9f432e1a2c5bb23650e8761fbe6a6590f9a044145b8d9f1a2ea3d`). Truy vấn chỉ đọc Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): giữ nguyên 9/9 migration và dữ liệu (`accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `backup_runs: 0`, `storage_objects: 0`).
 
+<a id="beta-ready"></a>
+
+## Sẵn sàng Beta: CMS, 10 bản nháp N5 và công cụ phát hành · 26/12/2026
+
+*Phạm vi P0 giữ nguyên **44/45** (`OPS-06` vẫn `[ ]`). Các cải tiến CMS, 9 bản nháp N5 bổ sung và `release:check` được ghi nhận riêng.*
+
+- **Giai đoạn A — Khắc phục điểm thiếu P0:**
+  - `scripts/content/validate.mjs`: kiểm tra tệp nhị phân thực tế (tệp thường, kích thước tối thiểu/tối đa, magic bytes khớp phần mở rộng); không bao giờ trả `publish_ready=true` nếu còn tài nguyên chưa xác minh (`--media-dir`); thêm `analyzeContentDirectory` + `validate-all` / `report-all`.
+  - `scripts/backup/retention.mjs`: bảo vệ cặp `(database, deletions)` còn phục hồi được (ưu tiên định dạng 2 có `storage.age`, cảnh báo rõ nếu thiếu ledger mới hoặc chỉ còn bản cũ).
+  - `ops/windows-run-backup.ps1` + `ops/windows-register-backup-task.ps1`: an toàn với đường dẫn có dấu cách/nháy, truyền exit code chính xác, từ chối ghi đè lịch sẵn có khi thiếu `-Force`, không chứa bí mật trên dòng lệnh.
+  - Đồng bộ `FIREBASE_WEB_API_KEY` trong `docs/RELEASE_CHECKLIST.md`.
+- **Giai đoạn B — CMS học liệu & Migration #10 (`20261225202739_cms_draft_editor.sql`):**
+  - Áp dụng trên Supabase `hanami` (**10/10 migration**, **0 ERROR / 0 WARN** advisors); cập nhật `src/lib/supabase/database.ts`.
+  - Thêm `edit_version`, `updated_at`, 4 RPC `SECURITY INVOKER` (`create_lesson_draft`, `update_lesson_draft`, `list_cms_revisions`, `list_cms_assets`), API `/api/v1/admin/lessons`, `/api/v1/admin/lessons/[id]`, `/api/v1/admin/assets`.
+  - Hoàn thiện danh mục lọc `CmsCatalog`, trình biên tập trực quan 7 khu vực (`LessonEditor`, chống xung đột 409, cảnh báo chưa lưu, checklist 10 mục nhảy thẳng tới trường lỗi), `AssetManager` (kéo thả, nghe/xem trước, chặn trùng 409), `DraftPreview` (không ghi tiến độ/FSRS/thống kê thật).
+- **Giai đoạn C — 10 bản nháp N5 nguyên bản (`seed/LES-N5-001..010.json`):**
+  - `pnpm content:report:all`: **10 bài · 52 câu thoại · 90 từ vựng · 19 ngữ pháp · 50 câu hỏi · Thiếu âm thanh: 52** (**0 lỗi, 0 cảnh báo**). Tất cả giữ `draft`, `pending_editor_review`, `audio_asset_id: null`. Đã quét `.next/static/chunks/*.js`: **`SEED_CHUNK_LEAKS=0`**.
+  - Chi tiết từng bài tại [CONTENT_STATUS.md](./CONTENT_STATUS.md).
+- **Giai đoạn D — Rà soát giao diện & sửa lỗi từ ảnh chụp:**
+  - Nâng cấp `src/features/account/home.tsx` (nhãn mục tiêu gọn thay email thô, câu chữ Nhật trong hero, onboarding 3 hành động khi kho trống), thêm `loading.tsx` giảm chuyển động và `src/app/error.tsx`.
+  - Rà soát ảnh desktop + mobile (`cms-catalog-desktop.png`, `cms-editor-desktop.png`, `cms-preview-desktop.png`, `cms-editor-dark.png`, `cms-catalog-mobile.png`, `cms-editor-mobile.png`, `e-dashboard-desktop.png`, `e-dashboard-mobile.png`): sửa trực tiếp lưới `.cms-metrics` 2×2 trên mobile, `.cms-filter-bar` kéo ô tìm kiếm hết hàng, độ đậm lớp phủ hero ở `<= 610 px` và gọn header staff 1 hàng ở 360 px.
+- **Giai đoạn E — Kiểm tra sẵn sàng Beta (`pnpm release:check`):**
+  - `scripts/release/check.mjs`: **`PASS=8 · WARNING=1 · BLOCKED=2 · NOT VERIFIED=3`** (2 blocker thật: học liệu chưa xuất bản/thiếu 52 bản thu và lịch sao lưu `OPS-06`). Xem [BETA_READINESS.md](./BETA_READINESS.md).
+- **Kết quả kiểm chứng đầy đủ:**
+  - `pnpm lint`: **0 lỗi, 0 cảnh báo**. `pnpm typecheck`: **Đạt**. `pnpm test`: **48/48** ca Node + `check.mjs`.
+  - `pnpm build`: **38/38** route, `SEED_CHUNK_LEAKS=0`.
+  - `TEST_PRODUCTION=1 pnpm test:e2e`: **12/12** Chrome.
+  - `pnpm test:accounts`: **26/26** Chrome (23 ca cũ ở lần chạy chung + 3 ca `tests/cms.account.ts` đạt ở lần chạy lại sau khi chỉnh ca test nhấn đúp đồng bộ và ràng buộc `terms` hội thoại).
+  - `pnpm backup:sql`: **5/5** bộ SQL PASS (`P0/A+B`, `P0/C`, `P0/D`, `P0/E`, `CMS`).
+  - `pnpm backup:drill`: **PASS** (`5,106 s`, `submitted: 2`, `reviews: 2`, `cards: 2`, `shared_lessons: 1`, `purged_count: 1`, `storage.verified: true`, `objects: 2`, `bytes: 7`, SHA-256 `92d788e65365f56b16c254861a2a03ca1919d5bacb4f807ee7de2fdd9c92f2ef`).
+  - Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, chỉ đọc): **10/10 migration**, `accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `backup_runs: 0`, `storage_objects: 0`.
+
 ## Phần còn lại
 
 1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, khóa đọc Storage phía máy chủ, khóa age và kho lưu độc lập ngoài GitHub. Xác minh lịch tự chạy và cảnh báo khi thất bại. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.

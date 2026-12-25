@@ -37,6 +37,7 @@ Thanh điều hướng học có 6 liên kết chính và nút **Công cụ** tr
 - **Chỉ báo trạng thái lưu (`SaveStatusBadge`):** 8 trạng thái đồng bộ nhất quán (icon Lucide + nhãn chữ + `aria-live`), phân tách màu nhẹ `saved`, `busy`, `warn`, `error` và tương thích Dark mode.
 - **Thống kê (`/thong-ke`):** thanh độ chính xác theo kỹ năng (`success`/`blue`/`accent`), checkbox ngang chuẩn `.ops-check`, thanh xu hướng ngày căn giữa cân đối khi ít ngày dữ liệu.
 - **Quản trị & Cài đặt:** thanh điều hướng phụ `.admin-subnav` (`Kho học liệu`, `Báo lỗi học liệu`, `Giám sát hệ thống`), hộp cảnh báo `.removed-notice` cho nội dung đã gỡ, vùng nguy hiểm `.danger-zone` cho thao tác thu hồi/xóa tài khoản.
+- **Trình biên tập học liệu CMS & trạng thái chờ (`src/app/ops.css`, `loading.tsx`, `error.tsx`):** danh mục lọc ngang căn thẳng hàng 44 px (`.cms-filter-bar`), lưới chỉ số kho (`.cms-metrics`), vùng kéo thả tệp (`.cms-dropzone`), bố cục biên tập hai cột với menu dính bên trái chuyển thành dải cuộn ngang ở `<= 820 px` (`.cms-editor-layout`), checklist 10 mục (`.cms-checklist-row`), dải báo xem trước bản nháp xanh chàm (`.cms-preview-banner`), và khung xương chờ (`.hanami-skeleton`) tôn trọng `prefers-reduced-motion`. Trang Hôm nay tài khoản thật bỏ hiển thị email thô ở header, thay bằng nhãn mục tiêu gọn kèm câu chữ Nhật tinh tế trong hero và thẻ onboarding 3 lối tắt khi kho trống.
 
 ## Bố cục
 
