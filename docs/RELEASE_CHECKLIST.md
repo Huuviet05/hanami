@@ -7,11 +7,11 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Route quản trị (`/quan-tri/hoc-lieu`, `/quan-tri/bao-loi`, `/quan-tri/he-thong`) trả 403/redirect với học viên thường.
 - [x] RLS bật trên mọi bảng `public` và `hanami_private`; RPC công khai đều `SECURITY INVOKER` chỉ cấp quyền `anon` và tự xác thực bằng `hanami_private.account_id()`.
 - [x] `log_ops_event` và `submit_content_report` không lưu email, mật khẩu, token, ghi chú riêng, đáp án cá nhân hoặc bản ghi âm.
-- [x] `next.config` và header API đặt `Cache-Control: private, no-store` cho dữ liệu cá nhân.
+- [x] `next.config` và header API đặt `Cache-Control: private, no-store` cho dữ liệu cá nhân (bao gồm `/api/v1/notes` và `/api/v1/reviews`).
 - [x] Không commit `.env.local`, khóa bí mật hoặc dump dữ liệu lên GitHub.
 
 ## 2. Dữ liệu & Nghiệp vụ P0
-- [x] Migration 1–8 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`).
+- [x] Migration 1–9 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
 - [x] 4 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`) đều đạt trong transaction `ROLLBACK`.
 - [x] Dashboard `/`: đề xuất ưu tiên thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ; không có dữ liệu giả khi kho trống.
 - [x] `PLN-05`: hiển thị chính xác `X / Y phút` kể cả khi vượt mục tiêu (`18/15`), thanh tiến độ giới hạn `100%`.
@@ -19,11 +19,12 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] `CMS-06` / `CMS-07`: báo lỗi đúng phiên bản, ẩn khẩn cấp/gỡ hoàn toàn không làm sai lệch điểm cũ.
 - [x] `OPS-02` / `OPS-03`: 8 trạng thái lưu thống nhất, `beforeunload`, giữ `request_id` khi mất mạng sau khi nộp bài.
 - [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
-- [x] **OPS-06 · Diễn tập cục bộ**. Đã chạy `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp Storage mô phỏng, dữ liệu mã hóa và yêu cầu xóa phát sinh sau snapshot. Đã thử bản sai checksum, thiếu học liệu và cảnh báo sau 24 giờ.
-- [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng, chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md).
+- [x] **OPS-06 · Diễn tập cục bộ & công cụ vận hành**. Đã chạy `pnpm backup:preflight -- --mode=drill`, `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp Storage mô phỏng, dữ liệu mã hóa và yêu cầu xóa phát sinh sau snapshot. Đã bổ sung `backup:preflight`, `backup:retention` (dry-run mặc định 30 ngày), đối soát Firebase Auth export (`firebase-audit.mjs`), mẫu Windows Task Scheduler và cảnh báo chẩn đoán trên `/quan-tri/he-thong`.
+- [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng (Windows Task Scheduler hoặc Linux systemd), chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md) và [triển khai](./DEPLOYMENT.md).
 
 ## 3. Học liệu trước khi mở cho người dùng thật
-- [ ] Biên tập viên/Admin thật duyệt và xuất bản ít nhất 1 bài học (`LES-N5-001` "Gọi món" hiện vẫn ở trạng thái nháp và chưa có bản thu chính thức).
+- [x] Làm giàu bản nháp `seed/LES-N5-001.json` đủ trường `topic`, `vocabulary` (5 mục), 5 trường ngữ pháp bắt buộc, `jlpt_group`/`prompt_ja`/`particle` và thêm công cụ `pnpm content:validate` / `pnpm content:report` + tải hình minh họa `lesson-media` trong `/quan-tri/hoc-lieu`.
+- [ ] Biên tập viên/Admin thật xác nhận bản quyền, bổ sung bản thu chính thức (`s-01`, `s-02`) và xuất bản bài học đầu tiên (`LES-N5-001` hiện vẫn ở trạng thái `draft`, `pending_editor_review`).
 - [ ] Kiểm tra bản quyền và nghe thử toàn bộ tệp âm thanh trong bucket `lesson-audio`.
 - [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
 

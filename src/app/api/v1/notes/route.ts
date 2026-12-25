@@ -11,5 +11,8 @@ export async function POST(request: Request) {
   const { data, error } = await user.db.rpc("save_note", { payload: input.data });
   const result = saved.safeParse(data);
   if (error || !result.success) return new Response(null, { status: error?.code === "42501" ? 403 : 503 });
-  return Response.json(result.data, { status: result.data.duplicate || "id" in input.data ? 200 : 201 });
+  return Response.json(result.data, {
+    status: result.data.duplicate || "id" in input.data ? 200 : 201,
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }

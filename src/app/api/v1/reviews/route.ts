@@ -8,8 +8,17 @@ import type { Json } from "@/lib/supabase/database";
 
 function outcome(data: Json) {
   if (!data || typeof data !== "object") return null;
-  if ("conflict" in data) return Response.json(data, { status: 409 });
-  if ("result" in data) return Response.json(receipt.parse(data.result));
+  if ("conflict" in data) {
+    return Response.json(data, {
+      status: 409,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+  if ("result" in data) {
+    return Response.json(receipt.parse(data.result), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   return null;
 }
 export async function POST(request: Request) {

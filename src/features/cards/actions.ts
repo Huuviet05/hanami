@@ -28,8 +28,9 @@ export async function editorData(id?: string) {
 }
 export async function reveal(card_id: string, version: number) {
   const user = await session();
-  if (!user) return null;
-  const { data, error } = await user.db.rpc("review_step", { payload: identity.parse({ card_id, version }) });
+  const parsed = identity.safeParse({ card_id, version });
+  if (!user || !parsed.success) return null;
+  const { data, error } = await user.db.rpc("review_step", { payload: parsed.data });
   if (error || !data || typeof data !== "object" || !("answer" in data)) return null;
   return answer.safeParse(data.answer).data ?? null;
 }

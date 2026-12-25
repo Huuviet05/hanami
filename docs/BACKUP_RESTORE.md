@@ -7,11 +7,14 @@
 Dùng Node.js 24, pnpm, Docker chạy Linux containers và [age](https://github.com/FiloSottile/age/releases) gồm `age` và `age-keygen`. Trên Windows có thể đặt hai tệp thực thi tại `%LOCALAPPDATA%\Hanami\tools\age-v1.4.0` hoặc dùng PATH. Lần đầu cần mạng để tải image Supabase PostgreSQL 17.12 đã cố định digest trong [sandbox.mjs](../scripts/backup/sandbox.mjs).
 
 ```sh
+pnpm backup:preflight -- --mode=drill
 pnpm backup:sql
 pnpm backup:drill
 ```
 
-- Lệnh đầu tạo PostgreSQL tạm, áp dụng các migration từ đầu rồi chạy bốn bộ SQL với `ON_ERROR_STOP`.
+Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restore`/`psql` 17+, TLS, khóa `age`, khóa Storage và dung lượng kho sao lưu) bằng `pnpm backup:preflight -- --mode=all`. Lệnh chỉ đọc và không in mật khẩu hay khóa bí mật.
+
+- Lệnh `backup:sql` tạo PostgreSQL tạm, áp dụng các migration từ đầu rồi chạy bốn bộ SQL với `ON_ERROR_STOP`.
 - Lệnh sau tạo khóa age tạm, hai học viên giả, hai lượt ôn, hai kết quả quiz và một bài học dùng chung. Tác vụ thử cả thất bại và thành công, kiểm tra `backup_health()`, ghi nhận một yêu cầu xóa **sau** mốc sao lưu, rồi phục hồi trong container khác.
 - Kết quả hợp lệ có `ok: true`, `fixture: true`, `submitted: 2`, `reviews: 2`, `purged_count: 1`, `storage.verified: true` và `storage.objects: 2`. Ca thử kiểm tra điểm của người còn lại, chặn đăng nhập UID đã xóa, bảo toàn bài dùng chung, so từng byte của hai tệp và từ chối tệp bị sửa. Hai chuỗi byte thử không dùng để đánh giá chất lượng hình hoặc tiếng.
 - Mỗi container chạy PostgreSQL trên tmpfs, không mở TCP, không gắn thư mục máy chủ và không nối mạng. Các bảng phụ thuộc của Auth và Storage được mô phỏng tối thiểu. Công cụ thu dọn container, khóa thử và tệp tạm khi hoàn tất. Nếu tiến trình bị buộc dừng, kiểm tra container có tên bắt đầu bằng `hanami-drill-` và thư mục tạm của chính lượt đó.
@@ -52,8 +55,8 @@ HANAMI_STORAGE_KEY_FILE=/etc/hanami/storage.secret
 
    Dùng URL của **cùng dự án** với kết nối PostgreSQL. Tệp `storage.secret` chỉ chứa [khóa bí mật Supabase](https://supabase.com/docs/guides/api/api-keys) riêng cho máy chạy lịch, dạng `sb_secret_…`. Giới hạn quyền đọc tệp như `PGPASSFILE`. Khóa này có đặc quyền cao, giữ ngoài môi trường web, Git và log. Khi cả hai bucket trống, tác vụ không đọc khóa, vì vậy một lần chạy với kho trống chưa chứng minh được quyền tải tệp.
 
-4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Script không tự xóa bản lưu của người vận hành. Kiểm tra giới hạn áp dụng cho cả tệp dở dang và replica.
-5. Mẫu Linux gồm [service](../ops/hanami-backup.service) và [timer](../ops/hanami-backup.timer). Xác minh tài khoản `hanami-backup`, đường dẫn Node, bản triển khai ở `/opt/hanami` và mount độc lập `/mnt/hanami-backups`. Service từ chối chạy khi kho chưa gắn. Sau khi cài unit trên máy được phép, chạy thử service một lần rồi mới bật timer.
+4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30` (luôn giữ lại bản hợp lệ mới nhất của mỗi loại `database` và `deletions`, bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`). Không tự chạy xóa bản thật khi chưa được phép.
+5. **Tùy chọn A — Linux (systemd):** mẫu gồm [service](../ops/hanami-backup.service) và [timer](../ops/hanami-backup.timer). Xác minh tài khoản `hanami-backup`, đường dẫn Node, bản triển khai ở `/opt/hanami` và mount độc lập `/mnt/hanami-backups`. Service từ chối chạy khi kho chưa gắn. Sau khi cài unit trên máy được phép, chạy thử service một lần rồi mới bật timer.
 
 ```sh
 systemctl daemon-reload
@@ -61,6 +64,24 @@ systemctl start hanami-backup.service
 systemctl status hanami-backup.service
 systemctl enable --now hanami-backup.timer
 systemctl list-timers hanami-backup.timer
+```
+
+6. **Tùy chọn B — Windows (Task Scheduler):** sao chép [ops/backup.env.example](../ops/backup.env.example) ra **ngoài** thư mục dự án (ví dụ `C:\HanamiSecrets\backup.env`), điền cấu hình thật, bảo vệ quyền NTFS rồi chạy xem trước (không tự đăng ký khi thiếu `-Apply`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile C:\HanamiSecrets\backup.env
+# Chỉ khi preflight backup PASS mới thêm -Apply để đăng ký lịch 03:00 hằng ngày:
+powershell -ExecutionPolicy Bypass -File .\ops\windows-register-backup-task.ps1 -EnvFile C:\HanamiSecrets\backup.env -Apply -At "03:00"
+```
+
+Xem bảng so sánh chi phí và phương án (Windows, Linux, GitHub Actions, Supabase Pro) tại [DEPLOYMENT.md](./DEPLOYMENT.md#4-so-sánh-phương-án-sao-lưu-tự-động-ops-06).
+
+7. **Bảo vệ và đối soát Firebase Auth (ngoài PostgreSQL):** `firebase auth:export` xuất danh sách tài khoản hiện có (chỉ định danh/hash mật khẩu, không có `deletion_requests`). Luôn mã hóa trực tiếp qua pipe sang `age` — không lưu tệp JSON plaintext trên ổ đĩa — và chạy công cụ đối soát sau khi khôi phục để bảo đảm không có tài khoản đã yêu cầu xóa còn tồn tại ("zombie UID"):
+
+```sh
+firebase auth:export - --format=json --project hanami-nihongo-xhpdij | age -r <khóa-công-khai-age> -o /secure/firebase-auth.age
+# Đối soát (chỉ trả về số lượng và mã băm SHA-256, không in UID gốc hay email):
+node scripts/backup/firebase-audit.mjs <firebase-export.json> <deleted-hashes.json>
 ```
 
 Lịch mẫu chạy lúc 20:00 UTC, tương đương 03:00 giờ Việt Nam. Với môi trường đã nạp cấu hình, lệnh tương đương là `pnpm backup:daily`. Mỗi lần thành công trả tên hai thư mục `hanami-database-…` và `hanami-deletions-…`, mỗi thư mục có `backup.age` và `manifest.json`. Thư mục database định dạng 2 có thêm `storage.age`. Chỉ thư mục đã bỏ đuôi `.partial` mới sẵn sàng kiểm tra.
@@ -91,6 +112,6 @@ pnpm backup:verify /secure/hanami-database-UUID /secure/hanami-deletions-UUID /s
 
 Tác vụ hằng ngày ghi trạng thái `running`, `succeeded` hoặc `failed` loại `full`. Chỉ báo thành công sau khi lưu đủ PostgreSQL, Storage và danh sách xóa. `size_bytes` cộng dung lượng ba tệp mã hóa, `checksum_sha256` là checksum bản PostgreSQL, `row_counts.storage_objects` là số tệp. Firebase Auth vẫn nằm ngoài bản này.
 
-Xem `/quan-tri/he-thong` và kiểm tra cả trạng thái service. `backup_health()` tính 24 giờ từ lúc bắt đầu lượt đầy đủ thành công gần nhất. Lượt chỉ sao lưu database hoặc Storage không kéo dài thời hạn. Theo dõi lỗi service độc lập vì khi mất kết nối hoặc tiến trình bị dừng, database có thể chưa ghi nhận thất bại.
+Xem `/quan-tri/he-thong` và kiểm tra cả trạng thái service. `backup_health()` tính 24 giờ từ lúc bắt đầu lượt đầy đủ thành công gần nhất. Lượt chỉ sao lưu database hoặc Storage không kéo dài thời hạn. Giao diện quản trị đồng thời chạy `analyzeBackupHealth()` (`src/features/monitoring/backup-analysis.ts`) để cảnh báo tác vụ chạy treo quá 90 phút, lượt thất bại dừng giữa chừng (thiếu thời điểm kết thúc/mã lỗi), lượt báo thành công nhưng thiếu checksum/dung lượng, lần thất bại mới hơn bản thành công cuối cùng và bản mới chưa xác minh diễn tập phục hồi. Theo dõi lỗi service độc lập vì khi mất kết nối hoặc tiến trình bị dừng, database có thể chưa ghi nhận thất bại.
 
 Để đóng OPS-06 cần xác minh lịch tự chạy vào kho riêng, bằng chứng diễn tập từ bản vận hành được phép, quy trình xóa và đối soát dịch vụ ngoài PostgreSQL. Mục tiêu mất tối đa 24 giờ dữ liệu và phục hồi trong 4 giờ chưa được đo trên hệ thống thật.

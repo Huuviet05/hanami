@@ -228,6 +228,24 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - Đã kiểm tra kho trống, thiếu tệp, lỗi tải, bản Storage ghép sai database, tệp bị sửa, lượt chỉ sao lưu một phần và mốc quá 24 giờ. Đã dọn container, khóa tạm và dữ liệu thử. Tải tệp Storage dùng HTTP mô phỏng. Chưa xuất Firebase Auth hoặc tải tệp thật bằng khóa máy chủ.
 - Lint, kiểm tra kiểu, build production 35 trang và route, 34 ca Node, 12 ca Chrome bản xem trước và khách cùng 23 ca Chrome tài khoản đạt. Kiểm tra giao diện giám sát 360 px khi quá hạn, mất kết nối và làm mới thành công. Kiểm thử tài khoản dùng Firebase Auth Emulator và PostgREST mô phỏng.
 
+<a id="p0-audit"></a>
+
+## Hoàn thiện công cụ P0, học liệu mẫu và kiểm toán · 26/12/2026
+
+- **Công cụ vận hành `OPS-06` (giữ `[ ]` ở `BACKLOG.md`, tổng 44/45):**
+  - Thêm `pnpm backup:preflight` (`scripts/backup/preflight.mjs`) kiểm tra điều kiện theo 4 chế độ (`drill`, `backup`, `restore`, `all`), không in giá trị bí mật. Trên máy hiện tại: `--mode=drill` đạt (`pass: 3, skip: 5, fail: 0`, Node `24.15.0`, `age v1.4.0`, Docker `29.9.2`); `--mode=all` báo thiếu trung thực 5 mục (`pg_tools`, `db_connection`, `backup_dir`, `storage_config`, `encryption_keys`).
+  - Thêm `pnpm backup:retention` (`scripts/backup/retention.mjs`, dry-run mặc định 30 ngày, luôn giữ bản hợp lệ mới nhất của mỗi loại, chỉ dọn `.partial` > 24 giờ khi truyền `--apply`, bỏ qua tệp lạ).
+  - Thêm đối soát Firebase Auth export (`scripts/backup/firebase-audit.mjs`) khớp SHA-256 `firebase_uid_hash`, không trả UID gốc hay email.
+  - Thêm mẫu `ops/backup.env.example` và script Windows Task Scheduler `ops/windows-register-backup-task.ps1` (mặc định dry-run, không lưu bí mật vào XML, không tự đăng ký lịch thật).
+  - Bổ sung `analyzeBackupHealth()` (`src/features/monitoring/backup-analysis.ts`) và mở rộng `/quan-tri/he-thong` hiển thị cảnh báo chạy treo > 90 phút, dừng giữa chừng, thiếu checksum/dung lượng, lỗi mới hơn bản thành công cuối, bản chưa xác minh phục hồi, danh sách `recent_runs` và lệnh CLI thủ công an toàn.
+- **Chuẩn bị học liệu chính thức:**
+  - Làm giàu `seed/LES-N5-001.json` (giữ nguyên `status: "draft"`, `rights_status: "pending_editor_review"`, `audio_asset_id: null`): thêm `topic: "Ăn uống"`, 5 mục từ vựng, đầy đủ 5 trường ngữ pháp bắt buộc, `jlpt_group`/`prompt_ja`/`sense_id`/`grammar_id` và dữ liệu `particle` cho `q-02`.
+  - Thêm `pnpm content:validate` và `pnpm content:report` (`scripts/content/validate.mjs`) tái sử dụng schema Zod để phát hiện lỗi cú pháp/liên kết và điều kiện chặn xuất bản khớp `hanami_private.blockers()`. Hiện báo đúng 0 lỗi, 0 cảnh báo, 3 điều kiện chặn thật (`rights_status`, `s-01`, `s-02`).
+  - Bổ sung `uploadMedia` trong `/quan-tri/hoc-lieu` (kiểm tra magic byte PNG/JPEG/WebP, giới hạn 4 MB, bucket `lesson-media`, `upsert: false`).
+- **Sửa 4 điểm phòng thủ P0:** thêm `Cache-Control: private, no-store` cho `/api/v1/notes` và `/api/v1/reviews`; đổi `identity.parse` → `safeParse` trong `reveal()`; ghi `recordOpsEvent("content", "image_download", ...)` khi tải ảnh lỗi.
+- **Tài liệu mới:** [P0_AUDIT.md](./P0_AUDIT.md) (45 yêu cầu P0) và [DEPLOYMENT.md](./DEPLOYMENT.md) (triển khai, Firebase production và so sánh phương án sao lưu).
+- **Kiểm chứng thực tế:** `pnpm lint` (0 lỗi), `pnpm typecheck` (đạt), `pnpm test` (**40/40** ca Node + `check.mjs`), `pnpm build` (35/35 route), `TEST_PRODUCTION=1 pnpm test:e2e` (**12/12** Chrome), `pnpm test:accounts` (**23/23** Chrome), `pnpm backup:sql` (**4/4** PASS), `pnpm backup:drill` (PASS, `4,014s`, 2 tệp Storage 7 byte, SHA-256 `1e2eac3456c9f432e1a2c5bb23650e8761fbe6a6590f9a044145b8d9f1a2ea3d`). Truy vấn chỉ đọc Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): giữ nguyên 9/9 migration và dữ liệu (`accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `backup_runs: 0`, `storage_objects: 0`).
+
 ## Phần còn lại
 
 1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, khóa đọc Storage phía máy chủ, khóa age và kho lưu độc lập ngoài GitHub. Xác minh lịch tự chạy và cảnh báo khi thất bại. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.

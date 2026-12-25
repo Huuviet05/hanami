@@ -8,7 +8,7 @@
   - `auth` (gửi liên kết email, xác minh liên kết, chặn tài khoản đã xóa)
   - `session` (cấp phiên, thu hồi phiên cũ)
   - `audio` (tải bản thu `/am-thanh/[asset]`, báo lỗi phát từ client)
-  - `content` (tải học liệu)
+  - `content` (tải học liệu, tải hình minh họa `/hinh-anh/[asset]`)
   - `review` (lấy snapshot & commit chấm Flashcard)
   - `progress` (nhịp thời gian học `/api/hoat-dong`)
   - `quiz` (chấm bài `/api/v1/attempts/[id]/submit`)
@@ -36,5 +36,5 @@ RPC `ops_health_summary(hours)` tự động phát sinh cảnh báo khi một nh
 - Đường dẫn: `/quan-tri/he-thong` (chỉ `editor` và `admin`).
 - API: `GET /api/v1/admin/health?hours=24|72|168` (`401` khách, `403` học viên).
 - Hỗ trợ lọc theo cửa sổ thời gian, xem tỷ lệ lỗi thực tế, cảnh báo vượt ngưỡng, tra cứu sự cố theo mã `INC-...` và kiểm tra trạng thái sao lưu.
-- Cửa sổ lỗi 24 giờ, 3 ngày hoặc 7 ngày không thay đổi ngưỡng sao lưu. Hệ thống báo quá hạn khi mốc của bản đủ PostgreSQL và Storage gần nhất đã qua 24 giờ. Khi làm mới thất bại, màn hình cảnh báo dữ liệu cũ và bỏ chỉ báo an toàn. Xem [quy trình xác minh](./BACKUP_RESTORE.md#giám-sát).
+- Cửa sổ lỗi 24 giờ, 3 ngày hoặc 7 ngày không thay đổi ngưỡng sao lưu. Hệ thống báo quá hạn khi mốc của bản đủ PostgreSQL và Storage gần nhất đã qua 24 giờ. Khi làm mới thất bại, màn hình cảnh báo dữ liệu cũ và bỏ chỉ báo an toàn. Bộ phân tích `analyzeBackupHealth()` (`src/features/monitoring/backup-analysis.ts`) hiển thị thêm cảnh báo chạy treo quá 90 phút, dừng giữa chừng, thiếu checksum/dung lượng, lần thất bại mới hơn bản thành công cuối và bản chưa xác minh phục hồi, kèm danh sách `recent_runs` và lệnh CLI kiểm tra thủ công an toàn. Xem [quy trình xác minh](./BACKUP_RESTORE.md#giám-sát).
 - Phản hồi cho người dùng khi gặp lỗi nghiêm trọng luôn có thông điệp tiếng Việt dễ hiểu kèm `(Mã hỗ trợ: INC-...)`.
