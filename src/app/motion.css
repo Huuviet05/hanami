@@ -38,7 +38,7 @@
   html[data-pointer] .learn-nav-more .lucide-chevron-down {
     transition: transform var(--release) var(--ease-out);
   }
-  .translation, .kana-hero {
+  .translation, .kana-hero, .kana-example {
     animation: clarify 150ms var(--ease-out);
   }
   .save-status[data-tone="saved"] > svg {
@@ -56,10 +56,179 @@
   .shortcut-art, .tool-chip > svg, .press > .lucide-arrow-right {
     transition: transform var(--release) var(--ease-out);
   }
+  .tool-chip {
+    transition-property: transform, box-shadow, color, background-color, border-color;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-out);
+  }
+  .tool-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  a.rec .thumb {
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  a.rec:hover .thumb {
+    transform: translateY(-2px);
+  }
   .shortcut:hover .shortcut-art, .tool-chip:hover > svg {
     transform: translateY(-2px);
   }
   .press:not(:disabled, .review .press):hover > .lucide-arrow-right {
     transform: translateX(2px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Hệ thống chuyển động Hanami (bổ sung)
+   Quy tắc: chỉ transform/opacity/clip-path/stroke-dashoffset, mọi hiệu ứng
+   trang trí nằm trong no-preference, hover chỉ cho chuột thật.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter:not(:has(.today-dashboard, .result-hero)) {
+    animation: page-in 240ms var(--ease-soft) both;
+  }
+  .rise {
+    animation: rise-in var(--dur-content) var(--ease-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+
+  /* Nét vẽ SVG (dấu tích, vòng hoàn thành): đường có pathLength="1". */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: draw 360ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+  }
+  .draw-ring {
+    animation: draw-ring var(--dur-achieve) var(--ease-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes draw-ring {
+    from { stroke-dasharray: 0 1; }
+  }
+
+  /* Biểu đồ lần đầu xuất hiện: lộ dần bằng clip-path, kích thước đo được không đổi. */
+  .skill-bar-fill { animation: reveal-x 460ms var(--ease-expo) both; }
+  .trend-bar { animation: reveal-y 460ms var(--ease-expo) both; }
+  @keyframes reveal-x {
+    from { clip-path: inset(0 100% 0 0); }
+  }
+  @keyframes reveal-y {
+    from { clip-path: inset(100% 0 0 0); }
+  }
+
+  /* Sóng nước: vòng mờ lan ra từ chữ rồi biến mất. */
+  .ripple {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 3.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--indigo) 55%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    animation: ripple 720ms var(--ease-out) both;
+  }
+  .ripple.second { animation-delay: 120ms; }
+  @keyframes ripple {
+    from { opacity: 0.48; transform: scale(0.7); }
+    to { opacity: 0; transform: scale(1.9); }
+  }
+
+  /* Dạng sóng khi nghe phát âm: chỉ chạy lúc đang phát. */
+  .wave[data-playing="true"] i {
+    transform-origin: center;
+    animation: wave 780ms ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+  @keyframes wave {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
+  }
+
+  /* Cánh hoa rơi một lần. */
+  .petal {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: 9px;
+    height: 12px;
+    border-radius: 80% 0 80% 0;
+    background: var(--blush);
+    opacity: 0;
+    pointer-events: none;
+    animation: petal-fall 2200ms var(--ease-soft) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes petal-fall {
+    0% { opacity: 0; transform: translate3d(0, -4px, 0) rotate(0deg); }
+    15% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate3d(var(--dx), 120px, 0) rotate(var(--r)); }
+  }
+
+  .check-pop { animation: check-pop 180ms var(--ease-out) both; }
+  @keyframes check-pop {
+    from { opacity: 0; transform: scale(0.88); }
+  }
+}
+
+/* Dạng sóng tĩnh khi không phát hoặc giảm chuyển động. */
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+.wave i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.4);
+}
+.wave i:nth-child(2n) { transform: scaleY(0.7); }
+.wave[data-playing="true"] i { transform: scaleY(0.8); }
+
+.ripple-host { position: relative; width: fit-content; }
+.ripple, .petal { position: absolute; }
+@media (prefers-reduced-motion: reduce) {
+  .ripple, .petal { display: none; }
+}
+
+/* Thanh chỉ báo mục đang chọn (thay cho gạch chân tĩnh) */
+.learn-nav { position: relative; }
+.nav-ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0;
+}
+.learn-nav-wrap .learn-nav[data-ink] a[aria-current="page"],
+.learn-nav-wrap .learn-nav[data-ink] .learn-nav-more[data-active="true"] {
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .learn-nav a > svg {
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  .learn-nav a:hover > svg {
+    transform: translateY(-1px);
   }
 }

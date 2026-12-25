@@ -53,7 +53,7 @@ export function Frame({ children, role }: { children: React.ReactNode; role?: Ro
         {role && <LogoutButton />}
       </header>
       {role && <StudyNav />}
-      <main id="main" className="pt-7 sm:pt-9">
+      <main id="main" className="page-enter pt-7 sm:pt-9">
         {children}
       </main>
     </div>

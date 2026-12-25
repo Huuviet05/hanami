@@ -34,46 +34,57 @@
   --font-sans: "Be Vietnam Pro", sans-serif;
 }
 :root {
-  --bg: #f7f8fa;
+  --bg: #f8f9fb;
   --ink: #20283c;
-  --panel: #fff;
+  --panel: #ffffff;
   --muted: #596276;
-  --line: #e2e5eb;
-  --soft: #f1f3f7;
-  --primary: #ca304e;
-  --primary-hover: #ae203c;
-  --accent: #b82645;
-  --tint: #fce9ed;
-  --sakura: #e34963;
-  --blush: #cd7788;
-  --success: #087652;
-  --blue: #415d89;
-  --sky: #e9eff8;
+  --line: #e6e8ed;
+  --soft: #f2f4f8;
+  --primary: #c53d58;
+  --primary-hover: #ab2e48;
+  --accent: #b52b47;
+  --tint: #fbecef;
+  --sakura: #db4d69;
+  --blush: #d48999;
+  --success: #0b7353;
+  --blue: #465b84;
+  --sky: #edf2f9;
   --edge: #828da0;
-  --shadow: 0 2px 3px #222b4204, 0 8px 18px #222b4204;
+  --shadow: 0 1px 2px rgb(32 40 60 / 4%), 0 8px 22px -10px rgb(32 40 60 / 8%);
   --ease-out: cubic-bezier(.23,1,.32,1);
+  --ease-soft: cubic-bezier(.22,1,.36,1);
+  --ease-expo: cubic-bezier(.16,1,.3,1);
+  --dur-hover: 180ms;
+  --dur-content: 300ms;
+  --dur-achieve: 560ms;
+  --sage: #548573;
+  --indigo: #53658a;
+  --shadow-lift: 0 10px 26px -10px rgb(32 40 60 / 14%), 0 2px 6px rgb(32 40 60 / 5%);
   --release: 160ms;
   --press: 85ms;
   --dialog: 200ms;
 }
 .dark {
-  --bg: #131821;
-  --ink: #f3f4f8;
-  --panel: #1d2432;
-  --muted: #b7c1d4;
-  --line: #343e50;
-  --soft: #293243;
-  --primary: #c72f51;
-  --primary-hover: #b62347;
-  --accent: #ff91aa;
-  --tint: #442b3a;
-  --blush: #c37a8d;
-  --sakura: #ff8196;
-  --success: #67dfb8;
-  --blue: #b1cdfa;
-  --sky: #283952;
+  --bg: #121722;
+  --ink: #f2f4f8;
+  --panel: #1a2130;
+  --muted: #b4bfd2;
+  --line: #2e394e;
+  --soft: #242d3f;
+  --primary: #c93b5b;
+  --primary-hover: #b62d4d;
+  --accent: #f395ab;
+  --tint: #392433;
+  --blush: #bc7c8e;
+  --sakura: #eb7690;
+  --success: #64d9b2;
+  --blue: #aec8f4;
+  --sky: #25344b;
   --edge: #8793ac;
-  --shadow:none;
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  --sage: #7cc9ae;
+  --indigo: #a9bce0;
+  --shadow-lift: 0 12px 28px -8px rgb(0 0 0 / 45%);
 }
 @layer base {
   * { border-color: var(--line); }
