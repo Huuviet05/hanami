@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ChevronRight,
+  Download,
   Eye,
   FilePlus2,
   FileSpreadsheet,
@@ -91,6 +92,21 @@ export function CmsCatalog({
     } finally {
       setRefreshing(false);
     }
+  }
+
+  async function exportLesson(draft: CmsRevisionSummary, format: "xlsx" | "json") {
+    const res = await fetch("/api/v1/admin/content/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ format, scope: "lesson", lesson_revision_id: draft.id }),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `hanami-${draft.lesson_id}-r${draft.revision}.${format}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   function clearFilters() {
@@ -449,6 +465,15 @@ export function CmsCatalog({
                         <Eye size={14} />
                         Xem trước
                       </Link>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="small"
+                        aria-label={`Xuất Excel ${draft.lesson_id}`}
+                        onClick={() => void exportLesson(draft, "xlsx")}
+                      >
+                        <Download size={14} />
+                      </Button>
                       <Link
                         href={`/quan-tri/hoc-lieu/${draft.id}`}
                         className={buttonVariants({ variant: "ghost", size: "small" })}
