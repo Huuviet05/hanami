@@ -84,8 +84,23 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
   }, []);
 
   useEffect(() => {
-    void loadMatches();
-  }, [loadMatches]);
+    let cancelled = false;
+    fetch("/api/v1/admin/assets/match", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: MatchPayload | null) => {
+        if (!cancelled && json) {
+          setMatchData({
+            matches: json.matches ?? [],
+            suggestions: json.suggestions ?? [],
+            orphans: json.orphans ?? [],
+          });
+        }
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -171,8 +186,8 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     }
     setUploading(false);
     if (ok > 0) {
-      setNotice(`Đã tải lên ${ok}/${targets.length} tệp. Đang đối chiếu với Kho học liệu…`);
       await loadMatches();
+      setNotice(`Đã tải lên ${ok}/${targets.length} tệp và đối chiếu với Kho học liệu.`);
     }
   }
 

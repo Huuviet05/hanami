@@ -53,7 +53,9 @@ export const DUPLICATE_STRATEGY_LABELS_VI: Record<DuplicateStrategy, { label: st
 export const codeSchema = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/, {
   message: "Mã chỉ gồm chữ Latin, số, gạch ngang (-) hoặc gạch dưới (_), tối đa 80 ký tự.",
 });
-export const levelSchema = z.enum(JLPT_LEVELS);
+export const levelSchema = z.enum(JLPT_LEVELS, {
+  error: "Cấp độ phải là N5, N4, N3, N2 hoặc N1.",
+});
 export const audioNameSchema = z.string().regex(/^[A-Za-z0-9_-]{1,96}\.(mp3|wav)$/, {
   message: "Tên âm thanh chỉ gồm chữ Latin, số, -, _ và kết thúc bằng .mp3 hoặc .wav.",
 });

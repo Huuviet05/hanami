@@ -686,6 +686,8 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 4px;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   margin-block: 14px 22px;
   padding-bottom: 2px;
@@ -793,6 +795,8 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -820,6 +824,8 @@
 
 .lib-table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   max-height: 62dvh;
   overflow: auto;
   border: 1px solid var(--line);
@@ -1015,15 +1021,48 @@
   max-height: 50dvh;
   overflow-y: auto;
 }
-.lib-picker-row {
+.account label.lib-picker-row {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--panel);
   cursor: pointer;
+}
+.account label.lib-picker-row input[type="checkbox"] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.account label.cms-choice-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+.account label.cms-choice-row input[type="radio"] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  accent-color: var(--primary);
+}
+.cms-filter-bar > label.relative {
+  flex: 1 1 280px;
+}
+.lib-table input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
 }
 .lib-picker-row[data-checked="true"] {
   border-color: var(--accent);

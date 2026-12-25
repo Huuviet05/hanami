@@ -135,8 +135,34 @@ export function LibraryTable({
   }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia]);
 
   useEffect(() => {
-    void fetchItems();
-  }, [fetchItems]);
+    let cancelled = false;
+    const sp = new URLSearchParams();
+    sp.set("item_type", type);
+    sp.set("page", String(page));
+    sp.set("page_size", String(PAGE_SIZE));
+    sp.set("sort", sort);
+    if (debouncedQuery) sp.set("query", debouncedQuery);
+    if (level) sp.set("level", level);
+    if (status) sp.set("status", status);
+    if (topic) sp.set("topic", topic);
+    if (missingMedia) sp.set("missing_media", "1");
+    fetch(`/api/v1/admin/content?${sp.toString()}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("fetch"))))
+      .then((json: { items: ContentItem[]; total: number; topics: string[] }) => {
+        if (cancelled) return;
+        setItems(json.items ?? []);
+        setTotal(json.total ?? 0);
+        setTopics(json.topics ?? []);
+        setSelected(new Set());
+        setError("");
+      })
+      .catch(() => {
+        if (!cancelled) setError("Chưa tải được dữ liệu Thư viện học liệu. Thử tải lại.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia]);
 
   async function openDetail(id: string) {
     setDetail({ open: true, loading: true, data: null });
@@ -248,8 +274,8 @@ export function LibraryTable({
   }
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="grid min-w-0 gap-5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="Loại học liệu" className="lib-tabs">
           {LIBRARY_ENTITY_TYPES.map((t) => (
             <button
@@ -299,7 +325,7 @@ export function LibraryTable({
         </div>
       )}
 
-      <section className="surface grid gap-4 p-4 sm:p-5" aria-label="Danh sách thư viện học liệu">
+      <section className="surface grid min-w-0 gap-4 p-4 sm:p-5" aria-label="Danh sách thư viện học liệu">
         <div className="cms-filter-bar">
           <label className="relative min-w-56 flex-1">
             <span className="sr-only">Tìm Kanji, kana hoặc nghĩa tiếng Việt</span>
@@ -353,13 +379,13 @@ export function LibraryTable({
               <option value="code_asc">Mã A → Z</option>
             </select>
           </label>
-          <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+          <label className="ops-check min-h-11 whitespace-nowrap">
             <input
               type="checkbox"
               checked={missingMedia}
               onChange={(e) => { setMissingMedia(e.target.checked); setPage(1); }}
             />
-            Thiếu media
+            <span>Thiếu media</span>
           </label>
           <Button type="button" variant="ghost" size="small" disabled={loading} onClick={() => void fetchItems()}>
             <RefreshCw size={15} />

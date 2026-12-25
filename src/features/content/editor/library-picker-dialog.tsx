@@ -46,9 +46,14 @@ export function LibraryPickerDialog({
 
   useEffect(() => {
     if (!open) return;
-    setSelectedIds(new Set());
-    const t = window.setTimeout(() => void load(query, level), 180);
-    return () => window.clearTimeout(t);
+    let cancelled = false;
+    const t = window.setTimeout(() => {
+      if (!cancelled) void load(query, level);
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
   }, [open, query, level, load]);
 
   function toggle(id: string) {
@@ -62,6 +67,7 @@ export function LibraryPickerDialog({
 
   function confirm() {
     const picked = items.filter((i) => selectedIds.has(i.id));
+    setSelectedIds(new Set());
     onPick(picked);
     onClose();
   }
@@ -72,7 +78,10 @@ export function LibraryPickerDialog({
       size="wide"
       title={`Chọn ${ENTITY_LABELS_VI[type].toLowerCase()} từ Kho học liệu`}
       description="Bản sao dữ liệu được chèn vào bản nháp bài học; chỉnh sửa thư viện về sau không âm thầm thay đổi bài đã xuất bản."
-      onClose={onClose}
+      onClose={() => {
+        setSelectedIds(new Set());
+        onClose();
+      }}
     >
       <div className="grid gap-4">
         <div className="cms-filter-bar">

@@ -39,7 +39,7 @@ export function WizardValidationStep({
   headers,
   mapping,
   busy,
-  onEditCell,
+  onEditRow,
   onRevalidate,
   onBack,
   onNext,
@@ -52,7 +52,7 @@ export function WizardValidationStep({
   headers: string[];
   mapping: Record<string, string>;
   busy: boolean;
-  onEditCell: (rowNumber: number, header: string, value: string) => void;
+  onEditRow: (rowNumber: number, updates: Record<string, string>) => void;
   onRevalidate: () => void;
   onBack: () => void;
   onNext: () => void;
@@ -111,13 +111,12 @@ export function WizardValidationStep({
 
   function applyQuickEdit() {
     if (!editingRow) return;
+    const updates: Record<string, string> = {};
     for (const [h, val] of Object.entries(editValues)) {
-      if (val !== editingRow.raw[h]) {
-        onEditCell(editingRow.row_number, h, val);
-      }
+      if (val !== editingRow.raw[h]) updates[h] = val;
     }
     setEditingRow(null);
-    onRevalidate();
+    onEditRow(editingRow.row_number, updates);
   }
 
   const canProceed = isLesson
@@ -194,7 +193,7 @@ export function WizardValidationStep({
           )}
         </section>
       ) : (
-        <section className="surface grid gap-4 p-4 sm:p-5">
+        <section className="surface grid min-w-0 gap-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div role="tablist" aria-label="Lọc kết quả kiểm tra" className="lib-tabs">
               {(Object.keys(FILTER_LABELS) as FilterKey[]).map((k) => (

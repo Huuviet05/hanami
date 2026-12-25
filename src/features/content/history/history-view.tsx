@@ -205,7 +205,7 @@ export function HistoryView({
         </div>
       )}
 
-      <section className="surface grid gap-4 p-4 sm:p-5">
+      <section className="surface grid min-w-0 gap-4 p-4 sm:p-5">
         <div className="cms-filter-bar">
           <label className="setup-field">
             <span>Loại học liệu</span>

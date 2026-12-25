@@ -254,22 +254,23 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
     }
   }
 
-  function handleEditCell(rowNumber: number, header: string, value: string) {
-    setTable((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        sheets: prev.sheets.map((s) => {
-          if (s.name !== (activeSheet?.name ?? s.name)) return s;
-          return {
-            ...s,
-            rows: s.rows.map((r) =>
-              r.row_number === rowNumber ? { ...r, cells: { ...r.cells, [header]: value } } : r,
-            ),
-          };
-        }),
-      };
-    });
+  function handleEditRow(rowNumber: number, updates: Record<string, string>) {
+    if (!table) return;
+    const targetSheet = activeSheet?.name;
+    const nextTable: ParsedTable = {
+      ...table,
+      sheets: table.sheets.map((s) => {
+        if (s.name !== (targetSheet ?? s.name)) return s;
+        return {
+          ...s,
+          rows: s.rows.map((r) =>
+            r.row_number === rowNumber ? { ...r, cells: { ...r.cells, ...updates } } : r,
+          ),
+        };
+      }),
+    };
+    setTable(nextTable);
+    void runValidation(nextTable, targetSheet);
   }
 
   async function handleCommit() {
@@ -701,7 +702,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
           headers={activeSheet?.headers ?? []}
           mapping={mapping}
           busy={busy}
-          onEditCell={handleEditCell}
+          onEditRow={handleEditRow}
           onRevalidate={() => void runValidation()}
           onBack={() => setStep(isLesson ? 2 : 3)}
           onNext={() => setStep(5)}
