@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animate"
+  short_description: "Tạo chuyển động phản hồi thao tác"
+  default_prompt: "$animate Thêm chuyển động khi mở bảng tra nghĩa trong bài đọc."

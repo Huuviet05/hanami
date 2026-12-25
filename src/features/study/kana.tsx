@@ -1,0 +1,71 @@
+"use client";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Speech } from "@/features/lesson/speech";
+import { Japanese, useReading } from "./workspace";
+import { kana } from "./kana-data";
+import { normalize } from "./text";
+import type { Word } from "./model";
+export function Kana({ words }: { words: Word[] }) {
+  const [script, setScript] = useState<"h" | "k">("h");
+  const [active, setActive] = useState(kana[0]!);
+  const { romaji } = useReading();
+  const example =
+    words.find((w) => normalize(w.reading).startsWith(active.h)) ??
+    words.find((w) => normalize(w.reading).includes(active.h));
+  const letter = active[script];
+  return (
+    <div className="kana-layout">
+      <div className="surface kana-info">
+        <div className="mb-4 grid grid-cols-2 gap-2">
+          {(["h", "k"] as const).map((k) => (
+            <Button
+              key={k}
+              variant={script === k ? "soft" : "ghost"}
+              size="small"
+              aria-pressed={script === k}
+              onClick={() => setScript(k)}
+            >
+              {k === "h" ? "Hiragana" : "Katakana"}
+            </Button>
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <div aria-live="polite" className="flex items-center gap-4">
+            <b lang="ja" className="kana-hero">
+              {letter}
+            </b>
+            <strong className="text-2xl text-muted">{active.roman}</strong>
+          </div>
+          <Speech key={letter} text={letter} label={letter} />
+        </div>
+        {example ? (
+          <div className="mt-3 border-t pt-3">
+            <Japanese surface={example.surface} reading={example.reading} /> · {example.gloss_vi}
+            <p lang="ja">{example.example_ja}</p>
+            <p className="text-sm text-muted">{example.example_vi}</p>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-muted">Chưa có ví dụ đã duyệt cho âm này.</p>
+        )}
+      </div>
+      <div className="kana-grid">
+        {kana.map((item, i) =>
+          item ? (
+            <button
+              key={item.h}
+              aria-label={item[script]}
+              aria-pressed={active === item}
+              onClick={() => setActive(item)}
+            >
+              <span lang="ja">{item[script]}</span>
+              {romaji && <small>{item.roman}</small>}
+            </button>
+          ) : (
+            <div key={i} />
+          ),
+        )}
+      </div>
+    </div>
+  );
+}

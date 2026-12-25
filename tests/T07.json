@@ -1,0 +1,26 @@
+{
+  "id": "T07",
+  "lesson_id": "LES-N5-001",
+  "completed_steps_before_quiz": [
+    "read_dialogue",
+    "open_word"
+  ],
+  "choices": {
+    "q-01": "A",
+    "q-02": "B",
+    "q-03": "B",
+    "q-04": "A",
+    "q-05": "B"
+  },
+  "expected": {
+    "correct": 4,
+    "wrong": 1,
+    "blank": 0,
+    "total": 5,
+    "percent": 80,
+    "mistake_item_ids": [
+      "q-02"
+    ],
+    "lesson_completed": true
+  }
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Pick UI Library"
+  short_description: "Chọn thư viện cho thành phần giao diện"
+  default_prompt: "$pick-ui-library Chọn giải pháp cho bảng tra từ có hỗ trợ bàn phím."
+policy:
+  allow_implicit_invocation: false

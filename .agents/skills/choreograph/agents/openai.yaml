@@ -1,0 +1,4 @@
+interface:
+  display_name: "Choreograph"
+  short_description: "Phối hợp chuyển động của nhiều thành phần"
+  default_prompt: "$choreograph Phối hợp chuyển động khi người học hoàn thành một bài."

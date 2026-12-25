@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Design"
+  short_description: "Thiết kế giao diện có bản sắc riêng"
+  default_prompt: "$frontend-design Đề xuất bố cục trang Hôm nay cho người học tiếng Nhật."

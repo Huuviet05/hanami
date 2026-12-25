@@ -1,0 +1,87 @@
+# Bộ khởi động web học tiếng Nhật
+
+**Hanami** dùng Firebase Authentication cho liên kết đăng nhập, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
+
+## Chạy Hanami
+
+Dùng Node.js 24 và pnpm 12.30.1 từ thư mục gốc. Máy phát triển hiện tại đã có `.env.local`. Xem [thiết lập P0/A](./docs/ACCOUNT_SETUP.md) để cấu hình máy khác. Khi thiếu cấu hình, có thể xem trước mà không đăng nhập.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Mở [Đăng nhập](http://localhost:3000/dang-nhap) bằng trình duyệt sẽ dùng để mở thư. Sau khi chọn mục tiêu, [Hôm nay](http://localhost:3000) chỉ hiển thị bài đã duyệt. [Kho học liệu](http://localhost:3000/quan-tri/hoc-lieu) dành cho biên tập viên và quản trị viên. Chưa cấp quyền đặc biệt cho ai.
+
+Khi cho phép xem trước, khách có thể dùng [Gọi món](http://localhost:3000/bai-hoc/goi-mon) và [Ôn thẻ](http://localhost:3000/on-the). Tiến độ mẫu nằm ở trình duyệt. Xem [kiến trúc](./docs/ARCHITECTURE.md), [giao diện](./docs/DESIGN_SYSTEM.md) và [tiến độ, kiểm thử](./docs/PROGRESS.md).
+
+## Học bằng tài khoản
+
+Mở [Bài học](http://localhost:3000/bai-hoc), [Tra từ](http://localhost:3000/tra-tu), [Ngữ pháp](http://localhost:3000/ngu-phap) hoặc [Bảng chữ](http://localhost:3000/bang-chu) sau khi đăng nhập và chọn mục tiêu. Có thể luyện kana ngay khi kho bài còn trống. Từ điển, ví dụ và bài nghe lấy từ bản đã xuất bản. Nút **Chữ Nhật** điều chỉnh furigana, rōmaji và kích thước chữ theo tài khoản.
+
+Khi học, dùng **Đã đọc** cho từng lời thoại và mở từ được gạch chân. Chuyển bước trực tiếp không đánh dấu hoàn thành. Chờ chỉ báo **Đã lưu** trước khi đổi thiết bị, sau đó chọn **Học tiếp**. Xem [quy trình duyệt và cấu trúc dữ liệu](./docs/ACCOUNT_SETUP.md).
+
+## Bắt đầu
+
+1. Đọc [bài Gọi món](./docs/Dac-ta-web-hoc-tieng-Nhat.md#p6) rồi mở [bước A trong danh sách công việc](./BACKLOG.md).
+2. Giải nén toàn bộ trước khi dùng. Mở đúng thư mục đã giải nén có cả `AGENTS.md` và `.agents` trong Codex. Nếu đã có mã nguồn khác, xem hướng dẫn ghép bên dưới.
+3. Nếu đã cài Node.js hỗ trợ mô-đun ES, chạy lệnh dưới đây từ thư mục chứa `check.mjs`. Không cần cài thêm thư viện.
+
+```sh
+node check.mjs
+```
+
+Kết quả mong đợi gồm 144 yêu cầu, 20 ca nghiệm thu được liên kết và ca mẫu T07 đạt 4/5, sai q-02. Lệnh kiểm tra cấu trúc, thứ tự phụ thuộc và cách chấm minh họa. Các ca nghiệm thu của website cần chạy sau khi có mã ứng dụng.
+
+## Dùng tệp nào
+
+| Tệp | Công dụng |
+| --- | --- |
+| [Đặc tả](./docs/Dac-ta-web-hoc-tieng-Nhat.md) | Tra hành vi, nghiệm thu và thiết kế dữ liệu theo mã. |
+| [BACKLOG.md](./BACKLOG.md) | Đánh dấu từng đầu việc từ A–E của P0 đến các nhóm P1 và P2. |
+| [requirements.json](./docs/requirements.json) | Danh sách theo thứ tự triển khai, có trường depends_on và acceptance. |
+| [LES-N5-001.json](./seed/LES-N5-001.json) | Hai lượt thoại, một mục từ, một mẫu ngữ pháp và năm câu hỏi có lời giải. Chưa có bản thu âm. |
+| [acceptance.json](./tests/acceptance.json) | Hai mươi ca kiểm thử thủ công, mỗi ca gắn với một mã yêu cầu chính. |
+| [T07.json](./tests/T07.json) | Dữ liệu đầu vào và kết quả dự kiến để viết kiểm thử tích hợp. |
+
+## Đưa vào ứng dụng
+
+Bản mẫu ở trạng thái nháp. Chỉ nạp tệp có đáp án ở phía máy chủ hoặc trong kiểm thử. API lấy câu hỏi trước khi nộp cần bỏ các trường `correct_option_id` và `explanation_vi`. Mã lựa chọn trong bài này cố định theo từng câu, kể cả khi giao diện thay thứ tự. Chuẩn bị âm thanh, kiểm tra tiếng Nhật và phê duyệt nguồn trước khi xuất bản.
+
+## Yêu cầu có thể gửi cho Codex để bắt đầu
+
+> Đọc BACKLOG.md và đặc tả ở thư mục docs của bộ khởi động này. Kiểm tra cấu trúc dự án hiện có. Triển khai bước A của P0 theo thứ tự phụ thuộc. Dùng seed/LES-N5-001.json cho môi trường thử nghiệm. Viết kiểm thử cho từng tiêu chí nghiệm thu, kiểm tra cả truy cập sai quyền và trường hợp nhập dữ liệu lỗi. Chạy kiểm thử và báo cáo mã nào đã đạt, mã nào còn vướng. Giữ tệp chứa đáp án ngoài thư mục công khai.
+
+## Khi cập nhật
+
+Dùng đặc tả làm căn cứ nghiệp vụ. Khi sửa một quy tắc, sửa mục tương ứng trong requirements.json, checklist và ca kiểm thử có liên quan, sau đó chạy lại lệnh kiểm tra.
+
+## Dùng skill trong Codex
+
+Mở thư mục gốc của dự án và gõ `$` trong một cuộc trò chuyện Codex mới. Có thể dùng thử yêu cầu sau.
+
+> $frontend-design $ui-ux-pro-max $animate Thiết kế màn hình Hôm nay và bảng tra từ của bài Gọi món. Dùng chữ Nhật làm điểm nhấn, cho phép nghe từng câu và lưu từ vào thẻ. Thêm hiệu ứng nhẹ khi mở bảng nghĩa, hỗ trợ bàn phím và giảm chuyển động.
+
+Xem [hướng dẫn giao diện của dự án](./AGENTS.md) để chọn skill phù hợp. Hai skill chọn thư viện và rà soát chuyển động được đặt ở chế độ gọi trực tiếp. Thử `$review-animations` khi đã có mã giao diện.
+
+### Nếu đang có thư mục code khác
+
+Chép thư mục `.agents/skills/` vào `.agents/skills/` tại gốc dự án. Nếu đã có skill trùng tên, đối chiếu trước khi thay thế. Ghép phần hướng dẫn UI trong `AGENTS.md` vào tệp cùng tên hiện có và chỉnh đường dẫn tài liệu nếu cần. Mở thư mục gốc đó trong Codex.
+
+Các skill dạng hướng dẫn dùng được ngay. Công cụ tìm kiếm đi kèm UI/UX Pro Max dùng Python 3 và thư viện chuẩn. Trên Windows có thể thử từ thư mục gốc bằng PowerShell.
+
+```powershell
+py -3 .agents/skills/ui-ux-pro-max/scripts/search.py "IME composition" --domain ux -n 1
+```
+
+Nếu máy dùng lệnh `python` thay cho `py`, thay `py -3` bằng `python`. Lệnh chạy cục bộ, không cần khóa API.
+
+### Nguồn và phiên bản
+
+| Skill | Nguồn |
+| --- | --- |
+| `frontend-design` | [Anthropic](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design) |
+| `ui-ux-pro-max` | [Next Level Builder](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/5d580c32798bb449a667760551e4aeec8c257093/.claude/skills/ui-ux-pro-max) |
+| `animate`, `choreograph`, `pick-ui-library`, `review-animations` | [Emil Kowalski](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills) |
+
+[Danh sách nguồn chi tiết](./docs/skill-sources.json) ghi phiên bản từng skill. Mỗi thư mục có giấy phép gốc và nhãn hiển thị cho Codex. Hai tùy chọn chỉ gọi thủ công được chuyển sang cấu hình Codex. Bộ tra cứu giữ dữ liệu và chương trình cần chạy, bỏ bộ kiểm thử nội bộ của nhà phát triển.

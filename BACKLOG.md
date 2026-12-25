@@ -1,0 +1,186 @@
+# Danh sách công việc cho web học tiếng Nhật
+
+Mỗi dòng là một yêu cầu trong [đặc tả](./docs/Dac-ta-web-hoc-tieng-Nhat.md). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+
+## P0 / A · Tài khoản và học liệu (5)
+
+Đăng nhập, chọn mục tiêu, kiểm tra quyền và xuất bản được gói dữ liệu thử.
+
+- [x] [ACC-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-02) Đăng nhập bằng email
+- [x] [ACC-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-03) Chọn mục tiêu ban đầu — Cần ACC-02
+- [x] [ACC-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-06) Phân quyền dữ liệu — Cần ACC-02
+- [x] [CMS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-01) Nhập học liệu có cấu trúc — Cần ACC-06
+- [x] [CMS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-02) Kiểm tra và xuất bản — Cần CMS-01
+
+Đã kiểm tra năm yêu cầu của bước A với Firebase Auth và Supabase. Xem [phạm vi nghiệm thu](./docs/PROGRESS.md#p0a). Chưa gửi thư tới hộp thư cá nhân hay phát hành bản Gọi món.
+
+## P0 / B · Học một bài (12)
+
+Mở bài, nghe câu, tra từ, đổi cỡ chữ và tiếp tục sau khi tải lại.
+
+- [x] [ACC-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-05) Tùy chọn chữ Nhật — Cần ACC-02
+- [x] [PLN-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-02) Danh sách bài theo cấp — Cần ACC-03, CMS-02
+- [x] [VOC-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-01) Tìm bằng tiếng Nhật hoặc Việt — Cần CMS-02
+- [x] [GRM-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-01) Trang mẫu ngữ pháp — Cần CMS-02
+- [x] [OPS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-01) Đo thời gian hoạt động — Cần ACC-02
+- [x] [KAN-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-01) Bảng chữ tương tác — Cần CMS-02, ACC-05
+- [x] [VOC-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-02) Xem nghĩa trong ngữ cảnh — Cần VOC-01
+- [x] [LES-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-01) Bài học theo từng bước — Cần PLN-02
+- [x] [VOC-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-03) Tra ngay trong câu — Cần VOC-02, LES-01
+- [x] [LES-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-02) Lưu chỗ học dở — Cần LES-01
+- [x] [LES-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-03) Ẩn và hiện bản dịch — Cần LES-01, ACC-05
+- [x] [MED-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-01) Nghe theo câu có sẵn — Cần LES-01
+
+Đã kiểm tra 12 chức năng bước B. [Phạm vi kiểm thử và giới hạn học liệu](./docs/PROGRESS.md#p0b) ghi rõ các ca dùng kho thử. Chưa xuất bản bản nháp Gọi món.
+
+## P0 / C · Ghi nhớ (8)
+
+Lưu 水, lật thẻ, chấm và kiểm tra lại hạn ôn trên thiết bị khác.
+
+- [ ] [DEK-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-01) Tổ chức bộ thẻ — Cần ACC-06
+- [ ] [DEK-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-02) Tạo và sửa ghi chú — Cần DEK-01
+- [ ] [DEK-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-03) Phát hiện trùng — Cần DEK-02
+- [ ] [SRS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-01) Hàng đợi ôn tập — Cần DEK-02
+- [ ] [VOC-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-04) Lưu từ kèm câu gốc — Cần VOC-03, DEK-03
+- [ ] [SRS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-02) Lật và tự đánh giá — Cần SRS-01
+- [ ] [SRS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-03) Ghi lịch mới bằng FSRS — Cần SRS-02
+- [ ] [SRS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-04) Giới hạn thẻ mới — Cần SRS-03
+
+## P0 / D · Làm bài và sửa sai (10)
+
+Nộp quiz mẫu, xem giải thích, mở lỗi và luyện lại bằng lượt mới.
+
+- [ ] [QUI-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-01) Tạo bài luyện nhanh — Cần CMS-02
+- [ ] [QUI-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-02) Câu hỏi một đáp án — Cần QUI-01
+- [ ] [KAN-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-02) Luyện nhận mặt chữ — Cần KAN-01, QUI-02
+- [ ] [GRM-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-02) Bài tập trợ từ — Cần GRM-01, QUI-02
+- [ ] [QUI-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-03) Nộp và xem lời giải — Cần QUI-02
+- [ ] [LES-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-04) Kiểm tra cuối bài — Cần LES-02, QUI-03
+- [ ] [JLT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-01) Bài luyện N5 rút gọn — Cần QUI-03
+- [ ] [ERR-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-01) Ghi lỗi tự động — Cần QUI-03
+- [ ] [ERR-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-02) Mở lại lời giải — Cần ERR-01, VOC-04
+- [ ] [ERR-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-03) Luyện lại câu sai — Cần ERR-01
+
+## P0 / E · Sẵn sàng mở thử (10)
+
+Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và thử phục hồi.
+
+- [ ] [ACC-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-08) Xóa tài khoản — Cần ACC-06
+- [ ] [PLN-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-01) Việc tiếp theo — Cần SRS-01, ERR-01, LES-02
+- [ ] [PLN-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-05) Tiến độ trong ngày — Cần OPS-01, ACC-03
+- [ ] [ERR-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-05) Thống kê theo kỹ năng — Cần ERR-01
+- [ ] [CMS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-06) Báo lỗi học liệu — Cần CMS-02
+- [ ] [CMS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-07) Đính chính và thu hồi — Cần CMS-02
+- [ ] [OPS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-02) Tiếp tục trên thiết bị khác — Cần SRS-03, LES-02
+- [ ] [OPS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-03) Hiển thị trạng thái lưu — Cần QUI-03, SRS-03
+- [ ] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
+- [ ] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
+
+## P1 · Mở rộng kỹ năng và luyện đề (68)
+
+Ưu tiên các nhóm người học thực sự dùng. Chỉ mở từng cấp khi có đủ dữ liệu.
+
+- [ ] [ACC-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-01) Học thử không đăng ký — Cần QUI-03
+- [ ] [ACC-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-04) Kiểm tra đầu vào — Cần QUI-03
+- [ ] [ACC-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-07) Quản lý thiết bị — Cần ACC-02
+- [ ] [PLN-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-03) Lập lịch theo ngày thi — Cần PLN-02
+- [ ] [PLN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-06) Nhắc học theo giờ — Cần PLN-05
+- [ ] [PLN-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-07) Bài tập theo điểm yếu — Cần ERR-05, QUI-01
+- [ ] [KAN-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-03) Âm ghép và trường âm — Cần KAN-01, MED-01
+- [ ] [KAN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-04) Phân biệt chữ gần giống — Cần KAN-02
+- [ ] [KAN-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-05) Tra một chữ kanji — Cần VOC-01
+- [ ] [VOC-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-05) Tìm theo dạng chia — Cần VOC-01
+- [ ] [VOC-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-06) Tìm không dấu và rōmaji — Cần VOC-01
+- [ ] [VOC-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-07) So sánh từ dễ nhầm — Cần VOC-02
+- [ ] [GRM-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-03) So sánh cấu trúc — Cần GRM-01
+- [ ] [GRM-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-04) Bảng chia thể — Cần VOC-02
+- [ ] [GRM-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-06) Sắp xếp thành câu — Cần QUI-03
+- [ ] [LES-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-05) Kho bài đọc phân cấp — Cần LES-01
+- [ ] [DEK-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-04) Tìm và sửa hàng loạt — Cần DEK-02
+- [ ] [DEK-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-05) Mẫu thẻ nâng cao — Cần DEK-02, MED-01
+- [ ] [DEK-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-06) Nhập từ tệp văn bản — Cần DEK-03
+- [ ] [DEK-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-07) Xuất để học nơi khác — Cần DEK-02
+- [ ] [SRS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-05) Hoàn tác lần chấm cuối — Cần SRS-03
+- [ ] [SRS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-06) Tạm ẩn thẻ liên quan — Cần SRS-03
+- [ ] [SRS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-07) Xử lý thẻ hay quên — Cần SRS-03
+- [ ] [SRS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-08) Ôn ngoài lịch — Cần SRS-03
+- [ ] [MED-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-02) Nhập tệp và phụ đề — Cần ACC-06
+- [ ] [MED-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-03) Dòng phụ đề đồng bộ — Cần MED-01
+- [ ] [OUT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-01) Hội thoại phân vai — Cần MED-01
+- [ ] [OUT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-05) Nhật ký bằng tiếng Nhật — Cần ACC-06
+- [ ] [QUI-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-04) Nhập đáp án tiếng Nhật — Cần QUI-03
+- [ ] [QUI-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-05) Chọn nhiều đáp án — Cần QUI-03
+- [ ] [QUI-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-06) Ghép cặp từ và nghĩa — Cần QUI-03
+- [ ] [QUI-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-07) Chế độ luyện có gợi ý — Cần QUI-03
+- [ ] [QUI-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-08) Tạo quiz từ bộ thẻ — Cần DEK-02, QUI-03
+- [ ] [JLT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-02) Luyện theo dạng câu — Cần JLT-01
+- [ ] [ERR-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-04) Ghi nguyên nhân sai — Cần ERR-01
+- [ ] [ERR-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-06) Biểu đồ thời gian học — Cần OPS-01
+- [ ] [CMS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-03) Trình soạn trực quan — Cần CMS-02
+- [ ] [CMS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-08) Theo dõi độ phủ — Cần CMS-02
+- [ ] [OPS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-04) Học ngoại tuyến có giới hạn — Cần OPS-02, OPS-03
+- [ ] [OPS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-05) Xuất dữ liệu cá nhân — Cần ACC-06
+- [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06
+- [ ] [PLN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-04) Điều chỉnh khi bỏ buổi — Cần PLN-03
+- [ ] [KAN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-06) Xem và tô theo nét — Cần KAN-05
+- [ ] [GRM-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-05) Tự luyện chia động từ — Cần GRM-04, QUI-04
+- [ ] [GRM-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-07) Tạo thẻ điền khuyết — Cần GRM-01, DEK-05
+- [ ] [LES-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-06) Đọc và tìm bằng chứng — Cần LES-05, QUI-03
+- [ ] [LES-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-07) Đọc văn bản cá nhân — Cần VOC-05, ACC-06
+- [ ] [MED-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-04) Lặp đoạn và đổi tốc độ — Cần MED-03
+- [ ] [MED-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-07) Nghe chép chính tả — Cần MED-03, QUI-04
+- [ ] [MED-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-08) Tạo thẻ từ phụ đề — Cần MED-03, VOC-04
+- [ ] [OUT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-02) Luyện phản xạ — Cần OUT-01
+- [ ] [OUT-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-03) Tự đánh giá bài nói — Cần OUT-01
+- [ ] [OUT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-07) So sánh hai bản viết — Cần OUT-05
+- [ ] [ERR-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-07) Kiểm tra bằng ngữ cảnh mới — Cần ERR-03, JLT-02
+- [ ] [CMS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-04) Quy trình phản biện — Cần CMS-03
+- [ ] [CMS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-05) Lắp ráp đề hoàn chỉnh — Cần CMS-03
+- [ ] [AID-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-08) Đồng ý và hạn mức AI — Cần ACC-06, OPS-07
+- [ ] [MED-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-05) Nhại sau hoặc nói đuổi — Cần MED-04
+- [ ] [JLT-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-03) Thi thử đủ phần — Cần JLT-02, CMS-05
+- [ ] [AID-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-01) Tạo phụ đề tự động — Cần MED-02, OPS-07, AID-08
+- [ ] [AID-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-02) Dịch phụ đề theo ngữ cảnh — Cần MED-03, AID-08
+- [ ] [AID-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-03) Giải thích một câu — Cần VOC-02, GRM-01, AID-08
+- [ ] [MED-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-06) Ghi âm và đối chiếu — Cần MED-05
+- [ ] [JLT-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-04) Đồng hồ và chuyển phần — Cần JLT-03
+- [ ] [JLT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-07) Báo cáo theo kỹ năng — Cần JLT-03
+- [ ] [JLT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-05) Phần nghe trong chế độ thi — Cần JLT-04, MED-03
+- [ ] [JLT-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-06) Khôi phục lượt thi — Cần JLT-04
+- [ ] [JLT-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-08) Chữa đề theo câu — Cần JLT-07, ERR-01
+
+## P2 · Học cùng nhau và công cụ nâng cao (31)
+
+Mở tính năng lớp theo từng nhóm nhỏ, kiểm tra quyền trước khi mở rộng.
+
+- [ ] [PLN-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-08) Nhịp học và huy hiệu — Cần PLN-05
+- [ ] [KAN-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-07) Tự kiểm tra chữ viết — Cần KAN-06
+- [ ] [KAN-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-08) Tìm theo bộ và thành phần — Cần KAN-05
+- [ ] [VOC-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-08) Sổ cụm từ và cao độ — Cần VOC-02
+- [ ] [GRM-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-08) Viết câu với mẫu đã học — Cần OUT-05, GRM-01
+- [ ] [LES-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-08) Đo tốc độ đọc — Cần LES-06, OPS-01
+- [ ] [DEK-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-08) Chia sẻ bản sao bộ thẻ — Cần DEK-03, CMS-03
+- [ ] [OUT-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-04) Bài tập theo ngữ vực — Cần GRM-01
+- [ ] [OUT-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-08) Hồ sơ năng lực cá nhân — Cần OUT-03, OUT-05
+- [ ] [ERR-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-08) Báo cáo tuần cá nhân — Cần ERR-05, PLN-07
+- [ ] [LIV-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-01) Tạo phòng bằng mã — Cần QUI-03, ACC-06
+- [ ] [LIV-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-08) Thử thách với bạn — Cần QUI-03, ACC-06
+- [ ] [CLS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-01) Tạo lớp và mời học viên — Cần ACC-06
+- [ ] [AID-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-04) Đối thoại theo tình huống — Cần OUT-01, AID-08
+- [ ] [AID-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-05) Gợi ý sửa bài viết — Cần OUT-07, AID-08
+- [ ] [AID-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-06) Phản hồi bản nói — Cần MED-06, AID-08
+- [ ] [AID-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-07) Tạo nháp bài tập — Cần CMS-04, AID-08
+- [ ] [OUT-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-06) Nhận xét theo đoạn — Cần OUT-05, CLS-01
+- [ ] [LIV-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-02) Sảnh chờ và điều phối — Cần LIV-01
+- [ ] [LIV-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-07) Phòng cùng tập trung — Cần LIV-01, OPS-01
+- [ ] [CLS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-02) Giao bài có thời hạn — Cần CLS-01, QUI-03
+- [ ] [CLS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-08) Kho học liệu của giáo viên — Cần CLS-01, CMS-03
+- [ ] [LIV-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-03) Đồng bộ câu trực tiếp — Cần LIV-02
+- [ ] [CLS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-03) Nộp muộn và gia hạn — Cần CLS-02
+- [ ] [CLS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-04) Bảng kết quả lớp — Cần CLS-02
+- [ ] [CLS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-05) Chấm bài nói và viết — Cần OUT-06, CLS-02
+- [ ] [LIV-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-04) Tính điểm trò chơi — Cần LIV-03
+- [ ] [CLS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-06) Giao bài bổ sung — Cần CLS-04
+- [ ] [CLS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-07) Xuất báo cáo lớp — Cần CLS-04
+- [ ] [LIV-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-05) Thi theo đội — Cần LIV-04
+- [ ] [LIV-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-06) Cùng chữa sau trận — Cần LIV-04, ERR-01

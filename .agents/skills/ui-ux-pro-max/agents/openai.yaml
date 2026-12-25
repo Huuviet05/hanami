@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI/UX Pro Max"
+  short_description: "Tra cứu màu sắc, kiểu chữ và quy tắc UX"
+  default_prompt: "$ui-ux-pro-max Rà soát trải nghiệm học chữ Nhật trên điện thoại."

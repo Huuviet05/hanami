@@ -1,0 +1,21 @@
+import { test, expect } from "@playwright/test";
+test("Khách không xem được hồ sơ, quản trị, lượt học và bản thu", async ({ page }) => {
+  for (const path of ["/muc-tieu", "/quan-tri/hoc-lieu", "/luot-hoc/00000000-0000-4000-8000-000000000001"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/dang-nhap$/);
+    await expect(page.locator("h1")).toHaveText("Đăng nhập");
+  }
+  expect((await page.request.get("/am-thanh/test.wav")).status()).toBe(404);
+});
+test("Liên kết sai hoặc đã dùng · 360 px, 200%, giảm chuyển động", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [360, 640, 1366]) {
+    await page.setViewportSize({ width, height: width === 640 ? 400 : 800 });
+    await page.goto("/dang-nhap?loi=lien-ket");
+    await expect(page.locator("h1")).toContainText("hết hạn");
+    await expect(page.getByText("15 phút").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});

@@ -1,0 +1,259 @@
+.learn-nav {
+  display: flex;
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.learn-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 58px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.learn-nav a[aria-current],
+.learn-nav a:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.learning {
+  --ja-size: 1.22rem;
+  overflow-wrap: anywhere;
+}
+.learning.scale-large {
+  --ja-size: 1.55rem;
+}
+.learning.scale-extra {
+  --ja-size: 1.9rem;
+}
+.learning [lang="ja"] {
+  font-size: var(--ja-size);
+  line-height: 2.1;
+}
+.learning ruby {
+  ruby-position: over;
+}
+.learning .spoken,
+.learning .spoken [lang="ja"],
+.learning .definition h2 [lang="ja"] {
+  font-size: calc(var(--ja-size) * 1.36);
+  line-height: 2.35;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+.learning .phrase {
+  min-width: 44px;
+  min-height: 44px;
+  line-height: inherit;
+  text-decoration: underline dotted var(--sakura);
+  text-underline-offset: 7px;
+  color: var(--accent);
+  border-radius: 8px;
+  vertical-align: baseline;
+}
+.phrase:hover {
+  background: var(--tint);
+}
+.reading-pane {
+  padding: clamp(18px, 4vw, 40px);
+}
+.step-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.step-track button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 84px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.step-track button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.step-track b {
+  border-radius: 50%;
+  background: var(--soft);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.step-track [aria-current] b {
+  background: var(--primary);
+  color: white;
+}
+.step-track small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.grammar-info {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1.25rem 1rem;
+  margin-top: 20px;
+}
+.grammar-info dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.kana-layout,
+.dictionary-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 24px;
+  align-items: start;
+}
+.kana-info {
+  position: sticky;
+  top: 1rem;
+  padding: 24px;
+}
+.learning .kana-hero {
+  font-size: calc(var(--ja-size) * 2.6);
+  line-height: 1.4;
+  color: var(--accent);
+}
+.kana-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.kana-grid button,
+.dict-list button {
+  background: var(--panel);
+  min-height: 55px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.kana-grid small {
+  display: block;
+  margin-bottom: 5px;
+}
+.kana-grid button[aria-pressed="true"],
+.dict-list button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.dict-list {
+  display: grid;
+  gap: 8px;
+  max-height: 62vh;
+  overflow: auto;
+  padding: 6px;
+}
+.dict-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  text-align: left;
+}
+@media (hover: hover) {
+  .kana-grid button:not([aria-pressed="true"]):hover,
+  .dict-list button:not([aria-pressed="true"]):hover,
+  .step-track button:hover {
+    color: var(--accent);
+    background: var(--soft);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kana-grid button,
+  .dict-list button,
+  .step-track button,
+  .phrase {
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .reading-pane,
+  .definition {
+    animation: read-in 0.18s var(--ease-out);
+  }
+}
+@keyframes read-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+}
+@media (max-width: 720px) {
+  .account:has(.learning) > header {
+    min-height: 60px;
+  }
+  .account:has(.step-track) main {
+    padding-top: 16px;
+  }
+  .learning:has(.step-track) > div:first-child {
+    margin-bottom: 12px;
+  }
+  .learning:has(.step-track) .kicker {
+    margin-bottom: 4px;
+  }
+  .reading-pane {
+    padding: 14px 16px;
+  }
+  .learn-nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .learn-nav a {
+    font-size: 0.72rem;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 58px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .step-track button {
+    flex-direction: column;
+    text-align: center;
+    font-size: 0.77rem;
+    min-height: 76px;
+    gap: 4px;
+    padding: 7px 0;
+  }
+  .step-track small {
+    font-size: 0.69rem;
+  }
+  .step-track b {
+    width: 26px;
+    height: 26px;
+  }
+  .kana-layout,
+  .dictionary-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .kana-info {
+    padding: 14px;
+    top: 0;
+    z-index: 1;
+    max-height: 46dvh;
+    overflow: auto;
+  }
+  .dict-list {
+    max-height: 30vh;
+  }
+  .grammar-info {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .grammar-info dd {
+    margin-bottom: 1rem;
+  }
+}

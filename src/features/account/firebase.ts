@@ -1,0 +1,72 @@
+import "server-only";
+import { z } from "zod";
+import type { Settings } from "@/lib/supabase/client";
+
+// Use only Google Auth REST responses from server-initiated requests. No browser-supplied UID or token.
+async function auth(
+  config: Settings,
+  method: "sendOobCode" | "signInWithEmailLink" | "lookup",
+  body: Record<string, unknown>,
+) {
+  const base =
+    config.firebaseProject === "demo-hanami" &&
+    process.env.FIREBASE_AUTH_EMULATOR_HOST === "127.0.0.1:9099" &&
+    config.origin.startsWith("http://127.0.0.1:")
+      ? "http://127.0.0.1:9099/identitytoolkit.googleapis.com"
+      : "https://identitytoolkit.googleapis.com";
+  const url = new URL(base + "/v1/accounts:" + method);
+  url.searchParams.set("key", config.firebaseKey);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Firebase-Locale": "vi" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+    });
+    return { ok: res.ok, body: await res.json() };
+  } catch {
+    return { ok: false, body: null };
+  }
+}
+
+export async function sendEmail(config: Settings, email: string, state: string) {
+  const url = new URL("/auth/callback", config.origin);
+  url.searchParams.set("state", state);
+  const result = await auth(config, "sendOobCode", {
+    requestType: "EMAIL_SIGNIN",
+    email,
+    continueUrl: url.href,
+    canHandleCodeInApp: true,
+  });
+  if (result.ok) return null;
+  const reason = String(result.body?.error?.message ?? "");
+  if (/TOO_MANY_ATTEMPTS|QUOTA_EXCEEDED/.test(reason))
+    return "Đã đạt giới hạn gửi thư. Vui lòng thử lại sau.";
+  if (/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN|INVALID_CONTINUE_URI/.test(reason))
+    return "Firebase chưa bật đăng nhập bằng liên kết cho địa chỉ trang này.";
+  if (/EMAIL_NOT_FOUND|USER_DISABLED/.test(reason)) return null;
+  return "Chưa gửi được liên kết. Hãy thử lại sau.";
+}
+
+const user = z.object({
+  localId: z.string().min(1).max(128),
+  email: z.email(),
+  emailVerified: z.literal(true),
+  disabled: z.literal(false).optional(),
+});
+export async function verifyEmail(config: Settings, email: string, oobCode: string) {
+  const result = await auth(config, "signInWithEmailLink", { email, oobCode });
+  if (!result.ok || typeof result.body?.idToken !== "string") return null;
+  const lookup = await auth(config, "lookup", { idToken: result.body.idToken });
+  if (!lookup.ok) return null;
+  const account = user.safeParse(lookup.body?.users?.[0]);
+  if (
+    !account.success ||
+    account.data.localId !== result.body.localId ||
+    account.data.email.toLowerCase() !== email.toLowerCase()
+  )
+    return null;
+  return { uid: account.data.localId, email: account.data.email };
+}

@@ -1,0 +1,74 @@
+# Kiến trúc Hanami
+
+## Phạm vi
+
+Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh email, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
+
+## Ranh giới mã nguồn
+
+| Vị trí | Trách nhiệm |
+| --- | --- |
+| `src/app` | Định tuyến, metadata, tạo shell, ghép dữ liệu ban đầu và nạp CSS |
+| `src/features/account` | Gọi Firebase Auth REST ở máy chủ, xác minh liên kết và phiên, chọn mục tiêu, điều hướng theo quyền |
+| `src/lib/supabase` | Kiểu dữ liệu sinh từ PostgreSQL và client theo yêu cầu, dùng publishable key |
+| `src/features/content` | Kiểm tra tệp, gửi bản nháp, duyệt, lưu âm thanh, mở và nộp lượt học |
+| `supabase/migrations` | Chính sách RLS, các hàm kiểm quyền, giao dịch và lược đồ JSON. Áp dụng theo thứ tự, migration cuối chuyển sang UID Firebase |
+| `src/components/ui` | Button và Dialog theo cấu trúc shadcn/ui, dùng Base UI, cva và biến giao diện |
+| `src/features/shell` | Điều hướng máy tính và di động, hồ sơ, tùy chọn, thông báo và tra cứu |
+| `src/features/dashboard` | Hồ sơ và chuỗi ngày mẫu, biểu đồ, mục tiêu, gợi ý |
+| `src/features/lesson/model.ts` | Hợp đồng dữ liệu hiển thị và đường dẫn từng bước |
+| `src/features/lesson/repository.ts` | Chỉ chạy phía máy chủ. Đọc seed, chọn trường công khai và quản lý bộ từ mẫu |
+| `src/features/lesson/grade.ts` | Hàm chấm độc lập với React, xác thực dữ liệu bằng Zod |
+| `src/features/lesson/actions.ts` | Nhận bài nộp, trả mặt sau một thẻ hoặc tra từ theo yêu cầu |
+| `src/features/lesson` | Hội thoại, ngữ pháp, tra nghĩa, điều khiển giọng thiết bị và bài kiểm tra |
+| `src/features/progress` | Store Zustand theo từng Provider, kiểm tra cấu trúc dữ liệu và suy ra tiến độ |
+| `src/features/review` | Phiên tự chấm 1–4, không lập lịch |
+| `tests` | Giữ nguyên bộ nghiệm thu, bổ sung kiểm thử Node và Playwright |
+
+## Tài khoản và học liệu
+
+1. Server Action gửi yêu cầu EMAIL_SIGNIN đến Firebase. Cookie HttpOnly gắn địa chỉ, thời điểm và mã ngẫu nhiên với chữ ký HMAC. Callback từ chối sau 900 giây, xác minh mã một lần, rồi đối chiếu UID và email đã xác minh qua Firebase. Máy chủ bỏ token Firebase sau bước này.
+2. Máy chủ gọi `issue_session` với khóa phát hành riêng. PostgreSQL chỉ giữ bản băm của khóa và của từng mã phiên. Mỗi UID gắn một UUID nội bộ. Cookie phiên có hạn 24 giờ và được bảo vệ bằng HttpOnly, SameSite Lax cùng Secure khi chạy HTTPS. Đăng xuất xóa đúng phiên khỏi cơ sở dữ liệu trước khi xóa cookie.
+3. Máy chủ truyền mã phiên qua `x-hanami-session` riêng từng yêu cầu tới PostgREST và Storage. Vai trò API PostgreSQL là `anon` do dùng publishable key. RLS kiểm tra phiên trong cơ sở dữ liệu và đối chiếu chủ sở hữu, kể cả khi tài khoản quản trị biết đúng UUID. Khách không có phiên sẽ không khớp bất kỳ chủ sở hữu nào. Các bảng riêng trong `hanami_private` không cấp quyền trực tiếp cho client. Các hàm đặc quyền đặt search_path rỗng, các RPC public dùng quyền người gọi.
+4. Tệp được kiểm tra ở Next và trong giao dịch nhập SQL. Mỗi cặp mã bài và số phiên bản là duy nhất. Bản nhập bất biến, thay đổi bằng số phiên bản mới. Quản trị viên xem toàn bộ tài liệu để duyệt. Xuất bản khóa theo mã bài, kiểm tra lại quyền sử dụng, cấu trúc, tệp trong bucket và số phiên bản. Mã và thời gian người duyệt được lưu cùng bản ghi.
+5. Trang Hôm nay đọc danh mục đã xuất bản. Bắt đầu bài sẽ tạo hoặc trả lại lượt đang mở theo người và mã bài. Lượt giữ khóa ngoại tới đúng phiên bản. Máy chủ chỉ gửi trường cho phép của câu hỏi. Nộp bài khóa hàng, kiểm tra từng mã chọn, chấm một lần rồi mới trả đáp án và lời giải cho chủ lượt.
+
+## Không gian học P0/B
+
+- `src/features/study` tách mã hiển thị, kiểm tra dữ liệu bằng Zod, truy vấn máy chủ và thao tác lưu. `/bai-hoc` dùng `catalog` để đọc phiên bản mới nhất, trạng thái và lượt đang mở. Bản có `withdrawn_at` bị loại khỏi danh mục. Truy cập lượt đã gỡ chỉ nhận trạng thái gỡ. Luồng thu hồi và thay thế trong CMS thuộc phần sau.
+- `/tra-tu`, `/ngu-phap` và `/bang-chu` dùng `references_for_study` để lấy từ, mẫu và câu đã xuất bản. Không trả quiz. Tìm kiếm chuẩn hóa NFKC và kana, ưu tiên khớp chính xác, sau đó khớp tiền tố và chuỗi con. Đang xử lý trên tập học liệu nhỏ, cần phân trang và tìm tại cơ sở dữ liệu khi kho lớn.
+- `/luot-hoc/[id]` tải bản chụp theo phiên bản. Mỗi thao tác gửi bước, vị trí trong bước, mã câu đã đọc hoặc nghĩa đã mở qua `save_bookmark`. Hàng đợi phía trình duyệt giữ thứ tự. Điều kiện so khớp `bookmark_version` ngăn tab cũ ghi đè. Một trigger kiểm tra các bước bắt buộc trước khi đóng lượt bằng quiz hoặc bỏ qua quiz tự chọn.
+- `profiles` lưu ba tùy chọn chữ. Server Action chỉ ghi hồ sơ chủ phiên. Từng bản dịch, bảng nghĩa mở và lựa chọn quiz đang soạn nằm trong bộ nhớ giao diện. Mở bảng nghĩa sẽ tạm dừng bản thu và giữ nguyên thời điểm phát.
+- Mỗi 15 giây, màn hình học kiểm tra tab đang hiển thị và lần tương tác gần nhất trong 60 giây hoặc bản thu đang phát. `POST /api/hoat-dong` xác minh nguồn, phiên và số giây. PostgreSQL dùng giờ máy chủ và hợp các đoạn thời gian bằng `tstzmultirange`. `today_seconds` cắt theo nửa đêm ở múi giờ hồ sơ. Khi đóng tab trước nhịp tiếp theo, phần lẻ dưới 15 giây có thể chưa được ghi.
+- `/am-thanh/[asset]` đọc bucket riêng qua phiên hiện tại. `report_audio` kiểm tra chủ lượt và câu, chống ghi trùng. `report_summary` chỉ trả tổng theo phiên bản và câu cho người duyệt.
+
+## Luồng dữ liệu xem trước
+
+1. Trang `/` chọn tiêu đề, cấp độ và ngưỡng đạt. Từ hồ sơ mẫu, tám thẻ chưa ôn và một bài đã đọc hội thoại, người học có thể ôn ngay hoặc đi tiếp. Trang `/bai-hoc/goi-mon` mở bước đã lưu. Tham số `buoc` từ 0 đến 3 mở thẳng một phần. Bốn phần hiển thị gồm ba bước bắt buộc và ngữ pháp tự chọn.
+2. `server-only` giới hạn nơi nhập `seed/LES-N5-001.json`. Không đặt seed hay fixture trong `public`. Chỉ chuyển mã, đề và lựa chọn qua ranh giới Server Component đối với từng câu hỏi. Nội dung từ, ngữ pháp và bản dịch thuộc phần học. Màn hình kiểm tra không hiển thị cách đọc có chú thích.
+3. Lựa chọn được lưu theo mã câu hỏi và mã phương án. Khi nộp, máy chủ loại mã không hợp lệ, tính đúng, sai, bỏ trống và tỷ lệ, rồi mới trả đáp án và giải thích. Không tin điểm do trình duyệt cung cấp. Khi xem lịch sử, máy chủ chấm lại lựa chọn đã lưu của cùng bản học liệu. Không lưu đáp án chuẩn hay lời giải vào kho tiến độ.
+4. Hoàn thành cần đọc hội thoại, mở nghĩa và đạt ngưỡng trong một lượt. Lần luyện lại không xóa thành tích trước. Mở từ không tự lưu thẻ. Lưu từ thêm tối đa một thẻ vào hàng chờ thử. Trang `/on-the` chỉ nhận mặt trước, yêu cầu mặt sau khi lật. Tự chấm cập nhật gợi ý về lỗi hoặc bài dở.
+5. Số phút, streak, tổng số bài và lịch sử bảy ngày là số minh họa theo ngày Việt Nam. Trạng thái thu gọn được đọc từ cookie giao diện để giữ nguyên độ rộng ngay khi tải. next-themes lưu chế độ màu. Tiến độ nằm trong localStorage với khóa theo mã và phiên bản bài. Sự kiện storage giúp các tab cùng địa chỉ cập nhật. Không có giao dịch giữa tab. Nếu không ghi được thì trang cảnh báo và giữ thay đổi trong bộ nhớ của phiên.
+
+## Chạy và kiểm tra
+
+Dùng Node.js 24 và pnpm 12.30.1. Chạy từ thư mục gốc.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev --hostname 127.0.0.1 --port 3000
+```
+
+| Lệnh | Nội dung |
+| --- | --- |
+| `pnpm lint` | ESLint và quy tắc Next.js |
+| `pnpm typecheck` | Sinh kiểu route và kiểm tra tĩnh TypeScript strict |
+| `pnpm test` | Kiểm tra dữ liệu gốc và hàm chấm |
+| `pnpm test:e2e` | Chạy Chrome qua Playwright. Lệnh tự chạy dev server nếu chưa có. Dùng biến BROWSER_CHANNEL để chọn kênh khác, TEST_URL để trỏ đến server đang chạy hoặc TEST_PRODUCTION=1 sau khi build để tự chạy bản production ở cổng 3100 |
+| `pnpm build` và `pnpm start` | Tạo và chạy bản production trên máy cục bộ |
+
+## Mở rộng
+
+- Chưa đồng bộ từng lựa chọn quiz nháp trên máy chủ. Vị trí câu hỏi gần nhất đã được lưu theo lượt.
+- Thêm sổ lỗi bền vững và hàng đợi FSRS trước khi tính PLN-01 từ dữ liệu thật.
+- Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng mẫu.

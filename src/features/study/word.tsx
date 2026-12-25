@@ -1,0 +1,96 @@
+"use client";
+import { useState } from "react";
+import { Search } from "lucide-react";
+import { Japanese } from "./workspace";
+import { search } from "./text";
+import type { Library, Word } from "./model";
+
+const parts: Record<string, string> = {
+  noun: "Danh từ",
+  verb: "Động từ",
+  adjective: "Tính từ",
+  adverb: "Trạng từ",
+  particle: "Trợ từ",
+  expression: "Cụm từ",
+};
+export function Definition({ word, audio }: { word: Word; audio?: string | null }) {
+  return (
+    <div className="definition">
+      <p className="mb-3 text-sm font-semibold text-accent">
+        {Object.hasOwn(parts, word.part_of_speech) ? parts[word.part_of_speech] : word.part_of_speech}
+      </p>
+      <h2 className="mb-1">
+        <span lang="ja">{word.surface}</span>
+      </h2>
+      <p lang="ja" className="text-muted">
+        {word.reading}
+      </p>
+      <p className="my-4 text-xl font-semibold">{word.gloss_vi}</p>
+      <div className="border-t pt-4">
+        <p lang="ja">{word.example_ja}</p>
+        <p className="mt-1 text-muted">{word.example_vi}</p>
+      </div>
+      {audio && (
+        <div className="mt-4">
+          <p className="mb-2 text-sm text-muted">Nghe câu chứa từ</p>
+          <audio controls preload="none" aria-label="Nghe câu chứa từ" src={"/am-thanh/" + audio} />
+        </div>
+      )}
+    </div>
+  );
+}
+export function Dictionary({ books }: { books: Library }) {
+  const words = books.flatMap((b) =>
+    b.words.map((w) => ({
+      ...w,
+      key: b.code + ":" + w.sense_id,
+      source: b.title,
+      audio: b.lines.find((l) => l.terms.some((t) => t.sense_id === w.sense_id))?.audio_asset_id,
+    })),
+  );
+  const [q, setQ] = useState("");
+  const results = search(words, q);
+  const [key, setKey] = useState("");
+  const selected = results.find((w) => w.key === key) ?? results[0];
+  return (
+    <>
+      <label className="relative">
+        <span className="sr-only">Tìm từ</span>
+        <Search className="absolute top-4 left-3 text-muted" size={20} />
+        <input
+          type="search"
+          className="!pl-11"
+          placeholder="Nhập kanji, kana hoặc nghĩa tiếng Việt"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setKey("");
+          }}
+        />
+      </label>
+      <p role="status" className="my-4 text-sm text-muted">
+        {results.length
+          ? results.length + " mục từ"
+          : words.length
+            ? "Không tìm thấy từ phù hợp."
+            : "Chưa có từ vựng đã xuất bản."}
+      </p>
+      {selected && (
+        <div className="dictionary-layout">
+          <div className="dict-list">
+            {results.map((w) => (
+              <button key={w.key} onClick={() => setKey(w.key)} aria-pressed={selected.key === w.key}>
+                <Japanese surface={w.surface} reading={w.reading} />
+                <span className="text-sm">{w.gloss_vi}</span>
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite" className="surface min-w-0 p-6 sm:p-8">
+            <Definition key={selected.key} word={selected} audio={selected.audio} />
+            <p className="mt-5 text-sm text-muted">Bài học · {selected.source}</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "T01",
+    "requirement_id": "ACC-02",
+    "phase": "P0",
+    "action": "Dùng một liên kết đăng nhập hai lần rồi đăng xuất.",
+    "expected": "Chỉ lần đầu tạo phiên. Truy cập sau khi thoát yêu cầu đăng nhập."
+  },
+  {
+    "id": "T02",
+    "requirement_id": "CMS-02",
+    "phase": "P0",
+    "action": "Nhập tệp có hai phương án đúng cho câu một lựa chọn.",
+    "expected": "Chặn xuất bản và chỉ ra mã câu. Kho công khai giữ nguyên."
+  },
+  {
+    "id": "T03",
+    "requirement_id": "LES-02",
+    "phase": "P0",
+    "action": "Mở bước 2 trên điện thoại, chuyển sang bước 3 rồi tải lại ở máy tính.",
+    "expected": "Mở đúng bước cuối đã lưu và đúng phiên bản, không tự đánh dấu xong."
+  },
+  {
+    "id": "T04",
+    "requirement_id": "VOC-04",
+    "phase": "P0",
+    "action": "Lưu 水 hai lần từ cùng câu, sau đó tạo chiều hỏi ngược.",
+    "expected": "Một ghi chú, hai thẻ khác hướng. Không sinh bản sao chiều đầu."
+  },
+  {
+    "id": "T05",
+    "requirement_id": "SRS-04",
+    "phase": "P0",
+    "action": "Đặt mức mới bằng 0 khi còn thẻ cũ đến hạn và 3 thẻ mới.",
+    "expected": "Vẫn thấy thẻ cũ. Không đưa ba thẻ mới vào phiên."
+  },
+  {
+    "id": "T06",
+    "requirement_id": "SRS-03",
+    "phase": "P0",
+    "action": "Chấm thẻ, ngắt phản hồi và gửi lại cùng mã sự kiện.",
+    "expected": "Phiên bản tăng đúng một lần, một nhật ký, một hạn mới."
+  },
+  {
+    "id": "T07",
+    "requirement_id": "LES-04",
+    "phase": "P0",
+    "action": "Hoàn tất bước bắt buộc rồi nộp bài mẫu với A, B, B, A, B.",
+    "expected": "Hiện 4/5, bài hoàn thành. Sổ lỗi chỉ có câu 02. Nộp lại không tăng lỗi."
+  },
+  {
+    "id": "T08",
+    "requirement_id": "ERR-03",
+    "phase": "P0",
+    "action": "Sửa đúng cùng lỗi hai lượt trong ngày, đúng lại ngày sau, rồi sai.",
+    "expected": "Ngày đầu đang củng cố, ngày sau đã khắc phục. Lần sai tiếp theo mở lại."
+  },
+  {
+    "id": "T09",
+    "requirement_id": "ACC-06",
+    "phase": "P0",
+    "action": "Đăng nhập B, mở đường dẫn thẻ và lượt học của A.",
+    "expected": "Ứng dụng từ chối, không có trường riêng tư trong nội dung trả về."
+  },
+  {
+    "id": "T10",
+    "requirement_id": "OPS-01",
+    "phase": "P0",
+    "action": "Học ở hai tab cùng lúc 5 phút rồi để tab ẩn 2 phút.",
+    "expected": "Tổng bằng 5 phút khi có đủ nhịp theo mô phỏng. Phút ẩn không được cộng."
+  },
+  {
+    "id": "T11",
+    "requirement_id": "QUI-04",
+    "phase": "P1",
+    "action": "Nhập qua bộ gõ Nhật, nhấn Enter khi đang chọn kanji rồi mới xác nhận nộp.",
+    "expected": "Lần Enter đầu chỉ chốt ký tự. Gửi đúng một lần sau khi hoàn tất nhập."
+  },
+  {
+    "id": "T12",
+    "requirement_id": "MED-04",
+    "phase": "P1",
+    "action": "Đặt vòng A–B từ giây 4 đến 7, lặp 3 lần, đổi câu khi đang phát.",
+    "expected": "Sau khi đổi câu, vòng cũ bị hủy. Không có hai luồng âm thanh cùng phát."
+  },
+  {
+    "id": "T13",
+    "requirement_id": "MED-06",
+    "phase": "P1",
+    "action": "Từ chối mic, sau đó bật lại và xóa bản thu vừa ghi.",
+    "expected": "Vẫn nghe được khi từ chối. Sau xóa, mic tắt và không có bản thu trên máy chủ."
+  },
+  {
+    "id": "T14",
+    "requirement_id": "JLT-04",
+    "phase": "P1",
+    "action": "Làm đề N5, tải lại sau 7 phút của phần đầu rồi chỉnh đồng hồ máy.",
+    "expected": "Còn khoảng 13 phút theo giờ máy chủ, không tự thêm giờ."
+  },
+  {
+    "id": "T15",
+    "requirement_id": "JLT-06",
+    "phase": "P1",
+    "action": "Chọn đáp án khi mất mạng và nối lại sau hạn.",
+    "expected": "Chỉ chấm đáp án máy chủ nhận đúng hạn. Báo rõ lựa chọn chưa được lưu."
+  },
+  {
+    "id": "T16",
+    "requirement_id": "JLT-08",
+    "phase": "P1",
+    "action": "Mở báo cáo khi đang ở phần nghe. Kiểm tra cả dữ liệu API.",
+    "expected": "Chưa có khóa đúng hoặc lời giải. Sau khi nộp hết, báo cáo mới có thể mở."
+  },
+  {
+    "id": "T17",
+    "requirement_id": "AID-08",
+    "phase": "P1",
+    "action": "Hết hạn mức ngay trước khi yêu cầu dịch. Thử gửi lại với cùng mã.",
+    "expected": "Không tạo chi phí trùng. Cho nhập bản dịch thủ công và vẫn nghe được."
+  },
+  {
+    "id": "T18",
+    "requirement_id": "LIV-03",
+    "phase": "P2",
+    "action": "Một người chơi gửi hai lần, ngắt mạng rồi vào lại.",
+    "expected": "Một câu chỉ có một đáp án được chốt, một lần cộng điểm, giờ giữ theo phòng."
+  },
+  {
+    "id": "T19",
+    "requirement_id": "CLS-04",
+    "phase": "P2",
+    "action": "Giao cho 20 người, 16 nộp rồi một người rời lớp.",
+    "expected": "Báo cáo lần giao vẫn là 16/20, không cho đọc sổ lỗi ngoài bài."
+  },
+  {
+    "id": "T20",
+    "requirement_id": "OUT-06",
+    "phase": "P2",
+    "action": "Chia sẻ một bản nhật ký để giáo viên nhận xét rồi thu hồi.",
+    "expected": "Giáo viên không thể đọc ở lần mở tiếp. Các bản khác chưa từng xuất hiện."
+  }
+]

@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { Eye, EyeOff, Store, UserRound, X } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useSession } from "@/features/progress/store";
+import type { Lesson } from "./model";
+import { Speech } from "./speech";
+import { WordDetail, WordPreview } from "./word";
+
+function Line({
+  item,
+  word,
+  guest,
+  onOpen,
+}: {
+  item: Lesson["dialogue"][number];
+  word: Lesson["word"];
+  guest: boolean;
+  onOpen: () => void;
+}) {
+  const [translated, setTranslated] = useState(false);
+  const { data } = useSession();
+  const term = item.terms.find((t) => t.sense_id === word.id);
+  const parts = term ? item.ja.split(term.surface) : [item.ja];
+  return (
+    <article className="line">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="speaker">
+          {guest ? <UserRound size={17} /> : <Store size={17} />}
+          {item.speaker_vi}
+        </h3>
+        <Speech text={item.ja} label={item.speaker_vi.toLowerCase()} />
+      </div>
+      <p lang="ja" className="sentence">
+        {parts[0]}
+        {term && (
+          <>
+            <button className="word-link" aria-label={term.surface} onClick={onOpen}>
+              {data.furigana ? (
+                <ruby>
+                  {term.surface}
+                  <rt>{word.reading}</rt>
+                </ruby>
+              ) : (
+                term.surface
+              )}
+            </button>
+            {parts[1]}
+          </>
+        )}
+      </p>
+      {translated && <p className="translation">{item.vi}</p>}
+      <Button
+        variant="ghost"
+        className="-ml-3 text-sm font-medium"
+        size="small"
+        aria-expanded={translated}
+        onClick={() => setTranslated(!translated)}
+      >
+        {translated ? (
+          <>
+            <EyeOff />
+            Ẩn bản dịch
+          </>
+        ) : (
+          <>
+            <Eye />
+            Hiện bản dịch
+          </>
+        )}
+      </Button>
+    </article>
+  );
+}
+
+export function Dialogue({ lesson }: { lesson: Lesson }) {
+  const { data, update } = useSession();
+  const [detail, setDetail] = useState<"aside" | "dialog" | null>(null);
+  const close = () => setDetail(null);
+  function show() {
+    if (!data.opened) update({ opened: true });
+    setDetail(matchMedia("(max-width: 820px)").matches ? "dialog" : "aside");
+  }
+  return (
+    <div className="reader-grid">
+      <section className="surface reader-body">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+          <h2>Hội thoại</h2>
+          <span className="text-xs text-muted">Giọng đọc của thiết bị</span>
+        </div>
+        {lesson.dialogue.map((item) => (
+          <Line
+            key={item.id}
+            item={item}
+            word={lesson.word}
+            guest={item.speaker_vi === lesson.dialogue[0].speaker_vi}
+            onOpen={show}
+          />
+        ))}
+      </section>
+      <aside className="surface reader-body lookup" aria-live="polite">
+        <div className="mb-2 flex items-center justify-between">
+          <h2>Từ trong bài</h2>
+          {detail === "aside" && (
+            <Button size="icon" variant="ghost" className="-my-2" aria-label="Đóng nghĩa" onClick={close}>
+              <X />
+            </Button>
+          )}
+        </div>
+        {detail === "aside" ? (
+          <WordDetail word={lesson.word} />
+        ) : (
+          <WordPreview word={lesson.word} onOpen={show} />
+        )}
+      </aside>
+      <Dialog open={detail === "dialog"} title="Từ trong bài" onClose={close}>
+        <WordDetail word={lesson.word} />
+      </Dialog>
+    </div>
+  );
+}

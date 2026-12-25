@@ -1,0 +1,251 @@
+import { test, expect, type Page } from "@playwright/test";
+import { fixture } from "./fixtures/auth-server";
+import { wav } from "./fixtures/study";
+const { state, server } = fixture();
+test.beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(3211, "127.0.0.1", resolve));
+});
+test.afterAll(() => {
+  server.close();
+});
+test.beforeEach(() => {
+  state.profile = null;
+  state.role = "learner";
+  state.active = false;
+  state.submitted = false;
+  state.published = false;
+  state.graded = false;
+  state.progress = { step: 0, positions: {}, version: 0, opened: null, seen: [] };
+  state.removed = false;
+  state.reports = 0;
+  state.pulses = 0;
+});
+async function login(page: Page) {
+  await page.goto("/dang-nhap");
+  await page.getByLabel("Email").fill("test@example.invalid");
+  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
+  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
+  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
+  const codes = await inbox.json();
+  const latest = codes.oobCodes.at(-1);
+  expect(latest.requestType).toBe("EMAIL_SIGNIN");
+  const action = new URL(latest.oobLink);
+  expect(action.origin).toBe("http://127.0.0.1:9099");
+  const link = action.href;
+  await page.goto(link);
+  return link;
+}
+const fit = async (page: Page) =>
+  expect(await page.evaluate(() => innerWidth >= document.documentElement.scrollWidth)).toBe(true);
+
+test("Mở bài đã duyệt, ẩn đáp án cho tới khi chấm và từ chối mã lượt khác", async ({ page }) => {
+  state.published = true;
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  await login(page);
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await expect(page.getByRole("heading", { name: "Bài kiểm thử" })).toBeVisible();
+  const raw = await (await page.request.get(page.url())).text();
+  expect(raw).not.toContain("Lời giải sau khi nộp");
+  expect(raw).not.toContain("correct_option_id");
+  await page.getByRole("button", { name: /Kiểm tra Bắt buộc/ }).click();
+  await expect(page.getByRole("button", { name: "Nộp bài" })).toBeDisabled();
+  await page.getByRole("radio", { name: /Nước/ }).check();
+  await page.getByRole("button", { name: "Quay lại hội thoại" }).click();
+  await page.locator(".phrase").first().click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Đã đọc · Câu tiếp/ }).click();
+  await page.getByRole("button", { name: /Đã đọc · Từ vựng/ }).click();
+  await page.getByRole("button", { name: /Kiểm tra Bắt buộc/ }).click();
+  await expect(page.locator("rt")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /Nước/ })).toBeChecked();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/Lời giải sau khi nộp/)).toBeVisible();
+  await page.goto("/luot-hoc/11111111-1111-4111-8111-111111111111");
+  await expect(page.getByText("Không tìm thấy nội dung")).toBeVisible();
+});
+
+test("T01 và ACC-03 · mục tiêu vẫn còn sau đăng xuất và đăng nhập lại", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const link = await login(page);
+  await expect(page).toHaveURL(/muc-tieu$/);
+  await fit(page);
+  await page.getByText("N3", { exact: true }).click();
+  await page.getByRole("spinbutton").fill("25");
+  await page.getByRole("combobox").selectOption("Asia/Tokyo");
+  await page.getByRole("button", { name: "Lưu mục tiêu" }).click();
+  await expect(page.getByText("Chưa có bài N3 được xuất bản.")).toBeVisible();
+  await fit(page);
+  await page.goto(link);
+  await expect(page.getByText("Xin liên kết mới", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page).toHaveURL(/da-thoat/);
+  expect(state.active).toBe(false);
+  await page.goto("/muc-tieu");
+  await expect(page).toHaveURL(/dang-nhap$/);
+  await login(page);
+  await expect(page.locator("h1")).toContainText("N3 · 25 phút");
+  await page.goto("/quan-tri/hoc-lieu");
+  await expect(page.locator("h1")).toContainText("Không tìm thấy");
+});
+test("Bỏ qua thiết lập, kiểm tra kho bản nháp và giới hạn của biên tập viên", async ({ page }) => {
+  state.role = "editor";
+  await login(page);
+  await page.getByRole("button", { name: /Bỏ qua/ }).click();
+  await expect(page.locator("h1")).toContainText("N5 · 15 phút");
+  await page.getByRole("link", { name: "Quản lý học liệu" }).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: "Nhập mẫu Gọi món" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã nhập");
+  expect(state.submitted).toBe(true);
+  await fit(page);
+  await page.getByRole("link", { name: /Gọi món/ }).click();
+  await expect(page.getByText("Chưa thể xuất bản")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Duyệt và xuất bản/ })).toHaveCount(0);
+  await fit(page);
+});
+const ready = async (page: Page) => {
+  state.published = true;
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  await login(page);
+};
+const stepButton = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Các bước học" }).getByRole("button", { name: new RegExp(name) });
+const capture = async (page: Page, name: string) => {
+  if (process.env.HANAMI_ARTIFACTS)
+    await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/" + name + ".png" });
+};
+
+test("T03 · lọc, lưu câu và bước, đổi thiết bị, từ đã chia, bản dịch độc lập", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await ready(page);
+  await page.goto("/bai-hoc");
+  await page.getByLabel("Cấp độ").selectOption("N3");
+  await expect(page.getByText("Không có bài phù hợp")).toBeVisible();
+  await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
+  await page.getByLabel("Chủ đề").selectOption("Ăn uống");
+  await page.getByLabel("Trạng thái").selectOption("Chưa học");
+  await fit(page);
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await expect(page.locator("rt")).toHaveCount(2);
+  await capture(page, "b-read");
+  await page.getByRole("button", { name: "Tùy chọn chữ Nhật" }).click();
+  await page.getByLabel("Cách đọc trên kanji").uncheck();
+  await page.getByRole("button", { name: "Rất lớn" }).click();
+  await page.getByRole("button", { name: "Lưu tùy chọn" }).click();
+  await expect(page.locator("rt")).toHaveCount(0);
+  await page.locator(".phrase").last().click();
+  await expect(page.getByRole("dialog").getByText("飲む", { exact: true })).toBeVisible();
+  await expect(page.getByText("のむ", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".phrase").last()).toBeFocused();
+  await page.getByText("Hiện bản dịch").click();
+  await expect(page.getByText("Tôi uống nước.")).toBeVisible();
+  await page.getByRole("button", { name: /Đã đọc · Câu tiếp/ }).click();
+  await expect(page.getByText("Vâng, mời bạn.")).toHaveCount(0);
+  await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Nhân viên", { exact: true })).toBeVisible();
+  await stepButton(page, "Từ vựng").click();
+  await stepButton(page, "Ngữ pháp").click();
+  await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
+  const desktop = await page.context().newPage();
+  await desktop.setViewportSize({ width: 1366, height: 850 });
+  await desktop.goto("/bai-hoc");
+  await desktop.getByRole("link", { name: "Học tiếp" }).click();
+  await expect(stepButton(desktop, "Ngữ pháp")).toHaveAttribute("aria-current", "step");
+  await expect(stepButton(desktop, "Hội thoại").locator("svg")).toHaveCount(0);
+  await capture(desktop, "b-resume");
+  await desktop.setViewportSize({ width: 640, height: 400 });
+  await fit(desktop);
+  await stepButton(desktop, "Hội thoại").click();
+  await expect(desktop.getByText("Đã lưu", { exact: true })).toBeVisible();
+  await stepButton(page, "Từ vựng").click();
+  await expect(page.getByText(/Lượt đã thay đổi/)).toBeVisible();
+  state.removed = true;
+  await desktop.reload();
+  await expect(desktop.getByRole("link", { name: "Về danh sách bài" })).toBeVisible();
+});
+
+test("Tra từ Nhật–Việt, đồng âm, mẫu ngữ pháp, bảng chữ khi thiếu giọng Nhật", async ({ page }) => {
+  await ready(page);
+  await page.addInitScript(() => Object.defineProperty(window, "speechSynthesis", { value: undefined }));
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/tra-tu");
+  const input = page.getByRole("searchbox");
+  await input.focus();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.imeSetComposition", { text: "みず", selectionStart: 2, selectionEnd: 2 });
+  await input.dispatchEvent("keydown", { key: "Enter", isComposing: true, keyCode: 229 });
+  await cdp.send("Input.insertText", { text: "水" });
+  await expect(input).toHaveValue("水");
+  for (const q of ["水", "みず", "nước"]) {
+    await input.fill(q);
+    await expect(page.locator(".definition h2")).toHaveText("水");
+  }
+  await input.fill("はし");
+  await expect(page.locator(".definition")).toContainText("Tôi đi qua cầu.");
+  await page.getByRole("button", { name: /箸/ }).click();
+  await expect(page.locator(".definition")).toContainText("Tôi dùng đũa.");
+  await fit(page);
+  await capture(page, "b-dict");
+  await page.goto("/ngu-phap");
+  await page.getByRole("link", { name: /～てもいいです/ }).click();
+  await expect(page.getByText("Động từ thể て + もいいです")).toBeVisible();
+  await expect(page.getByText("Tôi uống nước ở đây được không?")).toBeVisible();
+  await page.goto("/bang-chu");
+  await page.getByRole("button", { name: "し", exact: true }).click();
+  await expect(page.getByText("shi", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Katakana" }).click();
+  await expect(page.locator(".kana-hero")).toHaveText("シ");
+  await page.getByRole("button", { name: "Nghe シ" }).click();
+  await expect(page.getByText(/chưa hỗ trợ đọc/)).toBeVisible();
+  await expect(page.getByText("Cho tôi muối.")).toBeVisible();
+  await fit(page);
+});
+test("Nghe câu, tạm dừng, phát lại, thử lại và ghi nhận lỗi bản thu", async ({ page }) => {
+  await ready(page);
+  await page.route("**/am-thanh/test.wav", (r) =>
+    r.fulfill({ status: 200, contentType: "audio/wav", body: wav() }),
+  );
+  await page.route("**/am-thanh/missing.wav", (r) => r.fulfill({ status: 404 }));
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await page.getByRole("button", { name: "Nghe câu" }).click();
+  const time = () => page.locator("audio").evaluate((a: HTMLAudioElement) => a.currentTime);
+  await expect.poll(time).toBeGreaterThan(0.6);
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await page.getByRole("button", { name: "Phát lại" }).click();
+  await expect.poll(time).toBeLessThan(0.5);
+  await page.getByText("Ẩn lời Nhật").click();
+  await expect(page.locator(".spoken")).toHaveCount(0);
+  await page.getByRole("button", { name: /Đã đọc · Câu tiếp/ }).click();
+  await page.getByRole("button", { name: "Nghe câu" }).click();
+  await expect(page.getByText("Nhân viên", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await page.getByRole("button", { name: "Báo lỗi nội dung" }).click();
+  await expect(page.getByText("Đã báo lỗi")).toBeVisible();
+  expect(state.reports).toBe(1);
+});
+
+test("Nhịp hoạt động dừng khi ẩn và khi hết 60 giây tương tác", async ({ page }) => {
+  await ready(page);
+  await page.clock.install();
+  await page.goto("/bang-chu");
+  await page.getByRole("button", { name: "し", exact: true }).click();
+  await page.clock.runFor(15500);
+  await expect.poll(() => state.pulses).toBe(15);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(120000);
+  expect(state.pulses).toBe(15);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.clock.runFor(16000);
+  expect(state.pulses).toBe(15);
+  await page.getByRole("button", { name: "あ", exact: true }).click();
+  await page.clock.runFor(16000);
+  await expect.poll(() => state.pulses).toBeGreaterThan(15);
+});

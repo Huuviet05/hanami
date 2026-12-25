@@ -1,0 +1,113 @@
+# Tiến độ Hanami
+
+**Hiện tại** · [P0/A](#p0a) và [P0/B](#p0b) đã triển khai 17 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
+
+## 1. Phân tích
+
+- Thư mục ban đầu chứa tài liệu, 6 skill, dữ liệu nháp và ca nghiệm thu. Đã đối chiếu mục 04, 06, ACC-05, PLN-01/05, LES-01..04, VOC-03/04, MED-01, SRS-02, QUI-02/03 và mục 26.
+- Xem trước với một hồ sơ mẫu. P0/A (tài khoản, phân quyền, xuất bản) còn thiếu nên việc chạy luồng P0/B–E với dữ liệu cục bộ chưa đủ để đánh dấu backlog.
+- `node check.mjs` đạt 144 yêu cầu, 20 liên kết nghiệm thu, T07 được 4/5. Đây là kiểm tra bộ dữ liệu.
+
+## 2. Nền ứng dụng
+
+- Khởi tạo Next App Router, TypeScript strict, pnpm, Tailwind, shadcn/ui với Base UI, Lucide, next-themes, Zustand, Zod. Đã thêm bố cục, cấu hình, hộp thoại, cấu trúc lưu cục bộ và bộ chuyển đổi seed trên máy chủ.
+- Chưa tích hợp Supabase, phiên đăng nhập, quyền xuất bản hay đồng bộ tài khoản.
+
+## 3. Hôm nay
+
+- Đã ghép Dashboard với mục tiêu có thể chỉnh, khoảng ngày trên biểu đồ, truy cập nhanh và gợi ý. Kiểm tra hình ảnh lần đầu ở 1440 và 360 px cho thấy hình nền lấn vào chữ khi hẹp, hình thu nhỏ lộ mép. Đã điều chỉnh vùng nền chữ và vị trí ảnh.
+- Chuỗi ngày, số phút và số bài N5 ban đầu là dữ liệu minh họa. Chưa đo thời gian học (OPS-01).
+
+## 4. Học và ôn thử
+
+- Đã nối hai lượt thoại, nghĩa theo từng câu, tra từ, lưu một thẻ, ngữ pháp, năm câu hỏi, lưu nháp, chấm tại máy chủ, xem lại và ôn thẻ mẫu. Dùng giọng đọc của thiết bị. Seed vẫn là bản nháp và chưa có âm thanh đã duyệt.
+- Không tính các luồng cục bộ là nghiệm thu đồng bộ, FSRS, chống nộp trùng phía máy chủ hay sổ lỗi đầy đủ.
+
+## 5. Kiểm tra ngày 25/12/2026
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm build` | Đạt, tạo được bản production |
+| `pnpm test` | Bộ kiểm tra dữ liệu gốc và 2 ca chấm điểm đều đạt. T07 được 4/5, sai q-02. Có kiểm tra đảo thứ tự, câu trống và mã sai |
+| `pnpm test:e2e` | 6/6 trên Chrome với dev server và 6/6 trên production. Bao gồm lưu mục tiêu, đổi màu, mở lại đúng phần sau tải lại, T07, làm lại, tự chấm, IME, thao tác bằng bàn phím, chuyển bước liên tục, tắt furigana và thiếu giọng Nhật |
+| Ranh giới dữ liệu | Không thấy khóa đáp án hay lời giải cụ thể của 5 câu trong phản hồi mở bài và 23 tệp JavaScript tĩnh của bản build |
+| Bố cục | Xem ảnh sáng và tối, kiểm tra 320, 360, 640, 768, 1024 và 1440 px. Mô phỏng 200% bằng viewport 640 × 400 với tỉ lệ điểm ảnh 2 trên khung 1280 × 800. Đã thử chế độ giảm chuyển động |
+| Giọng đọc | Sau khi trình duyệt tải danh sách, nhận được 4 giọng Nhật. Cả hai câu đều phát sự kiện bắt đầu và kết thúc với ja-JP. Chưa thẩm định phát âm |
+
+Đã sửa dịch chuyển nội dung khi khôi phục thanh bên, chồng chữ lên tranh, vùng chạm từ trong câu và hiện tượng co hộp thoại khi đóng. Thử IME với CDP của Chromium. Chưa thử trên điện thoại vật lý, Safari hay bộ gõ hệ điều hành. Chưa chạy đủ 20 ca nghiệm thu toàn sản phẩm.
+
+## 6. Rà soát giao diện
+
+- [Hôm nay trên máy tính](./preview/hom-nay.png) và [chế độ tối trên điện thoại](./preview/dien-thoai.png). Dùng câu Nhật trong bài, tiến độ theo từng bước, dải luyện tập với bốn hình vẽ, gợi ý có ảnh và tiến độ N5 gắn với tranh Phú Sĩ.
+- [Bài Gọi món](./preview/goi-mon.png) có nhãn vai thoại và ô chữ Nhật. [Quiz ở 360 × 800](./preview/kiem-tra.png) hiển thị đủ các lựa chọn và nút chuyển câu phía trên điều hướng đáy. Bổ sung nút trở về bảng cha trong menu cá nhân.
+- Lint, TypeScript, hai ca chấm và build đạt. Chrome qua 9/9 ca ở cả dev và production. Ba ca bổ sung kiểm tra thao tác chạm trên màn hình 360 px, đường đi bàn phím qua các bảng và độ ổn định của thanh bước cùng các nút tự chấm.
+- Đã kiểm tra độ rộng trang từ 320 tới 1440 px và mô phỏng 200%. Đã chạy axe-core với nhóm quy tắc WCAG A/AA trong 22 lượt quét gồm 11 trạng thái ở desktop sáng và di động tối. Công cụ không báo vi phạm trong phạm vi này. Chưa kiểm tra trên thiết bị vật lý hay trình đọc màn hình.
+
+### Rà soát chuyển động
+
+| Trước | Sau | Lý do |
+| --- | --- | --- |
+| Mở bằng Enter lúc trang vừa tải có thể vẫn chạy 250 ms | Chỉ bật chuyển động sau thao tác con trỏ, `src/features/shell/shell.tsx:173`, `src/app/globals.css:100` | Phản hồi bàn phím tức thì kể cả thao tác đầu |
+| Các phím tự chấm nhận hiệu ứng co nút chung | Giữ nguyên vị trí, kích thước và phản hồi ngay, `src/app/globals.css:101` | Ôn tập là thao tác lặp thường xuyên |
+| Lối tắt nhấc lên khi rê chuột | Đổi nền và màu chữ tại chỗ, `src/app/dashboard.css:96` | Giữ hàng công cụ ổn định |
+| Gạch dưới dùng `layoutId` mỗi lần đổi bước | Dùng một phần tử dịch ngang trong 200 ms, `src/features/lesson/reader.tsx:68` | Tránh đo lại bố cục, giữ mục tiêu chạm cố định |
+| Nút nhấn và thả đều 160 ms, hộp thoại mở và đóng đều 250 ms | Thả sau 100 ms, đóng sau 200 ms, `src/app/globals.css:87–95` | Rút ngắn phản hồi khi kết thúc thao tác |
+
+**Kết luận chuyển động.** Đạt trên Chrome sau sửa. Chuyển bước liên tiếp chỉ có một gạch dưới. Nền và bảng đồng bộ khi đóng. Bàn phím, lật thẻ và tự chấm không có độ trễ do hoạt ảnh. Chế độ giảm chuyển động giữ hiệu ứng mờ cho bảng.
+
+<a id="p0a"></a>
+
+## 7. P0/A · Tài khoản và học liệu
+
+Ngày 25/12/2026. Tạo Supabase `hanami` ở Singapore và Firebase `hanami-nihongo-xhpdij`. Không thay đổi `nihongo-studio`. Sau khi đổi nhà cung cấp đăng nhập, ứng dụng chỉ xác minh email qua Firebase. Supabase giữ phiên ứng dụng, dữ liệu học và bản thu. Chưa bật thanh toán Firebase.
+
+| Mã | Phạm vi đã kiểm tra |
+| --- | --- |
+| ACC-02 · T01 | Firebase thật tạo liên kết kiểm thử bằng API quản trị với `returnOobLink`. Callback xác minh email và mở phiên người học trên Supabase. Dùng lại dẫn về nút xin liên kết mới. Kiểm thử giới hạn 900 giây, chữ ký sai, đăng xuất và đọc lại hồ sơ bằng phiên cũ |
+| ACC-03 | Lưu N3, 25 phút và Asia/Tokyo trên Supabase. Trang chủ báo chưa có bài N3. Kiểm tra đăng nhập lại và bỏ qua với N5, 15 phút trong Chrome |
+| ACC-06 · T09 | Trên PostgreSQL, người khác và cả quản trị nội dung đều không xem, sửa hoặc xóa được thẻ của A. Không thể chuyển chủ thẻ, nộp hộ, đọc lượt của A hay tự cấp vai trò. Khách bị từ chối ở trang tài khoản, quản trị và âm thanh |
+| CMS-01 | Kiểm tra tệp trên máy chủ và cơ sở dữ liệu. Báo vị trí khi thiếu trường, trùng mã hoặc lặp khóa JSON. Gói có bài thứ hai lỗi không lưu bài đầu. Nhập mẫu và kiểm tra màn hình duyệt dưới quyền biên tập viên |
+| CMS-02 · T02 | Chặn khóa kép, sai liên kết, thiếu quyền hoặc âm thanh. Biên tập viên không thể xuất bản. Xuất bản hai phiên bản thử trong giao dịch, kiểm tra lượt cũ giữ bản 1 và lượt mới nhận bản 2. Nộp lặp bị chặn. Chỉ gửi đáp án và giải thích cho người học sau khi nộp |
+
+### Kiểm tra cuối
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` đạt. `pnpm test` kiểm tra dữ liệu gốc và 8/8 ca Node.
+- Chrome production đạt 11/11 ca giao diện và 3/3 ca tài khoản. Nhóm tài khoản dùng Firebase Auth Emulator và PostgREST mô phỏng. Có thử 360 px, bố cục tương đương 200%, bàn phím, IME và chế độ giảm chuyển động.
+- [Kiểm thử SQL](../supabase/tests/p0a.sql) trả về `P0/A PASS` trên Supabase, sau đó ROLLBACK. Kiểm tra kết nối thật với Firebase và PostgREST thực hiện riêng. Sau dọn dữ liệu thử còn 0 tài khoản ứng dụng, 0 phiên, 0 vai trò đặc biệt và 0 phiên bản học liệu.
+- Supabase Advisors chỉ có thông báo mức INFO về [bảng riêng bật RLS và không có chính sách cho client](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) và [chỉ mục chưa dùng](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index). Giữ mặc định từ chối truy cập trực tiếp ở các bảng nội bộ.
+
+### Phạm vi chưa xác minh
+
+Chưa gửi thư vào hộp thư thật. Kiểm thử xuất bản dùng metadata bản thu tạm trong giao dịch. Chưa tải và nghe một tệp đã cấp quyền trên Storage thật. Bài Gọi món vẫn là dữ liệu mẫu chưa đủ điều kiện xuất bản. Chưa có tài khoản được giao quyền quản trị. Xem [hướng dẫn cấu hình và cấp quyền](./ACCOUNT_SETUP.md).
+
+<a id="p0b"></a>
+
+## 8. P0/B · Học một bài
+
+Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp dụng trên Supabase Hanami. Dùng lại Firebase Auth cho đăng nhập và cơ chế phiên P0/A. Giữ quyền mặc định là người học.
+
+| Mã | Phạm vi đã kiểm tra |
+| --- | --- |
+| ACC-05 | Lưu theo tài khoản ba cỡ chữ, cách đọc và rōmaji. Tắt furigana vẫn xem được cách đọc khi tra. Không có ruby gợi ý trong quiz |
+| PLN-02 | Lọc cấp, chủ đề và trạng thái. Xóa bộ lọc khi rỗng. Hiện đề xuất bài trước mà không bắt buộc, loại bài đã gỡ khỏi danh mục |
+| VOC-01, VOC-02 | Tìm 水, みず, nước và katakana chuẩn hóa. Phân biệt 橋 và 箸 theo nghĩa và ví dụ. Có loại từ, cách đọc và nút nghe khi có bản thu |
+| VOC-03 | Chạm 飲みます mở 飲む. Đóng bảng trả lại tiêu điểm, giữ thời điểm nghe. Văn bản chưa gắn từ có thể sao chép để tra |
+| GRM-01 | Xem cấu trúc, ngữ cảnh, lưu ý, ví dụ song ngữ và liên kết bài của mẫu ～てもいいです. Thiếu trường giải thích chi tiết sẽ chặn xuất bản |
+| KAN-01 | Chọn し, xem shi, chuyển sang シ. Khi thiếu giọng Nhật, ví dụ đã duyệt vẫn hiện. Khi kho trống, bảng chữ vẫn dùng được |
+| LES-01 | Chuyển bốn bước. Chặn kết thúc khi thiếu câu hoặc chưa mở từ, hướng dẫn quay lại. Cho bỏ qua hoạt động tự chọn. Lựa chọn quiz giữ trong lần mở bài khi đổi bước |
+| LES-02 · T03 | Tải lại đúng câu. Chuyển từ khung điện thoại tới cửa sổ máy tính, tiếp tục bước 3 đúng phiên bản. Chặn ghi đè từ tab cũ. Bài đã gỡ có lối về danh sách |
+| LES-03 | Chỉ hiện nghĩa Việt của câu được yêu cầu. Kiểm tra chú thích trên kanji và phần đuôi kana |
+| MED-01 | Phát, dừng, phát lại từ đầu, ẩn lời Nhật. Khi bản thu lỗi có lời thoại, thử lại và báo lỗi. Hạn chế báo trùng và chỉ cung cấp thống kê theo câu cho biên tập viên |
+| OPS-01 · T10 | Nhịp 15 giây ở tab đang hiển thị. Kiểm tra ngưỡng 60 giây, ngoại lệ đang phát, ẩn tab 2 phút. Mô phỏng hai thiết bị cùng học 5 phút, tổng trong PostgreSQL là 300 giây |
+
+### Bằng chứng và giới hạn
+
+- Kết nối thật qua liên kết do Firebase tạo trực tiếp, không gửi thư. Chrome lưu rōmaji và cỡ chữ rất lớn, tải lại và đối chiếu Supabase. API nhịp trả HTTP 204 và cơ sở dữ liệu ghi 15 giây. Đã dọn tài khoản thử.
+- [Kiểm thử tích hợp SQL](../supabase/tests/p0a.sql) đạt `P0/A+B PASS` trên Supabase. Toàn bộ dữ liệu nghiệp vụ thử được hoàn tác. Supabase Advisors chỉ có thông báo INFO về các bảng chủ động chặn truy cập trực tiếp và chỉ mục chưa dùng.
+- Lint, kiểm tra kiểu và build production đạt. 11/11 ca Node, 11/11 ca Chrome cho bản xem trước và quyền khách, 7/7 ca Chrome cho tài khoản. Nhóm tài khoản chạy Firebase Auth Emulator, PostgREST mô phỏng và WAV thử. Màn hình 360 px, khung tương đương phóng to 200%, nhập IME, bàn phím, chế độ tối và giảm chuyển động đã được kiểm tra trong bộ Chrome.
+- [Bảng chữ trên máy tính](./preview/b-kana.png) và [điện thoại tối](./preview/b-mobile.png) dùng tài khoản thật tạm thời. [Đọc câu](./preview/b-read.png), [từ đồng âm](./preview/b-dict.png) và [tiếp tục bước ngữ pháp](./preview/b-resume.png) dùng dữ liệu kiểm thử.
+- Kho thật chưa có bài đã duyệt. Chưa nghe bản thu thương mại từ Storage hoặc kiểm tra trên điện thoại vật lý. Gọi món vẫn là bản mẫu. Bản duyệt cần bản thu, xác nhận quyền và các trường ngữ pháp trong [hướng dẫn](./ACCOUNT_SETUP.md).
+
+## Phần còn lại
+
+Tiếp theo là P0/C về ghi nhớ. Chưa có lịch FSRS, đồng bộ từng lựa chọn quiz nháp qua thiết bị, đề thi JLPT hoặc kho bài đầy đủ. Dữ liệu xem trước tách khỏi tài khoản.

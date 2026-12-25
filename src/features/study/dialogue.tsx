@@ -1,0 +1,174 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { Eye, EyeOff, Languages, Pause, Play, RotateCcw, Flag, Search } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import type { Line, Word } from "./model";
+import { report } from "./actions";
+import { segments } from "./text";
+import { Japanese, useReading } from "./workspace";
+import { Definition } from "./word";
+
+export function Dialogue({
+  id,
+  line,
+  words,
+  onOpen,
+}: {
+  id: string;
+  line: Line;
+  words: Word[];
+  onOpen: (sense: string) => void;
+}) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [translated, setTranslated] = useState(false);
+  const [showJa, setShowJa] = useState(true);
+  const [word, setWord] = useState<Word | null>(null);
+  const [failed, setFailed] = useState(!line.audio_asset_id);
+  const [reported, setReported] = useState("");
+  const { font_scale } = useReading();
+  const origin = useRef<HTMLButtonElement | null>(null);
+  async function play(restart = false) {
+    const player = audio.current;
+    if (!player) return;
+    if (!restart && !player.paused) {
+      player.pause();
+      return;
+    }
+    try {
+      if (failed) {
+        player.load();
+        setFailed(false);
+      }
+      if (restart) player.currentTime = 0;
+      await player.play();
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true);
+    }
+  }
+  async function notify() {
+    setReported("Đang gửi…");
+    const ok = await report(id, line.id).catch(() => false);
+    setReported(ok ? "Đã báo lỗi" : "Gửi lại báo lỗi");
+  }
+  return (
+    <section className="surface reading-pane">
+      <div className="flex items-center justify-between gap-2">
+        <b className="text-accent">{line.speaker_vi}</b>
+        <Button size="small" variant="ghost" aria-pressed={showJa} onClick={() => setShowJa(!showJa)}>
+          {showJa ? <EyeOff /> : <Eye />}
+          {showJa ? "Ẩn lời Nhật" : "Hiện lời Nhật"}
+        </Button>
+      </div>
+      <div className="my-2 sm:my-5">
+        {showJa && (
+          <p lang="ja" className="spoken">
+            {segments(line.ja, line.terms).map(({ text, term }, i) => {
+              const entry = term && words.find((w) => w.sense_id === term.sense_id);
+              if (!entry) return text;
+              return (
+                <button
+                  className="phrase"
+                  key={i}
+                  onClick={(e) => {
+                    origin.current = e.currentTarget;
+                    audio.current?.pause();
+                    setWord(entry);
+                    onOpen(entry.sense_id);
+                  }}
+                >
+                  <Japanese
+                    surface={text}
+                    reading={term?.reading ?? (text === entry.surface ? entry.reading : undefined)}
+                  />
+                </button>
+              );
+            })}
+          </p>
+        )}
+        {translated && <p className="mt-3 text-lg text-muted">{line.vi}</p>}
+        <Button
+          variant="ghost"
+          size="small"
+          className="-ml-3 mt-2"
+          aria-expanded={translated}
+          onClick={() => setTranslated(!translated)}
+        >
+          <Languages />
+          {translated ? "Ẩn bản dịch" : "Hiện bản dịch"}
+        </Button>
+      </div>
+      {line.audio_asset_id && (
+        <audio
+          preload="none"
+          ref={audio}
+          src={"/am-thanh/" + line.audio_asset_id}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onError={() => {
+            setPlaying(false);
+            setFailed(true);
+          }}
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-2 border-t pt-5">
+        {failed ? (
+          <>
+            <p role="alert" className="w-full text-sm text-accent">
+              Không phát được bản thu. Bạn vẫn có thể đọc lời thoại.
+            </p>
+            {line.audio_asset_id && <Button onClick={() => play(true)}>Thử lại</Button>}
+            <Button
+              variant="outline"
+              onClick={notify}
+              disabled={reported === "Đang gửi…" || reported === "Đã báo lỗi"}
+            >
+              <Flag />
+              {reported || "Báo lỗi nội dung"}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="ink" onClick={() => play()}>
+              {playing ? <Pause /> : <Play />}
+              {playing ? "Tạm dừng" : "Nghe câu"}
+            </Button>
+            <Button variant="outline" onClick={() => play(true)}>
+              <RotateCcw />
+              Phát lại
+            </Button>
+          </>
+        )}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
+        <p>{line.terms.length ? "Chạm từ gạch chân để xem nghĩa." : "Sao chép cụm từ để tìm thủ công."}</p>
+        <Link
+          className={buttonVariants({ variant: "ghost", size: "small" })}
+          href="/tra-tu"
+          target="_blank"
+          rel="noopener"
+        >
+          <Search />
+          Tra từ
+        </Link>
+      </div>
+      <Dialog
+        title="Nghĩa trong câu"
+        open={!!word}
+        onClose={() => {
+          setWord(null);
+          requestAnimationFrame(() => origin.current?.focus({ preventScroll: true }));
+        }}
+      >
+        {word && (
+          <div className={"learning scale-" + font_scale}>
+            <Definition word={word} audio={line.audio_asset_id} />
+          </div>
+        )}
+      </Dialog>
+    </section>
+  );
+}

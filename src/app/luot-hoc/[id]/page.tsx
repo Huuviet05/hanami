@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { Frame } from "@/features/account/frame";
+import { buttonVariants } from "@/components/ui/button";
+import { Workspace } from "@/features/study/workspace";
+import { learner } from "@/features/study/repository";
+import { attempt } from "@/features/study/model";
+import { Reader } from "@/features/study/reader";
+
+export const metadata = { title: "Lượt học" };
+export default async function Study({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { db, role, prefs } = await learner();
+  if (!z.uuid().safeParse(id).success) notFound();
+  const { data, error } = await db.rpc("read_attempt", { attempt_id: id });
+  if (!error && data === null) notFound();
+  const removed = z.object({ removed: z.literal(true) }).safeParse(data).success;
+  const parsed = attempt.safeParse(data);
+  if (error || !parsed.success)
+    return (
+      <Frame role={role}>
+        <h1>{removed ? "Bài học đã được gỡ" : "Chưa thể tải bài học"}</h1>
+        <Link href="/bai-hoc" className={buttonVariants({ className: "mt-5" })}>
+          Về danh sách bài
+        </Link>
+      </Frame>
+    );
+  const lesson = parsed.data;
+  return (
+    <Frame role={role}>
+      <Workspace initial={prefs} title={lesson.title} eyebrow={lesson.level + " · Bản " + lesson.revision}>
+        <Reader key={id + ":" + lesson.finished} id={id} lesson={lesson} />
+      </Workspace>
+    </Frame>
+  );
+}

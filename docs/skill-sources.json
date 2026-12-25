@@ -1,0 +1,44 @@
+[
+  {
+    "skill": "frontend-design",
+    "source": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design",
+    "revision": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "license": "Apache-2.0",
+    "invocation": "auto-or-explicit"
+  },
+  {
+    "skill": "ui-ux-pro-max",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/5d580c32798bb449a667760551e4aeec8c257093/.claude/skills/ui-ux-pro-max",
+    "revision": "5d580c32798bb449a667760551e4aeec8c257093",
+    "license": "MIT",
+    "invocation": "auto-or-explicit"
+  },
+  {
+    "skill": "animate",
+    "source": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/animate",
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "license": "MIT",
+    "invocation": "auto-or-explicit"
+  },
+  {
+    "skill": "choreograph",
+    "source": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/choreograph",
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "license": "MIT",
+    "invocation": "auto-or-explicit"
+  },
+  {
+    "skill": "pick-ui-library",
+    "source": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/pick-ui-library",
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "license": "MIT",
+    "invocation": "explicit"
+  },
+  {
+    "skill": "review-animations",
+    "source": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/review-animations",
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "license": "MIT",
+    "invocation": "explicit"
+  }
+]
