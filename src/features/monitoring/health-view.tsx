@@ -60,13 +60,18 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
   const [hours, setHours] = useState(initial.health.window_hours);
   const [lookup, setLookup] = useState("");
   const [loading, setLoading] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
 
   async function refresh(nextHours = hours) {
-    setHours(nextHours);
     setLoading(true);
     try {
       const res = await fetch(`/api/v1/admin/health?hours=${nextHours}`, { cache: "no-store" });
-      if (res.ok) setData((await res.json()) as HealthPayload);
+      if (!res.ok) throw Error();
+      setData((await res.json()) as HealthPayload);
+      setHours(nextHours);
+      setRefreshFailed(false);
+    } catch {
+      setRefreshFailed(true);
     } finally {
       setLoading(false);
     }
@@ -86,6 +91,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
               key={h}
               type="button"
               className="filter-tab"
+              disabled={loading}
               aria-pressed={hours === h}
               onClick={() => void refresh(h)}
             >
@@ -99,6 +105,11 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
         </Button>
       </div>
 
+      {refreshFailed && (
+        <p role="alert" className="text-sm text-accent">
+          Chưa làm mới được dữ liệu giám sát. Số liệu bên dưới thuộc lần tải trước.
+        </p>
+      )}
       {data.health.alerts.length > 0 ? (
         <section className="danger-zone grid gap-3" role="alert">
           <h2 className="flex items-center gap-2 text-accent">
@@ -114,12 +125,12 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
             ))}
           </div>
         </section>
-      ) : (
+      ) : !refreshFailed ? (
         <section className="surface flex items-center gap-3 p-4 text-sm">
           <CheckCircle2 className="text-success" size={20} />
           <span>Không có cảnh báo vượt ngưỡng lỗi trong {data.health.window_hours} giờ qua.</span>
         </section>
-      )}
+      ) : null}
 
       <section className="surface grid gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -129,19 +140,21 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
           </h2>
           <span
             className="status-badge"
-            data-tone={!data.backup.stale ? "correct" : "wrong"}
+            data-tone={!refreshFailed && !data.backup.stale ? "correct" : "wrong"}
           >
-            {!data.backup.stale
-              ? "Hợp lệ trong 26 giờ"
+            {refreshFailed
+              ? "Chưa xác minh trạng thái mới nhất"
               : !data.backup.last_success_at
                 ? "Chưa ghi nhận bản sao lưu tự động"
-                : "Bản sao lưu quá 26 giờ"}
+                : data.backup.stale
+                  ? "Bản đầy đủ đã quá 24 giờ"
+                  : "Có bản đầy đủ trong 24 giờ"}
           </span>
         </div>
         <p className="text-sm text-muted">
           {data.backup.last_success_at
-            ? `Bản sao lưu thành công gần nhất: ${formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh")}.${data.backup.last_verified_at ? ` Diễn tập phục hồi gần nhất: ${formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh")}.` : ""}`
-            : "Dự án Supabase Free chưa có sao lưu tự động hằng ngày. Cần thiết lập lịch sao lưu mã hóa ngoài GitHub và diễn tập phục hồi trước khi mở rộng."}
+            ? `Mốc dữ liệu PostgreSQL và Storage gần nhất là ${formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh")}.${data.backup.last_verified_at ? ` Diễn tập phục hồi gần nhất vào ${formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh")}.` : ""}`
+            : "Chưa có bản sao thành công gồm cả PostgreSQL và Storage. Kiểm tra lịch sao lưu và kho mã hóa ngoài GitHub."}
           {data.backup.pending_deletions > 0
             ? ` · Đang chờ hoàn tất ${data.backup.pending_deletions} yêu cầu xóa tài khoản.`
             : ""}

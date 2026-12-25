@@ -1,7 +1,10 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdir, rename, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { start, transfer } from "./process.mjs";
-import { validateArchive } from "./archive.mjs";
+import { destination, validateArchive } from "./archive.mjs";
+import { unpackMedia } from "./media-archive.mjs";
 import { inspect } from "./snapshot.mjs";
 import { sandbox } from "./sandbox.mjs";
 
@@ -11,12 +14,12 @@ function verifyCounts(actual, expected) {
 }
 
 // Never accept a target connection. Only ever restore to a new, network-isolated test cluster.
-export async function restoreCheck(folder, latest, identity, check) {
+export async function restoreCheck(folder, latest, identity, { check, exportRoot } = {}) {
+  const started = Date.now();
   const dbCopy = await validateArchive(folder, "database");
   const ledger = await validateArchive(latest, "deletions");
   if (Date.parse(ledger.manifest.created_at) < Date.parse(dbCopy.manifest.created_at))
     throw Error("Danh sách xóa cũ hơn bản sao lưu");
-  const started = Date.now();
   const result = await sandbox(async (db) => {
     async function load(file, filters = []) {
       const decrypt = start("age", ["-d", "-i", identity, file]);
@@ -86,5 +89,23 @@ export async function restoreCheck(folder, latest, identity, check) {
       ...replay,
     };
   });
-  return { ...result, elapsed_ms: Date.now() - started };
+  const storage = await restoreMedia(folder, dbCopy.manifest, identity, exportRoot);
+  return { ...result, storage, elapsed_ms: Date.now() - started };
+}
+
+async function restoreMedia(folder, manifest, identity, exportRoot) {
+  if (!exportRoot) return unpackMedia(folder, manifest, identity);
+  const name = "hanami-media-" + randomUUID();
+  const root = await destination(exportRoot);
+  const target = join(root, name);
+  const temp = target + ".partial";
+  await mkdir(temp, { mode: 0o700 });
+  try {
+    const summary = await unpackMedia(folder, manifest, identity, temp);
+    await rename(temp, target);
+    return { ...summary, directory: name };
+  } catch (error) {
+    await rm(temp, { recursive: true, force: true });
+    throw error;
+  }
 }

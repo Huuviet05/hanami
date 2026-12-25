@@ -41,6 +41,27 @@ export async function inspect(db, ledger = false) {
   return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger)};`));
 }
 
+const mediaInventory = `(
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'bucket',bucket_id,'name',name,'size',(metadata->>'size')::bigint,
+    'mime',metadata->>'mimetype','etag',metadata->>'eTag'
+  ) order by bucket_id,name),'[]'::jsonb)
+  from storage.objects where bucket_id in ('lesson-audio','lesson-media')
+)`;
+
+const mediaComplete = `(
+  (select count(*) from storage.buckets where id in ('lesson-audio','lesson-media'))=2
+  and not exists (
+    select 1 from public.lesson_revisions r
+    cross join lateral jsonb_array_elements(
+      coalesce(r.body->'dialogue','[]'::jsonb) || coalesce(r.body#>'{quiz,questions}','[]'::jsonb)
+    ) item
+    cross join lateral (values ('lesson-audio',item->>'audio_asset_id'),('lesson-media',item->>'image_asset_id')) ref(bucket,asset)
+    where r.published_at is not null and r.withdrawn_at is null and ref.asset is not null
+    and not exists(select 1 from storage.objects o where o.bucket_id=ref.bucket and o.name=ref.asset)
+  )
+)`;
+
 // Keep the exporting transaction open until pg_dump has finished reading exactly this snapshot.
 export async function withSnapshot(db, ledger, consume) {
   const child = db.session();
@@ -52,12 +73,15 @@ export async function withSnapshot(db, ledger, consume) {
     });
     child.stdin.write(`begin isolation level repeatable read read only;
       set local timezone='UTC';
+      set local row_security=off;
       select jsonb_build_object('snapshot',pg_export_snapshot(),'created_at',transaction_timestamp(),
         'relations',(select jsonb_agg(schemaname||'.'||tablename) from pg_catalog.pg_tables where schemaname in ('public','hanami_private')),
-        'inventory',${inventory(ledger)},'objects',(select count(*) from storage.objects where bucket_id in ('lesson-audio','lesson-media')));
+        'inventory',${inventory(ledger)},'objects',${ledger ? "'[]'::jsonb" : mediaInventory},
+        'media_complete',${ledger ? "true" : mediaComplete});
       \n`);
     const [line] = await Promise.race([first, ended]);
     const { snapshot, relations, ...info } = JSON.parse(line);
+    if (!info.media_complete) throw Error("Thiếu bucket hoặc tệp Storage của bài đã xuất bản");
     const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer"];
     if (!ledger && (relations.length !== expected.length || relations.some((t) => !expected.includes(t))))
       throw Error("Cần cập nhật danh sách bảng trước khi sao lưu");

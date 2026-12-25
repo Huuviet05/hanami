@@ -112,5 +112,6 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 ## Mở rộng
 
 - Khi kho bài lớn hơn, cần phân trang và tìm kiếm từ điển/sổ ghi chú tại PostgreSQL.
-- `scripts/backup/` chạy độc lập với Next.js. Tác vụ lấy số liệu đối soát và `pg_dump` từ cùng một snapshot PostgreSQL, mã hóa bằng age và ghi trạng thái vào `backup_runs`. Công cụ kiểm tra dựng database mới từ migration trong Docker cách ly, đối chiếu lịch ôn, điểm và áp dụng lại danh sách xóa mới hơn. Còn thiếu hạ tầng chạy định kỳ và đối soát Storage, Firebase thật.
+- `scripts/backup/` chạy độc lập với Next.js. Tác vụ lấy số liệu đối soát, danh sách tệp và `pg_dump` từ cùng một snapshot PostgreSQL. Từng tệp được tải qua Supabase Storage API và so ETag với snapshot. Ba phần mã hóa age gồm dữ liệu PostgreSQL, tệp học liệu và danh sách xóa. Bản tệp gắn với checksum database. Công cụ dựng database từ migration trong Docker cách ly, đối chiếu lịch ôn, điểm, áp dụng lại danh sách xóa mới hơn và kiểm tra từng tệp trước khi cho phép lấy bản giải mã. Xem [phạm vi và giới hạn](./BACKUP_RESTORE.md).
+- `20261225194159_full_backup_health.sql` giữ nguyên quyền kiểm tra của biên tập viên và quản trị viên. Chỉ lượt `full` thành công có checksum, dung lượng và thời điểm hợp lệ mới cập nhật mốc theo dõi 24 giờ. Bản đầy đủ tại đây gồm PostgreSQL và Storage của Hanami. Firebase Auth được quản lý độc lập.
 - Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng hiện tại.

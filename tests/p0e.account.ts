@@ -201,6 +201,39 @@ test("OPS-02, OPS-03 & OPS-08 · lỗi chấm bài sinh mã INC-…, trang giám
   await capture(page, "e-health-admin");
 });
 
+test("OPS-06 · chỉ báo 24 giờ, lỗi làm mới và phục hồi trên khung 360 px", async ({ page }) => {
+  await login(page);
+  state.role = "admin";
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/quan-tri/he-thong");
+  const refresh = page.getByRole("button", { name: "Làm mới" });
+  let status = "stale";
+  await page.route("**/api/v1/admin/health?*", async (route) => {
+    if (status === "offline") return route.fulfill({ status: 503 });
+    const response = await route.fetch();
+    const payload = await response.json();
+    payload.backup.stale = status === "stale";
+    payload.backup.last_success_at = new Date(Date.now() - (payload.backup.stale ? 25 : 1) * 3600000).toISOString();
+    return route.fulfill({ response, json: payload });
+  });
+  await refresh.click();
+  await expect(page.getByText("Bản đầy đủ đã quá 24 giờ")).toBeVisible();
+  await fit(page);
+  status = "ok";
+  await refresh.click();
+  await expect(page.getByText("Có bản đầy đủ trong 24 giờ")).toBeVisible();
+  status = "offline";
+  await refresh.click();
+  await expect(page.getByText("Chưa xác minh trạng thái mới nhất")).toBeVisible();
+  await expect(page.getByText("Có bản đầy đủ trong 24 giờ")).toHaveCount(0);
+  await expect(page.getByText(/Không có cảnh báo vượt ngưỡng lỗi/)).toHaveCount(0);
+  await fit(page);
+  await capture(page, "ops06-offline");
+  status = "ok";
+  await refresh.click();
+  await expect(page.getByText("Có bản đầy đủ trong 24 giờ")).toBeVisible();
+});
+
 test("ACC-08 · xác thực lại qua Firebase Emulator, hủy được, xóa tài khoản thu hồi phiên và chặn đăng nhập lại", async ({
   page,
 }) => {

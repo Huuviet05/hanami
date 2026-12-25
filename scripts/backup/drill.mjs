@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, appendFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, appendFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "./process.mjs";
@@ -7,21 +7,64 @@ import { sandbox } from "./sandbox.mjs";
 import { archive } from "./archive.mjs";
 import { daily } from "./job.mjs";
 import { restoreCheck } from "./restore.mjs";
+import { storageSource } from "./storage.mjs";
+import { unpackMedia } from "./media-archive.mjs";
 
 const temp = await mkdtemp(join(tmpdir(), "hanami-drill-"));
 try {
   const key = join(temp, "identity");
   await run("age-keygen", ["-o", key]);
   const recipient = await run("age-keygen", ["-y", key]);
+  const audio = Buffer.from([0, 1, 255, 128]);
+  const image = Buffer.from([8, 0, 99]);
+  const keyFile = join(temp, "storage-test");
+  await writeFile(keyFile, "sb_secret_fixture");
+  const source = storageSource(
+    { SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co", HANAMI_STORAGE_KEY_FILE: keyFile },
+    async (url) => {
+      const wav = url.endsWith("/lesson-audio/voice.wav");
+      return new Response(wav ? audio : image, {
+        headers: { "content-type": wav ? "audio/wav" : "image/png", etag: wav ? '"voice"' : '"picture"' },
+      });
+    },
+  );
   const { copy, latest } = await sandbox(
     async (db) => {
       await db.sql(await readFile(new URL("./fixture.sql", import.meta.url), "utf8"));
+      const empty = await archive(db, temp, recipient);
+      assert.deepEqual(await unpackMedia(empty.folder, empty.manifest, key), {
+        verified: true,
+        objects: 0,
+        bytes: 0,
+      });
+      const originalFiles = (await readdir(temp)).sort();
+      await db.sql(`update public.lesson_revisions set published_at=now(),
+        body='{"dialogue":[{"audio_asset_id":"voice.wav"}],"quiz":{"questions":[{"image_asset_id":"picture.png"}]}}';`);
+      await assert.rejects(archive(db, temp, recipient), /Thiếu bucket/);
+      await db.sql(`
+        insert into storage.objects(bucket_id,name,metadata) values
+        ('lesson-audio','voice.wav',jsonb_build_object('size',4,'mimetype','audio/wav','eTag','"voice"')),
+        ('lesson-media','picture.png',jsonb_build_object('size',3,'mimetype','image/png','eTag','"picture"'));
+      `);
       await assert.rejects(daily(db, temp, "invalid"));
       assert.equal(
         await db.sql("select count(*) from hanami_private.backup_runs where status='failed';"),
         "1",
       );
-      const { copy } = await daily(db, temp, recipient);
+      await assert.rejects(
+        daily(db, temp, recipient, async () => {
+          throw Error("missing");
+        }),
+        /missing/,
+      );
+      assert.deepEqual((await readdir(temp)).sort(), originalFiles);
+      assert.equal(
+        await db.sql("select count(*) from hanami_private.backup_runs where status='failed';"),
+        "2",
+      );
+      const { copy } = await daily(db, temp, recipient, source);
+      assert.equal(copy.manifest.storage_manifest.object_count, 2);
+      assert.equal(JSON.stringify(copy.manifest).includes("voice.wav"), false);
       const health = await db.sql(`
         set request.headers='{"x-hanami-session":"drill-1"}';
         insert into hanami_private.staff(user_id,role)
@@ -29,6 +72,18 @@ try {
         select public.backup_health()->>'last_success_checksum';
       `);
       assert.equal(health, copy.manifest.checksum_sha256);
+      assert.equal(
+        await db.sql(`
+        set request.headers='{"x-hanami-session":"drill-1"}';
+        begin;
+        update hanami_private.backup_runs set started_at=now()-interval '24 hours 1 second' where status='succeeded';
+        insert into hanami_private.backup_runs(kind,status,finished_at,checksum_sha256,size_bytes)
+          values ('storage','succeeded',now(),repeat('1',64),123),('database','succeeded',now(),repeat('2',64),456);
+        select public.backup_health()->>'stale';
+        rollback;
+      `),
+        "true",
+      );
       assert.equal(
         await db.sql("select count(*) from hanami_private.backup_runs where status='succeeded';"),
         "1",
@@ -44,19 +99,21 @@ try {
     },
     { fixture: true },
   );
-  const result = await restoreCheck(copy.folder, latest.folder, key, async (db, before, after, replay) => {
-    assert.equal(before.submitted, 2);
-    assert.equal(before.row_counts.review_log, 2);
-    assert.equal(before.row_counts.deletion_requests, 0);
-    assert.equal(replay.purged_count, 1);
-    assert.equal(after.submitted, 1);
-    assert.equal(after.row_counts.review_log, 1);
-    assert.equal(after.row_counts.cards, 1);
-    assert.equal(after.row_counts.lesson_revisions, 1);
-    assert.equal(await db.sql("select score from public.attempts;"), "4");
-    assert.equal(await db.sql("select firebase_uid from hanami_private.accounts;"), "drill-1");
-    assert.equal(await db.sql("select count(*) from hanami_private.sessions;"), "0");
-    await db.sql(`
+  const result = await restoreCheck(copy.folder, latest.folder, key, {
+    exportRoot: temp,
+    async check(db, before, after, replay) {
+      assert.equal(before.submitted, 2);
+      assert.equal(before.row_counts.review_log, 2);
+      assert.equal(before.row_counts.deletion_requests, 0);
+      assert.equal(replay.purged_count, 1);
+      assert.equal(after.submitted, 1);
+      assert.equal(after.row_counts.review_log, 1);
+      assert.equal(after.row_counts.cards, 1);
+      assert.equal(after.row_counts.lesson_revisions, 1);
+      assert.equal(await db.sql("select score from public.attempts;"), "4");
+      assert.equal(await db.sql("select firebase_uid from hanami_private.accounts;"), "drill-1");
+      assert.equal(await db.sql("select count(*) from hanami_private.sessions;"), "0");
+      await db.sql(`
       insert into hanami_private.session_issuer(digest) values(sha256(convert_to('fresh issuer','UTF8')));
       do $$ begin
         perform public.issue_session('fresh issuer','drill-2','drill-2@example.invalid');
@@ -65,7 +122,23 @@ try {
         if sqlerrm<>'ACCOUNT_DELETED' then raise; end if;
       end $$;
     `);
+    },
   });
+  assert.equal(result.storage.verified, true);
+  assert.equal(result.storage.objects, 2);
+  assert.equal(result.storage.bytes, 7);
+  const restored = join(temp, result.storage.directory);
+  assert.deepEqual(await readFile(join(restored, "lesson-audio", "voice.wav")), audio);
+  assert.deepEqual(await readFile(join(restored, "lesson-media", "picture.png")), image);
+  await assert.rejects(
+    unpackMedia(copy.folder, { ...copy.manifest, checksum_sha256: "0".repeat(64) }, key),
+    /liên kết/,
+  );
+  const storageFile = join(copy.folder, "storage.age");
+  const original = await readFile(storageFile);
+  await appendFile(storageFile, "corrupt");
+  await assert.rejects(restoreCheck(copy.folder, latest.folder, key), /checksum bản sao Storage/);
+  await writeFile(storageFile, original);
   await appendFile(join(copy.folder, "backup.age"), "corrupt");
   await assert.rejects(restoreCheck(copy.folder, latest.folder, key), /checksum/);
   console.log(

@@ -4,7 +4,7 @@ import { checkConnection, daily } from "./job.mjs";
 import { postgres } from "./process.mjs";
 import { restoreCheck } from "./restore.mjs";
 
-const [mode, folder, ledger] = process.argv.slice(2);
+const [mode, folder, ledger, exportRoot] = process.argv.slice(2);
 const {
   HANAMI_BACKUP_DIR: root,
   HANAMI_AGE_RECIPIENT: recipient,
@@ -13,7 +13,7 @@ const {
 async function main() {
   if (mode === "verify") {
     if (!folder || !ledger || !identity) throw Error("Thiếu thư mục lưu, danh sách xóa hoặc khóa phục hồi");
-    return restoreCheck(folder, ledger, identity);
+    return restoreCheck(folder, ledger, identity, { exportRoot });
   }
   if (!["daily", "deletions"].includes(mode)) throw Error("Sai tác vụ sao lưu");
   checkConnection(process.env);
@@ -28,6 +28,7 @@ async function main() {
     database: basename(copy.folder),
     deletions: basename(latest.folder),
     created_at: copy.manifest.created_at,
+    storage_objects: copy.manifest.storage_manifest.object_count,
   };
 }
 

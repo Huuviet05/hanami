@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { start, transfer } from "./process.mjs";
 import { checksum, withSnapshot } from "./snapshot.mjs";
 import { verifyBackupManifest } from "../backup-verify.mjs";
+import { packMedia, validateMedia } from "./media-archive.mjs";
+import { storageSource } from "./storage.mjs";
 
 export async function destination(root) {
   if (!root || !isAbsolute(root)) throw Error("Cần thư mục sao lưu riêng có đường dẫn tuyệt đối");
@@ -17,7 +19,7 @@ export async function destination(root) {
   return target;
 }
 
-export async function archive(db, root, recipient, ledger = false) {
+export async function archive(db, root, recipient, ledger = false, download = storageSource(process.env)) {
   const target = await destination(root);
   if (!/^age1(?:[a-z0-9]{58}|pq1[a-z0-9]{1000,2500})$/.test(recipient ?? ""))
     throw Error("Cần khóa công khai age hợp lệ");
@@ -43,14 +45,17 @@ export async function archive(db, root, recipient, ledger = false) {
         createWriteStream(file, { flags: "wx", mode: 0o600 }),
       );
     });
+    const databaseHash = hash.digest("hex");
     const manifest = {
-      format: 1,
+      format: ledger ? 1 : 2,
       kind,
       created_at: info.created_at,
-      checksum_sha256: hash.digest("hex"),
+      checksum_sha256: databaseHash,
       size_bytes: bytes,
       ...info.inventory,
-      storage_manifest: { object_count: info.objects, scope: "metadata-count-only" },
+      storage_manifest: ledger
+        ? undefined
+        : await packMedia(temp, recipient, info.objects, download, databaseHash),
       firebase_export_note: "Firebase Auth is outside this PostgreSQL archive.",
     };
     if (!ledger && !verifyBackupManifest(manifest).ok) throw Error("Manifest không hợp lệ");
@@ -72,7 +77,7 @@ export async function validateArchive(folder, kind) {
   const manifest = JSON.parse(await readFile(resolve(folder, "manifest.json"), "utf8"));
   const stamp = Date.parse(manifest.created_at);
   if (
-    manifest.format !== 1 ||
+    !(manifest.format === 1 || (kind === "database" && manifest.format === 2)) ||
     manifest.kind !== kind ||
     !Number.isFinite(stamp) ||
     stamp > Date.now() + 60000 ||
@@ -85,5 +90,7 @@ export async function validateArchive(folder, kind) {
   // Historical archives can still be restored. Freshness is a separate alert for the daily job.
   if (kind === "database" && !verifyBackupManifest(manifest, null, stamp).ok)
     throw Error("Thiếu dữ liệu đối soát");
+  if (manifest.format === 2) await validateMedia(folder, manifest.storage_manifest);
+  else if (manifest.storage_manifest?.scope === "encrypted-files") throw Error("Sai phiên bản bản sao lưu");
   return { file, manifest };
 }

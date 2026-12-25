@@ -80,7 +80,7 @@ Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và t
 - [x] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
 - [ ] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
 
-Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). `OPS-06` đã có công cụ mã hóa và diễn tập `pg_dump` → `pg_restore` trên PostgreSQL 17.12 cách ly với dữ liệu thử. Chưa bật và xác minh lịch sao lưu trên hạ tầng thật. Xem [bằng chứng](./docs/PROGRESS.md#ops06) và [cách chạy](./docs/BACKUP_RESTORE.md).
+Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). `OPS-06` đã diễn tập phục hồi PostgreSQL, tệp Storage mẫu và yêu cầu xóa mới hơn bản sao. Supabase Hanami đã áp dụng ngưỡng 24 giờ cho bản đầy đủ. Còn thiếu lịch tự chạy vào kho riêng và diễn tập bằng bản vận hành được phép. Xem [bằng chứng](./docs/PROGRESS.md#ops06-storage) và [cách chạy](./docs/BACKUP_RESTORE.md).
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 

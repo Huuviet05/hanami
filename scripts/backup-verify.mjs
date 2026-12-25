@@ -2,7 +2,7 @@
 /**
  * Hanami OPS-06 · Backup manifest verification utility.
  * Reads a backup JSON manifest (never committed to git, never prints PII)
- * and verifies SHA-256 checksum, required table groups, and freshness (<= 26h).
+ * and verifies SHA-256 checksum, required table groups, and freshness (<= 24h).
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -39,7 +39,7 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
   } else {
     const ageHours = (nowMs - Date.parse(manifest.created_at)) / 3600000;
     if (ageHours < -1 / 60) errors.push("Thời điểm sao lưu nằm trong tương lai.");
-    if (ageHours > 26) errors.push(`Bản sao lưu đã quá hạn (${ageHours.toFixed(1)} giờ > 26 giờ).`);
+    if (ageHours > 24) errors.push(`Bản sao lưu đã quá hạn (${ageHours.toFixed(1)} giờ > 24 giờ).`);
   }
   if (!manifest.checksum_sha256 || !/^[a-f0-9]{64}$/i.test(manifest.checksum_sha256)) {
     errors.push("Thiếu checksum SHA-256 hợp lệ.");
@@ -63,6 +63,19 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
   const objects = manifest.storage_manifest?.object_count;
   if (!Number.isSafeInteger(objects) || objects < 0) {
     errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");
+  }
+  if (manifest.format === 2) {
+    const storage = manifest.storage_manifest;
+    if (
+      storage?.scope !== "encrypted-files" ||
+      !Number.isSafeInteger(storage.object_bytes) ||
+      storage.object_bytes < objects ||
+      (objects === 0 && storage.object_bytes !== 0) ||
+      !Number.isSafeInteger(storage.size_bytes) ||
+      storage.size_bytes <= 0 ||
+      !/^[a-f0-9]{64}$/.test(storage.checksum_sha256)
+    )
+      errors.push("Thiếu thông tin tệp Storage đã mã hóa.");
   }
   if (typeof manifest.firebase_export_note !== "string" || !manifest.firebase_export_note.trim()) {
     errors.push("Thiếu ghi chú phạm vi xuất định danh Firebase Auth.");

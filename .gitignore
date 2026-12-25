@@ -22,6 +22,9 @@ __pycache__/
 *.age
 *.dump
 *.pgpass
+storage.secret
+backup.env
 *.backup
 hanami-database-*/
 hanami-deletions-*/
+hanami-media-*/

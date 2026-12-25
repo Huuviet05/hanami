@@ -3,17 +3,21 @@ import { archive } from "./archive.mjs";
 
 // A direct PostgreSQL job can update the existing run ledger without the application's session issuer.
 // Never put libpq/age stderr or environment values in a database log.
-export async function daily(db, root, recipient) {
+export async function daily(db, root, recipient, download) {
   const id = randomUUID();
   await db.sql(`insert into hanami_private.backup_runs(id,kind,status,created_by)
-  values ('${id}','database','running','hanami-backup');`);
+  values ('${id}','full','running','hanami-backup');`);
   try {
-    const copy = await archive(db, root, recipient);
+    const copy = await archive(db, root, recipient, false, download);
     const latest = await archive(db, root, recipient, true);
     const { checksum_sha256, size_bytes, row_counts } = copy.manifest;
-    const counts = Buffer.from(JSON.stringify(row_counts)).toString("hex");
+    const storage = copy.manifest.storage_manifest;
+    const total = size_bytes + storage.size_bytes + latest.manifest.size_bytes;
+    const counts = Buffer.from(
+      JSON.stringify({ ...row_counts, storage_objects: storage.object_count }),
+    ).toString("hex");
     const status = await db.sql(`update hanami_private.backup_runs
-    set status='succeeded',finished_at=now(),checksum_sha256='${checksum_sha256}',size_bytes=${size_bytes},
+    set status='succeeded',finished_at=now(),checksum_sha256='${checksum_sha256}',size_bytes=${total},
     row_counts=convert_from(decode('${counts}','hex'),'UTF8')::jsonb
     where id='${id}' and status='running' returning status;`);
     if (status !== "succeeded") throw Error("Không xác nhận được lần sao lưu");
@@ -21,7 +25,7 @@ export async function daily(db, root, recipient) {
   } catch (error) {
     await db
       .sql(
-        `update hanami_private.backup_runs set status='failed',finished_at=now(),error_summary='DB_ARCHIVE_FAILED'
+        `update hanami_private.backup_runs set status='failed',finished_at=now(),error_summary='FULL_ARCHIVE_FAILED'
     where id='${id}' and status='running';`,
       )
       .catch(() => {});

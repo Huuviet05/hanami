@@ -1,5 +1,5 @@
 [Unit]
-Description=Hanami daily encrypted PostgreSQL backup
+Description=Hanami daily encrypted PostgreSQL and Storage backup
 Wants=network-online.target
 After=network-online.target
 RequiresMountsFor=/mnt/hanami-backups

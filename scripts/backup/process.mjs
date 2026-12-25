@@ -6,6 +6,7 @@ import { join } from "node:path";
 // Never forward libpq credentials to age or Docker. Never log child stderr in live jobs.
 function environment(local) {
   const env = { ...process.env };
+  delete env.HANAMI_STORAGE_KEY_FILE;
   if (local) {
     for (const key of Object.keys(env))
       if (/^(PG|DATABASE_|SUPABASE_|DB_|FIREBASE_|LOGIN_)/i.test(key)) delete env[key];
