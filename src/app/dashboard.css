@@ -5,13 +5,13 @@
   grid-template-columns: minmax(0,1fr) clamp(306px,30%,366px);
   gap: var(--gap);
 }
-.dashboard h2 { font-size: clamp(1.1rem, 1.36vw, 1.32rem); }
+.dashboard h2 { font-size: clamp(1.06rem, 1.2vw, 1.2rem); }
 .lesson-hero {
   --hero-ink: #302439;
   --hero-label: #a72240;
   --hero-muted: #5d424d;
   --unfinished: #fff8f8;
-  --hero-shade: linear-gradient(90deg,#ffe5e2 0%,#ffe5e2da 27%,#ffe5e200 55%);
+  --hero-shade: linear-gradient(90deg,#ffe5e2 0%,#ffe5e2f0 34%,#ffe5e2a8 48%,#ffe5e200 62%);
   isolation: isolate;
   position: relative;
   border-radius: 22px;
@@ -39,7 +39,7 @@
   --hero-label: #ffb3bd;
   --hero-muted: #eedde3;
   --unfinished: #765366;
-  --hero-shade:linear-gradient(90deg,#342431 1%, #392939 27%, #382838dd 36%, #30253a26 62%, #251c291c);
+  --hero-shade:linear-gradient(90deg,#342431 0%, #392939f2 32%, #382838cc 46%, #30253a28 64%, #251c291c);
   background:#352530;
 }
 .dark .lesson-hero::before { filter:brightness(.79) saturate(.92); }

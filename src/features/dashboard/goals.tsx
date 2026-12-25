@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, CircleCheck, Layers, Pencil } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SakuraProgress } from "@/components/ui/sakura-progress";
 import { useSession } from "@/features/progress/store";
 import { lessonPath, stepLinks } from "@/features/lesson/model";
 import { learner } from "./data";
@@ -26,6 +27,7 @@ export function Goal({ complete }: { complete: boolean }) {
               cy="50"
               r="44"
               pathLength="1"
+              className="draw-ring"
               strokeDasharray={fraction + " 1"}
               strokeLinecap="round"
               stroke="var(--sakura)"
@@ -41,6 +43,10 @@ export function Goal({ complete }: { complete: boolean }) {
           <p>{fraction === 1 ? "Đã đạt mục tiêu!" : `Còn ${data.goal - learner.minutes} phút nữa`}</p>
         </div>
       </div>
+      <SakuraProgress
+        percent={Math.round((learner.minutes / data.goal) * 100)}
+        dayKey="preview"
+      />
       <div className="due-row">
         <p>
           {due ? <Layers size={20} /> : <CircleCheck size={20} className="text-success" />}

@@ -612,3 +612,71 @@
     transition: transform 220ms var(--ease-out);
   }
 }
+
+/* Sakura Progress: cành hoa gắn với tiến độ học thật trong ngày */
+.sakura-progress {
+  position: relative;
+  margin: 0 0 14px;
+  color: var(--accent);
+}
+.sakura-svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  max-height: 96px;
+  margin-inline: auto;
+  overflow: visible;
+}
+.petal-field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 136px;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (max-width: 420px) {
+  .sakura-svg { max-height: 78px; }
+}
+
+/* Trang Hôm nay: vào trang một lần, lệch pha nhẹ theo vai trò nội dung */
+.today-dashboard .learning { --d: 0ms; }
+.today-dashboard .insights > :nth-child(1) { --d: 50ms; }
+.today-dashboard .insights > :nth-child(2) { --d: 90ms; }
+.today-dashboard .insights > :nth-child(n + 3) { --d: 125ms; }
+.today-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.today-greeting [lang="ja"] {
+  font-weight: 500;
+  color: var(--accent);
+}
+.sakura-blossom {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(var(--s1));
+  opacity: var(--o1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sakura-blossom[data-bloom="true"] {
+    animation: sakura-bloom 480ms var(--ease-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes sakura-bloom {
+    from {
+      transform: scale(var(--s0));
+      opacity: var(--o0);
+    }
+    to {
+      transform: scale(var(--s1));
+      opacity: var(--o1);
+    }
+  }
+  .today-dashboard .learning,
+  .today-dashboard .insights > * {
+    animation: rise-in 260ms var(--ease-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+}

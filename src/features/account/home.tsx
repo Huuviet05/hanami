@@ -21,7 +21,7 @@ import { todayDashboardSchema } from "@/features/dashboard/today-model";
 import { TodayActivityChart, TodayGoalCard } from "@/features/dashboard/today-widgets";
 import { formatDateTime, modeLabels } from "@/features/quiz/model";
 import { Frame } from "./frame";
-import { label, roles } from "./model";
+import { label } from "./model";
 import { profile, type session } from "./session";
 
 const quickLinks = [
@@ -37,6 +37,20 @@ const toolLinks = [
   { href: "/tra-tu", label: "Tra từ", Icon: Search },
   { href: "/ngu-phap", label: "Ngữ pháp", Icon: Languages },
 ];
+
+function greetingFor(timezone: string) {
+  let hour = 12;
+  try {
+    hour = Number(
+      new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: timezone }).format(new Date()),
+    );
+  } catch {
+    hour = new Date().getUTCHours();
+  }
+  if (hour >= 5 && hour < 11) return { text: "Chào buổi sáng", ja: "おはよう" };
+  if (hour >= 11 && hour < 17) return { text: "Chào buổi chiều", ja: "こんにちは" };
+  return { text: "Chào buổi tối", ja: "こんばんは" };
+}
 
 export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnType<typeof session>>> }) {
   const goal = await profile(user);
@@ -71,6 +85,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
   }
 
   const today = parsed.data;
+  const greeting = greetingFor(today.profile.timezone);
   const target = today.lessons.target;
   const levelPercent =
     today.lessons.published_in_target > 0
@@ -81,7 +96,10 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
     <Frame role={user.role}>
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <p className="kicker">{roles[user.role]} · Không gian học tập</p>
+          <p className="kicker today-greeting">
+            {greeting.text}
+            <span lang="ja">{greeting.ja}</span>
+          </p>
           <h1>
             {label(today.profile.target_level)} · {today.profile.daily_minutes} phút
           </h1>

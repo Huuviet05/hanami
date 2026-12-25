@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, CircleCheck, Flame, Layers, NotebookPen, Pencil } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { SakuraProgress } from "@/components/ui/sakura-progress";
 import { useActivity } from "@/features/study/workspace";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { formatDurationVi, formatGoalSummary, type TodayDashboard } from "./today-model";
@@ -33,6 +34,7 @@ export function TodayGoalCard({ data }: { data: TodayDashboard }) {
               cy="50"
               r="44"
               pathLength="1"
+              className="draw-ring"
               strokeDasharray={`${goal.barFraction} 1`}
               strokeLinecap="round"
               stroke="var(--sakura)"
@@ -49,6 +51,11 @@ export function TodayGoalCard({ data }: { data: TodayDashboard }) {
           <p className="text-xs text-muted">{formatDurationVi(data.study.today_seconds)} học chủ động</p>
         </div>
       </div>
+
+      <SakuraProgress
+        percent={goal.rawPercent}
+        dayKey={data.study.week_days.at(-1)?.day ?? "today"}
+      />
 
       {data.study.streak_days > 0 && (
         <p className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
