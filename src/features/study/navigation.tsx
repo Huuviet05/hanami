@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, Search, Languages, Grid2X2 } from "lucide-react";
+import { House, BookOpen, Search, Languages, Grid2X2, Layers } from "lucide-react";
 const items = [
   ["/", "Hôm nay", House],
   ["/bai-hoc", "Bài học", BookOpen],
+  ["/on-the", "Ôn thẻ", Layers],
   ["/tra-tu", "Tra từ", Search],
   ["/ngu-phap", "Ngữ pháp", Languages],
   ["/bang-chu", "Bảng chữ", Grid2X2],
@@ -19,6 +20,7 @@ export function StudyNav() {
           key={href}
           aria-current={
             path === href ||
+            (href === "/on-the" && path === "/bo-the") ||
             path.startsWith(href + "/") ||
             (href === "/bai-hoc" && path.startsWith("/luot-hoc/"))
               ? "page"

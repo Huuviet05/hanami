@@ -1,0 +1,35 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { session } from "@/features/account/session";
+import { command, identity, answer, type Command } from "./model";
+import { getLibrary } from "./repository";
+
+export async function editDeck(input: Command) {
+  const user = await session();
+  const parsed = command.safeParse(input);
+  if (!user || !parsed.success) return { error: "Kiểm tra thông tin và đăng nhập lại nếu phiên đã hết." };
+  const { data, error } = await user.db.rpc("change_deck", { payload: parsed.data });
+  if (error)
+    return {
+      error:
+        error.code === "23505"
+          ? "Bạn đã có bộ thẻ tên này."
+          : "Chưa lưu được. Hãy kiểm tra bộ đích và thử lại.",
+    };
+  revalidatePath("/bo-the");
+  revalidatePath("/on-the");
+  revalidatePath("/");
+  return { error: null, id: data && typeof data === "object" && "id" in data ? data.id : null };
+}
+export async function editorData(id?: string) {
+  const user = await session();
+  const data = user && (await getLibrary(user));
+  return data ? { decks: data.decks, note: data.notes.find((n) => n.id === id) } : null;
+}
+export async function reveal(card_id: string, version: number) {
+  const user = await session();
+  if (!user) return null;
+  const { data, error } = await user.db.rpc("review_step", { payload: identity.parse({ card_id, version }) });
+  if (error || !data || typeof data !== "object" || !("answer" in data)) return null;
+  return answer.safeParse(data.answer).data ?? null;
+}

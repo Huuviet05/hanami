@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [P0/A](#p0a) và [P0/B](#p0b) đã triển khai 17 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
+**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b) và [P0/C](#p0c) đã triển khai 25 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
 
 ## 1. Phân tích
 
@@ -108,6 +108,28 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - [Bảng chữ trên máy tính](./preview/b-kana.png) và [điện thoại tối](./preview/b-mobile.png) dùng tài khoản thật tạm thời. [Đọc câu](./preview/b-read.png), [từ đồng âm](./preview/b-dict.png) và [tiếp tục bước ngữ pháp](./preview/b-resume.png) dùng dữ liệu kiểm thử.
 - Kho thật chưa có bài đã duyệt. Chưa nghe bản thu thương mại từ Storage hoặc kiểm tra trên điện thoại vật lý. Gọi món vẫn là bản mẫu. Bản duyệt cần bản thu, xác nhận quyền và các trường ngữ pháp trong [hướng dẫn](./ACCOUNT_SETUP.md).
 
+<a id="p0c"></a>
+
+## P0/C · Ghi nhớ · 25/12/2026
+
+Đã áp dụng [migration bộ thẻ và lịch ôn](../supabase/migrations/20261225164046_decks_and_review.sql) trên Supabase Hanami. Giữ Firebase Auth và quyền người học mặc định.
+
+| Yêu cầu | Đã triển khai và kiểm tra |
+| --- | --- |
+| DEK-01 | Bộ mặc định Từ đã lưu, tạo và đổi tên bộ riêng. Lưu trữ ẩn thẻ, khôi phục giữ lịch. Xóa bộ chuyển ghi chú và thẻ sang bộ đang hoạt động. |
+| DEK-02, DEK-03 | Ghi chú có ví dụ, sửa chung hai chiều và ôn riêng. Gộp cùng cách đọc và nghĩa đã chuẩn hóa, phân biệt hai cách đọc của 生. Kiểm tra quyền giữa hai tài khoản. |
+| VOC-04 · T04 | Lưu 水 từ hội thoại, tra lại cùng nghĩa và mở ghi chú cũ để thêm ví dụ hoặc chiều ngược. Giữ câu gốc, bản dịch và đường về bài. |
+| SRS-01, SRS-04 · T05 | Hai thẻ đến hạn, một thẻ tương lai và ba thẻ mới cho hàng đợi ba thẻ ở mức 1 và hai thẻ ở mức 0. Xem đáp án không trừ suất. Quên rồi học lại chỉ tính một lần. |
+| SRS-02 | Tải mặt sau khi lật. Chặn phím trước khi lật, nhập liệu, IME, giữ phím và gửi liên tiếp. Vị trí nút chấm giữ nguyên, có trạng thái lỗi và thử lại. |
+| SRS-03 · T06 | ts-fsrs 6.0.1, mục tiêu 0,90. Lưu tham số, trạng thái trước và sau, thời điểm, ngày học và phiên bản. Ghi nhật ký lỗi hoàn tác cả lịch. Gửi lại cùng mã nhận cùng hạn, xung đột trả 409. |
+
+### Bằng chứng và giới hạn
+
+- Đăng nhập Firebase thật bằng liên kết thử trả trực tiếp, không gửi email. Hai phiên Chrome độc lập cùng mở một thẻ tự nhập. Phiên thứ nhất chấm Nhớ và gửi lại, Supabase chỉ ghi một sự kiện. Phiên thứ hai nhận 409 cùng hạn mới, sau đó đọc lại lịch trong bộ thẻ. Đã thử lưu trữ, khôi phục, chuyển bộ, đặt giới hạn 0 và bổ sung ví dụ khi trùng. Đã xóa các tài khoản thử ở Firebase và Supabase.
+- [Màn hình ôn 360 px](./preview/c-mobile.png), [chế độ tối 1366 px](./preview/c-dark.png), [hai lịch ôn độc lập](./preview/c-decks.png). Đã kiểm tra khung 640 × 400 tương đương phóng to 200% trên màn hình 1280 px. Chưa thử điện thoại vật lý.
+- Supabase trả `P0/A+B PASS` và `P0/C PASS` cho [bộ SQL cũ](../supabase/tests/p0a.sql) và [bộ SQL mới](../supabase/tests/p0c.sql). Học liệu kiểm thử và quyền thử đều được hoàn tác. Kho thật chưa có bài được duyệt nên luồng lưu từ trong bài dùng học liệu thử. Bản nháp Gọi món vẫn chưa xuất bản.
+- Lint, typecheck, build production đạt. 14/14 ca Node, 11/11 ca Chrome cho khách và xem trước, 9/9 ca Chrome cho tài khoản qua Firebase Auth Emulator và PostgREST mô phỏng. Playwright đã ngắt phản hồi sau khi xử lý và kiểm tra nút Gửi lại dùng cùng mã.
+
 ## Phần còn lại
 
-Tiếp theo là P0/C về ghi nhớ. Chưa có lịch FSRS, đồng bộ từng lựa chọn quiz nháp qua thiết bị, đề thi JLPT hoặc kho bài đầy đủ. Dữ liệu xem trước tách khỏi tài khoản.
+Tiếp theo là P0/D về làm bài và sửa sai. Chưa đồng bộ từng lựa chọn quiz nháp qua thiết bị, chưa có sổ lỗi đầy đủ, đề thi JLPT hoặc kho bài đầy đủ. Dữ liệu xem trước tách khỏi tài khoản.

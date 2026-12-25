@@ -110,10 +110,9 @@ export function Reader({ id, lesson }: { id: string; lesson: Attempt }) {
             {revealed === word.sense_id ? (
               <Definition
                 word={word}
-                audio={
-                  lesson.dialogue.find((l) => l.terms.some((t) => t.sense_id === word.sense_id))
-                    ?.audio_asset_id
-                }
+                attempt={id}
+                key={word.sense_id}
+                line={lesson.dialogue.find((l) => l.terms.some((t) => t.sense_id === word.sense_id))}
               />
             ) : (
               <div className="grid justify-items-start gap-6">

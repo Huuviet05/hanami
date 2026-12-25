@@ -12,7 +12,8 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 | `src/features/account` | Gọi Firebase Auth REST ở máy chủ, xác minh liên kết và phiên, chọn mục tiêu, điều hướng theo quyền |
 | `src/lib/supabase` | Kiểu dữ liệu sinh từ PostgreSQL và client theo yêu cầu, dùng publishable key |
 | `src/features/content` | Kiểm tra tệp, gửi bản nháp, duyệt, lưu âm thanh, mở và nộp lượt học |
-| `supabase/migrations` | Chính sách RLS, các hàm kiểm quyền, giao dịch và lược đồ JSON. Áp dụng theo thứ tự, migration cuối chuyển sang UID Firebase |
+| `src/features/cards` | Ghi chú, bộ thẻ, phiên ôn, kiểm tra dữ liệu và lập lịch FSRS |
+| `supabase/migrations` | Chính sách RLS, các hàm kiểm quyền, giao dịch và lược đồ JSON. Áp dụng theo thứ tự tên |
 | `src/components/ui` | Button và Dialog theo cấu trúc shadcn/ui, dùng Base UI, cva và biến giao diện |
 | `src/features/shell` | Điều hướng máy tính và di động, hồ sơ, tùy chọn, thông báo và tra cứu |
 | `src/features/dashboard` | Hồ sơ và chuỗi ngày mẫu, biểu đồ, mục tiêu, gợi ý |
@@ -42,6 +43,14 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Mỗi 15 giây, màn hình học kiểm tra tab đang hiển thị và lần tương tác gần nhất trong 60 giây hoặc bản thu đang phát. `POST /api/hoat-dong` xác minh nguồn, phiên và số giây. PostgreSQL dùng giờ máy chủ và hợp các đoạn thời gian bằng `tstzmultirange`. `today_seconds` cắt theo nửa đêm ở múi giờ hồ sơ. Khi đóng tab trước nhịp tiếp theo, phần lẻ dưới 15 giây có thể chưa được ghi.
 - `/am-thanh/[asset]` đọc bucket riêng qua phiên hiện tại. `report_audio` kiểm tra chủ lượt và câu, chống ghi trùng. `report_summary` chỉ trả tổng theo phiên bản và câu cho người duyệt.
 
+## Ghi nhớ P0/C
+
+- `/bo-the` dùng `deck_library` và `change_deck`. Hồ sơ có sẵn và hồ sơ tạo mới đều có bộ mặc định. Bộ riêng có thể lưu trữ, khôi phục hoặc chuyển tất cả ghi chú sang bộ đang hoạt động trước khi xóa trong cùng giao dịch. Mỗi ghi chú thuộc một bộ. Cả hai chiều đi cùng nhau khi chuyển bộ.
+- `POST /api/v1/notes` dùng `save_note`. Với từ trong bài, PostgreSQL đọc đúng nghĩa, câu và bản dịch từ phiên bản của lượt học hoặc bài đang phát hành. Với từ tự nhập, khóa so trùng gồm mặt chữ, cách đọc và nghĩa sau NFKC, chuyển chữ thường và chuẩn hóa khoảng trắng. Mỗi chiều chỉ có một thẻ trên ghi chú. Sửa nội dung tăng phiên bản thẻ để từ chối đánh giá từ giao diện cũ, giữ nguyên lịch.
+- Bảng riêng `hanami_private.decks`, `notes`, `review_log` chặn truy cập trực tiếp. RLS trên `public.cards` giữ giao diện dữ liệu P0/A cho thẻ cá nhân cũ có `note_id` rỗng. Thẻ do bộ lập lịch quản lý chỉ truy cập qua RPC kiểm tra phiên. Khóa máy chủ xác thực bên được phép ghi lịch.
+- `GET /api/v1/reviews/queue` nhận `deck_id` tùy chọn và `limit` từ 1 đến 100. Giao diện lấy một mặt trước mỗi lần và gọi Server Action khi lật. Hạn mức đếm các nhật ký chấm lần đầu theo ngày địa phương và toàn tài khoản. Bảng ghi giữ nguyên ngày đã chốt khi thay đổi múi giờ.
+- `POST /api/v1/reviews` nhận `event_id`, `card_id`, `version`, `rating`. Lượt đọc của `review_step` kiểm tra chủ sở hữu, mã đã dùng, phiên bản và điều kiện đến hạn. Next.js dùng [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) với mục tiêu 0,90, tắt nhiễu ngẫu nhiên và lấy thời gian từ PostgreSQL. Lượt ghi khóa hàng hồ sơ, kiểm tra lại và cập nhật thẻ cùng nhật ký trong một giao dịch. Mã cũ cùng nội dung nhận lại kết quả đã lưu. Mã trùng khác nội dung, thẻ cũ hoặc hết suất trả 409. Mã gửi lại nằm trong bộ nhớ của trang đang mở.
+
 ## Luồng dữ liệu xem trước
 
 1. Trang `/` chọn tiêu đề, cấp độ và ngưỡng đạt. Từ hồ sơ mẫu, tám thẻ chưa ôn và một bài đã đọc hội thoại, người học có thể ôn ngay hoặc đi tiếp. Trang `/bai-hoc/goi-mon` mở bước đã lưu. Tham số `buoc` từ 0 đến 3 mở thẳng một phần. Bốn phần hiển thị gồm ba bước bắt buộc và ngữ pháp tự chọn.
@@ -70,5 +79,5 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 ## Mở rộng
 
 - Chưa đồng bộ từng lựa chọn quiz nháp trên máy chủ. Vị trí câu hỏi gần nhất đã được lưu theo lượt.
-- Thêm sổ lỗi bền vững và hàng đợi FSRS trước khi tính PLN-01 từ dữ liệu thật.
+- Thêm sổ lỗi bền vững trước khi tính PLN-01 từ dữ liệu thật. Thư viện thẻ hiện tải toàn bộ ghi chú cá nhân khi quản lý bộ, cần phân trang khi số lượng tăng.
 - Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng mẫu.

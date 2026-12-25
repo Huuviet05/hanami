@@ -37,14 +37,16 @@ Mở bài, nghe câu, tra từ, đổi cỡ chữ và tiếp tục sau khi tải
 
 Lưu 水, lật thẻ, chấm và kiểm tra lại hạn ôn trên thiết bị khác.
 
-- [ ] [DEK-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-01) Tổ chức bộ thẻ — Cần ACC-06
-- [ ] [DEK-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-02) Tạo và sửa ghi chú — Cần DEK-01
-- [ ] [DEK-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-03) Phát hiện trùng — Cần DEK-02
-- [ ] [SRS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-01) Hàng đợi ôn tập — Cần DEK-02
-- [ ] [VOC-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-04) Lưu từ kèm câu gốc — Cần VOC-03, DEK-03
-- [ ] [SRS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-02) Lật và tự đánh giá — Cần SRS-01
-- [ ] [SRS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-03) Ghi lịch mới bằng FSRS — Cần SRS-02
-- [ ] [SRS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-04) Giới hạn thẻ mới — Cần SRS-03
+- [x] [DEK-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-01) Tổ chức bộ thẻ — Cần ACC-06
+- [x] [DEK-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-02) Tạo và sửa ghi chú — Cần DEK-01
+- [x] [DEK-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-03) Phát hiện trùng — Cần DEK-02
+- [x] [SRS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-01) Hàng đợi ôn tập — Cần DEK-02
+- [x] [VOC-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#voc-04) Lưu từ kèm câu gốc — Cần VOC-03, DEK-03
+- [x] [SRS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-02) Lật và tự đánh giá — Cần SRS-01
+- [x] [SRS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-03) Ghi lịch mới bằng FSRS — Cần SRS-02
+- [x] [SRS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-04) Giới hạn thẻ mới — Cần SRS-03
+
+Đã kiểm tra 8 chức năng bước C. Xem [kết quả T04–T06, hai phiên đăng nhập và phạm vi dùng học liệu thử](./docs/PROGRESS.md#p0c).
 
 ## P0 / D · Làm bài và sửa sai (10)
 

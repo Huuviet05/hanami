@@ -20,7 +20,7 @@ Dùng `.env.example` làm mẫu. Lưu thông số thật trong `.env.local` ho�
 | `DB_SESSION_KEY` | 32 byte ngẫu nhiên khác, biểu diễn hex. Chỉ Next giữ giá trị gốc. Cơ sở dữ liệu giữ SHA-256 |
 | `ENABLE_PREVIEW` | `1` mở bản mẫu cho khách ở máy phát triển. Đặt `0` khi đưa lên mạng |
 
-Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Hai migration sau bổ sung tiến độ và kiểm tra học liệu. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
+Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Các migration tiếp theo bổ sung tiến độ, kiểm tra học liệu, bộ thẻ và lịch ôn. Nếu đã cài đủ P0/B, chỉ áp dụng [migration P0/C](../supabase/migrations/20261225164046_decks_and_review.sql) một lần. Giữ nguyên khóa phiên đã cấu hình. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -84,4 +84,4 @@ pnpm test:e2e
 pnpm test:accounts
 ```
 
-Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211. Không gửi email thật. Để chạy kiểm thử quyền, nhập toàn bộ [p0a.sql](../supabase/tests/p0a.sql) trong một lần ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata âm thanh trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.
+Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211. Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql) và [p0c.sql](../supabase/tests/p0c.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata âm thanh trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.

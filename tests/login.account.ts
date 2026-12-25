@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "./fixtures/auth-server";
+import { cardFixture } from "./fixtures/cards";
 import { wav } from "./fixtures/study";
 const { state, server } = fixture();
 test.beforeAll(async () => {
@@ -9,6 +10,7 @@ test.afterAll(() => {
   server.close();
 });
 test.beforeEach(() => {
+  state.cards = cardFixture();
   state.profile = null;
   state.role = "learner";
   state.active = false;
@@ -248,4 +250,82 @@ test("Nhịp hoạt động dừng khi ẩn và khi hết 60 giây tương tác"
   await page.getByRole("button", { name: "あ", exact: true }).click();
   await page.clock.runFor(16000);
   await expect.poll(() => state.pulses).toBeGreaterThan(15);
+});
+
+test("T04 · lưu từ hội thoại và từ điển, mở ghi chú trùng để thêm chiều khác", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await ready(page);
+  await page.goto("/bai-hoc");
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await page.locator(".phrase").first().click();
+  await page.getByRole("button", { name: "Lưu từ" }).click();
+  const save = page.getByRole("dialog", { name: "Lưu từ vào bộ thẻ" });
+  await expect(save.getByText("水を飲みます。")).toBeVisible();
+  await expect(save.getByText("Tôi uống nước.")).toBeVisible();
+  const request = page.waitForRequest((r) => r.url().endsWith("/api/v1/notes"));
+  await save.getByRole("button", { name: "Lưu thẻ" }).click();
+  expect((await request).postDataJSON()).toMatchObject({ attempt: state.attemptId, directions: ["ja"] });
+  await expect(page.getByText("Đã lưu 1 thẻ")).toBeVisible();
+  await page.goto("/tra-tu");
+  await page.getByRole("searchbox").fill("水");
+  await page.getByRole("button", { name: "Lưu từ" }).click();
+  await save.getByRole("button", { name: "Lưu thẻ" }).click();
+  const duplicate = page.getByRole("dialog", { name: "Đã có thẻ này" });
+  await expect(duplicate.getByLabel("Từ tiếng Nhật")).toHaveValue("水");
+  await duplicate.getByRole("button", { name: "Việt → Nhật" }).click();
+  await duplicate.getByLabel(/Thêm ví dụ/).fill("水です。");
+  await duplicate.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await expect(duplicate).toBeHidden();
+  expect([...state.cards.directions]).toEqual(["ja", "vi"]);
+  await fit(page);
+});
+
+test("T06 · lật thẻ, khóa phím khi nhập, gửi lại cùng sự kiện khi mất phản hồi", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page);
+  const sent: string[] = [];
+  await page.route("**/api/v1/reviews", async (route) => {
+    sent.push(route.request().postDataJSON().event_id);
+    if (sent.length === 1) {
+      await route.fetch();
+      return route.abort();
+    }
+    await route.continue();
+  });
+  const response = await page.goto("/on-the");
+  expect(await response!.text()).not.toContain("みず");
+  const rate = page.getByRole("button", { name: "Nhớ", exact: true });
+  await expect(rate).toBeDisabled();
+  const position = await rate.boundingBox();
+  await page.keyboard.press("3");
+  await page.getByRole("button", { name: "Xem đáp án" }).click();
+  await expect(page.getByText("みず", { exact: true })).toBeVisible();
+  await expect(rate).toBeEnabled();
+  expect(await rate.boundingBox()).toEqual(position);
+  expect(position!.height).toBeGreaterThanOrEqual(44);
+  await fit(page);
+  await page.evaluate(() => {
+    const input = document.createElement("input");
+    document.body.append(input);
+    input.focus();
+  });
+  await page.keyboard.press("3");
+  await page.evaluate(() => {
+    document.querySelector("body > input")?.remove();
+    for (const opt of [{ repeat: true }, { isComposing: true }])
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "3", ...opt }));
+  });
+  expect(sent).toHaveLength(0);
+  await page.keyboard.press("3");
+  await page.keyboard.press("3");
+  const retry = page.getByRole("button", { name: "Gửi lại", exact: true });
+  await expect(retry).toBeVisible();
+  expect(sent).toHaveLength(1);
+  await retry.click();
+  await expect(page.getByText(/Đã lưu · Ôn lại/)).toBeVisible();
+  expect(sent).toEqual([sent[0], sent[0]]);
+  expect(state.cards.events).toEqual([sent[0]]);
+  await page.setViewportSize({ width: 640, height: 400 });
+  await fit(page);
 });

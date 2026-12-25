@@ -165,7 +165,7 @@ export function Dialogue({
       >
         {word && (
           <div className={"learning scale-" + font_scale}>
-            <Definition word={word} audio={line.audio_asset_id} />
+            <Definition word={word} line={line} attempt={id} />
           </div>
         )}
       </Dialog>

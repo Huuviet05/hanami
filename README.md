@@ -21,6 +21,12 @@ Mở [Bài học](http://localhost:3000/bai-hoc), [Tra từ](http://localhost:30
 
 Khi học, dùng **Đã đọc** cho từng lời thoại và mở từ được gạch chân. Chuyển bước trực tiếp không đánh dấu hoàn thành. Chờ chỉ báo **Đã lưu** trước khi đổi thiết bị, sau đó chọn **Học tiếp**. Xem [quy trình duyệt và cấu trúc dữ liệu](./docs/ACCOUNT_SETUP.md).
 
+### Bộ thẻ và lịch ôn
+
+Sau khi đăng nhập, mở [Bộ thẻ](http://localhost:3000/bo-the) để tạo thẻ thủ công, kể cả khi kho bài học còn trống. Với bài đã duyệt, chọn **Lưu từ** trong hội thoại, phần từ vựng hoặc từ điển. Hai chiều Nhật → Việt và Việt → Nhật dùng chung nội dung và có hạn ôn riêng.
+
+Vào [Ôn thẻ](http://localhost:3000/on-the), chọn **Xem đáp án**, rồi chấm bằng nút hoặc phím 1–4. Mặc định mỗi ngày có 10 thẻ mới. Chỉnh trong **Bộ thẻ → Nhịp học mỗi ngày**. Đặt 0 để tiếp tục ôn thẻ cũ. Khi mất phản hồi, chọn **Gửi lại** để kiểm tra đúng lượt vừa chấm.
+
 ## Bắt đầu
 
 1. Đọc [bài Gọi món](./docs/Dac-ta-web-hoc-tieng-Nhat.md#p6) rồi mở [bước A trong danh sách công việc](./BACKLOG.md).

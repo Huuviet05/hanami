@@ -2,11 +2,13 @@ import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import lesson from "../../seed/LES-N5-001.json" with { type: "json" };
 import { book } from "./study";
+import { cardFixture } from "./cards";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
 export function fixture() {
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const state = {
+    cards: cardFixture(),
     active: false,
     role: "learner",
     profile: null as null | Record<string, unknown>,
@@ -46,6 +48,8 @@ export function fixture() {
       return send("c".repeat(64));
     }
     if (!state.active || req.headers["x-hanami-session"] !== "c".repeat(64)) return send(null);
+    const cards = state.cards.rpc(path, input.payload);
+    if (cards) return send(cards);
     if (path === "/rest/v1/rpc/current_account") return send({ ...user, role: state.role });
     if (path === "/rest/v1/rpc/end_session") {
       state.active = false;

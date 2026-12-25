@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Japanese } from "./workspace";
 import { search } from "./text";
-import type { Library, Word } from "./model";
+import type { Library } from "./model";
+import { Editor, type Source } from "@/features/cards/editor";
 
 const parts: Record<string, string> = {
   noun: "Danh từ",
@@ -13,7 +14,8 @@ const parts: Record<string, string> = {
   particle: "Trợ từ",
   expression: "Cụm từ",
 };
-export function Definition({ word, audio }: { word: Word; audio?: string | null }) {
+export function Definition({ word, line, code, attempt }: Source) {
+  const audio = line?.audio_asset_id;
   return (
     <div className="definition">
       <p className="mb-3 text-sm font-semibold text-accent">
@@ -30,6 +32,7 @@ export function Definition({ word, audio }: { word: Word; audio?: string | null 
         <p lang="ja">{word.example_ja}</p>
         <p className="mt-1 text-muted">{word.example_vi}</p>
       </div>
+      <Editor source={{ word, line, code, attempt }} />
       {audio && (
         <div className="mt-4">
           <p className="mb-2 text-sm text-muted">Nghe câu chứa từ</p>
@@ -45,7 +48,8 @@ export function Dictionary({ books }: { books: Library }) {
       ...w,
       key: b.code + ":" + w.sense_id,
       source: b.title,
-      audio: b.lines.find((l) => l.terms.some((t) => t.sense_id === w.sense_id))?.audio_asset_id,
+      code: b.code,
+      line: b.lines.find((l) => l.terms.some((t) => t.sense_id === w.sense_id)),
     })),
   );
   const [q, setQ] = useState("");
@@ -86,7 +90,7 @@ export function Dictionary({ books }: { books: Library }) {
             ))}
           </div>
           <div aria-live="polite" className="surface min-w-0 p-6 sm:p-8">
-            <Definition key={selected.key} word={selected} audio={selected.audio} />
+            <Definition key={selected.key} word={selected} line={selected.line} code={selected.code} />
             <p className="mt-5 text-sm text-muted">Bài học · {selected.source}</p>
           </div>
         </div>

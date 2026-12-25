@@ -23,7 +23,7 @@ export function Japanese({ surface, reading }: { surface: string; reading?: stri
     </span>
   );
 }
-function useActivity() {
+export function useActivity() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let tick = Date.now(),

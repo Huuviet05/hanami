@@ -106,26 +106,44 @@ export type Database = {
       }
       cards: {
         Row: {
-          back: string
+          back: string | null
           created_at: string
-          front: string
+          direction: string | null
+          due_at: string
+          front: string | null
           id: string
+          note_id: string | null
           owner_id: string
+          schedule: Json | null
+          state: string
+          version: number
         }
         ComputedFields: never
         Insert: {
-          back: string
+          back?: string | null
           created_at?: string
-          front: string
+          direction?: string | null
+          due_at?: string
+          front?: string | null
           id?: string
+          note_id?: string | null
           owner_id?: string
+          schedule?: Json | null
+          state?: string
+          version?: number
         }
         Update: {
-          back?: string
+          back?: string | null
           created_at?: string
-          front?: string
+          direction?: string | null
+          due_at?: string
+          front?: string | null
           id?: string
+          note_id?: string | null
           owner_id?: string
+          schedule?: Json | null
+          state?: string
+          version?: number
         }
         Relationships: []
       }
@@ -169,6 +187,7 @@ export type Database = {
       profiles: {
         Row: {
           daily_minutes: number
+          daily_new_limit: number
           font_scale: string
           furigana: boolean
           romaji: boolean
@@ -179,6 +198,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           daily_minutes?: number
+          daily_new_limit?: number
           font_scale?: string
           furigana?: boolean
           romaji?: boolean
@@ -188,6 +208,7 @@ export type Database = {
         }
         Update: {
           daily_minutes?: number
+          daily_new_limit?: number
           font_scale?: string
           furigana?: boolean
           romaji?: boolean
@@ -203,7 +224,9 @@ export type Database = {
     }
     Functions: {
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
+      change_deck: { Args: { payload: Json }; Returns: Json }
       current_account: { Args: Record<PropertyKey, never>; Returns: Json }
+      deck_library: { Args: Record<PropertyKey, never>; Returns: Json }
       end_session: { Args: Record<PropertyKey, never>; Returns: undefined }
       finish_reading: { Args: { attempt_id: string }; Returns: undefined }
       heartbeat: { Args: { seconds: number }; Returns: undefined }
@@ -222,6 +245,8 @@ export type Database = {
       }
       report_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
+      review_queue: { Args: { payload: Json }; Returns: Json }
+      review_step: { Args: { payload: Json }; Returns: Json }
       save_bookmark: {
         Args: {
           attempt_id: string
@@ -233,6 +258,7 @@ export type Database = {
         }
         Returns: number
       }
+      save_note: { Args: { payload: Json }; Returns: Json }
       start_lesson: { Args: { code: string }; Returns: string }
       submit_attempt: {
         Args: { attempt_id: string; responses: Json }

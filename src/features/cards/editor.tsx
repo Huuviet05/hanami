@@ -1,0 +1,271 @@
+"use client";
+import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { BookmarkPlus, Check, Plus, Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import type { Line, Word } from "@/features/study/model";
+import { editorData } from "./actions";
+import { directions, saved, type Deck, type Note, type Direction } from "./model";
+
+export type Source = { word: Word; line?: Line; attempt?: string; code?: string };
+type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string };
+type Example = { ja: string; vi: string };
+
+export function Editor({ source, note, decks, deckId }: Props) {
+  const [open, setOpen] = useState(false);
+  const [options, setOptions] = useState(decks);
+  const [current, setCurrent] = useState(note);
+  const [duplicate, setDuplicate] = useState(false);
+  const [suggestion, setSuggestion] = useState<Example>();
+  const [selected, setSelected] = useState<Direction[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const lock = useRef(false);
+  const router = useRouter();
+  const word = source?.word;
+  const original = word && {
+    ja: source?.line?.ja ?? word.example_ja,
+    vi: source?.line?.vi ?? word.example_vi,
+  };
+  const linked = word && !current;
+  const existing = current?.cards.map((c) => c.direction) ?? [];
+  async function start() {
+    if (lock.current) return;
+    setError("");
+    setMessage("");
+    setCurrent(note);
+    setDuplicate(false);
+    setSuggestion(undefined);
+    setSelected(note?.cards.map((c) => c.direction) ?? ["ja"]);
+    setOpen(true);
+    if (!decks) {
+      lock.current = true;
+      setBusy(true);
+      const result = await editorData().catch(() => null);
+      setOptions(result?.decks);
+      if (!result) setError("Chưa tải được bộ thẻ. Đóng và mở lại để thử tiếp.");
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (lock.current) return;
+    const form = new FormData(e.currentTarget);
+    const field = (key: string) => String(form.get(key) ?? "").trim();
+    const example = linked ? original : field("ja") ? { ja: field("ja"), vi: field("vi") } : undefined;
+    if (!linked && field("vi") && !example) {
+      setError("Nhập câu tiếng Nhật cho bản dịch này.");
+      return;
+    }
+    const data = {
+      deck: field("deck"),
+      directions: selected,
+      ...(linked
+        ? { sense: word.sense_id, attempt: source?.attempt, code: source?.code, line: source?.line?.id }
+        : {
+            id: current?.id,
+            surface: field("surface"),
+            reading: field("reading"),
+            gloss: field("gloss"),
+            example,
+          }),
+    };
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/v1/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw Error();
+      const result = saved.parse(await res.json());
+      if (result.duplicate) {
+        const found = await editorData(result.id);
+        if (!found?.note) throw Error();
+        setOptions(found.decks);
+        setCurrent(found.note);
+        setSelected([...new Set([...selected, ...found.note.cards.map((c) => c.direction)])]);
+        setSuggestion(
+          found.note.examples.some((x) => x.ja === example?.ja && x.vi === example.vi) ? undefined : example,
+        );
+        setDuplicate(true);
+      } else {
+        setOpen(false);
+        setMessage(result.added ? "Đã lưu " + result.added + " thẻ" : "Đã cập nhật ghi chú");
+        router.refresh();
+      }
+    } catch {
+      setError("Chưa lưu được. Kiểm tra thông tin, bộ đích và thử lại.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button
+        variant={source ? "soft" : note ? "ghost" : "default"}
+        size={note ? "small" : "default"}
+        className={source ? "mt-4" : ""}
+        onClick={start}
+      >
+        {source ? (
+          <>
+            <BookmarkPlus />
+            Lưu từ
+          </>
+        ) : note ? (
+          <>
+            <Pencil />
+            Sửa
+          </>
+        ) : (
+          <>
+            <Plus />
+            Tạo thẻ
+          </>
+        )}
+      </Button>
+      {message && (
+        <span className="ml-2 inline-flex items-center gap-1 text-sm text-success" role="status">
+          <Check size={16} />
+          {message}
+        </span>
+      )}
+      <Dialog
+        open={open}
+        onClose={() => {
+          if (!lock.current) setOpen(false);
+        }}
+        title={
+          duplicate ? "Đã có thẻ này" : current ? "Sửa ghi chú" : linked ? "Lưu từ vào bộ thẻ" : "Tạo thẻ"
+        }
+      >
+        {options && (
+          <form key={current?.id ?? "new"} className="account grid gap-3 sm:gap-4" onSubmit={submit}>
+            {duplicate && (
+              <p role="status" className="rounded-lg bg-tint p-3 text-sm text-accent">
+                Đã mở ghi chú cũ. Bạn có thể thêm ví dụ hoặc chiều còn thiếu. Lịch ôn hiện có được giữ nguyên.
+              </p>
+            )}
+            {linked ? (
+              <div>
+                <p className="text-lg">
+                  <b lang="ja">
+                    {word.surface} · {word.reading}
+                  </b>{" "}
+                  — {word.gloss_vi}
+                </p>
+                <p className="mt-2" lang="ja">
+                  {original?.ja}
+                </p>
+                <p className="text-sm text-muted">{original?.vi}</p>
+                <p className="mt-2 text-sm text-accent">Kèm liên kết về bài học</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <label>
+                    Từ tiếng Nhật
+                    <input
+                      lang="ja"
+                      name="surface"
+                      required
+                      maxLength={300}
+                      defaultValue={current?.surface}
+                    />
+                  </label>
+                  <label>
+                    Cách đọc
+                    <input
+                      lang="ja"
+                      name="reading"
+                      required
+                      maxLength={300}
+                      defaultValue={current?.reading}
+                    />
+                  </label>
+                </div>
+                <label>
+                  Nghĩa tiếng Việt
+                  <input name="gloss" required maxLength={500} defaultValue={current?.gloss} />
+                </label>
+              </>
+            )}
+            <label>
+              Bộ thẻ
+              <select name="deck" defaultValue={current?.deck ?? deckId} required>
+                {options
+                  .filter((d) => !d.archived)
+                  .map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            {options.some((d) => d.id === current?.deck && d.archived) && (
+              <p className="text-sm text-accent">
+                Bộ cũ đã lưu trữ. Lưu để chuyển ghi chú sang bộ đang hoạt động.
+              </p>
+            )}
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">Chiều kiểm tra</legend>
+              <div className="flex gap-2">
+                {(["ja", "vi"] as const).map((dir) => (
+                  <Button
+                    key={dir}
+                    className="min-w-0 flex-1 px-1"
+                    variant={selected.includes(dir) ? "soft" : "outline"}
+                    aria-pressed={selected.includes(dir)}
+                    disabled={existing.includes(dir)}
+                    onClick={() =>
+                      setSelected(
+                        selected.includes(dir) ? selected.filter((x) => x !== dir) : [...selected, dir],
+                      )
+                    }
+                  >
+                    {selected.includes(dir) && <Check />}
+                    {directions[dir]}
+                  </Button>
+                ))}
+              </div>
+            </fieldset>
+            {!linked && (
+              <>
+                {current?.examples.map((x, i) => (
+                  <div key={i}>
+                    <p lang="ja">{x.ja}</p>
+                    <p className="text-sm text-muted">{x.vi}</p>
+                  </div>
+                ))}
+                <label>
+                  Thêm ví dụ tiếng Nhật (tùy chọn)
+                  <input name="ja" lang="ja" maxLength={2000} defaultValue={suggestion?.ja} />
+                </label>
+                <label>
+                  Bản dịch ví dụ
+                  <input name="vi" maxLength={2000} defaultValue={suggestion?.vi} />
+                </label>
+              </>
+            )}
+            <Button type="submit" disabled={busy || !selected.length}>
+              {busy ? "Đang lưu…" : current ? "Lưu thay đổi" : "Lưu thẻ"}
+            </Button>
+          </form>
+        )}
+        {!options && busy && <p role="status">Đang tải bộ thẻ…</p>}
+        {error && (
+          <p className="mt-3 text-sm text-accent" role="alert">
+            {error}
+          </p>
+        )}
+      </Dialog>
+    </>
+  );
+}

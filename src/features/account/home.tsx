@@ -5,6 +5,7 @@ import { z } from "zod";
 import { buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { begin } from "@/features/content/study";
+import { getQueue } from "@/features/cards/repository";
 import { Frame } from "./frame";
 import { roles, label } from "./model";
 import { profile, type session } from "./session";
@@ -15,10 +16,11 @@ const catalog = z.array(
 export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnType<typeof session>>> }) {
   const goal = await profile(user);
   if (!goal) redirect("/muc-tieu");
-  const [lessons, attempts, time] = await Promise.all([
+  const [lessons, attempts, time, batch] = await Promise.all([
     user.db.rpc("catalog"),
     user.db.from("attempts").select("id,lesson_id").eq("owner_id", user.id).is("submitted_at", null),
     user.db.rpc("today_seconds"),
+    getQueue(user),
   ]);
   const items = catalog.safeParse(lessons.data);
   const target = goal.target_level === "beginner" ? "N5" : goal.target_level;
@@ -46,10 +48,20 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
               " giây"}{" "}
           · {goal.timezone.replaceAll("_", " ")}
         </p>
-        <Link className={buttonVariants({ variant: "outline" })} href="/muc-tieu">
-          <Pencil />
-          Sửa mục tiêu
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            prefetch={false}
+            className={buttonVariants()}
+            href={batch?.total === 0 ? "/bo-the" : "/on-the"}
+          >
+            {batch?.total === 0 ? "Bộ thẻ của tôi" : batch ? "Ôn " + batch.total + " thẻ" : "Ôn thẻ"}{" "}
+            <ArrowRight />
+          </Link>
+          <Link className={buttonVariants({ variant: "outline" })} href="/muc-tieu">
+            <Pencil />
+            Sửa mục tiêu
+          </Link>
+        </div>
       </section>
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">

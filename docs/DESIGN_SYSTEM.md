@@ -14,6 +14,12 @@ Mỗi lần đọc tập trung vào một câu. Chữ Nhật dùng ba cỡ 1,22,
 
 Nội dung câu chuyển nhẹ trong 180 ms khi cho phép chuyển động. Khi bật giảm chuyển động, câu và trạng thái chọn hiển thị ngay. Không hiển thị furigana trong quiz.
 
+## Ghi nhớ
+
+Màn ôn dùng một mặt giấy giữa trang. Nhãn bộ và trạng thái nằm trên cùng, từ cần nhớ chiếm vị trí chính. Khi mở đáp án, nội dung hiện trong vùng có chiều cao cố định. Có thể cuộn vùng này bằng bàn phím khi có nhiều ví dụ. Bốn nút chấm cao tối thiểu 54 px giữ nguyên vị trí khi lật, đi kèm tên và số phím tắt.
+
+Hiệu ứng hiện đáp án kéo dài 160 ms và dịch tối đa 4 px, chỉ áp dụng khi người học cho phép chuyển động. Bộ thẻ dùng danh sách hai cột trên màn rộng và xếp dọc trên điện thoại. Màu hoa anh đào đánh dấu mục đang chọn và trạng thái có nhãn.
+
 ## Bố cục
 
 Dùng hai cột lệch nhau, nội dung học căn trái, chỉ số đặt cạnh việc có thể làm ngay. Điểm nhận diện là hoa anh đào và quán ăn của mèo tam thể. Giữ nét vẽ cho ngữ cảnh học, dùng Lucide cho thao tác. Bỏ phương án lưới chỉ số đồng dạng vì người học phải tìm bài đang dở trước khi bắt đầu.
