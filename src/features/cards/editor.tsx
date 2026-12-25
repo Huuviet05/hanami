@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { BookmarkPlus, Check, Plus, Pencil } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, Check, Plus, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { Line, Word } from "@/features/study/model";
@@ -29,6 +29,7 @@ export function Editor({ source, note, decks, deckId }: Props) {
   const [suggestion, setSuggestion] = useState<Example>();
   const [selected, setSelected] = useState<Direction[]>([]);
   const [busy, setBusy] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const lock = useRef(false);
@@ -115,6 +116,7 @@ export function Editor({ source, note, decks, deckId }: Props) {
       } else {
         setOpen(false);
         setMessage(result.added ? "Đã lưu " + result.added + " thẻ" : "Đã cập nhật ghi chú");
+        setBookmarked(true);
         router.refresh();
       }
     } catch {
@@ -134,7 +136,7 @@ export function Editor({ source, note, decks, deckId }: Props) {
       >
         {source ? (
           <>
-            <BookmarkPlus />
+            {bookmarked ? <BookmarkCheck key="saved" className="check-pop" /> : <BookmarkPlus key="plain" />}
             Lưu từ
           </>
         ) : note ? (

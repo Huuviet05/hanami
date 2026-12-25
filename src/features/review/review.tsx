@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, CheckCircle2, Layers, RotateCw } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Flashcard } from "@/components/ui/flashcard";
 import { useSession } from "@/features/progress/store";
 import { lessonPath, stepLinks, type Card } from "@/features/lesson/model";
 import { revealCard } from "@/features/lesson/actions";
@@ -71,7 +72,7 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
           {total - due}/{total} thẻ đã ôn
         </span>
       </div>
-      <section className="surface review-sheet text-center">
+      <section className="review-sheet text-center">
         {current ? (
           <>
             <div className="review-top">
@@ -85,22 +86,30 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
                 ))}
               </div>
             </div>
-            <div className="review-face" aria-live="polite" aria-atomic="true">
-              <p lang="ja" className="review-word">
-                {current.word}
-              </p>
-              <div className="review-answer">
-                {visible && (
-                  <div className="card-answer">
-                    <p lang="ja" className="text-2xl text-accent">
-                      {back.reading}
-                    </p>
-                    <p className="text-xl">{back.meaning}</p>
+            <Flashcard
+              cardKey={current.id}
+              flipped={!!visible}
+              stacked={due > 1}
+              canFlip={!busy && !visible}
+              onFlip={() => void flip(current.id)}
+              front={<div className="flash-main"><p lang="ja" className="review-word">{current.word}</p></div>}
+              back={
+                visible && (
+                  <div className="flash-scroll" tabIndex={0}>
+                    <div className="card-answer review-answer">
+                      <p className="flash-prompt-mini" lang="ja">
+                        {current.word}
+                      </p>
+                      <p lang="ja" className="text-2xl text-accent">
+                        {back.reading}
+                      </p>
+                      <p className="text-xl">{back.meaning}</p>
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
-            <div className="mb-5 grid min-h-12 place-items-center">
+                )
+              }
+            />
+            <div className="my-4 grid min-h-12 place-items-center">
               {visible ? (
                 <p>Bạn nhớ từ này đến đâu?</p>
               ) : (

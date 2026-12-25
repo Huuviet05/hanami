@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Flashcard } from "@/components/ui/flashcard";
 import { Japanese, useActivity } from "@/features/study/workspace";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
@@ -136,67 +137,82 @@ export function StudyCards({ initial }: { initial: Queue }) {
         </Link>
       </div>
       {card ? (
-        <section className="surface overflow-hidden" aria-label="Thẻ hiện tại">
-          <div className="flex items-center justify-between gap-4 px-5 pt-5 text-sm sm:px-7">
-            <span className="font-semibold text-muted">{card.deck}</span>
-            <span className="shrink-0 rounded-lg bg-tint px-3 py-1 font-medium text-accent">
-              {phases[card.state]}
-            </span>
-          </div>
-          <div className="px-5 text-center sm:px-10" aria-live="polite">
-            <div className="grid min-h-32 content-center py-3">
-              <p className="text-sm text-muted">{directions[card.direction]}</p>
-              <h2 className="my-2 text-[clamp(1.75rem,5vw,2.75rem)] leading-snug" lang={card.direction}>
-                {card.front}
-              </h2>
-            </div>
-            <div
-              key={card.id}
-              className="grid h-44 content-start overflow-auto border-t py-3 sm:h-48"
-              tabIndex={back ? 0 : undefined}
-            >
-              {back ? (
-                <div className="card-answer">
-                  {card.direction === "ja" ? (
-                    <>
-                      <p lang="ja" className="text-lg font-medium text-accent">
-                        {back.reading}
-                      </p>
-                      <p className="mb-3 text-xl font-semibold">{back.gloss}</p>
-                    </>
-                  ) : (
-                    <p className="mb-3 pt-2 text-3xl font-semibold">
-                      <Japanese surface={back.surface} reading={back.reading} />
-                      {!/[一-龯々]/.test(back.surface) && back.reading !== back.surface && (
-                        <span lang="ja" className="ml-2 text-lg text-accent">
-                          {back.reading}
-                        </span>
-                      )}
-                    </p>
-                  )}
-                  {back.examples.map((ex, i) => (
-                    <div className="mb-2" key={i}>
-                      <p lang="ja">{ex.ja}</p>
-                      <p className="text-sm text-muted">{ex.vi}</p>
-                    </div>
-                  ))}
+        <section className="flash-section" aria-label="Thẻ hiện tại">
+          <Flashcard
+            cardKey={card.id}
+            flipped={!!back}
+            stacked={batch.total > 1}
+            canFlip={!working && !problem}
+            onFlip={() => void flip()}
+            front={
+              <>
+                <div className="flash-meta">
+                  <span className="font-semibold text-muted">{card.deck}</span>
+                  <span className="shrink-0 rounded-lg bg-tint px-3 py-1 font-medium text-accent">
+                    {phases[card.state]}
+                  </span>
                 </div>
-              ) : (
-                <div className="mt-6">
-                  <p className="mb-4 text-sm text-muted">
+                <div className="flash-main">
+                  <p className="text-sm text-muted">{directions[card.direction]}</p>
+                  <h2 className="my-2 text-[clamp(1.75rem,5vw,2.75rem)] leading-snug" lang={card.direction}>
+                    {card.front}
+                  </h2>
+                </div>
+                <div className="flash-foot">
+                  <p className="mb-3 text-sm text-muted">
                     Thử nhớ {card.direction === "ja" ? "nghĩa tiếng Việt" : "từ tiếng Nhật"} trước khi lật.
                   </p>
                   <Button ref={focus} disabled={working || !!problem} onClick={flip}>
                     Xem đáp án <ArrowRight />
                   </Button>
+                  <p className="flash-hint">Hoặc vuốt thẻ sang trái hay phải để lật.</p>
                 </div>
-              )}
-            </div>
-          </div>
-          <div
-            className="grid grid-cols-4 gap-1.5 border-t bg-soft p-2 sm:gap-3 sm:p-4"
-            aria-label="Tự đánh giá"
-          >
+              </>
+            }
+            back={
+              back && (
+                <>
+                  <div className="flash-meta">
+                    <span className="font-semibold text-muted">{card.deck}</span>
+                    <span className="shrink-0 rounded-lg bg-tint px-3 py-1 font-medium text-accent">
+                      {phases[card.state]}
+                    </span>
+                  </div>
+                  <div className="flash-scroll" tabIndex={0}>
+                    <div className="card-answer">
+                      <p className="flash-prompt-mini" lang={card.direction}>
+                        {card.front}
+                      </p>
+                      {card.direction === "ja" ? (
+                        <>
+                          <p lang="ja" className="text-lg font-medium text-accent">
+                            {back.reading}
+                          </p>
+                          <p className="mb-3 text-xl font-semibold">{back.gloss}</p>
+                        </>
+                      ) : (
+                        <p className="mb-3 pt-2 text-3xl font-semibold">
+                          <Japanese surface={back.surface} reading={back.reading} />
+                          {!/[一-龯々]/.test(back.surface) && back.reading !== back.surface && (
+                            <span lang="ja" className="ml-2 text-lg text-accent">
+                              {back.reading}
+                            </span>
+                          )}
+                        </p>
+                      )}
+                      {back.examples.map((ex, i) => (
+                        <div className="mb-2" key={i}>
+                          <p lang="ja">{ex.ja}</p>
+                          <p className="text-sm text-muted">{ex.vi}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )
+            }
+          />
+          <div className="grade-strip" aria-label="Tự đánh giá">
             {labels.map((name, i) => (
               <Button
                 key={name}
