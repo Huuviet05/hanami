@@ -2,12 +2,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Check, CloudCheck } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, ShieldAlert } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { QuizRunner } from "@/features/quiz/runner";
 import { QuizResultView } from "@/features/quiz/result";
 import type { QuizItem, QuizResult } from "@/features/quiz/model";
+import { SaveStatusBadge } from "@/features/sync/save-status";
+import { useOnline } from "@/features/sync/use-online";
 import { type Attempt, steps } from "./model";
 import { Dialogue } from "./dialogue";
 import { Quiz } from "./quiz";
@@ -56,6 +58,7 @@ function toQuizItems(lesson: Attempt): QuizItem[] {
 
 export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: string; lesson: Attempt; timezone?: string }) {
   const router = useRouter();
+  const online = useOnline();
   const { step, position, move, status, seen, opened, flush } = useBookmark(id, lesson);
   const [revealed, setRevealed] = useState<string | null>(lesson.opened);
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -74,6 +77,28 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
   const done = [unread < 0, !!opened, false, false];
   const last = position === counts[step] - 1;
   const hasUnifiedQuiz = lesson.questions.every((q) => Boolean(q.item_id));
+
+  if (lesson.removed) {
+    return (
+      <section className="surface mx-auto grid max-w-2xl gap-4 p-6">
+        <p className="removed-notice">
+          <ShieldAlert size={18} className="mt-0.5 text-accent" />
+          <span>
+            {lesson.removed_notice_vi ??
+              "Nội dung phiên bản này đã được gỡ khỏi hệ thống. Các số liệu kết quả đã chốt (nếu có) vẫn được bảo lưu."}
+          </span>
+        </p>
+        {lesson.finished && lesson.score !== null && (
+          <p className="text-sm font-semibold tabular">
+            Kết quả đã chốt: {lesson.score} điểm ({lesson.completed ? "Đã hoàn thành" : "Chưa đạt"})
+          </p>
+        )}
+        <Link href="/bai-hoc" className={buttonVariants({ className: "w-fit" })}>
+          Về danh sách bài
+        </Link>
+      </section>
+    );
+  }
 
   if (lesson.finished) {
     if (lesson.score !== null && hasUnifiedQuiz) {
@@ -140,30 +165,24 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
               ? "Đạt từ " + lesson.pass + "/" + lesson.questions.length + " câu"
               : steps[step] + " · " + (position + 1) + " / " + counts[step]}
           </span>
-          <span role="status" className="flex items-center gap-2">
-            {status === "ok" ? (
-              <>
-                <CloudCheck size={18} />
-                Đã lưu
-              </>
-            ) : status === "saving" ? (
-              "Đang lưu…"
-            ) : status === "failed" ? (
-              <>
-                Chưa lưu
-                <Button size="small" variant="outline" onClick={flush}>
-                  Thử lưu lại
-                </Button>
-              </>
-            ) : (
-              <>
-                Lượt đã thay đổi.{" "}
-                <button className="min-h-11 underline" onClick={() => location.reload()}>
-                  Tải lại
-                </button>
-              </>
-            )}
-          </span>
+          <SaveStatusBadge
+            status={
+              status === "stale"
+                ? "conflict"
+                : !online && status === "failed"
+                  ? "offline"
+                  : status === "failed"
+                    ? "unsaved"
+                    : status === "saving"
+                      ? "saving"
+                      : "saved"
+            }
+            detail={status === "stale" ? "Lượt đã thay đổi trên thiết bị khác." : undefined}
+            onRetry={status === "failed" ? flush : undefined}
+            retryLabel="Thử lưu lại"
+            onReload={status === "stale" ? () => location.reload() : undefined}
+            reloadLabel="Tải lại"
+          />
         </div>
         {step === 0 && (
           <Dialogue
@@ -171,6 +190,9 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
             line={line}
             words={lesson.vocabulary}
             id={id}
+            lessonId={lesson.lesson_id}
+            lessonRevisionId={lesson.lesson_revision_id}
+            contentVersion={lesson.revision}
             onOpen={(sense) => {
               setRevealed(sense);
               move(step, position, { sense });
@@ -183,6 +205,9 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
               <Definition
                 word={word}
                 attempt={id}
+                lessonId={lesson.lesson_id}
+                lessonRevisionId={lesson.lesson_revision_id}
+                contentVersion={lesson.revision}
                 key={word.sense_id}
                 line={lesson.dialogue.find((l) => l.terms.some((t) => t.sense_id === word.sense_id))}
               />
@@ -206,7 +231,12 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
         )}
         {step === 2 &&
           (grammar ? (
-            <Grammar item={grammar} />
+            <Grammar
+              item={grammar}
+              lessonId={lesson.lesson_id}
+              lessonRevisionId={lesson.lesson_revision_id}
+              contentVersion={lesson.revision}
+            />
           ) : (
             <p className="surface p-6">Bài này không có mẫu ngữ pháp riêng. Bạn có thể sang bước kiểm tra.</p>
           ))}

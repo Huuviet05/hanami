@@ -4,24 +4,78 @@ import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { lessonSchema } from "@/features/content/schema";
-import { publish } from "@/features/content/manage";
+import { AdminSubnav } from "@/features/content/admin-subnav";
+import {
+  createCorrection,
+  publish,
+  withdrawQuestion,
+  withdrawRevision,
+} from "@/features/content/manage";
+import { formatDateTime } from "@/features/quiz/model";
+
+const auditActionLabels: Record<string, string> = {
+  publish: "Xuất bản",
+  hide: "Ẩn khẩn cấp",
+  purge: "Gỡ hoàn toàn",
+  cancel_question: "Hủy/thu hồi câu hỏi",
+  create_correction: "Tạo bản đính chính",
+};
 
 export const metadata = { title: "Duyệt học liệu" };
-export default async function Inspect({ params }: { params: Promise<{ id: string }> }) {
+export default async function Inspect({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string>>;
+}) {
   const { role, db } = await requireAccount("staff");
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
   const [record, check] = await Promise.all([
-    db.from("lesson_revisions").select("body,author_id,published_at,approved_by").eq("id", id).maybeSingle(),
+    db
+      .from("lesson_revisions")
+      .select("lesson_id,body,author_id,published_at,approved_by,withdrawn_at,withdrawal_mode,withdrawal_reason")
+      .eq("id", id)
+      .maybeSingle(),
     db.rpc("review_issues", { draft_id: id }),
   ]);
   if (!record.data) notFound();
-  const { body, author_id, published_at, approved_by } = record.data;
+  const { body, author_id, published_at, approved_by, withdrawn_at, withdrawal_mode, withdrawal_reason } =
+    record.data;
   const lesson = lessonSchema.parse(body);
   const issues = check.data ?? ["Chưa chạy được kiểm tra."];
+  const auditRes = await db.rpc("content_audit_history", { lesson_code: lesson.id });
+  const auditRows = z
+    .array(
+      z.object({
+        id: z.string(),
+        target_type: z.string(),
+        revision: z.number().nullable(),
+        action: z.string(),
+        reason: z.string().nullable(),
+        occurred_at: z.string(),
+      }),
+    )
+    .safeParse(auditRes.data);
+  const notice = query["ban-sua"]
+    ? "Đã tạo bản nháp đính chính mới. Chỉnh sửa nội dung rồi gửi duyệt lại."
+    : query["da-thu-hoi"]
+      ? query["da-thu-hoi"] === "purge"
+        ? "Đã gỡ hoàn toàn phiên bản này. Học liệu không còn xuất hiện trong lượt mới hay đường dẫn cũ."
+        : "Đã ẩn khẩn cấp phiên bản này khỏi lượt học và quiz mới."
+      : query["huy-cau"]
+        ? "Đã thu hồi/hủy câu hỏi khỏi ngân hàng và loại khỏi mẫu thống kê hợp lệ."
+        : null;
   return (
     <Frame role={role}>
+      <AdminSubnav />
       <article className="mx-auto grid max-w-3xl gap-6">
+        {notice && (
+          <p role="status" className="rounded-xl bg-sky p-4 text-sm font-semibold text-ink-blue">
+            {notice}
+          </p>
+        )}
         <div>
           <p className="kicker">
             {lesson.id} · {lesson.level} · Bản {lesson.revision}
@@ -36,7 +90,20 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
           ) : null}
           <p>Quyền dùng · {lesson.rights_status === "approved" ? "Đã xác nhận" : "Chờ xác nhận"}</p>
           <p className="text-sm text-muted">Phụ trách · {author_id ?? "Tài khoản đã xóa"}</p>
-          {published_at ? (
+          {withdrawn_at ? (
+            <div className="removed-notice">
+              <div>
+                <b className="text-accent">
+                  {withdrawal_mode === "purge" ? "Đã gỡ hoàn toàn" : "Đã ẩn khẩn cấp"} ·{" "}
+                  {formatDateTime(withdrawn_at, "Asia/Ho_Chi_Minh")}
+                </b>
+                {withdrawal_reason && <p className="mt-1">Lý do: {withdrawal_reason}</p>}
+                <p className="mt-1 text-xs">
+                  Phiên bản bị thu hồi không vào lượt học/quiz mới và không tự động khôi phục.
+                </p>
+              </div>
+            </div>
+          ) : published_at ? (
             <p className="text-success">Đã xuất bản · {approved_by}</p>
           ) : issues.length ? (
             <div className="text-accent">
@@ -149,7 +216,7 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
             </div>
           ))}
         </section>
-        {role === "admin" && !published_at && !issues.length && (
+        {role === "admin" && !published_at && !withdrawn_at && !issues.length && (
           <ActionForm className="surface grid gap-3 p-5" action={publish.bind(null, id)}>
             <label className="py-3">
               <input
@@ -163,6 +230,107 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
             <Submit>Duyệt và xuất bản bản {lesson.revision}</Submit>
           </ActionForm>
         )}
+
+        <section className="surface grid gap-4 p-5" aria-label="Tạo bản đính chính">
+          <h2>Tạo phiên bản chỉnh sửa (đính chính)</h2>
+          <p className="text-sm text-muted">
+            Nhân bản thành bản nháp số phiên bản kế tiếp. Điểm đã chốt của các lượt cũ không bị thay đổi.
+          </p>
+          <ActionForm className="grid gap-3" action={createCorrection.bind(null, id)}>
+            <label>
+              Lý do đính chính
+              <textarea
+                className="ops-textarea"
+                name="reason"
+                rows={2}
+                required
+                minLength={3}
+                maxLength={1000}
+                placeholder="Ví dụ: Sửa cách đọc câu d-02 theo báo lỗi RP-..."
+              />
+            </label>
+            <Submit variant="outline">Tạo bản nháp mới</Submit>
+          </ActionForm>
+        </section>
+
+        {role === "admin" && (
+          <section className="danger-zone grid gap-4" aria-label="Ẩn khẩn cấp hoặc thu hồi phiên bản">
+            <h2>Thu hồi phiên bản học liệu</h2>
+            <p className="text-sm text-muted">
+              Chọn “Ẩn khẩn cấp” để ngừng phát cho lượt học/quiz mới, hoặc “Gỡ hoàn toàn” để thay thế nội
+              dung ở các đường dẫn xem lại và Flashcard liên kết bằng thông báo gỡ.
+            </p>
+            <ActionForm className="grid gap-3" action={withdrawRevision.bind(null, id)}>
+              <label className="setup-field">
+                Chế độ thu hồi
+                <select name="mode" defaultValue="hide">
+                  <option value="hide">Ẩn khẩn cấp (ngừng cấp lượt mới)</option>
+                  <option value="purge">Gỡ hoàn toàn (thay nội dung bằng thông báo)</option>
+                </select>
+              </label>
+              <label>
+                Lý do thu hồi
+                <textarea
+                  className="ops-textarea"
+                  name="reason"
+                  rows={2}
+                  required
+                  minLength={3}
+                  maxLength={1000}
+                  placeholder="Ghi rõ lý do chuyên môn hoặc bản quyền…"
+                />
+              </label>
+              <label className="ops-check">
+                <input
+                  type="checkbox"
+                  name="confirm_withdraw"
+                  className="accent-primary"
+                  required
+                />
+                <span>Tôi xác nhận thu hồi phiên bản {lesson.revision} của {lesson.id}.</span>
+              </label>
+              <Submit variant="outline">Thực hiện thu hồi</Submit>
+            </ActionForm>
+            {query.qrev && z.uuid().safeParse(query.qrev).success && (
+              <ActionForm
+                className="grid gap-3 border-t pt-4"
+                action={withdrawQuestion.bind(null, id, query.qrev)}
+              >
+                <p className="text-sm font-semibold">Thu hồi câu hỏi đơn lẻ ({query.qrev})</p>
+                <input type="hidden" name="mode" value="purge" />
+                <label>
+                  Lý do hủy câu hỏi
+                  <input className="ops-input" name="reason" required minLength={3} maxLength={1000} />
+                </label>
+                <Submit variant="outline">Hủy/thu hồi câu hỏi</Submit>
+              </ActionForm>
+            )}
+          </section>
+        )}
+
+        <section className="surface grid gap-3 p-5" aria-label="Lịch sử thay đổi">
+          <h2>Lịch sử thay đổi học liệu</h2>
+          {!auditRows.success || auditRows.data.length === 0 ? (
+            <p className="text-sm text-muted">Chưa có thao tác xuất bản, đính chính hoặc thu hồi.</p>
+          ) : (
+            <div className="divide-y text-sm">
+              {auditRows.data.map((row) => (
+                <div key={row.id} className="grid gap-1 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong>
+                      {auditActionLabels[row.action] ?? row.action}
+                      {row.revision ? ` · Bản ${row.revision}` : ""}
+                    </strong>
+                    <span className="text-xs text-muted">
+                      {formatDateTime(row.occurred_at, "Asia/Ho_Chi_Minh")}
+                    </span>
+                  </div>
+                  {row.reason && <p className="text-muted">{row.reason}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </article>
     </Frame>
   );

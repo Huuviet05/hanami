@@ -33,6 +33,10 @@ Sau khi đăng nhập, mở [Luyện tập](http://localhost:3000/luyen-tap) đ�
 
 Các câu sai hoặc bỏ trống khi nộp bài tự động vào [Sổ lỗi](http://localhost:3000/so-loi). Người học có thể mở lại lời giải, lưu từ liên kết vào bộ thẻ (giữ nguyên lịch FSRS nếu trùng) và chọn câu để luyện lại theo lộ trình `Cần ôn → Đang củng cố → Đã khắc phục` qua 2 ngày khác nhau không dùng gợi ý.
 
+### Thống kê, báo lỗi, cài đặt và vận hành (P0/E · 44/45 P0)
+
+Trang [Hôm nay](http://localhost:3000/) lấy toàn bộ dữ liệu thật từ Supabase và tự động đề xuất việc tiếp theo (thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ), hiển thị số phút thực tế kể cả khi vượt mục tiêu ngày. Trang [Thống kê](http://localhost:3000/thong-ke) tính tỷ lệ đúng có trọng số và tách riêng lượt luyện lại, câu có gợi ý, lỗi kỹ thuật và câu đã hủy. Người học có thể gửi báo lỗi học liệu ngay trong bài, quản lý mục tiêu/xóa tài khoản an toàn tại [Cài đặt](http://localhost:3000/cai-dat). Biên tập viên và quản trị viên quản lý báo lỗi tại `/quan-tri/bao-loi`, đính chính/thu hồi phiên bản tại `/quan-tri/hoc-lieu` và theo dõi sức khỏe hệ thống tại `/quan-tri/he-thong`. Riêng `OPS-06` đang giữ `[ ]` do dự án Supabase Free chưa có sao lưu tự động hằng ngày — xem [BACKUP_RESTORE.md](./docs/BACKUP_RESTORE.md), [MONITORING.md](./docs/MONITORING.md) và [RELEASE_CHECKLIST.md](./docs/RELEASE_CHECKLIST.md).
+
 ## Bắt đầu
 
 1. Đọc [bài Gọi món](./docs/Dac-ta-web-hoc-tieng-Nhat.md#p6) rồi mở [bước A trong danh sách công việc](./BACKLOG.md).

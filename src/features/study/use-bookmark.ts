@@ -20,6 +20,13 @@ export function useBookmark(id: string, lesson: Attempt) {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [status]);
+  useEffect(() => {
+    const onOnline = () => {
+      if (queue.current.length && !busy.current && status === "failed") void flush();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  });
   async function flush() {
     if (busy.current) return;
     busy.current = true;

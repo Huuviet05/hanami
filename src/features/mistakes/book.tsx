@@ -6,6 +6,7 @@ import { CheckCircle2, CircleMinus, CircleX, NotebookPen, Play, RotateCcw } from
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Editor } from "@/features/cards/editor";
 import { ParticleBreakdown } from "@/features/quiz/result";
+import { ReportContentButton } from "@/features/reports/report-dialog";
 import {
   formatDateTime,
   isJapaneseText,
@@ -234,11 +235,31 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                       </p>
                     )}
 
-                    <p className="text-xs text-muted">
-                      Nguồn: {item.source_label} · {item.level} · {skillLabel(item.skill)} · Mã{" "}
-                      {item.question_code}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-muted">
+                        Nguồn: {item.source_label} · {item.level} · {skillLabel(item.skill)} · Mã{" "}
+                        {item.question_code}
+                      </p>
+                      {!item.removed && (
+                        <ReportContentButton
+                          contentType="question"
+                          contentId={item.question_code}
+                          lessonId={item.source_lesson_id ?? null}
+                          lessonRevisionId={item.lesson_revision_id ?? null}
+                          questionRevisionId={item.question_revision_id ?? null}
+                          contentVersion={item.content_version ?? 1}
+                          defaultReason="wrong_explanation"
+                          label="Báo lỗi"
+                        />
+                      )}
+                    </div>
 
+                    {item.removed ? (
+                      <p className="removed-notice">
+                        {item.removed_notice_vi ??
+                          "Nội dung câu hỏi đã được gỡ khỏi hệ thống. Lịch sử khắc phục được bảo lưu."}
+                      </p>
+                    ) : (
                     <details className="mt-1 rounded-xl bg-soft p-3">
                       <summary className="min-h-11 py-2 text-sm font-semibold text-accent">
                         Mở lại lời giải
@@ -302,6 +323,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                         )}
                       </div>
                     </details>
+                    )}
                   </div>
                 </article>
               );

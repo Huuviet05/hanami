@@ -79,7 +79,9 @@ export function Editor({ source, note, decks, deckId }: Props) {
               ? { mistake: source.mistakeId }
               : source?.questionItemId
                 ? { question_item: source.questionItemId }
-                : { attempt: source?.attempt, code: source?.code, line: source?.line?.id }),
+                : source?.attempt
+                  ? { attempt: source.attempt, line: source?.line?.id }
+                  : { code: source?.code, line: source?.line?.id }),
           }
         : {
             id: current?.id,

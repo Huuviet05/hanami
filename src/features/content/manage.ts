@@ -80,3 +80,50 @@ export async function publish(id: string, _: string, form: FormData) {
   revalidatePath(path);
   redirect(path + "?da-duyet=1");
 }
+
+export async function createCorrection(id: string, _: string, form: FormData) {
+  const { db } = await requireAccount("staff");
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!z.uuid().safeParse(id).success || reason.length < 3 || reason.length > 1000)
+    return "Nhập lý do chỉnh sửa từ 3 đến 1000 ký tự.";
+  const { data, error } = await db.rpc("create_correction_draft", {
+    revision_id: id,
+    reason,
+  });
+  const parsed = z.object({ id: z.uuid() }).safeParse(data);
+  if (error || !parsed.success) return "Chưa tạo được bản chỉnh sửa. Kiểm tra lại dữ liệu.";
+  revalidatePath(path);
+  redirect(path + "/" + parsed.data.id + "?ban-sua=1");
+}
+
+export async function withdrawRevision(id: string, _: string, form: FormData) {
+  const { db } = await requireAccount("admin");
+  const mode = form.get("mode") === "purge" ? "purge" : "hide";
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!z.uuid().safeParse(id).success || reason.length < 3 || reason.length > 1000)
+    return "Nhập lý do thu hồi từ 3 đến 1000 ký tự.";
+  if (form.get("confirm_withdraw") !== "on")
+    return "Cần tích xác nhận thao tác thu hồi phiên bản này.";
+  const { error } = await db.rpc("withdraw_lesson_revision", {
+    payload: { revision_id: id, mode, reason },
+  });
+  if (error) return "Chưa thu hồi được phiên bản. Thử tải lại trang.";
+  revalidatePath("/");
+  revalidatePath(path);
+  revalidatePath(path + "/" + id);
+  redirect(path + "/" + id + "?da-thu-hoi=" + mode);
+}
+
+export async function withdrawQuestion(revisionId: string, qrevId: string, _: string, form: FormData) {
+  const { db } = await requireAccount("admin");
+  const mode = form.get("mode") === "purge" ? "purge" : "hide";
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!z.uuid().safeParse(qrevId).success || reason.length < 3 || reason.length > 1000)
+    return "Nhập lý do hủy/thu hồi câu hỏi từ 3 đến 1000 ký tự.";
+  const { error } = await db.rpc("withdraw_question_revision", {
+    payload: { question_revision_id: qrevId, mode, reason },
+  });
+  if (error) return "Chưa thu hồi được câu hỏi. Thử tải lại trang.";
+  revalidatePath(path + "/" + revisionId);
+  redirect(path + "/" + revisionId + "?huy-cau=1");
+}

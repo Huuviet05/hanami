@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { session } from "@/features/account/session";
 import { accepts } from "@/features/cards/request";
+import { recordOpsEvent } from "@/features/monitoring/logger";
 import { submitAttemptInput } from "@/features/quiz/model";
 import { apiError } from "@/features/quiz/errors";
 
@@ -28,7 +29,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return apiError("REQUIRED_STEP", "Cần hoàn tất các bước học bắt buộc trước khi nộp bài.", 422);
     if (error.message.includes("INVALID_ANSWERS"))
       return apiError("INVALID_ANSWERS", "Một số đáp án không thuộc câu hỏi trong lượt.", 422);
-    return apiError("SUBMIT_FAILED", "Chưa nộp được bài. Dữ liệu vẫn an toàn, hãy thử lại.", 503);
+    const incident_code = await recordOpsEvent("quiz", "grade_attempt", {
+      ok: false,
+      severity: "critical",
+      httpStatus: 503,
+      errorCode: error.code ?? "SUBMIT_FAILED",
+    });
+    return apiError(
+      "SUBMIT_FAILED",
+      "Chưa nộp được bài. Dữ liệu vẫn an toàn, hãy thử lại.",
+      503,
+      incident_code ? { incident_code } : {},
+    );
   }
   if (data && typeof data === "object" && "conflict" in data) {
     const conflict = String(data.conflict);
@@ -38,5 +50,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         : "Lượt làm này đã được nộp trước đó.";
     return apiError(conflict, msg, 409, data as Record<string, unknown>);
   }
+  void recordOpsEvent("quiz", "grade_attempt", { ok: true });
   return Response.json(data, { headers: { "Cache-Control": "private, no-store" } });
 }

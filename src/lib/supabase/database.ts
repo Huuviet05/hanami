@@ -22,6 +22,7 @@ export type Database = {
           config: NonNullable<Json>
           create_request_id: string | null
           id: string
+          is_retry: boolean
           lesson_id: string | null
           mode: string
           opened_sense: string | null
@@ -37,6 +38,8 @@ export type Database = {
           submit_request_id: string | null
           submitted_at: string | null
           submitted_local_day: string | null
+          technical_error: boolean
+          technical_error_code: string | null
         }
         ComputedFields: never
         Insert: {
@@ -46,6 +49,7 @@ export type Database = {
           config?: NonNullable<Json>
           create_request_id?: string | null
           id?: string
+          is_retry?: boolean
           lesson_id?: string | null
           mode?: string
           opened_sense?: string | null
@@ -61,6 +65,8 @@ export type Database = {
           submit_request_id?: string | null
           submitted_at?: string | null
           submitted_local_day?: string | null
+          technical_error?: boolean
+          technical_error_code?: string | null
         }
         Update: {
           answers?: Json | null
@@ -69,6 +75,7 @@ export type Database = {
           config?: NonNullable<Json>
           create_request_id?: string | null
           id?: string
+          is_retry?: boolean
           lesson_id?: string | null
           mode?: string
           opened_sense?: string | null
@@ -84,6 +91,8 @@ export type Database = {
           submit_request_id?: string | null
           submitted_at?: string | null
           submitted_local_day?: string | null
+          technical_error?: boolean
+          technical_error_code?: string | null
         }
         Relationships: [
           {
@@ -178,7 +187,10 @@ export type Database = {
           published_at: string | null
           revision: number
           submitted_at: string
+          withdrawal_mode: string | null
+          withdrawal_reason: string | null
           withdrawn_at: string | null
+          withdrawn_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -190,7 +202,10 @@ export type Database = {
           published_at?: string | null
           revision: number
           submitted_at?: string
+          withdrawal_mode?: string | null
+          withdrawal_reason?: string | null
           withdrawn_at?: string | null
+          withdrawn_by?: string | null
         }
         Update: {
           approved_by?: string | null
@@ -201,7 +216,10 @@ export type Database = {
           published_at?: string | null
           revision?: number
           submitted_at?: string
+          withdrawal_mode?: string | null
+          withdrawal_reason?: string | null
           withdrawn_at?: string | null
+          withdrawn_by?: string | null
         }
         Relationships: []
       }
@@ -244,12 +262,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      backup_health: { Args: Record<PropertyKey, never>; Returns: Json }
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       change_deck: { Args: { payload: Json }; Returns: Json }
+      content_audit_history: { Args: { lesson_code?: string }; Returns: Json }
+      create_correction_draft: {
+        Args: { reason: string; revision_id: string }
+        Returns: Json
+      }
       create_quiz_attempt: { Args: { payload: Json }; Returns: Json }
       current_account: { Args: Record<PropertyKey, never>; Returns: Json }
       deck_library: { Args: Record<PropertyKey, never>; Returns: Json }
       end_session: { Args: Record<PropertyKey, never>; Returns: undefined }
+      execute_account_purge: {
+        Args: { issuer: string; request_id: string }
+        Returns: Json
+      }
       finish_reading: { Args: { attempt_id: string }; Returns: undefined }
       grade_attempt: { Args: { payload: Json }; Returns: Json }
       heartbeat: { Args: { seconds: number }; Returns: undefined }
@@ -258,19 +286,35 @@ export type Database = {
         Args: { address: string; issuer: string; subject: string }
         Returns: string
       }
+      list_content_reports: { Args: { payload: Json }; Returns: Json }
       list_mistakes: { Args: { payload: Json }; Returns: Json }
+      log_ops_event: { Args: { payload: Json }; Returns: Json }
+      mark_deletion_step: {
+        Args: {
+          err_code?: string
+          issuer: string
+          request_id: string
+          step_name: string
+        }
+        Returns: Json
+      }
       member_role: { Args: Record<PropertyKey, never>; Returns: string }
+      ops_health_summary: { Args: { hours?: number }; Returns: Json }
       practice_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       publish_lesson: { Args: { draft_id: string }; Returns: undefined }
       question_bank_count: { Args: { payload: Json }; Returns: Json }
       read_attempt: { Args: { attempt_id: string }; Returns: Json }
       read_quiz_attempt: { Args: { attempt_id: string }; Returns: Json }
+      reconcile_after_restore: { Args: { issuer: string }; Returns: Json }
+      record_backup_run: { Args: { payload: Json }; Returns: Json }
       references_for_study: { Args: Record<PropertyKey, never>; Returns: Json }
       report_audio: {
         Args: { attempt_id: string; line_id: string }
         Returns: undefined
       }
       report_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      request_account_deletion: { Args: { issuer: string }; Returns: Json }
+      resolve_content_report: { Args: { payload: Json }; Returns: Json }
       retry_lesson: { Args: { code: string }; Returns: string }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
       review_queue: { Args: { payload: Json }; Returns: Json }
@@ -288,12 +332,17 @@ export type Database = {
         Returns: number
       }
       save_note: { Args: { payload: Json }; Returns: Json }
+      skill_analytics: { Args: { payload: Json }; Returns: Json }
       start_lesson: { Args: { code: string }; Returns: string }
       submit_attempt: {
         Args: { attempt_id: string; responses: Json }
         Returns: undefined
       }
+      submit_content_report: { Args: { payload: Json }; Returns: Json }
+      today_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       today_seconds: { Args: Record<PropertyKey, never>; Returns: number }
+      withdraw_lesson_revision: { Args: { payload: Json }; Returns: Json }
+      withdraw_question_revision: { Args: { payload: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

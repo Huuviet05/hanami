@@ -1,0 +1,439 @@
+/* P0/E · Operational readiness: navigation, real dashboard, analytics, save status, reports, CMS & settings */
+/* Uses Hanami design tokens, respects Light/Dark mode, 360px mobile & prefers-reduced-motion */
+
+/* 1. Responsive grouped navigation (overrides legacy 8-item .learn-nav grid in quiz.css) */
+.learn-nav-wrap {
+  position: relative;
+}
+.learn-nav-wrap .learn-nav-desktop {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: clamp(0.9rem, 2vw, 1.65rem);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.learn-nav-wrap .learn-nav-desktop a,
+.learn-nav-wrap .learn-nav-desktop .learn-nav-more {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.learn-nav-wrap .learn-nav-mobile {
+  display: none;
+}
+.learn-nav-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 58px;
+  padding-inline: 2px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+}
+.learn-nav-more[aria-expanded="true"],
+.learn-nav-more[data-active="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.nav-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 232px;
+  padding: 6px;
+}
+.nav-menu-desktop-list,
+.nav-menu-mobile-list {
+  display: grid;
+  gap: 2px;
+}
+.nav-menu-mobile-list {
+  display: none;
+}
+.nav-menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.nav-menu-panel a[aria-current="page"] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .learn-nav-more:hover {
+    color: var(--accent);
+  }
+  .nav-menu-panel a:not([aria-current="page"]):hover {
+    background: var(--soft);
+    color: var(--accent);
+  }
+}
+@media (max-width: 720px) {
+  .learn-nav-wrap .learn-nav-desktop {
+    display: none;
+  }
+  .learn-nav-wrap .learn-nav-mobile {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding-block: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .learn-nav-wrap .learn-nav-mobile a,
+  .learn-nav-wrap .learn-nav-mobile .learn-nav-more {
+    margin-left: 0;
+    min-width: 44px;
+    min-height: 54px;
+    padding: 4px 2px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .nav-menu-panel {
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+  .nav-menu-desktop-list {
+    display: none;
+  }
+  .nav-menu-mobile-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 390px) {
+  .learn-nav-wrap .learn-nav-mobile a,
+  .learn-nav-wrap .learn-nav-mobile .learn-nav-more {
+    font-size: 0.67rem;
+  }
+  .nav-menu-mobile-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 2. Today dashboard refinements */
+.today-dashboard .goal {
+  display: flex;
+  flex-direction: column;
+}
+.today-dashboard .time-summary {
+  padding: 14px 0 16px;
+}
+.today-dashboard .ring-time {
+  width: clamp(72px, 6.2vw, 92px);
+}
+.today-dashboard .activity {
+  flex: 0 0 auto;
+}
+.today-dashboard .plot {
+  margin-left: 30px;
+}
+.today-dashboard .tick span {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-chip:hover {
+    background: var(--soft);
+    border-color: var(--sakura);
+    color: var(--accent);
+  }
+}
+@media (max-width: 820px) {
+  .today-dashboard .goal {
+    display: flex;
+    flex-direction: column;
+  }
+  .today-dashboard .insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 610px) {
+  .today-dashboard .goal {
+    padding: 16px;
+  }
+  .today-dashboard .time-summary {
+    gap: 12px;
+  }
+  .today-dashboard .ring-time {
+    display: grid;
+    width: 64px;
+  }
+  .today-dashboard .ring-time strong {
+    font-size: 0.85rem;
+  }
+  .today-dashboard .lesson-hero {
+    --hero-shade: linear-gradient(90deg, #ffe5e2 0%, #ffe5e2f2 54%, #ffe5e288 78%, #ffe5e218 100%);
+  }
+  .dark .today-dashboard .lesson-hero {
+    --hero-shade: linear-gradient(90deg, #342431 0%, #392939f2 54%, #38283888 78%, #251c2920 100%);
+  }
+  .today-dashboard .lesson-hero h2 {
+    font-size: 1.7rem;
+  }
+}
+
+/* 3. Reusable SaveStatusBadge (OPS-03) */
+.save-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+.save-status[data-tone="saved"] {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+.save-status[data-tone="busy"] {
+  background: var(--sky);
+  color: var(--blue);
+}
+.save-status[data-tone="warn"] {
+  background: color-mix(in srgb, #b45309 12%, transparent);
+  color: #92400e;
+  border-color: color-mix(in srgb, #b45309 28%, transparent);
+}
+.dark .save-status[data-tone="warn"] {
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #fcd34d;
+  border-color: color-mix(in srgb, #f59e0b 32%, transparent);
+}
+.save-status[data-tone="error"] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* 4. Skill analytics bars & daily trend chart (ERR-05) */
+.skill-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.skill-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+.skill-bar-fill[data-tone="success"] {
+  background: var(--success);
+}
+.skill-bar-fill[data-tone="blue"] {
+  background: var(--blue);
+}
+.skill-bar-fill[data-tone="accent"] {
+  background: var(--primary);
+}
+.dark .skill-bar-fill[data-tone="accent"] {
+  background: var(--sakura);
+}
+.trend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 28px;
+  align-items: flex-end;
+  padding-top: 8px;
+}
+.trend-col {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 64px;
+}
+.trend-bar-wrap {
+  width: 100%;
+  max-width: 34px;
+  height: 92px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.trend-bar {
+  display: block;
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: var(--primary);
+}
+.dark .trend-bar {
+  background: var(--sakura);
+}
+
+/* 5. Admin sub-navigation, inputs, notices & danger zone */
+.admin-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.admin-subnav a[aria-current="page"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.account .ops-input,
+.account .ops-textarea {
+  display: block;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+.account .setup-field .ops-input,
+.account .setup-field .ops-textarea {
+  margin-top: 0;
+  min-height: 44px;
+}
+.account .ops-textarea {
+  margin-top: 0.45rem;
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.account label.ops-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.account label.ops-check input[type="checkbox"] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+.account label.ops-check-top {
+  align-items: flex-start;
+}
+.account label.ops-check-top input[type="checkbox"] {
+  margin-top: 2px;
+}
+.removed-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px dashed var(--edge);
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.danger-zone {
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--tint) 38%, var(--panel));
+  border-radius: 18px;
+  padding: clamp(18px, 2.5vw, 26px);
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.incident-card {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.incident-card[data-severity="critical"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--tint) 30%, var(--panel));
+}
+
+/* 6. Motion discipline */
+@media (prefers-reduced-motion: no-preference) {
+  .skill-bar-fill,
+  .trend-bar {
+    transition: width 220ms var(--ease-out), height 220ms var(--ease-out);
+  }
+  .nav-menu-panel {
+    animation: menu-pop 140ms var(--ease-out);
+    transform-origin: top right;
+  }
+  @keyframes menu-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-bar-fill,
+  .trend-bar,
+  .nav-menu-panel {
+    animation: none;
+    transition: none;
+  }
+  .save-status .animate-spin {
+    animation: none;
+  }
+}

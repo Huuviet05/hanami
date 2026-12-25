@@ -1,8 +1,12 @@
 import { test, expect } from "@playwright/test";
-test("Khách không xem được hồ sơ, quản trị, lượt học, luyện tập, sổ lỗi và tài nguyên", async ({ page }) => {
+test("Khách không xem được hồ sơ, quản trị, lượt học, luyện tập, sổ lỗi, thống kê, cài đặt và tài nguyên", async ({ page }) => {
   for (const path of [
     "/muc-tieu",
     "/quan-tri/hoc-lieu",
+    "/quan-tri/bao-loi",
+    "/quan-tri/he-thong",
+    "/thong-ke",
+    "/cai-dat",
     "/luot-hoc/00000000-0000-4000-8000-000000000001",
     "/luyen-tap",
     "/luyen-tap/tro-tu",
@@ -13,6 +17,14 @@ test("Khách không xem được hồ sơ, quản trị, lượt học, luyện 
     await page.goto(path);
     await expect(page).toHaveURL(/\/dang-nhap$/);
     await expect(page.locator("h1")).toHaveText("Đăng nhập");
+  }
+  for (const api of [
+    "/api/v1/today",
+    "/api/v1/analytics/skills",
+    "/api/v1/reports",
+    "/api/v1/admin/health",
+  ]) {
+    expect((await page.request.get(api)).status()).toBe(401);
   }
   expect((await page.request.get("/am-thanh/test.wav")).status()).toBe(404);
   expect((await page.request.get("/hinh-anh/test.png")).status()).toBe(404);

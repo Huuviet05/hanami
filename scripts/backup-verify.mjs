@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/**
+ * Hanami OPS-06 · Backup manifest verification utility.
+ * Reads a backup JSON manifest (never committed to git, never prints PII)
+ * and verifies SHA-256 checksum, required table groups, and freshness (<= 26h).
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+export const REQUIRED_TABLES = [
+  "profiles",
+  "lesson_revisions",
+  "question_revisions",
+  "attempts",
+  "attempt_items",
+  "cards",
+  "notes",
+  "decks",
+  "review_log",
+  "mistakes",
+  "mistake_events",
+  "active_days",
+  "deletion_requests",
+  "content_reports",
+  "content_audit_log",
+];
+
+/**
+ * Pure verification helper (reused by unit tests).
+ */
+export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Date.now()) {
+  const errors = [];
+  if (!manifest || typeof manifest !== "object") {
+    return { ok: false, errors: ["Manifest không hợp lệ."] };
+  }
+  if (!manifest.created_at || Number.isNaN(Date.parse(manifest.created_at))) {
+    errors.push("Thiếu hoặc sai định dạng created_at.");
+  } else {
+    const ageHours = (nowMs - Date.parse(manifest.created_at)) / 3600000;
+    if (ageHours > 26) errors.push(`Bản sao lưu đã quá hạn (${ageHours.toFixed(1)} giờ > 26 giờ).`);
+  }
+  if (!manifest.checksum_sha256 || !/^[a-f0-9]{64}$/i.test(manifest.checksum_sha256)) {
+    errors.push("Thiếu checksum SHA-256 hợp lệ.");
+  }
+  if (payloadBuffer !== null) {
+    const actual = createHash("sha256").update(payloadBuffer).digest("hex");
+    if (actual.toLowerCase() !== String(manifest.checksum_sha256).toLowerCase()) {
+      errors.push("Checksum SHA-256 không khớp với tệp sao lưu.");
+    }
+  }
+  const counts = manifest.row_counts && typeof manifest.row_counts === "object" ? manifest.row_counts : null;
+  if (!counts) {
+    errors.push("Thiếu row_counts.");
+  } else {
+    for (const table of REQUIRED_TABLES) {
+      if (typeof counts[table] !== "number" || counts[table] < 0) {
+        errors.push(`Thiếu số dòng cho bảng bắt buộc: ${table}`);
+      }
+    }
+  }
+  if (!manifest.storage_manifest || typeof manifest.storage_manifest.object_count !== "number") {
+    errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");
+  }
+  if (!manifest.firebase_export_note) {
+    errors.push("Thiếu ghi chú phạm vi xuất định danh Firebase Auth.");
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const manifestPath = process.argv[2];
+  const dumpPath = process.argv[3];
+  if (!manifestPath) {
+    console.error("Cách dùng: node scripts/backup-verify.mjs <manifest.json> [dump-file]");
+    process.exit(1);
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const dumpBuf = dumpPath ? readFileSync(dumpPath) : null;
+  const result = verifyBackupManifest(manifest, dumpBuf);
+  console.log(JSON.stringify(result, null, 2));
+  process.exit(result.ok ? 0 : 1);
+}

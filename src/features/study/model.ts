@@ -38,6 +38,7 @@ export type Library = z.infer<typeof library>;
 export const attempt = z.object({
   ...lessonSchema.pick({ dialogue: true, vocabulary: true, grammar: true, level: true }).shape,
   lesson_id: z.string().optional(),
+  lesson_revision_id: z.string().nullish(),
   title: z.string(),
   revision: z.number(),
   pass: z.number(),
@@ -51,6 +52,9 @@ export const attempt = z.object({
   finished: z.boolean(),
   completed: z.boolean(),
   ever_completed: z.boolean().optional(),
+  removed: z.boolean().optional(),
+  withdrawal_mode: z.string().nullish(),
+  removed_notice_vi: z.string().nullish(),
   result: quizResult.nullish(),
   history: z
     .array(

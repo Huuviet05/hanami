@@ -9,16 +9,23 @@ import { report } from "./actions";
 import { segments } from "./text";
 import { Japanese, useReading } from "./workspace";
 import { Definition } from "./word";
+import { ReportContentButton } from "@/features/reports/report-dialog";
 
 export function Dialogue({
   id,
   line,
   words,
+  lessonId,
+  lessonRevisionId,
+  contentVersion,
   onOpen,
 }: {
   id: string;
   line: Line;
   words: Word[];
+  lessonId?: string;
+  lessonRevisionId?: string | null;
+  contentVersion?: number;
   onOpen: (sense: string) => void;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -143,17 +150,28 @@ export function Dialogue({
           </>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
         <p>{line.terms.length ? "Chạm từ gạch chân để xem nghĩa." : "Sao chép cụm từ để tìm thủ công."}</p>
-        <Link
-          className={buttonVariants({ variant: "ghost", size: "small" })}
-          href="/tra-tu"
-          target="_blank"
-          rel="noopener"
-        >
-          <Search />
-          Tra từ
-        </Link>
+        <div className="flex flex-wrap items-center gap-1">
+          <ReportContentButton
+            contentType="dialogue"
+            contentId={line.id}
+            lessonId={lessonId ?? null}
+            lessonRevisionId={lessonRevisionId ?? null}
+            contentVersion={contentVersion ?? 1}
+            defaultReason={failed ? "audio_broken" : "wrong_reading"}
+            label="Báo lỗi học liệu"
+          />
+          <Link
+            className={buttonVariants({ variant: "ghost", size: "small" })}
+            href="/tra-tu"
+            target="_blank"
+            rel="noopener"
+          >
+            <Search />
+            Tra từ
+          </Link>
+        </div>
       </div>
       <Dialog
         title="Nghĩa trong câu"
@@ -165,7 +183,14 @@ export function Dialogue({
       >
         {word && (
           <div className={"learning scale-" + font_scale}>
-            <Definition word={word} line={line} attempt={id} />
+            <Definition
+              word={word}
+              line={line}
+              attempt={id}
+              lessonId={lessonId}
+              lessonRevisionId={lessonRevisionId}
+              contentVersion={contentVersion}
+            />
           </div>
         )}
       </Dialog>

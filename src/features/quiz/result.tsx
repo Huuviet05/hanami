@@ -13,6 +13,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { Editor } from "@/features/cards/editor";
+import { ReportContentButton } from "@/features/reports/report-dialog";
 import { retryLesson } from "./actions";
 import {
   formatDateTime,
@@ -241,10 +242,31 @@ export function QuizResultView({
               <article className="surface grid gap-3 p-5 sm:p-6" key={item.item_id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <OutcomeBadge outcome={outcome} />
-                  <span className="text-xs text-muted">
-                    Câu {item.position + 1} · {item.question_code} · {item.source_label}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span>
+                      Câu {item.position + 1} · {item.question_code} · {item.source_label}
+                    </span>
+                    {!item.removed && (
+                      <ReportContentButton
+                        contentType="explanation"
+                        contentId={item.question_code}
+                        lessonId={item.lesson_id ?? lessonId ?? null}
+                        lessonRevisionId={item.lesson_revision_id ?? null}
+                        questionRevisionId={item.question_revision_id ?? null}
+                        contentVersion={item.content_version ?? 1}
+                        defaultReason="wrong_explanation"
+                        label="Báo lỗi"
+                      />
+                    )}
+                  </div>
                 </div>
+                {item.removed ? (
+                  <p className="removed-notice">
+                    {item.removed_notice_vi ??
+                      "Nội dung câu hỏi đã được gỡ khỏi hệ thống. Điểm đã chốt của lượt này không thay đổi."}
+                  </p>
+                ) : (
+                  <>
                 <h3 className="text-base font-semibold leading-snug sm:text-lg">{item.prompt}</h3>
                 {item.prompt_ja && (
                   <p lang="ja" className="text-xl font-medium">
@@ -305,6 +327,8 @@ export function QuizResultView({
                       }}
                     />
                   </div>
+                )}
+                  </>
                 )}
               </article>
             );

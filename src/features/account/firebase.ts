@@ -5,7 +5,7 @@ import type { Settings } from "@/lib/supabase/client";
 // Use only Google Auth REST responses from server-initiated requests. No browser-supplied UID or token.
 async function auth(
   config: Settings,
-  method: "sendOobCode" | "signInWithEmailLink" | "lookup",
+  method: "sendOobCode" | "signInWithEmailLink" | "lookup" | "delete",
   body: Record<string, unknown>,
 ) {
   const base =
@@ -25,15 +25,21 @@ async function auth(
       redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
-    return { ok: res.ok, body: await res.json() };
+    return { ok: res.ok, body: await res.json().catch(() => null) };
   } catch {
     return { ok: false, body: null };
   }
 }
 
-export async function sendEmail(config: Settings, email: string, state: string) {
+export async function sendEmail(
+  config: Settings,
+  email: string,
+  state: string,
+  intent: "login" | "delete" = "login",
+) {
   const url = new URL("/auth/callback", config.origin);
   url.searchParams.set("state", state);
+  if (intent === "delete") url.searchParams.set("intent", "delete");
   const result = await auth(config, "sendOobCode", {
     requestType: "EMAIL_SIGNIN",
     email,
@@ -56,7 +62,8 @@ const user = z.object({
   emailVerified: z.literal(true),
   disabled: z.literal(false).optional(),
 });
-export async function verifyEmail(config: Settings, email: string, oobCode: string) {
+
+export async function verifyEmailWithToken(config: Settings, email: string, oobCode: string) {
   const result = await auth(config, "signInWithEmailLink", { email, oobCode });
   if (!result.ok || typeof result.body?.idToken !== "string") return null;
   const lookup = await auth(config, "lookup", { idToken: result.body.idToken });
@@ -68,5 +75,21 @@ export async function verifyEmail(config: Settings, email: string, oobCode: stri
     account.data.email.toLowerCase() !== email.toLowerCase()
   )
     return null;
-  return { uid: account.data.localId, email: account.data.email };
+  return { uid: account.data.localId, email: account.data.email, idToken: result.body.idToken as string };
+}
+
+export async function verifyEmail(config: Settings, email: string, oobCode: string) {
+  const verified = await verifyEmailWithToken(config, email, oobCode);
+  return verified ? { uid: verified.uid, email: verified.email } : null;
+}
+
+export async function deleteFirebaseAccount(
+  config: Settings,
+  idToken: string,
+): Promise<{ ok: boolean; errorCode?: string }> {
+  const result = await auth(config, "delete", { idToken });
+  if (result.ok) return { ok: true };
+  const reason = String(result.body?.error?.message ?? "FIREBASE_DELETE_FAILED");
+  if (reason.includes("USER_NOT_FOUND")) return { ok: true };
+  return { ok: false, errorCode: reason.slice(0, 64) };
 }

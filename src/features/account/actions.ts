@@ -6,8 +6,10 @@ import { z } from "zod";
 import { serverDb, settings, cookieOptions, loginName, sessionName } from "@/lib/supabase/client";
 import { sendEmail } from "./firebase";
 import { linkTTL, seal } from "./expiry";
+import { deleteLinkCookieName, reauthCookieName } from "./reauth";
 import { requireAccount } from "./session";
 import { goalSchema, defaultGoal } from "./model";
+import { recordOpsEvent } from "@/features/monitoring/logger";
 
 export async function sendLink(_: string, form: FormData) {
   const email = z
@@ -22,7 +24,14 @@ export async function sendLink(_: string, form: FormData) {
   const state = randomUUID();
   const value = seal(config.secret, state, email.data);
   const error = await sendEmail(config, email.data, state);
-  if (error) return error;
+  if (error) {
+    void recordOpsEvent("auth", "send_email_link", {
+      ok: false,
+      severity: "error",
+      errorCode: "SEND_LINK_FAILED",
+    });
+    return error;
+  }
   (await cookies()).set(loginName, value, cookieOptions(config, linkTTL));
   redirect("/dang-nhap?da-gui=1");
 }
@@ -43,5 +52,7 @@ export async function logout() {
   const jar = await cookies();
   jar.delete(sessionName);
   jar.delete(loginName);
+  jar.delete(deleteLinkCookieName);
+  jar.delete(reauthCookieName);
   redirect("/dang-nhap?da-thoat=1");
 }

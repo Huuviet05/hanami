@@ -1,8 +1,30 @@
 import type { Pattern } from "./model";
-export function Grammar({ item }: { item: Pattern }) {
+import { ReportContentButton } from "@/features/reports/report-dialog";
+
+export function Grammar({
+  item,
+  lessonId,
+  lessonRevisionId,
+  contentVersion,
+}: {
+  item: Pattern;
+  lessonId?: string;
+  lessonRevisionId?: string | null;
+  contentVersion?: number;
+}) {
   return (
     <article className="surface p-5 sm:p-8">
-      <h2 lang="ja">{item.pattern}</h2>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 lang="ja">{item.pattern}</h2>
+        <ReportContentButton
+          contentType="grammar"
+          contentId={item.id}
+          lessonId={lessonId ?? null}
+          lessonRevisionId={lessonRevisionId ?? null}
+          contentVersion={contentVersion ?? 1}
+          defaultReason="wrong_grammar"
+        />
+      </div>
       <dl className="grammar-info">
         <dt>Cấu trúc</dt>
         <dd>{item.formula ?? item.pattern}</dd>

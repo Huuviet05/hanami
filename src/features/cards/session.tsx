@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Japanese, useActivity } from "@/features/study/workspace";
+import { SaveStatusBadge } from "@/features/sync/save-status";
+import { useOnline } from "@/features/sync/use-online";
 import { reveal } from "./actions";
 import { directions, due, phases, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
 import { gradeKey } from "./shortcuts";
@@ -15,6 +17,7 @@ export function StudyCards({ initial }: { initial: Queue }) {
   const [batch, setBatch] = useState(initial);
   const [back, setBack] = useState<Answer | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [incidentCode, setIncidentCode] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [last, setLast] = useState("");
   const pending = useRef<ReviewEvent | null>(null);
@@ -22,6 +25,16 @@ export function StudyCards({ initial }: { initial: Queue }) {
   const focus = useRef<HTMLButtonElement>(null);
   const card = batch.cards[0];
   const activityFailed = useActivity();
+  const online = useOnline();
+
+  useEffect(() => {
+    if (problem !== "retry") return;
+    const guard = (e: BeforeUnloadEvent) => {
+      if (pending.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [problem]);
   async function run(task: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -71,9 +84,14 @@ export function StudyCards({ initial }: { initial: Queue }) {
           setProblem("stale");
           return;
         }
-        if (!res.ok) throw Error();
+        if (!res.ok) {
+          const body = (await res.json().catch(() => null)) as { incident_code?: string | null } | null;
+          setIncidentCode(body?.incident_code ?? null);
+          throw Error();
+        }
         const result = receipt.parse(await res.json());
         pending.current = null;
+        setIncidentCode(null);
         setLast("Đã lưu · Ôn lại lúc " + due(result.due_at, batch.timezone));
         setBack(null);
         await reload();
@@ -223,28 +241,42 @@ export function StudyCards({ initial }: { initial: Queue }) {
       </p>
       {problem && (
         <div role="alert" className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
-          {
-            {
-              stale: "Thẻ đã thay đổi hoặc không còn đến hạn.",
-              retry: "Chưa xác nhận được lần chấm. Hãy gửi lại để kiểm tra.",
-              load: "Chưa tải được hàng đợi.",
-              flip: "Chưa mở được thẻ. Hãy cập nhật hàng đợi.",
-            }[problem]
-          }
-          <Button
-            variant="soft"
-            disabled={working}
-            onClick={() => (problem === "retry" ? send() : run(reload))}
-          >
-            <RotateCcw />
-            {problem === "retry" ? "Gửi lại" : "Cập nhật"}
-          </Button>
+          <SaveStatusBadge
+            status={
+              problem === "stale"
+                ? "conflict"
+                : problem === "retry"
+                  ? online
+                    ? "unconfirmed"
+                    : "offline"
+                  : "error"
+            }
+            detail={
+              {
+                stale: "Thẻ đã thay đổi hoặc không còn đến hạn.",
+                retry: "Chưa xác nhận được lần chấm. Hãy gửi lại để kiểm tra.",
+                load: "Chưa tải được hàng đợi.",
+                flip: "Chưa mở được thẻ. Hãy cập nhật hàng đợi.",
+              }[problem]
+            }
+            incidentCode={incidentCode}
+            onRetry={problem === "retry" ? () => void send() : undefined}
+            retryLabel="Gửi lại"
+            onReload={problem === "stale" ? () => void run(reload) : undefined}
+            reloadLabel="Cập nhật"
+          />
+          {(problem === "load" || problem === "flip") && (
+            <Button variant="soft" disabled={working} onClick={() => run(reload)}>
+              <RotateCcw />
+              Cập nhật
+            </Button>
+          )}
         </div>
       )}
       {activityFailed && (
-        <p role="alert" className="text-center text-sm text-accent">
-          Chưa lưu được thời gian học.
-        </p>
+        <div className="mt-2 flex justify-center">
+          <SaveStatusBadge status="offline" detail="Chưa lưu được thời gian học." />
+        </div>
       )}
     </div>
   );

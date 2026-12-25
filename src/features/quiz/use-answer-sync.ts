@@ -18,6 +18,8 @@ export function useAnswerSync({
   const [choices, setChoices] = useState<Record<string, string | null>>(initialChoices);
   const [status, setStatus] = useState<SyncStatus>("ok");
   const [submitError, setSubmitError] = useState<string>("");
+  const [submitUnconfirmed, setSubmitUnconfirmed] = useState(false);
+  const [incidentCode, setIncidentCode] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const sequences = useRef<Record<string, number>>({ ...initialSequences });
@@ -27,13 +29,21 @@ export function useAnswerSync({
   const submitLock = useRef(false);
 
   useEffect(() => {
-    if (finished || (status !== "saving" && status !== "failed")) return;
+    if (finished || (status !== "saving" && status !== "failed" && !submitUnconfirmed)) return;
     const guard = (event: BeforeUnloadEvent) => {
-      if (queue.current.length) event.preventDefault();
+      if (queue.current.length || submitReqId.current) event.preventDefault();
     };
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
-  }, [finished, status]);
+  }, [finished, status, submitUnconfirmed]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      if (queue.current.length && !flushing.current && status === "failed") void flush();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  });
 
   async function flush(): Promise<boolean> {
     if (flushing.current) return false;
@@ -89,6 +99,8 @@ export function useAnswerSync({
     sequences.current[itemId] = nextSeq;
     setChoices((prev) => ({ ...prev, [itemId]: optionId }));
     setSubmitError("");
+    setSubmitUnconfirmed(false);
+    setIncidentCode(null);
     submitReqId.current = null;
     queue.current.push({ item_id: itemId, option_id: optionId, sequence: nextSeq });
     void flush();
@@ -99,6 +111,7 @@ export function useAnswerSync({
     submitLock.current = true;
     setSubmitting(true);
     setSubmitError("");
+    setIncidentCode(null);
     try {
       if (queue.current.length > 0 && !flushing.current) {
         const synced = await flush();
@@ -116,15 +129,20 @@ export function useAnswerSync({
           ...(answersPayload ? { answers: answersPayload } : {}),
         }),
       });
-      const body = (await res.json().catch(() => null)) as { result?: unknown; message_vi?: string } | null;
+      const body = (await res.json().catch(() => null)) as
+        | { result?: unknown; message_vi?: string; incident_code?: string | null }
+        | null;
       if (res.status === 409 && body?.result) {
         const parsed = quizResult.safeParse(body.result);
         if (parsed.success) {
           submitReqId.current = null;
+          setSubmitUnconfirmed(false);
           return parsed.data;
         }
       }
       if (!res.ok) {
+        setSubmitUnconfirmed(res.status >= 500 || res.status === 408);
+        setIncidentCode(body?.incident_code ?? null);
         setSubmitError(
           body?.message_vi ?? "Chưa xác nhận được kết quả nộp bài. Hãy bấm Gửi lại để kiểm tra đúng lượt này.",
         );
@@ -132,12 +150,15 @@ export function useAnswerSync({
       }
       const parsed = quizResult.safeParse(body?.result);
       if (!parsed.success) {
+        setSubmitUnconfirmed(true);
         setSubmitError("Phản hồi kết quả chưa hợp lệ. Hãy tải lại trang để kiểm tra.");
         return null;
       }
       submitReqId.current = null;
+      setSubmitUnconfirmed(false);
       return parsed.data;
     } catch {
+      setSubmitUnconfirmed(true);
       setSubmitError(
         "Mất kết nối khi nộp bài. Bấm Nộp bài lại để gửi cùng mã yêu cầu — hệ thống sẽ không chấm trùng.",
       );
@@ -152,6 +173,8 @@ export function useAnswerSync({
     choices,
     status,
     submitError,
+    submitUnconfirmed,
+    incidentCode,
     submitting,
     select,
     flush,

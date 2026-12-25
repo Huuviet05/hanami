@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c) và [P0/D](#p0d) đã triển khai 35 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
+**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c), [P0/D](#p0d) và [P0/E](#p0e) đã triển khai **44/45** yêu cầu P0 (`OPS-06` giữ `[ ]` do giới hạn gói Free và chưa diễn tập `pg_restore` thật). Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
 
 ## 1. Phân tích
 
@@ -163,6 +163,46 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
   - Đối chiếu `generate_typescript_types` (`schemas: ["public"]`): toàn bộ bảng và RPC P0/D khớp với `src/lib/supabase/database.ts`.
 - **Giới hạn còn lại**: Kho chính thức chưa có bài học đã duyệt (giao diện hiện empty state rõ ràng); chưa xuất bản bản nháp Gọi món và chưa cấp quyền quản trị; dữ liệu kiểm thử (`tests/fixtures/quiz.ts`) hoàn toàn tách khỏi ứng dụng thật; chưa nghe bản thu thương mại thực tế từ Storage và chưa kiểm tra trên điện thoại vật lý.
 
+<a id="p0e"></a>
+
+## P0/E · Sẵn sàng mở thử · 26/12/2026
+
+Đã áp dụng [migration P0/E](../supabase/migrations/20261225181620_operational_readiness.sql) lên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, version `20261225181620`, tổng **8/8** migration khớp 1-1 với thư mục `supabase/migrations`). Giữ nguyên Firebase Auth, phiên Hanami và toàn bộ dữ liệu hiện có.
+
+| Yêu cầu | Trạng thái | Đã triển khai và kiểm tra |
+| --- | --- | --- |
+| PLN-01 | `[x]` | Trang Hôm nay `/` kết nối trực tiếp `today_dashboard()` trên Supabase. Ưu tiên CTA: thẻ đến hạn → lỗi cần ôn → bài đang học dở → bài học mới → thẻ mới → luyện bảng chữ. Không hiển thị số liệu giả khi kho trống. Điều hướng gom nhóm (`StudyNav`) gồm 6 mục chính + `Công cụ` trên desktop, 4 mục + `Thêm` trên mobile. |
+| PLN-05 | `[x]` | Tái sử dụng hệ thống nhịp hoạt động `OPS-01`, thêm `<ActivityTracker />` ở `/bo-the`, `/so-loi`, `/luyen-tap`, `/jlpt`, `/thong-ke`. Hiển thị đúng `18 / 15 phút` (`Vượt mục tiêu +3 phút`) khi vượt mục tiêu, chỉ giới hạn thanh/vòng ở 100%. Kiểm chứng gộp khoảng thời gian chồng lấn giữa hai tab/thiết bị. |
+| ERR-05 | `[x]` | Trang `/thong-ke` và `GET /api/v1/analytics/skills` (`skill_analytics`). Tính tỷ lệ có trọng số (`1/2 + 8/8 = 9/10 = 90%`), trả `Chưa có dữ liệu` khi tổng bằng 0. Tách riêng lượt luyện lại, câu dùng gợi ý, lượt lỗi kỹ thuật và câu đã hủy; lọc theo khoảng ngày, kỹ năng, chủ đề, loại hoạt động. |
+| CMS-06 | `[x]` | Hộp thoại `ReportContentButton` gắn tại hội thoại (giữ nguyên nút báo lỗi âm thanh `report_audio`), từ vựng, ngữ pháp, câu hỏi quiz, lời giải và sổ lỗi. `POST /api/v1/reports` chống trùng và giới hạn tần suất, không đính kèm email/ghi chú/đáp án/token. Trang quản trị `/quan-tri/bao-loi` lọc, phân loại, ghi phản hồi, mở đúng phiên bản. |
+| CMS-07 | `[x]` | Mở rộng `/quan-tri/hoc-lieu` và `/quan-tri/hoc-lieu/[id]` với `create_correction_draft`, `withdraw_lesson_revision` (`hide`/`purge`), `withdraw_question_revision` và bảng `content_audit_history`. Học liệu bị gỡ không vào lượt mới, không tự động khôi phục và hiển thị thông báo gỡ ở lượt cũ/Flashcard liên kết mà không làm sai điểm đã chốt. |
+| OPS-02 | `[x]` | Rà soát đồng bộ xuyên thiết bị (bookmark, câu hỏi quiz, `sequence`, hàng đợi Flashcard FSRS, sổ lỗi, mục tiêu). Bổ sung tự động thử flush khi trình duyệt kết nối lại (`online`) và hiển thị trạng thái xung đột `409` kèm nút `Tải lại`. |
+| OPS-03 | `[x]` | Thành phần `<SaveStatusBadge>` dùng chung với 8 trạng thái rõ ràng (`Đã lưu`, `Đang lưu…`, `Chưa lưu`, `Mất kết nối`, `Chưa xác nhận kết quả`, `Đang thử lại…`, `Xung đột dữ liệu`, `Chưa lưu được`) + cảnh báo `beforeunload` + `draft-storage.ts` cô lập `sessionStorage` theo `accountId` và dọn sạch khi đăng xuất. |
+| OPS-08 | `[x]` | Logger `recordOpsEvent` gọi `log_ops_event` qua `DB_SESSION_KEY` với lọc PII 2 lớp (ứng dụng + PostgreSQL). Đã gắn vào auth/session, âm thanh, chấm Flashcard, nhịp hoạt động, lưu đáp án và chấm quiz. Giao diện `/quan-tri/he-thong` hiển thị tỷ lệ lỗi, cảnh báo vượt ngưỡng, tra cứu mã `INC-...` và tình trạng sao lưu. |
+| ACC-08 | `[x]` | Trang `/cai-dat` hiển thị rõ dữ liệu sẽ bị xóa/giữ lại, yêu cầu xác thực lại bằng liên kết Firebase Auth (`intent=delete`, cookie AES-256-GCM 10 phút), cho phép hủy trước xác nhận cuối và bắt buộc gõ `XÓA TÀI KHOẢN`. Saga `request_account_deletion` → `execute_account_purge` → `deleteFirebaseAccount` → `mark_deletion_step` thu hồi phiên ngay, giữ học liệu dùng chung và chặn đăng nhập lại bằng tombstone `ACCOUNT_DELETED`. |
+| OPS-06 | `[ ]` | Đã hoàn tất RPC (`record_backup_run`, `backup_health`, `reconcile_after_restore`), script (`scripts/backup-verify.mjs`, `scripts/rehearse-restore.mjs`), kiểm thử manifest/tombstone bằng unit test & SQL, và tài liệu [BACKUP_RESTORE.md](./BACKUP_RESTORE.md). **Chưa đánh dấu `[x]`** vì Supabase `hanami` ở gói Free (chưa có sao lưu tự động hằng ngày) và máy cục bộ chưa chạy Docker/`pg_dump`/`psql` để diễn tập `pg_restore` thật trên môi trường cách ly. |
+
+### Bằng chứng kiểm tra P0/E
+
+- `pnpm lint`: 0 lỗi, 0 cảnh báo. `pnpm typecheck`: đạt. `pnpm build`: 35/35 route thành công.
+- `pnpm test`: **27/27** ca Node đạt (gồm `check.mjs` + 7 ca mới tại `tests/p0e.test.mjs`).
+- `TEST_PRODUCTION=1 pnpm test:e2e`: **11/11** ca Chrome đạt (kiểm tra khách bị chặn ở `/thong-ke`, `/cai-dat`, `/quan-tri/bao-loi`, `/quan-tri/he-thong` và HTTP 401 cho 4 API mới).
+- `pnpm test:accounts` (Firebase Auth Emulator + Next production + PostgREST mô phỏng): **21/21** ca Chrome đạt (15 ca P0/A–D + 6 ca P0/E gồm PLN-01/05, ERR-05, CMS-06/07, OPS-02/03/08, ACC-08 xóa tài khoản đầy đủ trên Emulator và kiểm tra 6 viewport + Light/Dark + `prefers-reduced-motion`).
+- Ảnh chụp rà soát giao diện: [Hôm nay máy tính](./preview/e-dashboard-desktop.png), [Hôm nay 360 × 800](./preview/e-dashboard-mobile.png), [Thống kê tối](./preview/e-analytics-dark.png), [Giám sát hệ thống](./preview/e-health-admin.png), [Cài đặt 390 × 844](./preview/e-settings-mobile.png). Đã phát hiện và sửa trực tiếp 6 điểm từ ảnh chụp: checkbox trong `.account label`, nhãn trục Y biểu đồ 7 ngày bị ngắt dòng, lớp phủ gradient hero trên di động, độ tương phản nút `Xem thống kê` trên nền Phú Sĩ, khoảng cách thanh xu hướng khi ít ngày và căn giữa icon tìm kiếm mã sự cố.
+- **Xác minh trên Supabase thật (`hanami` · `xhpdijlcdhuoyyinxwxj` · PostgreSQL 17.12)**:
+  - Áp dụng thành công migration `20261225181620_operational_readiness.sql` (8/8 migration). Cập nhật `src/lib/supabase/database.ts` và sửa khớp trường `backup_health()` (`stale`, `last_success_at`, `last_verified_at`, `pending_deletions`, `recent_runs`) trong `HealthDashboardView`.
+  - Chạy lại toàn bộ 4 bộ SQL giao dịch `ROLLBACK`: `p0a.sql` (`P0/A+B PASS`), `p0c.sql` (`P0/C PASS`), `p0d.sql` (`P0/D PASS`), `p0e.sql` (`P0/E PASS`).
+  - Bảo toàn dữ liệu hiện có sau rollback: `accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `content_reports: 0`, `content_audit_log: 0`, `ops_incidents: 0`, `ops_counters: 0`, `deletion_requests: 0`, `backup_runs: 0`.
+  - Supabase Advisors: 0 `ERROR`, 0 `WARN` (chỉ có thông báo mức `INFO` chủ đích cho bảng nội bộ bật RLS không cấp policy client, khóa ngoại/chỉ mục trên bảng đang trống).
+
+## Phạm vi kiểm thử và giới hạn còn lại
+
+- **Đã kiểm thử trên dịch vụ thật:** migration 1–8 và 4 bộ SQL `p0a`/`p0c`/`p0d`/`p0e` trên Supabase `hanami`.
+- **Kiểm thử bằng Emulator / fixture:** toàn bộ luồng giao diện P0/E (kể cả xóa tài khoản `ACC-08`, báo lỗi `CMS-06`, thu hồi `CMS-07`, giám sát `OPS-08`) chạy qua Firebase Auth Emulator và PostgREST mô phỏng để không chạm tài khoản thật hay dữ liệu sản xuất.
+- **Chưa đủ điều kiện xác minh:** `OPS-06` sao lưu tự động hằng ngày và diễn tập `pg_restore` thật; xuất bản học liệu chính thức (`LES-N5-001` "Gọi món" vẫn ở trạng thái nháp); thử trên điện thoại vật lý và hộp thư email production.
+
 ## Phần còn lại
 
-Tiếp theo là P0/E về sẵn sàng mở thử (Hôm nay với dữ liệu thật, thống kê kỹ năng ERR-05, báo lỗi/thu hồi học liệu CMS-06/07, xóa tài khoản ACC-08, giám sát OPS-02/03/06/08).
+1. Hoàn tất hạ tầng sao lưu mã hóa ngoài GitHub và diễn tập `pg_restore` thật để đóng `OPS-06`.
+2. Cấp quyền biên tập viên/admin thật (khi chủ dự án cho phép), duyệt bản thu và xuất bản bài học đầu tiên theo [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
+3. Chỉ bắt đầu P1 sau khi hoàn thành kiểm tra mở thử với nhóm người dùng nhỏ.

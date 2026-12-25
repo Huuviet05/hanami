@@ -1,0 +1,32 @@
+# Danh sách kiểm tra trước khi mở thử (Release Checklist)
+
+Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu tiên vào Hanami.
+
+## 1. Bảo mật & Phân quyền
+- [x] Toàn bộ route riêng tư (`/`, `/bai-hoc`, `/on-the`, `/bo-the`, `/luyen-tap`, `/jlpt`, `/so-loi`, `/thong-ke`, `/cai-dat`, `/quan-tri/*`) yêu cầu phiên Hanami hợp lệ.
+- [x] Route quản trị (`/quan-tri/hoc-lieu`, `/quan-tri/bao-loi`, `/quan-tri/he-thong`) trả 403/redirect với học viên thường.
+- [x] RLS bật trên mọi bảng `public` và `hanami_private`; RPC công khai đều `SECURITY INVOKER` chỉ cấp quyền `anon` và tự xác thực bằng `hanami_private.account_id()`.
+- [x] `log_ops_event` và `submit_content_report` không lưu email, mật khẩu, token, ghi chú riêng, đáp án cá nhân hoặc bản ghi âm.
+- [x] `next.config` và header API đặt `Cache-Control: private, no-store` cho dữ liệu cá nhân.
+- [x] Không commit `.env.local`, khóa bí mật hoặc dump dữ liệu lên GitHub.
+
+## 2. Dữ liệu & Nghiệp vụ P0
+- [x] Migration 1–8 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`).
+- [x] 4 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`) đều đạt trong transaction `ROLLBACK`.
+- [x] Dashboard `/`: đề xuất ưu tiên thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ; không có dữ liệu giả khi kho trống.
+- [x] `PLN-05`: hiển thị chính xác `X / Y phút` kể cả khi vượt mục tiêu (`18/15`), thanh tiến độ giới hạn `100%`.
+- [x] `ERR-05`: tỷ lệ đúng tính có trọng số (`1/2 + 8/8 = 9/10 = 90%`), không hiện `0%` khi không có dữ liệu.
+- [x] `CMS-06` / `CMS-07`: báo lỗi đúng phiên bản, ẩn khẩn cấp/gỡ hoàn toàn không làm sai lệch điểm cũ.
+- [x] `OPS-02` / `OPS-03`: 8 trạng thái lưu thống nhất, `beforeunload`, giữ `request_id` khi mất mạng sau khi nộp bài.
+- [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
+- [ ] **OPS-06 (Chặn bởi hạ tầng Free):** bật sao lưu tự động hằng ngày ngoài GitHub và diễn tập `pg_restore` thật trên database cách ly.
+
+## 3. Học liệu trước khi mở cho người dùng thật
+- [ ] Biên tập viên/Admin thật duyệt và xuất bản ít nhất 1 bài học (`LES-N5-001` "Gọi món" hiện vẫn ở trạng thái nháp và chưa có bản thu chính thức).
+- [ ] Kiểm tra bản quyền và nghe thử toàn bộ tệp âm thanh trong bucket `lesson-audio`.
+- [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
+
+## 4. Vận hành
+- [ ] Thiết lập biến môi trường production (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DB_SESSION_KEY`, `LOGIN_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `APP_ORIGIN`).
+- [ ] Kiểm tra `/quan-tri/he-thong` sau khi deploy để chắc chắn không có cảnh báo vượt ngưỡng.
+- [ ] Theo dõi `deletion_requests` còn bước `failed` để chạy lại dọn Firebase/Supabase khi có lỗi tạm thời.

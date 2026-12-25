@@ -3,8 +3,6 @@ import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CloudCheck,
-  CloudOff,
   Info,
   Loader2,
   RotateCcw,
@@ -12,6 +10,9 @@ import {
   Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReportContentButton } from "@/features/reports/report-dialog";
+import { SaveStatusBadge } from "@/features/sync/save-status";
+import { useOnline } from "@/features/sync/use-online";
 import { isImeComposing } from "./engine";
 import { isJapaneseText, modeLabels, type QuizItem, type QuizMode, type QuizResult } from "./model";
 import { useAnswerSync } from "./use-answer-sync";
@@ -40,6 +41,7 @@ export function QuizRunner({
   const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), Math.max(0, items.length - 1)));
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const [audioError, setAudioError] = useState<Record<string, boolean>>({});
+  const online = useOnline();
 
   const initialChoices = Object.fromEntries(items.map((item) => [item.item_id, item.selected_option_id]));
   const initialSequences = Object.fromEntries(items.map((item) => [item.item_id, item.answer_sequence]));
@@ -117,38 +119,33 @@ export function QuizRunner({
             {modeLabels[mode]} · Câu {safeIndex + 1}/{items.length}
             {typeof passMin === "number" ? ` · Đạt từ ${passMin}/${items.length}` : ""}
           </span>
-          <span role="status" className="inline-flex items-center gap-2 text-muted">
-            {sync.status === "ok" && (
-              <>
-                <CloudCheck size={17} className="text-success" />
-                Đã lưu ({answeredCount}/{items.length} câu)
-              </>
-            )}
-            {sync.status === "saving" && (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                Đang lưu…
-              </>
-            )}
-            {sync.status === "failed" && (
-              <>
-                <CloudOff size={16} className="text-accent" />
-                <span className="text-accent">Chưa lưu</span>
-                <Button size="small" variant="outline" onClick={() => void sync.flush()}>
-                  <RotateCcw />
-                  Thử lưu lại
-                </Button>
-              </>
-            )}
-            {sync.status === "stale" && (
-              <>
-                <span className="text-accent">Lượt đã thay đổi trên thiết bị khác.</span>
-                <Button size="small" variant="outline" onClick={() => location.reload()}>
-                  Tải lại
-                </Button>
-              </>
-            )}
-          </span>
+          <SaveStatusBadge
+            status={
+              sync.status === "stale"
+                ? "conflict"
+                : sync.submitUnconfirmed
+                  ? "unconfirmed"
+                  : !online && sync.status === "failed"
+                    ? "offline"
+                    : sync.status === "failed"
+                      ? "unsaved"
+                      : sync.status === "saving"
+                        ? "saving"
+                        : "saved"
+            }
+            detail={
+              sync.status === "ok" && !sync.submitUnconfirmed
+                ? `(${answeredCount}/${items.length} câu)`
+                : sync.status === "stale"
+                  ? "Lượt đã thay đổi trên thiết bị khác."
+                  : undefined
+            }
+            incidentCode={sync.incidentCode}
+            onRetry={sync.status === "failed" ? () => void sync.flush() : undefined}
+            retryLabel="Thử lưu lại"
+            onReload={sync.status === "stale" ? () => location.reload() : undefined}
+            reloadLabel="Tải lại"
+          />
         </div>
 
         <div className="quiz-progress-bar" aria-hidden="true">
@@ -176,12 +173,24 @@ export function QuizRunner({
       </div>
 
       <section className="surface quiz-card" aria-label={`Câu hỏi ${safeIndex + 1}`}>
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span className="rounded-lg bg-soft px-2.5 py-1 font-semibold text-foreground">
-            {current.level}
-          </span>
-          <span>{current.topic}</span>
-          {current.source_label && <span>· {current.source_label}</span>}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-lg bg-soft px-2.5 py-1 font-semibold text-foreground">
+              {current.level}
+            </span>
+            <span>{current.topic}</span>
+            {current.source_label && <span>· {current.source_label}</span>}
+          </div>
+          <ReportContentButton
+            contentType="question"
+            contentId={current.question_code}
+            lessonId={current.lesson_id ?? null}
+            lessonRevisionId={current.lesson_revision_id ?? null}
+            questionRevisionId={current.question_revision_id ?? null}
+            contentVersion={current.content_version ?? 1}
+            defaultReason="wrong_answer"
+            label="Báo lỗi câu hỏi"
+          />
         </div>
 
         <fieldset disabled={sync.submitting || sync.status === "stale"}>
@@ -271,6 +280,9 @@ export function QuizRunner({
       {sync.submitError && (
         <div role="alert" className="rounded-xl bg-tint p-4 text-sm text-accent">
           {sync.submitError}
+          {sync.incidentCode && (
+            <span className="ml-2 font-semibold tabular">(Mã hỗ trợ: {sync.incidentCode})</span>
+          )}
         </div>
       )}
 

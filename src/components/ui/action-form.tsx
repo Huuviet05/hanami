@@ -29,17 +29,22 @@ export function Submit({
   children,
   skip = false,
   disabled = false,
+  variant,
+  size,
 }: {
   children: ReactNode;
   skip?: boolean;
   disabled?: boolean;
+  variant?: "default" | "outline" | "soft" | "ghost" | "ink";
+  size?: "default" | "small" | "icon";
 }) {
   const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
       disabled={pending || disabled}
-      variant={skip ? "ghost" : "default"}
+      variant={variant ?? (skip ? "ghost" : "default")}
+      size={size}
       name={skip ? "skip" : undefined}
       value={skip ? "1" : undefined}
       formNoValidate={skip}

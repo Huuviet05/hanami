@@ -6,6 +6,7 @@ import { requireAccount } from "@/features/account/session";
 import { roles } from "@/features/account/model";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { importDraft, uploadAudio } from "@/features/content/manage";
+import { AdminSubnav } from "@/features/content/admin-subnav";
 
 export const metadata = { title: "Quản lý học liệu" };
 export default async function Library({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
@@ -17,7 +18,9 @@ export default async function Library({ searchParams }: { searchParams: Promise<
     .safeParse(reports.data);
   const { data, error } = await db
     .from("lesson_revisions")
-    .select("id,lesson_id,revision,published_at,title:body->>title_vi,level:body->>level")
+    .select(
+      "id,lesson_id,revision,published_at,withdrawn_at,withdrawal_mode,title:body->>title_vi,level:body->>level",
+    )
     .order("submitted_at", { ascending: false });
   const message = query["da-duyet"]
     ? "Đã duyệt và xuất bản."
@@ -28,6 +31,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         : null;
   return (
     <Frame role={role}>
+      <AdminSubnav />
       <p className="kicker">{roles[role]}</p>
       <h1>Kho học liệu</h1>
       <p className="my-4 text-sm leading-6 text-muted">
@@ -99,7 +103,15 @@ export default async function Library({ searchParams }: { searchParams: Promise<
                   {draft.lesson_id} · {draft.level} · Bản {draft.revision}
                 </p>
               </div>
-              <span className="ml-auto text-sm">{draft.published_at ? "Đã xuất bản" : "Chờ duyệt"}</span>
+              <span className="ml-auto text-sm">
+                {draft.withdrawn_at
+                  ? draft.withdrawal_mode === "purge"
+                    ? "Đã gỡ hoàn toàn"
+                    : "Đã ẩn khẩn cấp"
+                  : draft.published_at
+                    ? "Đã xuất bản"
+                    : "Chờ duyệt"}
+              </span>
               <ChevronRight size={18} />
             </Link>
           ))

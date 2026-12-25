@@ -5,6 +5,7 @@ import { Japanese } from "./workspace";
 import { search } from "./text";
 import type { Library } from "./model";
 import { Editor, type Source } from "@/features/cards/editor";
+import { ReportContentButton } from "@/features/reports/report-dialog";
 
 const parts: Record<string, string> = {
   noun: "Danh từ",
@@ -14,7 +15,15 @@ const parts: Record<string, string> = {
   particle: "Trợ từ",
   expression: "Cụm từ",
 };
-export function Definition({ word, line, code, attempt }: Source) {
+export function Definition({
+  word,
+  line,
+  code,
+  attempt,
+  lessonId,
+  lessonRevisionId,
+  contentVersion,
+}: Source & { lessonId?: string | null; lessonRevisionId?: string | null; contentVersion?: number }) {
   const audio = line?.audio_asset_id;
   return (
     <div className="definition">
@@ -32,7 +41,18 @@ export function Definition({ word, line, code, attempt }: Source) {
         <p lang="ja">{word.example_ja}</p>
         <p className="mt-1 text-muted">{word.example_vi}</p>
       </div>
-      <Editor source={{ word, line, code, attempt }} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Editor source={{ word, line, code, attempt }} />
+        <ReportContentButton
+          contentType="vocabulary"
+          contentId={word.sense_id}
+          lessonId={lessonId ?? code ?? null}
+          lessonRevisionId={lessonRevisionId ?? null}
+          contentVersion={contentVersion ?? 1}
+          defaultReason="wrong_meaning"
+          className="mt-4"
+        />
+      </div>
       {audio && (
         <div className="mt-4">
           <p className="mb-2 text-sm text-muted">Nghe câu chứa từ</p>

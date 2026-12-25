@@ -59,6 +59,12 @@ export const quizItemOpen = z.object({
   selected_option_id: z.string().nullable(),
   answer_sequence: z.int().nonnegative(),
   has_linked_vocab: z.boolean().default(false),
+  lesson_revision_id: z.string().nullish(),
+  question_revision_id: z.string().nullish(),
+  content_version: z.int().positive().optional(),
+  withdrawn: z.boolean().optional(),
+  removed: z.boolean().optional(),
+  removed_notice_vi: z.string().nullish(),
 });
 
 /**
@@ -255,6 +261,12 @@ export const mistakeItem = z.object({
   source_mode: quizMode,
   source_label: z.string(),
   source_lesson_id: z.string().nullish(),
+  lesson_revision_id: z.string().nullish(),
+  question_revision_id: z.string().nullish(),
+  content_version: z.int().positive().optional(),
+  withdrawn: z.boolean().optional(),
+  removed: z.boolean().optional(),
+  removed_notice_vi: z.string().nullish(),
 });
 export type MistakeItem = z.infer<typeof mistakeItem>;
 

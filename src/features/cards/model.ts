@@ -27,6 +27,7 @@ const note = answer.extend({
   id: z.uuid(),
   deck: z.uuid(),
   source: z.string().nullable(),
+  source_removed: z.boolean().optional(),
   question_sources: z.array(questionSource).default([]),
   cards: z.array(card),
 });

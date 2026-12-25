@@ -88,6 +88,12 @@ Mỗi câu hỏi trong `quiz.questions` giữ tương thích ngược hoàn toà
 | `grammar_id` | Liên kết tới một mẫu câu trong `grammar` của cùng bài |
 | `particle` | Gồm `sentence_ja`, `sentence_vi`, `role_vi` và `distractor_notes_vi` (phải có lý do loại trừ cho mọi phương án sai) |
 
+## Vận hành, cài đặt tài khoản và giám sát (P0/E)
+
+- **Người học (`/cai-dat`):** xem thông tin tài khoản, mục tiêu, múi giờ và thực hiện quy trình xóa tài khoản an toàn (gửi lại liên kết xác thực `intent=delete` → hủy hoặc gõ `XÓA TÀI KHOẢN` để xác nhận cuối). Dữ liệu cá nhân bị xóa ngay ở Supabase và Firebase, học liệu dùng chung được giữ nguyên; đăng nhập lại bằng tài khoản đã xóa bị chặn bởi `ACCOUNT_DELETED`.
+- **Biên tập viên / Quản trị viên:** truy cập `/quan-tri/bao-loi` để xử lý báo lỗi học liệu (ẩn danh hoàn toàn), `/quan-tri/hoc-lieu/[id]` để tạo bản đính chính hoặc ẩn/gỡ khẩn cấp (riêng `admin` được thu hồi), và `/quan-tri/he-thong` để theo dõi tỷ lệ lỗi, tra cứu mã `INC-...` và tình trạng sao lưu.
+- Xem [MONITORING.md](./MONITORING.md), [BACKUP_RESTORE.md](./BACKUP_RESTORE.md) và [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
+
 ## Chạy lại kiểm thử
 
 ```sh
@@ -99,4 +105,4 @@ pnpm test:e2e
 pnpm test:accounts
 ```
 
-Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211 (chạy tuần tự 1 worker). Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql), [p0c.sql](../supabase/tests/p0c.sql) và [p0d.sql](../supabase/tests/p0d.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata media trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.
+Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211 (chạy tuần tự 1 worker). Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql), [p0c.sql](../supabase/tests/p0c.sql), [p0d.sql](../supabase/tests/p0d.sql) và [p0e.sql](../supabase/tests/p0e.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata media trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.

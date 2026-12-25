@@ -69,16 +69,18 @@ Nộp quiz mẫu, xem giải thích, mở lỗi và luyện lại bằng lượt
 
 Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và thử phục hồi.
 
-- [ ] [ACC-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-08) Xóa tài khoản — Cần ACC-06
-- [ ] [PLN-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-01) Việc tiếp theo — Cần SRS-01, ERR-01, LES-02
-- [ ] [PLN-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-05) Tiến độ trong ngày — Cần OPS-01, ACC-03
-- [ ] [ERR-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-05) Thống kê theo kỹ năng — Cần ERR-01
-- [ ] [CMS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-06) Báo lỗi học liệu — Cần CMS-02
-- [ ] [CMS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-07) Đính chính và thu hồi — Cần CMS-02
-- [ ] [OPS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-02) Tiếp tục trên thiết bị khác — Cần SRS-03, LES-02
-- [ ] [OPS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-03) Hiển thị trạng thái lưu — Cần QUI-03, SRS-03
-- [ ] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
+- [x] [ACC-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-08) Xóa tài khoản — Cần ACC-06
+- [x] [PLN-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-01) Việc tiếp theo — Cần SRS-01, ERR-01, LES-02
+- [x] [PLN-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-05) Tiến độ trong ngày — Cần OPS-01, ACC-03
+- [x] [ERR-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-05) Thống kê theo kỹ năng — Cần ERR-01
+- [x] [CMS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-06) Báo lỗi học liệu — Cần CMS-02
+- [x] [CMS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-07) Đính chính và thu hồi — Cần CMS-02
+- [x] [OPS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-02) Tiếp tục trên thiết bị khác — Cần SRS-03, LES-02
+- [x] [OPS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-03) Hiển thị trạng thái lưu — Cần QUI-03, SRS-03
+- [x] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
 - [ ] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
+
+Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). Riêng `OPS-06` giữ `[ ]` do dự án Supabase `hanami` đang ở gói Free (chưa có sao lưu tự động hằng ngày) và máy phát triển thiếu `pg_dump`/`psql`/Docker daemon đang tắt nên chưa hoàn thành diễn tập `pg_restore` thật trên môi trường cách ly. Xem [chi tiết P0/E](./docs/PROGRESS.md#p0e) và [kế hoạch sao lưu & phục hồi](./docs/BACKUP_RESTORE.md).
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 

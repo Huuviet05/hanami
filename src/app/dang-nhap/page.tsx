@@ -14,19 +14,25 @@ export const metadata = { title: "Đăng nhập" };
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const query = await searchParams;
   const expired = query.loi === "lien-ket";
+  const deletedCode = query["da-xoa"] && /^DEL-[A-Z0-9]{6,12}$/.test(query["da-xoa"]) ? query["da-xoa"] : null;
+  const deletedPartial = query["dang-xu-ly"] === "1";
   const sent = query["da-gui"] === "1";
   const user = await session();
-  if (user && !query.loi && !sent) redirect("/");
+  if (user && !query.loi && !sent && !deletedCode) redirect("/");
   const config = settings();
   const host = (await headers()).get("host");
   const signOutError = user && query.loi === "dang-xuat";
-  const info = expired
-    ? "Liên kết đã được dùng, quá 15 phút hoặc mở trên trình duyệt khác. Hãy yêu cầu một liên kết mới."
-    : query.loi === "phien"
-      ? "Không thể tạo phiên học. Hãy yêu cầu một liên kết mới."
-      : query["da-thoat"]
-        ? "Bạn đã đăng xuất trên thiết bị này."
-        : "Nhập email để nhận liên kết đăng nhập hoặc tạo tài khoản lần đầu.";
+  const info = deletedCode
+    ? `Đã khóa tài khoản và thu hồi mọi phiên đăng nhập. Mã theo dõi yêu cầu xóa: ${deletedCode}.${deletedPartial ? " Một bước dọn nền đang được thử lại tự động." : " Dữ liệu hoạt động đã được xóa."}`
+    : query.loi === "da-xoa"
+      ? "Tài khoản này đang chờ hoặc đã hoàn tất xóa dữ liệu nên không thể đăng nhập lại."
+      : expired
+        ? "Liên kết đã được dùng, quá 15 phút hoặc mở trên trình duyệt khác. Hãy yêu cầu một liên kết mới."
+        : query.loi === "phien"
+          ? "Không thể tạo phiên học. Hãy yêu cầu một liên kết mới."
+          : query["da-thoat"]
+            ? "Bạn đã đăng xuất trên thiết bị này."
+            : "Nhập email để nhận liên kết đăng nhập hoặc tạo tài khoản lần đầu.";
   return (
     <Frame role={user?.role}>
       <div className="surface login-panel">
@@ -34,13 +40,15 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
         <div className="flex flex-col justify-center p-6 sm:p-10 md:p-12">
           <p className="kicker">{sent ? "Liên kết đăng nhập" : "Tài khoản Hanami"}</p>
           <h1>
-            {expired
-              ? "Liên kết đã hết hạn"
-              : sent
-                ? "Kiểm tra hộp thư"
-                : signOutError
-                  ? "Chưa đăng xuất được"
-                  : "Đăng nhập"}
+            {deletedCode
+              ? "Đã tiếp nhận xóa tài khoản"
+              : expired
+                ? "Liên kết đã hết hạn"
+                : sent
+                  ? "Kiểm tra hộp thư"
+                  : signOutError
+                    ? "Chưa đăng xuất được"
+                    : "Đăng nhập"}
           </h1>
           {signOutError ? (
             <p className="mt-5">Hãy kiểm tra kết nối và thử đăng xuất lại.</p>

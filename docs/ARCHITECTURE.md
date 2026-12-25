@@ -18,7 +18,12 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 | `supabase/migrations` | Chính sách RLS, các hàm kiểm quyền, giao dịch và lược đồ JSON. Áp dụng theo thứ tự tên |
 | `src/components/ui` | Button và Dialog theo cấu trúc shadcn/ui, dùng Base UI, cva và biến giao diện |
 | `src/features/shell` | Điều hướng máy tính và di động, hồ sơ, tùy chọn, thông báo và tra cứu |
-| `src/features/dashboard` | Hồ sơ và chuỗi ngày mẫu, biểu đồ, mục tiêu, gợi ý |
+| `src/features/dashboard` | Hồ sơ/mô hình `today_dashboard`, logic ưu tiên việc tiếp theo (`pickNextAction`), định dạng mục tiêu ngày và biểu đồ 7 ngày thật |
+| `src/features/analytics` | Thống kê kỹ năng có trọng số (`ERR-05`), phân tách cohort luyện lại/gợi ý/lỗi kỹ thuật/đã hủy |
+| `src/features/reports` | Hộp thoại báo lỗi học liệu không đính kèm PII (`CMS-06`) và giao diện xử lý cho biên tập viên/admin |
+| `src/features/monitoring` | Lọc dữ liệu nhạy cảm 2 lớp (`sanitize.ts`), `recordOpsEvent` và màn giám sát `/quan-tri/he-thong` (`OPS-08`) |
+| `src/features/sync` | Thành phần `<SaveStatusBadge>` 8 trạng thái, hook `useOnline` và `draft-storage` cô lập theo tài khoản (`OPS-02`, `OPS-03`) |
+| `src/features/settings` | Trang `/cai-dat` và saga xóa tài khoản an toàn (`ACC-08`) dùng re-auth AES-256-GCM |
 | `src/features/lesson/model.ts` | Hợp đồng dữ liệu hiển thị và đường dẫn từng bước |
 | `src/features/lesson/repository.ts` | Chỉ chạy phía máy chủ. Đọc seed, chọn trường công khai và quản lý bộ từ mẫu |
 | `src/features/lesson/grade.ts` | Hàm chấm độc lập với React, xác thực dữ liệu bằng Zod |
@@ -92,8 +97,20 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 | `pnpm test:e2e` | Chạy Chrome qua Playwright. Lệnh tự chạy dev server nếu chưa có. Dùng biến BROWSER_CHANNEL để chọn kênh khác, TEST_URL để trỏ đến server đang chạy hoặc TEST_PRODUCTION=1 sau khi build để tự chạy bản production ở cổng 3100 |
 | `pnpm build` và `pnpm start` | Tạo và chạy bản production trên máy cục bộ |
 
+## Sẵn sàng mở thử P0/E
+
+- `supabase/migrations/20261225181620_operational_readiness.sql` mở rộng 8 chỉ mục phân tích, bổ sung cờ `is_retry`/`technical_error` trên `attempts`, trường thu hồi `hide`/`purge` trên `lesson_revisions` và `question_revisions`, tombstone `deletion_requested_at`/`deleted_at`, cùng 6 bảng nội bộ bật RLS (`content_reports`, `content_audit_log`, `ops_incidents`, `ops_counters`, `deletion_requests`, `backup_runs`).
+- **17 RPC `public.*` `SECURITY INVOKER` mới (cấp riêng cho `anon`, tự xác thực qua phiên Hanami hoặc `DB_SESSION_KEY`):**
+  - Dashboard & thống kê: `today_dashboard`, `skill_analytics`.
+  - Chất lượng học liệu: `submit_content_report`, `list_content_reports`, `resolve_content_report`, `withdraw_lesson_revision`, `withdraw_question_revision`, `create_correction_draft`, `content_audit_history`.
+  - Giám sát: `log_ops_event`, `ops_health_summary`.
+  - Xóa tài khoản & sao lưu: `request_account_deletion`, `execute_account_purge`, `mark_deletion_step`, `record_backup_run`, `backup_health`, `reconcile_after_restore`.
+- **API mới:** `GET /api/v1/today`, `GET /api/v1/analytics/skills`, `POST/GET /api/v1/reports`, `PATCH /api/v1/reports/[id]`, `POST /api/v1/telemetry/client-error`, `GET /api/v1/admin/health`.
+- **Saga xóa tài khoản (`ACC-08`):** xác thực lại qua Firebase Email Link (`intent=delete`) → lưu tạm `idToken` mã hóa AES-256-GCM trong cookie HttpOnly 10 phút (`hanami-reauth`) → tạo yêu cầu xóa & thu hồi phiên ngay (`request_account_deletion`) → xóa dữ liệu cá nhân Supabase giữ học liệu dùng chung (`execute_account_purge`) → xóa định danh Firebase (`accounts:delete`) → ghi mốc hoàn tất/lỗi từng bước (`mark_deletion_step`). Mọi lần đăng nhập lại bằng UID/email đã xóa bị chặn bởi lỗi `ACCOUNT_DELETED`.
+- Xem chi tiết vận hành tại [MONITORING.md](./MONITORING.md), [BACKUP_RESTORE.md](./BACKUP_RESTORE.md) và [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
+
 ## Mở rộng
 
 - Khi kho bài lớn hơn, cần phân trang và tìm kiếm từ điển/sổ ghi chú tại PostgreSQL.
-- Cần triển khai P0/E để nối số liệu Hôm nay từ thống kê kỹ năng thật (`ERR-05`), luồng báo lỗi/thu hồi học liệu (`CMS-06/07`), xóa tài khoản (`ACC-08`) và giám sát vận hành (`OPS-02/03/06/08`).
+- Cần hoàn thiện hạ tầng sao lưu mã hóa ngoài GitHub và diễn tập `pg_restore` thật để đóng `OPS-06` trước khi mở thử rộng.
 - Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng hiện tại.

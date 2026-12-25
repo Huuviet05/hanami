@@ -188,7 +188,12 @@ export function Decks({ data }: { data: Library }) {
                     ))}
                   </div>
                 )}
-                {n.source && (
+                {n.source_removed && (
+                  <p className="removed-notice mt-3">
+                    Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.
+                  </p>
+                )}
+                {n.source && !n.source_removed && (
                   <div className="mt-4">
                     <Start code={n.source} label={"Về bài " + n.source} />
                   </div>

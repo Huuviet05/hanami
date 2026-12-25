@@ -30,6 +30,14 @@ Thanh điều hướng học có 8 điểm đến (`Hôm nay`, `Bài học`, `Lu
 - **Kết quả và phân tích trợ từ (`QuizResultView`)**: phần đầu kết quả xuất hiện nhẹ (`220 ms`, `translateY(6px)`), danh sách câu mờ vào `200 ms` lệch `40 ms` (chuyển sang fade đơn thuần khi `prefers-reduced-motion: reduce`). Bốn chỉ số `Đúng`, `Sai`, `Bỏ trống`, `Tổng hợp lệ` dùng số tabular. Câu trợ từ nổi bật câu hoàn chỉnh trong hộp xanh chàm (`--sky`) và lý do loại phương án sai trong hộp nhấn (`--tint`).
 - **Sổ lỗi (`/so-loi`)**: dòng lỗi gồm ô chọn 44 × 44 px, huy hiệu trạng thái có biểu tượng (`Cần ôn`, `Đang củng cố`, `Đã khắc phục`), nhãn riêng `Bỏ trống`, thông tin nguồn và số lần sai, cùng khối `Mở lại lời giải` và nút `Lưu từ` tái sử dụng hộp thoại Flashcard P0/C.
 
+## Sẵn sàng mở thử P0/E (`src/app/ops.css`)
+
+- **Điều hướng gom nhóm (`StudyNav`):** desktop hiển thị 6 mục chính (`Hôm nay`, `Bài học`, `Ôn thẻ`, `Luyện tập`, `Sổ lỗi`, `Thống kê`) cùng menu thả xuống `Công cụ` (`Bộ thẻ`, `JLPT N5 rút gọn`, `Bảng chữ`, `Tra từ`, `Ngữ pháp`, `Cài đặt`). Dưới `720 px` chuyển thành thanh 5 cột (`Hôm nay`, `Bài học`, `Ôn thẻ`, `Luyện tập`, `Thêm`) dễ thao tác một tay.
+- **Trang Hôm nay (`TodayGoalCard`, `TodayActivityChart`):** ưu tiên CTA việc tiếp theo trong hero (tăng độ đậm lớp phủ nền ở màn `<= 610 px`), dải công cụ `.tool-chip` 44 px, vòng tiến độ ngày giữ nguyên số thực kể cả khi vượt mục tiêu (`18/15 phút`), nhãn trục Y không xuống dòng (`white-space: nowrap`) và nút trên thẻ Phú Sĩ dùng viền rõ nền sáng/tối.
+- **Chỉ báo trạng thái lưu (`SaveStatusBadge`):** 8 trạng thái đồng bộ nhất quán (icon Lucide + nhãn chữ + `aria-live`), phân tách màu nhẹ `saved`, `busy`, `warn`, `error` và tương thích Dark mode.
+- **Thống kê (`/thong-ke`):** thanh độ chính xác theo kỹ năng (`success`/`blue`/`accent`), checkbox ngang chuẩn `.ops-check`, thanh xu hướng ngày căn giữa cân đối khi ít ngày dữ liệu.
+- **Quản trị & Cài đặt:** thanh điều hướng phụ `.admin-subnav` (`Kho học liệu`, `Báo lỗi học liệu`, `Giám sát hệ thống`), hộp cảnh báo `.removed-notice` cho nội dung đã gỡ, vùng nguy hiểm `.danger-zone` cho thao tác thu hồi/xóa tài khoản.
+
 ## Bố cục
 
 Dùng hai cột lệch nhau, nội dung học căn trái, chỉ số đặt cạnh việc có thể làm ngay. Điểm nhận diện là hoa anh đào và quán ăn của mèo tam thể. Giữ nét vẽ cho ngữ cảnh học, dùng Lucide cho thao tác. Bỏ phương án lưới chỉ số đồng dạng vì người học phải tìm bài đang dở trước khi bắt đầu.
