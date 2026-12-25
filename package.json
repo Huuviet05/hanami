@@ -22,7 +22,7 @@
     "release:check": "node scripts/release/check.mjs",
     "lint": "eslint src tests scripts/backup scripts/content scripts/release scripts/backup-verify.mjs scripts/rehearse-restore.mjs next.config.ts playwright.config.ts postcss.config.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node check.mjs && node --test tests/*.test.mjs",
+    "test": "node check.mjs && node --import ./tests/fixtures/ts-resolve.mjs --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "test:accounts": "playwright test"
   },

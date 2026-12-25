@@ -7,6 +7,7 @@ import { sanitizeMeta } from "../../src/features/monitoring/sanitize";
 import { book } from "./study";
 import { cardFixture } from "./cards";
 import { quizFixture } from "./quiz";
+import { createContentLibraryStore } from "./content-library-store";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
 export function fixture() {
@@ -113,6 +114,7 @@ export function fixture() {
   const isStaff = (actorId: string) =>
     actorId === user.id && (state.role === "editor" || state.role === "admin");
   const isAdmin = (actorId: string) => actorId === user.id && state.role === "admin";
+  const contentStore = createContentLibraryStore(() => state.assets, () => state.revisions);
 
   const server = createServer(async (req, res) => {
     const url = new URL(req.url!, "http://127.0.0.1:3211");
@@ -938,9 +940,16 @@ export function fixture() {
       state.submitted = true;
       return send(1);
     }
+    if (path.startsWith("/rest/v1/rpc/")) {
+      const rpcName = path.slice("/rest/v1/rpc/".length);
+      const role = actor.id === user.id ? state.role : "learner";
+      if (contentStore.handle(rpcName, input, { id: actor.id, email: actor.email, role }, send)) {
+        return;
+      }
+    }
     if (path === "/rest/v1/rpc/read_attempt") return send(null);
     if (path === "/rest/v1/rpc/report_summary") return send([]);
     return send({ message: "unknown request" }, 404);
   });
-  return { server, state };
+  return { server, state, contentStore };
 }

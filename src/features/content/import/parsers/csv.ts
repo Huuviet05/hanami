@@ -11,11 +11,10 @@ export const IMPORT_LIMITS = {
 } as const;
 
 export class ImportParseError extends Error {
-  constructor(
-    public readonly code: string,
-    message_vi: string,
-  ) {
+  readonly code: string;
+  constructor(code: string, message_vi: string) {
     super(message_vi);
+    this.code = code;
     this.name = "ImportParseError";
   }
 }
