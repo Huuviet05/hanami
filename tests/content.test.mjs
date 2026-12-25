@@ -111,3 +111,20 @@ test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và quét toàn bộ t
   assert.equal(dirReport.ok, false);
   assert.equal(dirReport.errors.some((e) => e.includes("Trùng mã bài và phiên bản LES-N5-001@1")), true);
 });
+
+test("CMS · toàn bộ 10 bản nháp N5 trong seed/ hợp lệ schema, không trùng mã và giữ trạng thái nháp", async () => {
+  const report = analyzeContentDirectory("seed");
+  assert.equal(report.ok, true);
+  assert.equal(report.file_count, 10);
+  assert.equal(report.summary.lessons, 10);
+  assert.equal(report.errors.length, 0);
+  assert.equal(report.warnings.length, 0);
+  assert.equal(report.publish_ready, false);
+  assert.equal(report.summary.publish_ready_count, 0);
+  for (const lesson of report.lessons) {
+    assert.equal(lesson.status, "draft");
+    assert.equal(lesson.rights_status, "pending_editor_review");
+    assert.equal(lesson.counts.missing_audio, lesson.counts.dialogue);
+    assert.equal(lesson.grammar_complete, true);
+  }
+});

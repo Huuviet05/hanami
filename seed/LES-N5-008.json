@@ -1,0 +1,309 @@
+{
+  "id": "LES-N5-008",
+  "revision": 1,
+  "title_vi": "Sinh hoạt hằng ngày",
+  "topic": "Đời sống",
+  "recommended_before": ["LES-N5-006"],
+  "level": "N5",
+  "status": "draft",
+  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Ken",
+      "ja": "ナムさんは毎日何時に起きますか。",
+      "vi": "Nam ơi, hằng ngày cậu thức dậy lúc mấy giờ?",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "毎日", "sense_id": "sh-mainichi" },
+        { "surface": "起きます", "sense_id": "sh-okiru", "reading": "おきます" }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Nam",
+      "ja": "六時半に起きます。それから朝ごはんを食べます。",
+      "vi": "Mình dậy lúc sáu giờ rưỡi. Sau đó mình ăn sáng.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "朝ごはん", "sense_id": "sh-asagohan" },
+        { "surface": "食べます", "sense_id": "sh-taberu", "reading": "たべます" }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Ken",
+      "ja": "夜は家で勉強しますか。",
+      "vi": "Buổi tối cậu có học bài ở nhà không?",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "夜", "sense_id": "sh-yoru" },
+        { "surface": "家", "sense_id": "sh-ie" },
+        { "surface": "勉強します", "sense_id": "sh-benkyou", "reading": "べんきょうします" }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Nam",
+      "ja": "はい、図書館か部屋で一時間ぐらい勉強します。",
+      "vi": "Có, mình học khoảng một tiếng ở thư viện hoặc trong phòng.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "図書館", "sense_id": "sh-toshokan" },
+        { "surface": "部屋", "sense_id": "sh-heya" }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Ken",
+      "ja": "何時に寝ますか。",
+      "vi": "Cậu đi ngủ lúc mấy giờ?",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "寝ます", "sense_id": "sh-neru", "reading": "ねます" }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Nam",
+      "ja": "十一時ごろ寝ます。毎日同じです。",
+      "vi": "Mình ngủ tầm mười một giờ. Ngày nào cũng giống vậy.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "同じ", "sense_id": "sh-onaji" }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "sh-mainichi",
+      "surface": "毎日",
+      "reading": "まいにち",
+      "gloss_vi": "hằng ngày, mỗi ngày",
+      "part_of_speech": "noun",
+      "example_ja": "毎日日本語を聞きます。",
+      "example_vi": "Mỗi ngày tôi đều nghe tiếng Nhật."
+    },
+    {
+      "sense_id": "sh-okiru",
+      "surface": "起きる",
+      "reading": "おきる",
+      "gloss_vi": "thức dậy",
+      "part_of_speech": "verb",
+      "example_ja": "あしたは早く起きます。",
+      "example_vi": "Ngày mai tôi sẽ dậy sớm."
+    },
+    {
+      "sense_id": "sh-asagohan",
+      "surface": "朝ごはん",
+      "reading": "あさごはん",
+      "gloss_vi": "bữa sáng",
+      "part_of_speech": "noun",
+      "example_ja": "朝ごはんにパンを食べました。",
+      "example_vi": "Tôi đã ăn bánh mì vào bữa sáng."
+    },
+    {
+      "sense_id": "sh-taberu",
+      "surface": "食べる",
+      "reading": "たべる",
+      "gloss_vi": "ăn",
+      "part_of_speech": "verb",
+      "example_ja": "ラーメンを食べます。",
+      "example_vi": "Tôi ăn mì ramen."
+    },
+    {
+      "sense_id": "sh-yoru",
+      "surface": "夜",
+      "reading": "よる",
+      "gloss_vi": "buổi tối, ban đêm",
+      "part_of_speech": "noun",
+      "example_ja": "夜は静かです。",
+      "example_vi": "Buổi tối rất yên tĩnh."
+    },
+    {
+      "sense_id": "sh-ie",
+      "surface": "家",
+      "reading": "いえ",
+      "gloss_vi": "nhà",
+      "part_of_speech": "noun",
+      "example_ja": "週末は家にいます。",
+      "example_vi": "Cuối tuần tôi ở nhà."
+    },
+    {
+      "sense_id": "sh-benkyou",
+      "surface": "勉強する",
+      "reading": "べんきょうする",
+      "gloss_vi": "học tập",
+      "part_of_speech": "verb",
+      "example_ja": "かんじを勉強します。",
+      "example_vi": "Tôi học chữ Hán."
+    },
+    {
+      "sense_id": "sh-toshokan",
+      "surface": "図書館",
+      "reading": "としょかん",
+      "gloss_vi": "thư viện",
+      "part_of_speech": "noun",
+      "example_ja": "図書館で本を借ります。",
+      "example_vi": "Tôi mượn sách ở thư viện."
+    },
+    {
+      "sense_id": "sh-heya",
+      "surface": "部屋",
+      "reading": "へや",
+      "gloss_vi": "căn phòng",
+      "part_of_speech": "noun",
+      "example_ja": "わたしの部屋はあかるいです。",
+      "example_vi": "Phòng của tôi sáng sủa."
+    },
+    {
+      "sense_id": "sh-neru",
+      "surface": "寝る",
+      "reading": "ねる",
+      "gloss_vi": "ngủ",
+      "part_of_speech": "verb",
+      "example_ja": "きょうは早く寝ます。",
+      "example_vi": "Hôm nay tôi đi ngủ sớm."
+    },
+    {
+      "sense_id": "sh-onaji",
+      "surface": "同じ",
+      "reading": "おなじ",
+      "gloss_vi": "giống nhau",
+      "part_of_speech": "noun",
+      "example_ja": "同じ本を持っています。",
+      "example_vi": "Tôi có cùng một quyển sách."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "sh-g1",
+      "pattern": "Thời gian cụ thể + に + V",
+      "explanation_vi": "Trợ từ に đánh dấu mốc thời gian cụ thể có con số (mấy giờ, thứ mấy).",
+      "formula": "Giờ / Ngày / Thứ + に + Động từ",
+      "context_vi": "Kể lại lịch sinh hoạt hằng ngày.",
+      "note_vi": "Không dùng に sau các từ tương đối như 毎日 (mỗi ngày), きょう (hôm nay), あした (ngày mai).",
+      "example_ja": "六時半に起きます。",
+      "example_vi": "Tôi thức dậy lúc sáu giờ rưỡi."
+    },
+    {
+      "id": "sh-g2",
+      "pattern": "N (nơi chốn) + で + V",
+      "explanation_vi": "Trợ từ で chỉ nơi diễn ra hành động chủ động (học, ăn, làm việc).",
+      "formula": "Địa điểm + で + Động từ hành động",
+      "context_vi": "Phân biệt nơi mình làm gì (で) với nơi tồn tại (に).",
+      "note_vi": "Ví dụ: 家で勉強します (học ở nhà), còn 家にいます (có mặt ở nhà).",
+      "example_ja": "図書館で勉強します。",
+      "example_vi": "Tôi học bài ở thư viện."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-sh",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "sh-q1",
+        "level": "N5",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đời sống",
+        "type": "single_choice",
+        "prompt": "Điền trợ từ: 夜は家＿勉強します。",
+        "prompt_ja": "夜は家＿勉強します。",
+        "grammar_id": "sh-g2",
+        "particle": {
+          "sentence_ja": "夜は家で勉強します。",
+          "sentence_vi": "Buổi tối tôi học bài ở nhà.",
+          "role_vi": "で chỉ địa điểm diễn ra hành động học tập (勉強します).",
+          "distractor_notes_vi": {
+            "A": "に dùng cho địa điểm tồn tại (います/あります), không dùng cho hành động học bài.",
+            "C": "を đánh dấu tân ngữ trực tiếp (như 日本語を), không đi sau danh từ nơi diễn ra hành động."
+          }
+        },
+        "choices": {
+          "A": "に",
+          "B": "で",
+          "C": "を"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Trợ từ で chỉ địa điểm thực hiện hành động."
+      },
+      {
+        "id": "sh-q2",
+        "level": "N5",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Đời sống",
+        "type": "single_choice",
+        "prompt": "Chữ 図書館 đọc thế nào?",
+        "prompt_ja": "図書館",
+        "sense_id": "sh-toshokan",
+        "choices": {
+          "A": "としょかん",
+          "B": "あさごはん",
+          "C": "べんきょう"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "図書館 đọc là としょかん (thư viện)."
+      },
+      {
+        "id": "sh-q3",
+        "level": "N5",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đời sống",
+        "type": "single_choice",
+        "prompt": "Câu nào dùng trợ từ thời gian ĐÚNG?",
+        "grammar_id": "sh-g1",
+        "choices": {
+          "A": "毎日に起きます。",
+          "B": "六時半に起きます。",
+          "C": "あしたに起きます。"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "に chỉ dùng sau mốc thời gian có số cụ thể (六時半), không dùng sau 毎日 hay あした."
+      },
+      {
+        "id": "sh-q4",
+        "level": "N5",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Đời sống",
+        "type": "single_choice",
+        "prompt": "Nam đi ngủ lúc khoảng mấy giờ?",
+        "sense_id": "sh-neru",
+        "choices": {
+          "A": "9 giờ",
+          "B": "10 giờ",
+          "C": "11 giờ"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Nam trả lời 十一時ごろ寝ます (khoảng 11 giờ)."
+      },
+      {
+        "id": "sh-q5",
+        "level": "N5",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "topic": "Đời sống",
+        "type": "single_choice",
+        "prompt": "Từ 同じ mang nghĩa gì?",
+        "prompt_ja": "同じ",
+        "sense_id": "sh-onaji",
+        "choices": {
+          "A": "Khác nhau",
+          "B": "Giống nhau",
+          "C": "Rất muộn"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "同じ (おなじ) nghĩa là giống nhau."
+      }
+    ]
+  }
+}

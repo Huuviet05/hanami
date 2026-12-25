@@ -1,0 +1,301 @@
+{
+  "id": "LES-N5-004",
+  "revision": 1,
+  "title_vi": "Hỏi đường",
+  "topic": "Di chuyển",
+  "recommended_before": ["LES-N5-002"],
+  "level": "N5",
+  "status": "draft",
+  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Khách du lịch",
+      "ja": "すみません。駅はどこですか。",
+      "vi": "Xin lỗi, nhà ga ở đâu vậy ạ?",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "駅", "sense_id": "duong-eki" },
+        { "surface": "どこ", "sense_id": "duong-doko" }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Người qua đường",
+      "ja": "この道をまっすぐ行ってください。",
+      "vi": "Bạn hãy đi thẳng con đường này.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "道", "sense_id": "duong-michi" },
+        { "surface": "まっすぐ", "sense_id": "duong-massugu" },
+        { "surface": "行って", "sense_id": "duong-iku", "reading": "いって" }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Người qua đường",
+      "ja": "それから、つぎの角を右に曲がってください。",
+      "vi": "Sau đó, hãy rẽ phải ở góc đường tiếp theo.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "角", "sense_id": "duong-kado" },
+        { "surface": "右", "sense_id": "duong-migi" },
+        { "surface": "曲がって", "sense_id": "duong-magaru", "reading": "まがって" }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Khách du lịch",
+      "ja": "ここから遠いですか。",
+      "vi": "Từ đây có xa không ạ?",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "遠い", "sense_id": "duong-tooi" }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Người qua đường",
+      "ja": "いいえ、近いです。歩いて五分ぐらいです。",
+      "vi": "Không, gần thôi. Đi bộ khoảng năm phút.",
+      "audio_asset_id": null,
+      "terms": [
+        { "surface": "近い", "sense_id": "duong-chikai" },
+        { "surface": "歩いて", "sense_id": "duong-aruku", "reading": "あるいて" }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "duong-eki",
+      "surface": "駅",
+      "reading": "えき",
+      "gloss_vi": "nhà ga",
+      "part_of_speech": "noun",
+      "example_ja": "駅の前にバス停があります。",
+      "example_vi": "Trước nhà ga có trạm xe buýt."
+    },
+    {
+      "sense_id": "duong-doko",
+      "surface": "どこ",
+      "reading": "どこ",
+      "gloss_vi": "ở đâu",
+      "part_of_speech": "pronoun",
+      "example_ja": "トイレはどこですか。",
+      "example_vi": "Nhà vệ sinh ở đâu ạ?"
+    },
+    {
+      "sense_id": "duong-michi",
+      "surface": "道",
+      "reading": "みち",
+      "gloss_vi": "con đường",
+      "part_of_speech": "noun",
+      "example_ja": "この道は広いです。",
+      "example_vi": "Con đường này rộng."
+    },
+    {
+      "sense_id": "duong-massugu",
+      "surface": "まっすぐ",
+      "reading": "まっすぐ",
+      "gloss_vi": "thẳng",
+      "part_of_speech": "adverb",
+      "example_ja": "まっすぐ歩いてください。",
+      "example_vi": "Xin hãy đi bộ thẳng."
+    },
+    {
+      "sense_id": "duong-iku",
+      "surface": "行く",
+      "reading": "いく",
+      "gloss_vi": "đi",
+      "part_of_speech": "verb",
+      "example_ja": "毎日学校へ行きます。",
+      "example_vi": "Hằng ngày tôi đi học."
+    },
+    {
+      "sense_id": "duong-kado",
+      "surface": "角",
+      "reading": "かど",
+      "gloss_vi": "góc đường",
+      "part_of_speech": "noun",
+      "example_ja": "あの角を左に曲がります。",
+      "example_vi": "Tôi rẽ trái ở góc đường kia."
+    },
+    {
+      "sense_id": "duong-migi",
+      "surface": "右",
+      "reading": "みぎ",
+      "gloss_vi": "bên phải",
+      "part_of_speech": "noun",
+      "example_ja": "右に銀行があります。",
+      "example_vi": "Bên phải có ngân hàng."
+    },
+    {
+      "sense_id": "duong-magaru",
+      "surface": "曲がる",
+      "reading": "まがる",
+      "gloss_vi": "rẽ, quẹo",
+      "part_of_speech": "verb",
+      "example_ja": "右に曲がってください。",
+      "example_vi": "Hãy rẽ phải."
+    },
+    {
+      "sense_id": "duong-tooi",
+      "surface": "遠い",
+      "reading": "とおい",
+      "gloss_vi": "xa",
+      "part_of_speech": "i-adjective",
+      "example_ja": "空港は遠いです。",
+      "example_vi": "Sân bay ở xa."
+    },
+    {
+      "sense_id": "duong-chikai",
+      "surface": "近い",
+      "reading": "ちかい",
+      "gloss_vi": "gần",
+      "part_of_speech": "i-adjective",
+      "example_ja": "家から駅は近いです。",
+      "example_vi": "Từ nhà đến ga gần."
+    },
+    {
+      "sense_id": "duong-aruku",
+      "surface": "歩く",
+      "reading": "あるく",
+      "gloss_vi": "đi bộ",
+      "part_of_speech": "verb",
+      "example_ja": "こうえんを歩きます。",
+      "example_vi": "Tôi đi bộ trong công viên."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "duong-g1",
+      "pattern": "Vて + ください",
+      "explanation_vi": "Yêu cầu hoặc chỉ dẫn ai đó làm một hành động một cách lịch sự.",
+      "formula": "Động từ thể て + ください",
+      "context_vi": "Dùng nhiều khi chỉ đường hoặc hướng dẫn thao tác.",
+      "note_vi": "Lưu ý biến âm đặc biệt: 行く → 行って (không phải いいて).",
+      "example_ja": "まっすぐ行ってください。",
+      "example_vi": "Hãy đi thẳng."
+    },
+    {
+      "id": "duong-g2",
+      "pattern": "N (đường/góc) + を + 行く/曲がる",
+      "explanation_vi": "Trợ từ を đi kèm động từ di chuyển để chỉ nơi mình đi dọc qua hoặc rẽ qua.",
+      "formula": "Danh từ chỉ lối đi + を + 行く / 曲がる / 歩く",
+      "context_vi": "Mô tả đường đi cụ thể trong phố.",
+      "note_vi": "Khác với は/が/に: hướng rẽ dùng に (右に), còn góc/đường đi qua dùng を (角を).",
+      "example_ja": "つぎの角を右に曲がってください。",
+      "example_vi": "Hãy rẽ phải ở góc đường tiếp theo."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-duong",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "duong-q1",
+        "level": "N5",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Di chuyển",
+        "type": "single_choice",
+        "prompt": "Chữ 駅 đọc như thế nào?",
+        "prompt_ja": "駅",
+        "sense_id": "duong-eki",
+        "choices": {
+          "A": "えき",
+          "B": "みち",
+          "C": "かど"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "駅 đọc là えき, nghĩa là nhà ga."
+      },
+      {
+        "id": "duong-q2",
+        "level": "N5",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Di chuyển",
+        "type": "single_choice",
+        "prompt": "Điền trợ từ: つぎの角＿右に曲がってください。",
+        "prompt_ja": "つぎの角＿右に曲がってください。",
+        "grammar_id": "duong-g2",
+        "particle": {
+          "sentence_ja": "つぎの角を右に曲がってください。",
+          "sentence_vi": "Hãy rẽ phải ở góc đường tiếp theo.",
+          "role_vi": "を đánh dấu điểm đi qua (góc đường) khi dùng động từ 曲がる (rẽ).",
+          "distractor_notes_vi": {
+            "A": "に trong câu này chỉ hướng rẽ (右に), không dùng lặp cho góc đường.",
+            "C": "へ chỉ hướng di chuyển đích đến, không dùng với danh từ chỉ góc đi qua."
+          }
+        },
+        "choices": {
+          "A": "に",
+          "B": "を",
+          "C": "へ"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Mẫu 角を右に曲がる dùng を cho góc đường đi qua."
+      },
+      {
+        "id": "duong-q3",
+        "level": "N5",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Di chuyển",
+        "type": "single_choice",
+        "prompt": "Đi bộ từ đây tới nhà ga mất khoảng bao lâu?",
+        "sense_id": "duong-aruku",
+        "choices": {
+          "A": "Hai phút",
+          "B": "Mười lăm phút",
+          "C": "Khoảng năm phút"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Người qua đường trả lời 歩いて五分ぐらいです (đi bộ khoảng 5 phút)."
+      },
+      {
+        "id": "duong-q4",
+        "level": "N5",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "topic": "Di chuyển",
+        "type": "single_choice",
+        "prompt": "Từ trái nghĩa với 遠い (xa) là từ nào?",
+        "prompt_ja": "遠い",
+        "sense_id": "duong-chikai",
+        "choices": {
+          "A": "近い",
+          "B": "右",
+          "C": "まっすぐ"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "遠い là xa, còn 近い (ちかい) là gần."
+      },
+      {
+        "id": "duong-q5",
+        "level": "N5",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Di chuyển",
+        "type": "single_choice",
+        "prompt": "Thể て đúng của động từ 行く (đi) là gì?",
+        "prompt_ja": "行く",
+        "grammar_id": "duong-g1",
+        "choices": {
+          "A": "いいて",
+          "B": "いって",
+          "C": "いきって"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "行く là ngoại lệ biến âm đặc biệt, thể て là 行って (いって)."
+      }
+    ]
+  }
+}
