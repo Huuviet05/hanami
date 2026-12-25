@@ -96,6 +96,7 @@ test("Bỏ qua thiết lập, kiểm tra kho bản nháp và giới hạn của 
   await expect(page.locator("h1")).toContainText("N5 · 15 phút");
   await page.getByRole("link", { name: "Quản lý học liệu" }).click();
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("button", { name: "Nhập tệp JSON" }).click();
   await page.getByRole("button", { name: "Nhập mẫu Gọi món" }).click();
   await expect(page.getByRole("status")).toContainText("Đã nhập");
   expect(state.submitted).toBe(true);

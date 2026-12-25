@@ -175,6 +175,7 @@ test("KAN-02 · luyện Hiragana/Katakana hàng K, báo thiếu khi ít hơn 4 l
   await capture(page, "d-kana-quiz");
   await page.getByRole("button", { name: "Bắt đầu luyện chữ" }).click();
   await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+  await expect(page.locator(".quiz-option-text").first()).toBeVisible();
 
   const labels = await page.locator(".quiz-option-text").allInnerTexts();
   expect(labels.length).toBe(4);

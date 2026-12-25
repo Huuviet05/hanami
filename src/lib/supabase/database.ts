@@ -182,11 +182,13 @@ export type Database = {
           approved_by: string | null
           author_id: string | null
           body: NonNullable<Json>
+          edit_version: number
           id: string
           lesson_id: string
           published_at: string | null
           revision: number
           submitted_at: string
+          updated_at: string
           withdrawal_mode: string | null
           withdrawal_reason: string | null
           withdrawn_at: string | null
@@ -197,11 +199,13 @@ export type Database = {
           approved_by?: string | null
           author_id?: string | null
           body: NonNullable<Json>
+          edit_version?: number
           id?: string
           lesson_id: string
           published_at?: string | null
           revision: number
           submitted_at?: string
+          updated_at?: string
           withdrawal_mode?: string | null
           withdrawal_reason?: string | null
           withdrawn_at?: string | null
@@ -211,11 +215,13 @@ export type Database = {
           approved_by?: string | null
           author_id?: string | null
           body?: NonNullable<Json>
+          edit_version?: number
           id?: string
           lesson_id?: string
           published_at?: string | null
           revision?: number
           submitted_at?: string
+          updated_at?: string
           withdrawal_mode?: string | null
           withdrawal_reason?: string | null
           withdrawn_at?: string | null
@@ -270,6 +276,7 @@ export type Database = {
         Args: { reason: string; revision_id: string }
         Returns: Json
       }
+      create_lesson_draft: { Args: { doc: Json }; Returns: Json }
       create_quiz_attempt: { Args: { payload: Json }; Returns: Json }
       current_account: { Args: Record<PropertyKey, never>; Returns: Json }
       deck_library: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -286,6 +293,8 @@ export type Database = {
         Args: { address: string; issuer: string; subject: string }
         Returns: string
       }
+      list_cms_assets: { Args: Record<PropertyKey, never>; Returns: Json }
+      list_cms_revisions: { Args: Record<PropertyKey, never>; Returns: Json }
       list_content_reports: { Args: { payload: Json }; Returns: Json }
       list_mistakes: { Args: { payload: Json }; Returns: Json }
       log_ops_event: { Args: { payload: Json }; Returns: Json }
@@ -341,6 +350,10 @@ export type Database = {
       submit_content_report: { Args: { payload: Json }; Returns: Json }
       today_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       today_seconds: { Args: Record<PropertyKey, never>; Returns: number }
+      update_lesson_draft: {
+        Args: { doc: Json; draft_id: string; expected_edit_version: number }
+        Returns: Json
+      }
       withdraw_lesson_revision: { Args: { payload: Json }; Returns: Json }
       withdraw_question_revision: { Args: { payload: Json }; Returns: Json }
     }

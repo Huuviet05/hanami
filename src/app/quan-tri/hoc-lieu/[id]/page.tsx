@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Eye, Pencil } from "lucide-react";
 import { Frame } from "@/features/account/frame";
+import { buttonVariants } from "@/components/ui/button";
 import { requireAccount } from "@/features/account/session";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { lessonSchema } from "@/features/content/schema";
@@ -76,11 +79,29 @@ export default async function Inspect({
             {notice}
           </p>
         )}
-        <div>
-          <p className="kicker">
-            {lesson.id} · {lesson.level} · Bản {lesson.revision}
-          </p>
-          <h1>{lesson.title_vi}</h1>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="kicker">
+              {lesson.id} · {lesson.level} · Bản {lesson.revision}
+            </p>
+            <h1>{lesson.title_vi}</h1>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!published_at && !withdrawn_at && (
+              <Link
+                href={`/quan-tri/hoc-lieu/${id}/sua`}
+                className={buttonVariants({ variant: "soft", size: "small" })}
+              >
+                <Pencil size={15} /> Chỉnh sửa bản nháp
+              </Link>
+            )}
+            <Link
+              href={`/quan-tri/hoc-lieu/${id}/xem-truoc`}
+              className={buttonVariants({ variant: "outline", size: "small" })}
+            >
+              <Eye size={15} /> Xem trước bài học
+            </Link>
+          </div>
         </div>
         <div className="surface grid gap-3 p-5">
           <p>Nguồn · {lesson.source}</p>

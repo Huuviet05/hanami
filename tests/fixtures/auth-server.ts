@@ -81,8 +81,17 @@ export function fixture() {
         withdrawn_at: null as string | null,
         withdrawal_mode: null as string | null,
         withdrawal_reason: null as string | null,
+        edit_version: 1,
+        updated_at: new Date().toISOString(),
       },
     ],
+    assets: [] as {
+      bucket: "lesson-audio" | "lesson-media";
+      name: string;
+      mimetype: string;
+      size: number;
+      created_at: string;
+    }[],
     opsCounters: new Map<string, { category: string; total: number; errors: number }>(),
     opsIncidents: [] as {
       incident_code: string;
@@ -112,8 +121,11 @@ export function fixture() {
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(data));
     };
-    let text = "";
-    for await (const chunk of req) text += chunk;
+    const bodyBufs: Buffer[] = [];
+    for await (const chunk of req) bodyBufs.push(Buffer.from(chunk));
+    const rawBuf = Buffer.concat(bodyBufs);
+    const isJsonContent = String(req.headers["content-type"] ?? "").includes("application/json");
+    const text = isJsonContent || !path.startsWith("/storage/v1/object/") ? rawBuf.toString("utf8") : "";
     const input = text ? JSON.parse(text) : {};
 
     // Issuer-authenticated system RPCs (no Hanami user session required).
@@ -519,6 +531,8 @@ export function fixture() {
         withdrawn_at: null,
         withdrawal_mode: null,
         withdrawal_reason: null,
+        edit_version: 1,
+        updated_at: new Date().toISOString(),
       });
       state.auditLog.unshift({
         id: randomUUID(),
@@ -790,6 +804,136 @@ export function fixture() {
       );
     }
     if (path === "/rest/v1/rpc/review_issues") return send(["Chưa xác nhận quyền sử dụng."]);
+    if (path === "/rest/v1/rpc/list_cms_revisions") {
+      if (!isStaff(actor.id)) return send([]);
+      return send(
+        state.revisions.map((r) => {
+          const b = r.body as {
+            title_vi: string;
+            level: string;
+            topic?: string;
+            rights_status: string;
+            dialogue: { id: string; audio_asset_id: string | null }[];
+            vocabulary: unknown[];
+            grammar: unknown[];
+            quiz: { questions: { audio_asset_id?: string | null; image_asset_id?: string | null }[] };
+          };
+          const missingAudio = b.dialogue.filter(
+            (l) => !l.audio_asset_id || !state.assets.some((a) => a.bucket === "lesson-audio" && a.name === l.audio_asset_id),
+          ).length;
+          const issues: string[] = [];
+          if (!r.published_at && !r.withdrawn_at) {
+            if (b.rights_status !== "approved") issues.push("Chưa xác nhận quyền sử dụng.");
+            if (missingAudio > 0) issues.push(`Thiếu âm thanh (${missingAudio} câu).`);
+          }
+          return {
+            id: r.id,
+            lesson_id: r.lesson_id,
+            revision: r.revision,
+            title_vi: b.title_vi,
+            level: b.level,
+            topic: b.topic ?? "Giao tiếp",
+            rights_status: b.rights_status,
+            submitted_at: r.updated_at,
+            updated_at: r.updated_at,
+            edit_version: r.edit_version,
+            published_at: r.published_at,
+            withdrawn_at: r.withdrawn_at,
+            withdrawal_mode: r.withdrawal_mode,
+            dialogue_count: b.dialogue.length,
+            vocabulary_count: b.vocabulary.length,
+            grammar_count: b.grammar.length,
+            question_count: b.quiz.questions.length,
+            missing_audio_count: missingAudio,
+            missing_media_count: 0,
+            issues,
+            report_count: state.contentReports.filter(
+              (cr) => cr.lesson_revision_id === r.id && ["open", "triaged"].includes(cr.status),
+            ).length,
+          };
+        }),
+      );
+    }
+    if (path === "/rest/v1/rpc/list_cms_assets") {
+      if (!isStaff(actor.id)) return send({ code: "42501" }, 403);
+      return send(state.assets);
+    }
+    if (path === "/rest/v1/rpc/create_lesson_draft") {
+      if (!isStaff(actor.id)) return send({ code: "42501" }, 403);
+      const doc = input.doc as typeof lesson;
+      if (state.revisions.some((r) => r.lesson_id === doc.id && r.revision === doc.revision)) {
+        return send({ message: `DUPLICATE_LESSON 1 ${doc.id}` }, 400);
+      }
+      const newId = randomUUID();
+      const now = new Date().toISOString();
+      state.revisions.unshift({
+        id: newId,
+        lesson_id: doc.id,
+        revision: doc.revision,
+        body: doc,
+        author_id: actor.id,
+        published_at: null,
+        approved_by: null,
+        withdrawn_at: null,
+        withdrawal_mode: null,
+        withdrawal_reason: null,
+        edit_version: 1,
+        updated_at: now,
+      });
+      return send({
+        id: newId,
+        lesson_id: doc.id,
+        revision: doc.revision,
+        edit_version: 1,
+        updated_at: now,
+        issues: doc.rights_status === "approved" ? [] : ["Chưa xác nhận quyền sử dụng."],
+      });
+    }
+    if (path === "/rest/v1/rpc/update_lesson_draft") {
+      if (!isStaff(actor.id)) return send({ code: "42501" }, 403);
+      const rev = state.revisions.find((r) => r.id === input.draft_id);
+      if (!rev) return send({ code: "P0002" }, 404);
+      if (rev.published_at) return send({ message: "PUBLISHED_IMMUTABLE" }, 400);
+      if (rev.withdrawn_at) return send({ message: "WITHDRAWN_IMMUTABLE" }, 400);
+      if (rev.edit_version !== input.expected_edit_version) {
+        return send({
+          conflict: true,
+          id: rev.id,
+          current_edit_version: rev.edit_version,
+          updated_at: rev.updated_at,
+        });
+      }
+      rev.body = input.doc as typeof lesson;
+      rev.edit_version += 1;
+      rev.updated_at = new Date().toISOString();
+      return send({
+        conflict: false,
+        id: rev.id,
+        lesson_id: rev.lesson_id,
+        revision: rev.revision,
+        edit_version: rev.edit_version,
+        updated_at: rev.updated_at,
+        issues: rev.body.rights_status === "approved" ? [] : ["Chưa xác nhận quyền sử dụng."],
+      });
+    }
+    if (path.startsWith("/storage/v1/object/") && req.method === "POST") {
+      if (!isStaff(actor.id)) return send({ message: "forbidden" }, 403);
+      const m = /^\/storage\/v1\/object\/(lesson-audio|lesson-media)\/([^/]+)$/.exec(path);
+      if (!m) return send({ message: "bad bucket" }, 400);
+      const bucket = m[1] as "lesson-audio" | "lesson-media";
+      const name = decodeURIComponent(m[2]);
+      if (state.assets.some((a) => a.bucket === bucket && a.name === name)) {
+        return send({ error: "Duplicate", message: "The resource already exists" }, 409);
+      }
+      state.assets.unshift({
+        bucket,
+        name,
+        mimetype: String(req.headers["content-type"] ?? "application/octet-stream"),
+        size: rawBuf.length,
+        created_at: new Date().toISOString(),
+      });
+      return send({ Key: `${bucket}/${name}` }, 200);
+    }
     if (path === "/rest/v1/rpc/import_lessons" && isStaff(actor.id)) {
       state.submitted = true;
       return send(1);
