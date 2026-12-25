@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { z } from "zod";
-import { FileUp, Music2, ChevronRight } from "lucide-react";
+import { FileUp, Image as ImageIcon, Music2, ChevronRight } from "lucide-react";
 import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
 import { roles } from "@/features/account/model";
 import { ActionForm, Submit } from "@/components/ui/action-form";
-import { importDraft, uploadAudio } from "@/features/content/manage";
+import { importDraft, uploadAudio, uploadMedia } from "@/features/content/manage";
 import { AdminSubnav } from "@/features/content/admin-subnav";
 
 export const metadata = { title: "Quản lý học liệu" };
@@ -26,9 +26,11 @@ export default async function Library({ searchParams }: { searchParams: Promise<
     ? "Đã duyệt và xuất bản."
     : query["am-thanh"]
       ? "Đã thêm bản thu."
-      : query.nhap && /^\d{1,2}$/.test(query.nhap)
-        ? "Đã nhập " + query.nhap + " bản nháp."
-        : null;
+      : query["hinh-anh"]
+        ? "Đã thêm hình ảnh minh họa."
+        : query.nhap && /^\d{1,2}$/.test(query.nhap)
+          ? "Đã nhập " + query.nhap + " bản nháp."
+          : null;
   return (
     <Frame role={role}>
       <AdminSubnav />
@@ -42,7 +44,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           {message}
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-3">
         <section className="surface grid content-start gap-4 p-5 sm:p-6">
           <h2 className="flex items-center gap-2">
             <FileUp className="text-accent" />
@@ -75,6 +77,22 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <p className="text-sm leading-6 text-muted">
             Điền đúng tên tệp vào <code>audio_asset_id</code> của câu tương ứng. Bản thu đã tải lên không thể
             ghi đè.
+          </p>
+        </section>
+        <section className="surface grid content-start gap-4 p-5 sm:p-6">
+          <h2 className="flex items-center gap-2">
+            <ImageIcon className="text-accent" />
+            Hình minh họa
+          </h2>
+          <ActionForm action={uploadMedia} className="grid gap-4">
+            <label>
+              Tệp PNG, JPEG hoặc WebP · tối đa 4 MB
+              <input type="file" accept=".png,.jpg,.jpeg,.webp" name="media" required />
+            </label>
+            <Submit>Tải hình ảnh lên</Submit>
+          </ActionForm>
+          <p className="text-sm leading-6 text-muted">
+            Điền đúng tên tệp vào <code>image_asset_id</code> của câu hỏi. Ảnh đã tải lên không thể ghi đè.
           </p>
         </section>
       </div>

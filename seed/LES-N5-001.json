@@ -2,6 +2,7 @@
   "id": "LES-N5-001",
   "revision": 1,
   "title_vi": "Gọi món",
+  "topic": "Ăn uống",
   "level": "N5",
   "status": "draft",
   "source": "Tình huống tự biên soạn cho bản thử nghiệm",
@@ -22,6 +23,14 @@
         {
           "surface": "水",
           "sense_id": "mizu-01"
+        },
+        {
+          "surface": "すみません",
+          "sense_id": "sumimasen-01"
+        },
+        {
+          "surface": "ください",
+          "sense_id": "kudasai-01"
         }
       ]
     },
@@ -31,7 +40,12 @@
       "ja": "はい、どうぞ。",
       "vi": "Vâng, mời bạn.",
       "audio_asset_id": null,
-      "terms": []
+      "terms": [
+        {
+          "surface": "どうぞ",
+          "sense_id": "douzo-01"
+        }
+      ]
     }
   ],
   "vocabulary": [
@@ -43,13 +57,54 @@
       "part_of_speech": "noun",
       "example_ja": "水をください。",
       "example_vi": "Cho tôi nước với ạ."
+    },
+    {
+      "sense_id": "sumimasen-01",
+      "surface": "すみません",
+      "reading": "すみません",
+      "gloss_vi": "xin lỗi (dùng để gọi nhân viên hoặc mở lời lịch sự)",
+      "part_of_speech": "expression",
+      "example_ja": "すみません、水をください。",
+      "example_vi": "Xin lỗi, cho tôi nước với ạ."
+    },
+    {
+      "sense_id": "kudasai-01",
+      "surface": "ください",
+      "reading": "ください",
+      "gloss_vi": "làm ơn cho tôi",
+      "part_of_speech": "expression",
+      "example_ja": "お茶をください。",
+      "example_vi": "Cho tôi trà với ạ."
+    },
+    {
+      "sense_id": "douzo-01",
+      "surface": "どうぞ",
+      "reading": "どうぞ",
+      "gloss_vi": "xin mời",
+      "part_of_speech": "adverb",
+      "example_ja": "はい、どうぞ。",
+      "example_vi": "Vâng, xin mời bạn."
+    },
+    {
+      "sense_id": "ocha-01",
+      "surface": "お茶",
+      "reading": "おちゃ",
+      "gloss_vi": "trà",
+      "part_of_speech": "noun",
+      "example_ja": "お茶をください。",
+      "example_vi": "Cho tôi trà với ạ."
     }
   ],
   "grammar": [
     {
       "id": "request-01",
       "pattern": "N + をください",
-      "explanation_vi": "Dùng để yêu cầu một vật một cách lịch sự. N là danh từ chỉ vật muốn xin."
+      "explanation_vi": "Dùng để yêu cầu một vật một cách lịch sự. N là danh từ chỉ vật muốn xin.",
+      "formula": "Danh từ (N) + を + ください",
+      "context_vi": "Thường dùng khi gọi món, mua hàng hoặc nhờ người khác đưa một đồ vật cụ thể.",
+      "note_vi": "Trợ từ を đánh dấu đối tượng bạn muốn xin; trong câu lịch sự mở đầu có thể thêm すみません。",
+      "example_ja": "水をください。",
+      "example_vi": "Cho tôi nước với ạ."
     }
   ],
   "quiz": {
@@ -62,6 +117,10 @@
         "skill": "reading_kana",
         "type": "single_choice",
         "prompt": "水 đọc thế nào trong câu trên?",
+        "topic": "Ăn uống",
+        "jlpt_group": "vocab",
+        "prompt_ja": "水",
+        "sense_id": "mizu-01",
         "choices": {
           "A": "みず",
           "B": "ひ",
@@ -76,6 +135,19 @@
         "skill": "grammar",
         "type": "single_choice",
         "prompt": "Điền 水＿ください。",
+        "topic": "Ăn uống",
+        "jlpt_group": "grammar",
+        "prompt_ja": "水＿ください。",
+        "grammar_id": "request-01",
+        "particle": {
+          "sentence_ja": "水をください。",
+          "sentence_vi": "Cho tôi nước với ạ.",
+          "role_vi": "Trợ từ を đánh dấu danh từ chỉ vật được yêu cầu trong mẫu N + をください.",
+          "distractor_notes_vi": {
+            "A": "に thường chỉ địa điểm, thời điểm hoặc đích đến, không dùng trước ください để xin đồ vật.",
+            "B": "で thường chỉ nơi diễn ra hành động hoặc phương tiện, không đánh dấu món cần gọi."
+          }
+        },
         "choices": {
           "A": "に",
           "B": "で",
@@ -90,6 +162,10 @@
         "skill": "comprehension",
         "type": "single_choice",
         "prompt": "Khách muốn gì?",
+        "topic": "Ăn uống",
+        "jlpt_group": "reading",
+        "prompt_ja": "すみません。水をください。",
+        "sense_id": "mizu-01",
         "choices": {
           "A": "Trà",
           "B": "Nước",
@@ -104,6 +180,9 @@
         "skill": "expression",
         "type": "single_choice",
         "prompt": "Cụm nào giúp gọi nhân viên lịch sự?",
+        "topic": "Ăn uống",
+        "jlpt_group": "vocab",
+        "sense_id": "sumimasen-01",
         "choices": {
           "A": "すみません",
           "B": "またね",
@@ -118,6 +197,10 @@
         "skill": "application",
         "type": "single_choice",
         "prompt": "Muốn xin trà, chọn câu nào?",
+        "topic": "Ăn uống",
+        "jlpt_group": "grammar",
+        "sense_id": "ocha-01",
+        "grammar_id": "request-01",
         "choices": {
           "A": "水をください。",
           "B": "お茶をください。",

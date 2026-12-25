@@ -67,6 +67,52 @@ export async function uploadAudio(_: string, form: FormData) {
   redirect(path + "?am-thanh=1");
 }
 
+const imageNameSchema = z.string().regex(/^[A-Za-z0-9_-]{1,96}\.(png|webp|jpg|jpeg)$/);
+const imageMimeByExt: Record<string, string> = {
+  png: "image/png",
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+};
+
+export async function uploadMedia(_: string, form: FormData) {
+  const { db } = await requireAccount("staff");
+  const file = form.get("media");
+  if (
+    !(file instanceof File) ||
+    !imageNameSchema.safeParse(file.name).success ||
+    file.size < 12 ||
+    file.size > 4 * 1024 * 1024
+  )
+    return "Chọn tệp PNG, JPEG hoặc WebP tối đa 4 MB, tên chỉ gồm chữ Latin, số, gạch ngang hoặc gạch dưới.";
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const isPng =
+    head[0] === 0x89 &&
+    head[1] === 0x50 &&
+    head[2] === 0x4e &&
+    head[3] === 0x47 &&
+    head[4] === 0x0d &&
+    head[5] === 0x0a &&
+    head[6] === 0x1a &&
+    head[7] === 0x0a;
+  const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  const riff = new TextDecoder().decode(head);
+  const isWebp = riff.startsWith("RIFF") && riff.slice(8, 12) === "WEBP";
+  const matched =
+    ext === "png" ? isPng : ext === "webp" ? isWebp : ext === "jpg" || ext === "jpeg" ? isJpeg : false;
+  if (!matched) return "Định dạng ảnh không khớp phần mở rộng.";
+  const { error } = await db.storage
+    .from("lesson-media")
+    .upload(file.name, await file.arrayBuffer(), {
+      contentType: imageMimeByExt[ext] ?? "application/octet-stream",
+      upsert: false,
+    });
+  if (error) return "Chưa tải ảnh lên được. Kiểm tra kết nối và chọn tên tệp chưa dùng.";
+  revalidatePath(path);
+  redirect(path + "?hinh-anh=1");
+}
+
 export async function publish(id: string, _: string, form: FormData) {
   const { db } = await requireAccount("admin");
   if (!z.uuid().safeParse(id).success || form.get("checked") !== "on")
