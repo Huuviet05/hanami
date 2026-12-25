@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motion for React"
+  short_description: "Tạo hiệu ứng kéo, vuốt và chuyển bố cục với Motion"
+  default_prompt: "$motion-react Thêm hiệu ứng vuốt thẻ từ vựng, giữ nguyên các nút tự chấm và hỗ trợ giảm chuyển động."

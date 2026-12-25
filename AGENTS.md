@@ -9,6 +9,7 @@ Chọn skill theo công việc. Tôn trọng yêu cầu hiện tại của ngư�
 - `$frontend-design` để tạo bố cục có bản sắc. Lấy nội dung đang học làm điểm nhấn, chẳng hạn chữ 水 đi cùng lời thoại, nút nghe và cách đọc みず.
 - `$ui-ux-pro-max` để tra màu, kiểu chữ, điều hướng, cảm ứng và khả năng tiếp cận. Đối chiếu kết quả với ngữ cảnh học. Giữ trang Hôm nay tập trung vào việc tiếp theo như “Ôn 8 thẻ” hoặc “Học tiếp bài Gọi món”.
 - `$animate` để thêm phản hồi khi mở bảng nghĩa, lưu một từ hoặc thay đổi trạng thái. Ưu tiên CSS cho hiệu ứng đơn giản.
+- `$motion-react` khi dùng `motion/react` để kéo vuốt thẻ, chuyển bố cục hoặc đóng mở hộp thoại Base UI. Giữ thao tác bàn phím và hỗ trợ giảm chuyển động.
 - `$choreograph` khi nhiều thành phần cần phối hợp, ví dụ lúc kết thúc bài, hiện kết quả rồi dẫn đến câu cần sửa.
 - `$pick-ui-library` để chọn thư viện khi được yêu cầu. Kiểm tra thành phần sẵn có trong dự án trước khi đề xuất thêm phụ thuộc.
 - `$review-animations` để rà soát mã chuyển động khi người dùng yêu cầu.

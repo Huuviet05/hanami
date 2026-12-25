@@ -78,6 +78,10 @@ Mở thư mục gốc của dự án và gõ `$` trong một cuộc trò chuyệ
 
 > $frontend-design $ui-ux-pro-max $animate Thiết kế màn hình Hôm nay và bảng tra từ của bài Gọi món. Dùng chữ Nhật làm điểm nhấn, cho phép nghe từng câu và lưu từ vào thẻ. Thêm hiệu ứng nhẹ khi mở bảng nghĩa, hỗ trợ bàn phím và giảm chuyển động.
 
+Với hiệu ứng tương tác dùng Motion for React, có thể thử yêu cầu sau.
+
+> $motion-react Cho phép vuốt thẻ từ vựng để lật. Giữ nút lật và phím tắt, cố định vị trí các nút tự chấm và bỏ hiệu ứng xoay khi người học chọn giảm chuyển động.
+
 Xem [hướng dẫn giao diện của dự án](./AGENTS.md) để chọn skill phù hợp. Hai skill chọn thư viện và rà soát chuyển động được đặt ở chế độ gọi trực tiếp. Thử `$review-animations` khi đã có mã giao diện.
 
 ### Nếu đang có thư mục code khác
@@ -99,5 +103,8 @@ Nếu máy dùng lệnh `python` thay cho `py`, thay `py -3` bằng `python`. L�
 | `frontend-design` | [Anthropic](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design) |
 | `ui-ux-pro-max` | [Next Level Builder](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/5d580c32798bb449a667760551e4aeec8c257093/.claude/skills/ui-ux-pro-max) |
 | `animate`, `choreograph`, `pick-ui-library`, `review-animations` | [Emil Kowalski](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills) |
+| `motion-react` | [Motion AI Kit](https://github.com/motiondivision/ai-kit/tree/293de53a125d2f1626a5a315fe33d99b0b5349a6/skills/animate) |
 
-[Danh sách nguồn chi tiết](./docs/skill-sources.json) ghi phiên bản từng skill. Mỗi thư mục có giấy phép gốc và nhãn hiển thị cho Codex. Hai tùy chọn chỉ gọi thủ công được chuyển sang cấu hình Codex. Bộ tra cứu giữ dữ liệu và chương trình cần chạy, bỏ bộ kiểm thử nội bộ của nhà phát triển.
+[Danh sách nguồn chi tiết](./docs/skill-sources.json) ghi phiên bản từng skill. Mỗi thư mục có thông tin giấy phép và nhãn hiển thị cho Codex. Hai tùy chọn chỉ gọi thủ công được chuyển sang cấu hình Codex. Bộ tra cứu giữ dữ liệu và chương trình cần chạy, bỏ bộ kiểm thử nội bộ của nhà phát triển.
+
+Dự án đổi tên skill `animate` của Motion thành `motion-react` để dùng cùng `animate` của Emil Kowalski. Bản này dùng tài liệu trực tiếp và thư viện `motion` có sẵn để tạo đường cong đàn hồi cho CSS, không cần máy chủ MCP.

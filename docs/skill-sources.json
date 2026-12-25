@@ -40,5 +40,12 @@
     "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
     "license": "MIT",
     "invocation": "explicit"
+  },
+  {
+    "skill": "motion-react",
+    "source": "https://github.com/motiondivision/ai-kit/tree/293de53a125d2f1626a5a315fe33d99b0b5349a6/skills/animate",
+    "revision": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+    "license": "MIT",
+    "invocation": "auto-or-explicit"
   }
 ]
