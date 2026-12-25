@@ -11,8 +11,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Không commit `.env.local`, khóa bí mật hoặc dump dữ liệu lên GitHub.
 
 ## 2. Dữ liệu & Nghiệp vụ P0
-- [x] Migration 1–10 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
-- [x] 5 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`, `cms`) đều đạt trong transaction `ROLLBACK`.
+- [x] Migration 1–14 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
+- [x] 6 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`, `cms`, `content_import`) đều đạt trong transaction `ROLLBACK`.
 - [x] Dashboard `/`: đề xuất ưu tiên thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ; không có dữ liệu giả khi kho trống.
 - [x] `PLN-05`: hiển thị chính xác `X / Y phút` kể cả khi vượt mục tiêu (`18/15`), thanh tiến độ giới hạn `100%`.
 - [x] `ERR-05`: tỷ lệ đúng tính có trọng số (`1/2 + 8/8 = 9/10 = 90%`), không hiện `0%` khi không có dữ liệu.
@@ -20,6 +20,7 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] `OPS-02` / `OPS-03`: 8 trạng thái lưu thống nhất, `beforeunload`, giữ `request_id` khi mất mạng sau khi nộp bài.
 - [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
 - [x] **OPS-06 · Diễn tập cục bộ & công cụ vận hành**. Đã chạy `pnpm backup:preflight -- --mode=drill`, `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp Storage mô phỏng, dữ liệu mã hóa và yêu cầu xóa phát sinh sau snapshot. Đã bổ sung `backup:preflight`, `backup:retention` (dry-run mặc định 30 ngày), đối soát Firebase Auth export (`firebase-audit.mjs`), mẫu Windows Task Scheduler và cảnh báo chẩn đoán trên `/quan-tri/he-thong`.
+- [x] **Đợt 1 · Kho học liệu & Nhập hàng loạt** (ngoài đếm P0): 6 bảng riêng + 17 RPC, 6 bộ template, Import Wizard 5 bước, lịch sử & hoàn tác `admin`, xuất dữ liệu chống CWE-1236, tải media hàng loạt & picker trong `LessonEditor`. Xem [CONTENT_IMPORT_GUIDE.md](./CONTENT_IMPORT_GUIDE.md).
 - [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng (Windows Task Scheduler hoặc Linux systemd), chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md) và [triển khai](./DEPLOYMENT.md).
 
 ## 3. Học liệu trước khi mở cho người dùng thật

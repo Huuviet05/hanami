@@ -29,7 +29,7 @@
 | Operations | Sao lưu tự động & diễn tập bản thật (`OPS-06`) | **BLOCKED** | Đã xong công cụ (`preflight`, `retention`, `firebase-audit`, Windows scripts) và diễn tập Docker mẫu; chưa cấu hình máy chạy lịch thật |
 | Application | Cờ production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **WARNING** | Đang cấu hình cho máy dev cục bộ |
 | Application | Firebase Production Email Link (`Authorized domains`, template tiếng Việt) | **NOT VERIFIED** | Cần kiểm tra tay trong Firebase Console |
-| Database | Trạng thái live Supabase & Advisors | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã xác minh riêng qua MCP: **10/10 migration**, **0 ERROR / 0 WARN** |
+| Database | Trạng thái live Supabase & Advisors | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã xác minh riêng qua MCP: **14/14 migration**, **0 ERROR / 0 WARN** |
 | Quality | Chạy lại bộ test trước khi release | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã chạy thực tế ở phiên kiểm thử — xem [PROGRESS.md](./PROGRESS.md) |
 
 ## 4. Những việc chủ dự án cần thao tác thủ công

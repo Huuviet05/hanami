@@ -39,6 +39,10 @@ Trang [Hôm nay](http://localhost:3000/) lấy toàn bộ dữ liệu thật t�
 
 Lệnh kiểm tra mới: `pnpm backup:preflight -- --mode=drill`, `pnpm backup:retention -- --days=30` (dry-run mặc định, bảo vệ cặp phục hồi đầy đủ), `pnpm content:validate`, `pnpm content:report`, `pnpm content:validate:all`, `pnpm content:report:all` và `pnpm release:check`. Xem thêm [CONTENT_STATUS.md](./docs/CONTENT_STATUS.md) (10 bản nháp N5 nguyên bản) và [BETA_READINESS.md](./docs/BETA_READINESS.md).
 
+### Kho học liệu và nhập hàng loạt (Đợt 1)
+
+Biên tập viên và quản trị viên quản lý tập trung **Từ vựng, Kanji, Ngữ pháp, Câu hỏi và Hội thoại** độc lập với bài học tại `/quan-tri/hoc-lieu/thu-vien`, nhập hàng loạt bằng `.xlsx`/`.csv`/`.tsv`/`.json` qua trình hướng dẫn 5 bước tại `/quan-tri/hoc-lieu/nhap` (tải 6 bộ tệp mẫu, tự ánh xạ cột VI/EN/JA, sửa nhanh lỗi inline, không tự gộp từ đồng âm/đồng hình, ép `draft` + `pending_editor_review`), xem lịch sử/hoàn tác an toàn (chỉ `admin`) tại `/quan-tri/hoc-lieu/lich-su-nhap`, tải media hàng loạt khớp theo mã tại `/quan-tri/hoc-lieu/tai-nguyen`, và chèn trực tiếp học liệu vào trình biên tập bài học qua **Chọn từ Kho học liệu**. Xem [hướng dẫn vận hành](./docs/CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệu & benchmark](./docs/CONTENT_DATA_MODEL.md).
+
 ## Bắt đầu
 
 1. Đọc [bài Gọi món](./docs/Dac-ta-web-hoc-tieng-Nhat.md#p6) rồi mở [bước A trong danh sách công việc](./BACKLOG.md).

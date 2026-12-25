@@ -36,7 +36,7 @@
 ## Quy trình đưa bài học lên web thật
 
 1. Chuẩn bị tệp thu âm thật `.mp3` hoặc `.wav` (tối đa 8 MB, giọng Nhật rõ ràng, có quyền sử dụng hợp lệ).
-2. Tải lên tại `/quan-tri/hoc-lieu` → **Quản lý tài nguyên**, nghe thử trực tiếp trong trình duyệt.
+2. Tải lên tại `/quan-tri/hoc-lieu/tai-nguyen` (hàng loạt, chống ghi đè, gợi ý khớp theo mã học liệu) hoặc mục **Quản lý tài nguyên**, nghe thử trực tiếp trong trình duyệt. Có thể nhập thêm học liệu rời (Từ vựng, Kanji, Ngữ pháp, Câu hỏi, Hội thoại) qua `/quan-tri/hoc-lieu/nhap` — xem [CONTENT_IMPORT_GUIDE.md](./CONTENT_IMPORT_GUIDE.md).
 3. Gắn đúng tên tệp vào từng câu thoại bằng **Trình biên tập bài học** (`/quan-tri/hoc-lieu/[id]/sua`), xem trước tại `/xem-truoc`.
 4. Kiểm tra bằng `pnpm content:validate -- --strict --media-dir=<thu-muc-media> <tep-json>` để xác minh nhị phân (magic bytes + dung lượng).
 5. Chỉ đổi `rights_status` sang `"approved"` sau khi biên tập viên/chủ dự án rà soát bản quyền thật, rồi để tài khoản `admin` bấm **Duyệt và xuất bản**.

@@ -1,8 +1,8 @@
 # Kiểm toán toàn bộ 45 yêu cầu P0 (P0_AUDIT.md)
 
-**Ngày kiểm toán:** 26/12/2026 (cập nhật sau migration #10 `20261225202739_cms_draft_editor`, bộ 10 bản nháp N5 nguyên bản, kiểm tra media nhị phân và `pnpm release:check`). Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): **10/10 migration**, **0 ERROR / 0 WARN** advisors.
+**Ngày kiểm toán:** 26/12/2026 (cập nhật sau Đợt 1 — Kho học liệu & Nhập hàng loạt, migration 11–14). Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): **14/14 migration**, **0 ERROR / 0 WARN** advisors.
 
-*Ghi chú phạm vi:* Trình biên tập CMS, Asset Manager, Draft Preview, 9 bản nháp N5 bổ sung và `pnpm release:check` là các hạng mục chuẩn bị Beta **bổ sung ngoài backlog P0** — không làm thay đổi mẫu số hay tử số **44/45** P0 (`OPS-06` vẫn giữ `[ ]`). Xem thêm [CONTENT_STATUS.md](./CONTENT_STATUS.md) và [BETA_READINESS.md](./BETA_READINESS.md).
+*Ghi chú phạm vi:* Trình biên tập CMS, Asset Manager, Draft Preview, 9 bản nháp N5 bổ sung, `pnpm release:check` và toàn bộ **Đợt 1 (Kho học liệu & Nhập hàng loạt)** là các hạng mục mở rộng **ngoài backlog P0** — không làm thay đổi mẫu số hay tử số **44/45** P0 (`OPS-06` vẫn giữ `[ ]`, `DEK-06`/`DEK-07` chưa đánh dấu). Xem thêm [CONTENT_STATUS.md](./CONTENT_STATUS.md), [BETA_READINESS.md](./BETA_READINESS.md) và [CONTENT_DATA_MODEL.md](./CONTENT_DATA_MODEL.md).
 
 **Phân loại trạng thái trung thực:**
 - **Đã triển khai và kiểm thử:** có mã nguồn thật, kiểm thử tự động/tích hợp đạt, không còn lỗi chặn trong phạm vi P0.

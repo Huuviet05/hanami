@@ -23,7 +23,7 @@ Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restor
 
 | Thành phần | Tác vụ hiện có | Phần cần triển khai khi vận hành |
 | --- | --- | --- |
-| PostgreSQL | Dữ liệu 21 bảng thuộc `public` và `hanami_private`. Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
+| PostgreSQL | Dữ liệu 27 bảng thuộc `public` và `hanami_private` (gồm 6 bảng Kho học liệu & Nhập hàng loạt từ migration 11–14). Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
 | Yêu cầu xóa | Một tệp mã hóa độc lập, xuất sau bản dữ liệu. Có lệnh xuất lại riêng. | Duy trì bản mới nhất ngoài miền sự cố của database. Kiểm tra không mất yêu cầu giữa hai lần xuất. |
 | Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`. | Kiểm tra với tệp thật, hạn mức tải xuống, dung lượng và quyền đọc. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
 | Firebase Auth | Bảng tài khoản lưu liên kết UID. | Xác minh danh tính, trạng thái xóa và quy trình phục hồi tài khoản Firebase độc lập. |

@@ -307,3 +307,19 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, khóa đọc Storage phía máy chủ, khóa age và kho lưu độc lập ngoài GitHub. Xác minh lịch tự chạy và cảnh báo khi thất bại. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.
 2. Cấp quyền biên tập viên/admin thật (khi chủ dự án cho phép), duyệt bản thu và xuất bản bài học đầu tiên theo [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
 3. Chỉ bắt đầu P1 sau khi hoàn thành kiểm tra mở thử với nhóm người dùng nhỏ.
+
+## Đợt 1 · Kho học liệu & Nhập hàng loạt · 26/12/2026
+
+*Mở rộng ngoài phạm vi đếm P0 — giữ nguyên **44/45** P0 (`OPS-06` vẫn `[ ]`), không đánh dấu `DEK-06`/`DEK-07`.*
+
+- **Database (Migration #11–#14 trên Supabase `hanami`, advisors 0 ERROR / 0 WARN):** `20261225224414_content_library_tables`, `20261225224446_content_library_rpcs`, `20261225224518_content_import_ops_and_grants`, `20261225224955_content_import_lesson_and_asset_match`. Bổ sung 6 bảng riêng bật RLS (đã thêm vào `REQUIRED_TABLES` trong `scripts/backup-verify.mjs`, tổng 27 bảng) và 17 RPC `SECURITY INVOKER` (xem [CONTENT_DATA_MODEL.md](./CONTENT_DATA_MODEL.md)).
+- **Giao diện & API:** `/quan-tri/hoc-lieu` (Tổng quan thật + giữ nguyên nút cũ), `/quan-tri/hoc-lieu/thu-vien` (CRUD khóa lạc quan 409, tìm `nuoc` → `nước`), `/quan-tri/hoc-lieu/nhap` (Import Wizard 5 bước, 6 bộ template `.xlsx`/`.csv`/`.json`), `/quan-tri/hoc-lieu/lich-su-nhap` (hoàn tác an toàn chỉ `admin`), `/quan-tri/hoc-lieu/tai-nguyen` (upload media hàng loạt, đối chiếu `code_stem`, không ghi đè), và hộp thoại **Chọn từ Kho học liệu** trong `LessonEditor` (giữ bản chụp độc lập `lesson_revisions.body`). Xem [CONTENT_IMPORT_GUIDE.md](./CONTENT_IMPORT_GUIDE.md).
+- **Ảnh chụp kiểm tra (`docs/preview/imp-*.png`):** [Tổng quan](./preview/imp-overview.png), [Thư viện](./preview/imp-library.png), [Wizard bước 4](./preview/imp-wizard.png), [Lịch sử](./preview/imp-history.png), [Tài nguyên](./preview/imp-assets.png), [360 px](./preview/imp-mobile-360.png), [Dark mode](./preview/imp-dark.png). Đã phát hiện và sửa ngay lỗi state bất đồng bộ khi sửa nhanh inline, lỗi checkbox dọc do `.account label`, thông báo lỗi Zod tiếng Anh ở `level`, tràn ngang 360 px trên `/thu-vien` và 3 lỗi ESLint `react-hooks/set-state-in-effect`.
+- **Hiệu năng thực đo:** `10.000` dòng XLSX xuất **`837 ms`** + đọc **`402 ms`** (`581.840 bytes`, heap `249 MB`); CSV/JSON/validate `10.000` dòng ≤ `522 ms`. Docker PostgreSQL 17 `commit_content_import`: `500` dòng = **`180 ms`**, `1.000` dòng (2 lô) = **`564 ms`** (không chèn dữ liệu thử lên Supabase thật).
+- **Kết quả kiểm thử cuối:**
+  - `pnpm lint`: **0 lỗi, 0 cảnh báo** · `pnpm typecheck`: **Đạt** · `pnpm build`: **54/54 route**.
+  - `pnpm test`: **61/61** (`3,04 s`, thêm `tests/content-import.test.mjs` & `tests/import-perf.test.mjs`).
+  - `TEST_PRODUCTION=1 pnpm test:e2e`: **12/12** (`16,1 s`).
+  - `TEST_ACCOUNTS=1 pnpm exec playwright test`: **33/33** (`1,6 phút`, thêm `tests/import.account.ts` 3/3).
+  - `pnpm backup:preflight -- --mode=drill`: **PASS** · `pnpm backup:sql`: **6/6 PASS** · `pnpm backup:drill`: **PASS** (`4.956 ms`, `storage.verified: true`).
+  - `pnpm release:check`: **`PASS=8 · WARNING=1 · BLOCKED=2 · NOT VERIFIED=3`** (chưa xuất bản bài học thật và chưa bật lịch sao lưu `OPS-06`).

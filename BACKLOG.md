@@ -84,6 +84,20 @@ Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và t
 
 *Hạng mục Beta ngoài phạm vi đếm P0:* Đã bổ sung trình biên tập học liệu có cấu trúc (`/quan-tri/hoc-lieu/tao-moi`, `/[id]/sua`), trình quản lý tài nguyên kéo thả, chế độ xem trước bản nháp (`/xem-truoc`), 9 bản nháp N5 nguyên bản mới (tổng 10 bản nháp trong `seed/`), công cụ kiểm tra media nhị phân (`pnpm content:validate:all`) và công cụ kiểm tra sẵn sàng Beta (`pnpm release:check`). Xem [kiểm toán 45 yêu cầu P0](./docs/P0_AUDIT.md), [trạng thái học liệu](./docs/CONTENT_STATUS.md), [sẵn sàng Beta](./docs/BETA_READINESS.md), [hướng dẫn sao lưu](./docs/BACKUP_RESTORE.md) và [triển khai](./docs/DEPLOYMENT.md).
 
+## Đợt 1 · Kho học liệu & Nhập hàng loạt (ngoài đếm P0)
+
+Triển khai hạ tầng quản trị nội dung độc lập bằng Excel, CSV, TSV và JSON. **Không thay đổi tổng P0 (vẫn 44/45, `OPS-06` giữ `[ ]`) và không đánh dấu hoàn thành `DEK-06`/`DEK-07` (tính năng nhập/xuất thẻ của người học P1).**
+
+- [x] Mô hình dữ liệu 6 bảng riêng (`content_items`, `content_item_revisions`, `lesson_content_links`, `import_batches`, `import_batch_items`, `import_mapping_presets`) + 17 RPC trên Supabase `hanami` (migration 11–14)
+- [x] Trang Tổng quan Kho học liệu (`/quan-tri/hoc-lieu`) & Thư viện học liệu (`/quan-tri/hoc-lieu/thu-vien`) tìm Kanji/kana/tiếng Việt không dấu (`nuoc` → `nước`), lọc, phân trang máy chủ, CRUD khóa lạc quan 409, lưu trữ mềm
+- [x] Parser an toàn (`.xlsx` via `exceljs` chặn macro/zip-bomb/không chạy công thức, RFC-4180 CSV/TSV UTF-8 BOM, JSON từ chối khóa trùng), ánh xạ cột VI/EN/JA, validator tiếng Việt ép `draft` + `pending_editor_review`, phân loại trùng không tự gộp từ đồng âm/đồng hình (`橋/箸`, `生`)
+- [x] 6 bộ template (`.xlsx`/`.csv`/`.json`, gồm workbook bài học 9 sheet) và Import Wizard 5 bước (`/quan-tri/hoc-lieu/nhap`) với sửa nhanh inline, so sánh trùng song song, lưu preset ánh xạ, chia lô ≤ 500 dòng idempotent
+- [x] Lịch sử nhập (`/quan-tri/hoc-lieu/lich-su-nhap`) & hoàn tác an toàn chỉ dành cho `admin` (chặn nếu đã xuất bản/đang liên kết/bị sửa sau lần nhập)
+- [x] Xuất dữ liệu `.xlsx`/`.csv`/`.json` round-trip chống formula injection (CWE-1236)
+- [x] Tải lên & gắn tài nguyên media hàng loạt theo mã (`/quan-tri/hoc-lieu/tai-nguyen`) và hộp thoại **Chọn từ Kho học liệu** trong `LessonEditor` (bản chụp độc lập không ảnh hưởng bài đã xuất bản)
+
+Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MODEL.md](./docs/CONTENT_DATA_MODEL.md) và [IMPORT_PROGRESS.md](./docs/IMPORT_PROGRESS.md).
+
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
 Ưu tiên các nhóm người học thực sự dùng. Chỉ mở từng cấp khi có đủ dữ liệu.
