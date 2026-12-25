@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   BarChart3,
   Bell,
@@ -171,20 +171,6 @@ export function Shell({ children, initialCompact }: { children: ReactNode; initi
     document.cookie = `hanami-compact=${compact ? 0 : 1}; Path=/; Max-Age=31536000; SameSite=Lax`;
     setCompact(!compact);
   }
-  useEffect(() => {
-    const key = () => {
-      delete document.documentElement.dataset.pointer;
-    };
-    const pointer = () => {
-      document.documentElement.dataset.pointer = "true";
-    };
-    document.addEventListener("keydown", key, true);
-    document.addEventListener("pointerdown", pointer, true);
-    return () => {
-      document.removeEventListener("keydown", key, true);
-      document.removeEventListener("pointerdown", pointer, true);
-    };
-  }, []);
   return (
     <div className="shell" data-compact={compact}>
       <a

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { StepMarker } from "@/components/ui/step-marker";
 import { ArrowLeft, ArrowRight, Check, Search, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { completion, useSession } from "@/features/progress/store";
@@ -13,8 +13,6 @@ import { WordDetail } from "./word";
 export function LessonReader({ lesson, initial }: { lesson: Lesson; initial?: number }) {
   const { data, update, ready, open } = useSession();
   const [chosen, setChosen] = useState(initial);
-  const reduce = useReducedMotion();
-  const [keyboard, setKeyboard] = useState(false);
   const step = chosen ?? data.step;
   const { passed, complete } = completion(data, lesson.passMark);
   const checks = [data.read, data.opened, false, passed];
@@ -24,7 +22,6 @@ export function LessonReader({ lesson, initial }: { lesson: Lesson; initial?: nu
     }
   }, [data, step, update, ready]);
   function go(index: number) {
-    setKeyboard(!document.documentElement.hasAttribute("data-pointer"));
     window.history.replaceState(null, "", `?buoc=${index}`);
     setChosen(index);
     window.scrollTo(0, 0);
@@ -65,13 +62,7 @@ export function LessonReader({ lesson, initial }: { lesson: Lesson; initial?: nu
             {name}
           </button>
         ))}
-        <motion.i
-          aria-hidden="true"
-          className="step-marker"
-          initial={false}
-          animate={{ transform: `translateX(${step * 100}%)` }}
-          transition={{ duration: reduce || keyboard ? 0 : 0.2, ease: [0.77, 0, 0.175, 1] }}
-        />
+        <StepMarker index={step} count={checks.length} />
       </nav>
       {step === 0 && <Dialogue lesson={lesson} />}
       {step === 1 && (

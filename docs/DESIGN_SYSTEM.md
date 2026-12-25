@@ -22,12 +22,12 @@ Hiệu ứng hiện đáp án kéo dài 160 ms và dịch tối đa 4 px, chỉ 
 
 ## Làm bài, luyện chữ và sổ lỗi
 
-Thanh điều hướng học có 8 điểm đến (`Hôm nay`, `Bài học`, `Luyện tập`, `Sổ lỗi`, `Ôn thẻ`, `Tra từ`, `Ngữ pháp`, `Bảng chữ`), xếp một hàng trên màn rộng và lưới 4×2 gọn trên màn `<= 720 px` để mọi vùng chạm đạt tối thiểu 44 × 44 px mà không cuộn ngang.
+Thanh điều hướng học có 6 liên kết chính và nút **Công cụ** trên màn rộng. Từ 720 px trở xuống, thanh giữ 4 liên kết và nút **Thêm**. Khi mở bằng bàn phím, tiêu điểm vào mục đầu tiên. Dùng ↑, ↓, Home, End để chọn mục và Escape để về nút mở. Menu đang đóng ngừng nhận tương tác ngay.
 
 - **Tạo bài luyện và JLPT N5 rút gọn** (`/luyen-tap`, `/luyen-tap/tro-tu`, `/jlpt`): dùng chung bộ chọn chế độ dạng segmented tab, các ô `select` (`setup-field`) căn thẳng hàng với nhóm nút chọn số câu `5 / 10 / 20`, hiển thị số câu thực có và thông báo rõ phạm vi bài luyện rút gọn (không quy đổi điểm JLPT chính thức).
 - **Luyện nhận mặt chữ** (`/bang-chu?tab=luyen`): bố cục lưới 4×4 cho 16 hàng kana (2 cột trên màn hẹp), chọn nhiều hàng, có cảnh báo rõ khi số phương án khác nhau nhỏ hơn 4.
 - **Màn làm bài (`QuizRunner`)**: thanh tiến độ dùng `transform: scaleX(...)`, các nút chuyển câu tối thiểu 44 × 44 px phân biệt bằng viền/gạch chân/nền (không dựa vào màu đơn thuần), lựa chọn radio giữ số thứ tự nằm giữa vòng tròn 32 px, tôn trọng `lang="ja"`, không hiển thị furigana `<rt>` và không đặt chuyển động trên thao tác chọn đáp án.
-- **Kết quả và phân tích trợ từ (`QuizResultView`)**: phần đầu kết quả xuất hiện nhẹ (`220 ms`, `translateY(6px)`), danh sách câu mờ vào `200 ms` lệch `40 ms` (chuyển sang fade đơn thuần khi `prefers-reduced-motion: reduce`). Bốn chỉ số `Đúng`, `Sai`, `Bỏ trống`, `Tổng hợp lệ` dùng số tabular. Câu trợ từ nổi bật câu hoàn chỉnh trong hộp xanh chàm (`--sky`) và lý do loại phương án sai trong hộp nhấn (`--tint`).
+- **Kết quả và phân tích trợ từ (`QuizResultView`)** hiện phần đầu trong 220 ms, dịch tối đa 6 px. Danh sách câu hiện trong 200 ms, bắt đầu sau 40 ms. Khi bật giảm chuyển động, cả hai hiện ngay. Bốn chỉ số `Đúng`, `Sai`, `Bỏ trống`, `Tổng hợp lệ` dùng số tabular. Câu trợ từ nổi bật câu hoàn chỉnh trong hộp xanh chàm (`--sky`) và lý do loại phương án sai trong hộp nhấn (`--tint`).
 - **Sổ lỗi (`/so-loi`)**: dòng lỗi gồm ô chọn 44 × 44 px, huy hiệu trạng thái có biểu tượng (`Cần ôn`, `Đang củng cố`, `Đã khắc phục`), nhãn riêng `Bỏ trống`, thông tin nguồn và số lần sai, cùng khối `Mở lại lời giải` và nút `Lưu từ` tái sử dụng hộp thoại Flashcard P0/C.
 
 ## Sẵn sàng mở thử P0/E (`src/app/ops.css`)
@@ -73,22 +73,26 @@ Mỗi lối tắt có một hình vẽ trong `src/features/dashboard/shortcut-ar
 
 | Thành phần | Vai trò | Bắt đầu | Thời lượng | Chuyển động | Quan hệ |
 | --- | --- | --- | --- | --- | --- |
-| Hộp thoại | Chính | 0 ms | Mở 250 ms, đóng 200 ms | Mờ và thu về 96% khi đóng | Mang toàn bộ nội dung |
-| Lớp nền | Phụ | 0 ms | Mở 250 ms, đóng 200 ms | Độ mờ | Cùng hộp thoại |
-| Nút nhấn | Chính | 0 ms | Nhấn 160 ms, thả 100 ms | Thu về 97% | Biểu tượng đi theo nhãn |
-| Gạch dưới bước học | Chính | 0 ms | 200 ms | Motion `translateX` | Chỉ vị trí bước mới, nội dung đổi ngay |
+| Hộp thoại | Chính | 0 ms | Mở 200 ms, đóng 150 ms | Mờ và thu về 98% khi đóng | Mang toàn bộ nội dung |
+| Lớp nền | Phụ | 0 ms | Mở 200 ms, đóng 150 ms | Độ mờ | Cùng hộp thoại |
+| Nút nhấn | Chính | 0 ms | Nhấn 85 ms, thả 160 ms | Thu về 97,5% | Biểu tượng đi theo nhãn |
+| Gạch dưới bước học | Chính | 0 ms | 260 ms | Lò xo không nảy theo trục X | Nội dung đổi ngay |
+| Menu công cụ | Chính | 0 ms | Mở 160 ms, đóng 120 ms | Mờ, dịch 4 px từ góc trên phải | Mục và nền đi cùng nhau |
+| Cột và thanh thống kê | Phụ | 0 ms | 220 ms | Co giãn từ đáy hoặc cạnh trái | Trục và nhãn đứng yên |
+| Bản dịch, chữ kana | Phụ | 0 ms | 150 ms | Tăng độ rõ | Giữ vị trí chữ |
+| Biểu tượng đã lưu | Phụ | 0 ms | 180 ms | Tăng từ 84% lên 100% | Nhãn trạng thái hiện ngay |
 
-CSS tại `globals.css` dòng 87–102 dùng `cubic-bezier(.23,1,.32,1)` cho nút và hộp thoại. Gạch dưới tại `reader.tsx` dòng 68 dùng `cubic-bezier(.77,0,.175,1)`. Khi rê chuột, lối tắt đổi màu ngay tại chỗ.
+[`MotionProvider`](../src/components/ui/motion-provider.tsx) theo dõi cách nhập và cài đặt giảm chuyển động cho cả tài khoản và bản xem trước. [`StepMarker`](../src/components/ui/step-marker.tsx) dùng chung cho hai màn đọc bài. Menu dùng `AnimatePresence` để đổi hướng khi đóng rồi mở lại nhanh. [CSS dùng chung](../src/app/motion.css) dùng `--ease-out` cho nút và hộp thoại Base UI. Khi rê chuột chính xác, biểu tượng lối tắt nhích lên 2 px.
 
 ## 2. Phần đứng yên
 
-Chữ đang đọc, trục biểu đồ và phím tự chấm giữ nguyên để người học dễ dò. Mục trong hộp thoại hiện cùng khung. Phím tắt phản hồi ngay. Chế độ giảm chuyển động chỉ giữ thay đổi độ mờ.
+Chữ đang đọc, trục biểu đồ và phím tự chấm giữ nguyên để người học dễ dò. Phím tắt phản hồi ngay. Khi bật giảm chuyển động, hộp thoại, menu, chỉ báo bước và đáp án đổi trạng thái ngay. Biểu tượng chờ đứng yên, nhãn vẫn báo tiến trình lưu hoặc chấm bài.
 
 ## 3. Kiểm tra cảm giác
 
 Xem từng khung hình khi mở rồi đóng nhanh bảng tra. Lớp nền và bảng phải đổi hướng cùng nhau. Kiểm tra tay trên thiết bị cảm ứng để đánh giá lực nhấn.
 
-Đã đo trên Chrome sau khi đổi thời gian đóng. Trong 40 khung đo, độ mờ nền và hộp mục tiêu trùng nhau. Chiều cao hiển thị giảm từ 250 xuống 240 px theo tỷ lệ 96%, nội dung giữ nguyên. Khi giảm chuyển động chỉ còn độ mờ. Chưa đánh giá trên điện thoại vật lý.
+Kiểm tra trên Chrome bằng `pnpm test:e2e` và `pnpm test:accounts`. Khi đo nút tự chấm, đặt con trỏ tại tâm nút để tránh thao tác cuộn tự động của trình chạy kiểm thử. Kiểm tra thêm thao tác cảm ứng trên điện thoại vật lý trước khi mở thử.
 
 ## Minh họa
 

@@ -117,6 +117,46 @@ const capture = async (page: Page, name: string) => {
     await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/" + name + ".png" });
 };
 
+test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu điểm ở 360 px", async ({ page }) => {
+  await ready(page);
+  await page.goto("/");
+  const tools = page.getByRole("button", { name: "Công cụ", exact: true });
+  const menu = page.getByRole("menu", { name: "Công cụ học tập" });
+  await tools.click();
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu.getByRole("menuitem")).toHaveCount(6);
+  await capture(page, "motion-tools");
+  await tools.dblclick();
+  await expect(menu).toHaveCount(1);
+  await expect(menu).toHaveCSS("opacity", "1");
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(menu.getByRole("menuitem").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(tools).toBeFocused();
+  await expect(page.locator("#nav-tools-menu")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const more = page.getByRole("button", { name: "Thêm", exact: true });
+  await more.click();
+  await expect(menu.getByRole("menuitem")).toHaveCount(8);
+  await expect(menu).toHaveCSS("transform", "none");
+  await expect(menu).toHaveCSS("opacity", "1");
+  await fit(page);
+  await capture(page, "motion-mobile");
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("menuitem").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await more.press("Enter");
+  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
 test("T03 · lọc, lưu câu và bước, đổi thiết bị, từ đã chia, bản dịch độc lập", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await ready(page);
@@ -131,6 +171,7 @@ test("T03 · lọc, lưu câu và bước, đổi thiết bị, từ đã chia, 
   await expect(page.locator("rt")).toHaveCount(2);
   await capture(page, "b-read");
   await page.getByRole("button", { name: "Tùy chọn chữ Nhật" }).click();
+  await expect(page.getByRole("dialog")).toHaveCSS("transition-duration", "0.2s");
   await page.getByLabel("Cách đọc trên kanji").uncheck();
   await page.getByRole("button", { name: "Rất lớn" }).click();
   await page.getByRole("button", { name: "Lưu tùy chọn" }).click();
@@ -149,6 +190,15 @@ test("T03 · lọc, lưu câu và bước, đổi thiết bị, từ đã chia, 
   await expect(page.getByText("Nhân viên", { exact: true })).toBeVisible();
   await stepButton(page, "Từ vựng").click();
   await stepButton(page, "Ngữ pháp").click();
+  await expect
+    .poll(() =>
+      page.locator(".step-track").evaluate((nav) => {
+        const marker = nav.querySelector(".step-marker")!.getBoundingClientRect();
+        const active = nav.querySelector("[aria-current]")!.getBoundingClientRect();
+        return Math.abs(marker.x - active.x) + Math.abs(marker.width - active.width);
+      }),
+    )
+    .toBeLessThan(1);
   await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
   const desktop = await page.context().newPage();
   await desktop.setViewportSize({ width: 1366, height: 850 });
@@ -302,6 +352,8 @@ test("T06 · lật thẻ, khóa phím khi nhập, gửi lại cùng sự kiện 
   await page.getByRole("button", { name: "Xem đáp án" }).click();
   await expect(page.getByText("みず", { exact: true })).toBeVisible();
   await expect(rate).toBeEnabled();
+  await expect(page.locator(".card-answer")).toHaveCSS("animation-name", "none");
+  await expect(rate).toHaveCSS("transition-duration", "0s");
   expect(await rate.boundingBox()).toEqual(position);
   expect(position!.height).toBeGreaterThanOrEqual(44);
   await fit(page);

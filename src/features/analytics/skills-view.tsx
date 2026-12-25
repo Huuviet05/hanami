@@ -279,7 +279,11 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                           </span>
                         </div>
                         <div className="skill-bar-track" aria-hidden="true">
-                          <div className="skill-bar-fill" data-tone={tone} style={{ width: `${pct}%` }} />
+                          <div
+                            className="skill-bar-fill"
+                            data-tone={tone}
+                            style={{ transform: `scaleX(${pct / 100})` }}
+                          />
                         </div>
                         <p className="text-xs text-muted tabular">
                           Đúng {row.correct} · Sai {row.wrong} · Bỏ trống {row.blank}
@@ -354,7 +358,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                     <div className="trend-bar-wrap" aria-hidden="true">
                       <span
                         className="trend-bar"
-                        style={{ height: `${Math.max(4, d.percent ?? 0)}%` }}
+                        style={{ transform: `scaleY(${Math.max(4, d.percent ?? 0) / 100})` }}
                       />
                     </div>
                     <small className="text-xs text-muted">

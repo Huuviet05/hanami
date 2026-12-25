@@ -95,7 +95,7 @@ export function Dialogue({
             })}
           </p>
         )}
-        {translated && <p className="mt-3 text-lg text-muted">{line.vi}</p>}
+        {translated && <p className="translation mt-3 text-lg text-muted">{line.vi}</p>}
         <Button
           variant="ghost"
           size="small"

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { StepMarker } from "@/components/ui/step-marker";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, Check, ShieldAlert } from "lucide-react";
@@ -148,6 +149,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
   return (
     <>
       <nav className="step-track" aria-label="Các bước học">
+        <StepMarker index={step} count={steps.length} />
         {steps.map((name, i) => (
           <button key={i} aria-current={step === i ? "step" : undefined} onClick={() => move(i)}>
             <b>{done[i] ? <Check size={17} /> : i + 1}</b>

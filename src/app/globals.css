@@ -14,6 +14,7 @@
 @import "./cards.css";
 @import "./quiz.css";
 @import "./ops.css";
+@import "./motion.css";
 
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -51,9 +52,9 @@
   --edge: #828da0;
   --shadow: 0 2px 3px #222b4204, 0 8px 18px #222b4204;
   --ease-out: cubic-bezier(.23,1,.32,1);
-  --release: 100ms;
-  --press: 160ms;
-  --dialog: 250ms;
+  --release: 160ms;
+  --press: 85ms;
+  --dialog: 200ms;
 }
 .dark {
   --bg: #131821;
@@ -90,22 +91,6 @@
   p { text-wrap: pretty; }
 }
 .surface { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow:var(--shadow); }
-.press { transition: transform var(--release) var(--ease-out), opacity var(--press) ease; }
-html[data-pointer] .press:active:not(:disabled):not(:focus-visible) {
-  transform: scale(.97);
-  transition-duration: var(--press);
-}
-.popup, .backdrop { transition: opacity var(--dialog) var(--ease-out); }
-.popup { transition-property: opacity, transform; }
-.popup[data-ending-style], .backdrop[data-ending-style] { transition-duration:200ms; }
-.popup[data-starting-style], .popup[data-ending-style] { opacity: 0; transform: scale(.96); }
-.backdrop[data-starting-style], .backdrop[data-ending-style] { opacity: 0; }
-@media(prefers-reduced-motion: reduce) {
-  html[data-pointer] .press:active:not(:disabled):not(:focus-visible), .popup[data-starting-style], .popup[data-ending-style] { transform: none; }
-}
-html:not([data-pointer]) :is(.popup, .backdrop, .press),
-.review .press { transition: none; }
-html[data-pointer] .review .press:active:not(:disabled):not(:focus-visible) { transform:none; }
 .art { display:block; background-image:url(/hanami.webp); background-size:202% 202%; flex-shrink:0; }
 .avatar { background-position: 0 0; border-radius: 50%; }
 .train { background-position:100% 0; }

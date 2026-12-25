@@ -16,7 +16,7 @@
 .steps button span:has(svg) { color:var(--success); background:color-mix(in srgb,var(--success) 10%,transparent); }
 .steps button[aria-current] { color:var(--accent); }
 .steps button[aria-current] span { background:var(--primary); color:white; }
-.step-marker { position:absolute; bottom:-1px; left:0; width:25%; height:3px; background:var(--sakura); border-radius:8px; }
+.step-marker { position:absolute; bottom:-1px; left:0; height:3px; background:var(--sakura); border-radius:8px; pointer-events:none; }
 .reader-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,33%); gap:22px; align-items:start; }
 .reader-body { padding:clamp(20px,2vw,32px); }
 .reader-body .line { padding:16px 0; border-top:1px solid var(--line); }

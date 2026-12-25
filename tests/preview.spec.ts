@@ -200,7 +200,27 @@ test("Bàn phím đi qua nhiều bảng và trở lại đúng nút mở", async
   await expect(profile).toBeFocused();
 });
 
-test("Chỉ báo bước không đổi chiều rộng và ôn thẻ không chuyển động", async ({ page }) => {
+test("Đổi khoảng thống kê và tắt hiệu ứng ngay khi giảm chuyển động", async ({ page }) => {
+  await page.goto("/");
+  const bars = page.locator(".plot .bar span");
+  await expect(bars).toHaveCount(7);
+  const heights = () => bars.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
+  const week = await heights();
+  expect(Math.max(...week)).toBeGreaterThan(0);
+  await expect(bars.first()).toHaveCSS("transition-property", "transform, background-color");
+  await page.getByRole("combobox").selectOption("1");
+  await expect.poll(heights).not.toEqual(week);
+  await button(page, "Sửa mục tiêu").click();
+  const modal = page.getByRole("dialog");
+  await expect(modal).toHaveCSS("transition-duration", "0.2s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(modal).toHaveCSS("transition-duration", "0s");
+  await expect(bars.first()).toHaveCSS("transition-duration", "0s");
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+});
+
+test("Chỉ báo bước không đổi chiều rộng và nút tự chấm đứng yên", async ({ page }) => {
   await page.goto(lesson);
   const first = page.locator(".steps button").first();
   await expect(first).toBeVisible();
@@ -212,4 +232,10 @@ test("Chỉ báo bước không đổi chiều rộng và ôn thẻ không chuy�
   const grade = page.getByRole("button", { name: /Nhớ/ });
   await expect(grade).toBeEnabled();
   expect(await grade.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+  const box = await grade.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await expect(grade).toHaveCSS("transform", "none");
+  expect(await grade.boundingBox()).toEqual(box);
+  await page.mouse.up();
 });

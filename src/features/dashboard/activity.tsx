@@ -59,7 +59,7 @@ export function Activity() {
               onClick={() => setSelected(i === selected ? undefined : i)}
               data-current={i === (selected ?? (period === 0 ? 6 : -1))}
             >
-              <span style={{ height: (n / 40) * 100 + "%" }} />
+              <span style={{ transform: `scaleY(${n / 40})` }} />
               <small>{name}</small>
             </button>
           );

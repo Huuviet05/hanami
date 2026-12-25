@@ -91,12 +91,12 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
               </p>
               <div className="review-answer">
                 {visible && (
-                  <>
+                  <div className="card-answer">
                     <p lang="ja" className="text-2xl text-accent">
                       {back.reading}
                     </p>
                     <p className="text-xl">{back.meaning}</p>
-                  </>
+                  </div>
                 )}
               </div>
             </div>

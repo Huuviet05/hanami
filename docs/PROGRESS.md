@@ -211,6 +211,13 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - Phục hồi và đối soát trong **4,307 giây** với 2 lượt ôn, 2 thẻ và 2 bài đã chốt. Sau khi áp dụng 1 yêu cầu xóa phát sinh sau snapshot, còn 1 tài khoản, 1 lượt ôn, 1 thẻ, 1 bài đạt 4 điểm và nguyên 1 học liệu dùng chung. Chạy lại không xóa thêm. Đăng nhập bằng UID đã xóa trả `ACCOUNT_DELETED`. Đây là thời gian trên bộ thử nhỏ, chưa đo RTO vận hành.
 - Lint, typecheck, build production 35 route và 31/31 ca Node đạt. Không sửa giao diện. Lịch [systemd](../ops/hanami-backup.timer) và [service](../ops/hanami-backup.service) là mẫu chưa được kích hoạt. Công cụ chỉ đếm metadata Storage, chưa sao lưu tệp hoặc xuất Firebase Auth.
 
+## Rà soát chuyển động Hanami · 26/12/2026
+
+- Dùng chung cấu hình Motion và cách nhận biết chuột, cảm ứng, bàn phím cho bản xem trước và tài khoản. Cập nhật [nhịp chuyển động](./DESIGN_SYSTEM.md#1-nhịp-chuyển-động) của nút, hộp thoại, menu, bước học và phản hồi khi lưu.
+- Menu Công cụ và Thêm hỗ trợ đóng rồi mở lại ngay, di chuyển bằng bàn phím và trả tiêu điểm khi nhấn Escape. Thanh thống kê và cột hoạt động dùng phép co giãn theo trục. Nút tự chấm đứng yên khi lật và nhấn. Giữ đáp án đã mở tới khi có thẻ kế tiếp để tránh nháy mặt trước trong lúc tải.
+- Lint, typecheck và build production đạt. Đạt 31/31 ca Node, 12/12 ca Chrome cho bản xem trước và khách, 22/22 ca Chrome với Firebase Auth Emulator và PostgREST mô phỏng. Đã kiểm tra giao diện sáng, tối, 360 px, khung tương đương 200%, nhập tiếng Nhật qua IME và đổi tùy chọn giảm chuyển động trong phiên.
+- Trên Chrome, độ mờ hộp mục tiêu và nền khớp nhau trong 14 khung hình lấy mẫu. Gạch dưới bước học di chuyển khi dùng chuột và đến ngay vị trí mới khi bật giảm chuyển động. Cảm ứng được mô phỏng trên Chrome, chưa thử trên điện thoại vật lý.
+
 ## Phần còn lại
 
 1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, kho mã hóa ngoài GitHub và theo dõi bản hằng ngày. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.

@@ -46,7 +46,7 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
         </div>
         <div className="flex items-center justify-between gap-3">
           <div aria-live="polite" className="flex items-center gap-4">
-            <b lang="ja" className="kana-hero">
+            <b key={letter} lang="ja" className="kana-hero">
               {letter}
             </b>
             <strong className="text-2xl text-muted">{active.roman}</strong>

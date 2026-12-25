@@ -116,6 +116,16 @@ test("ERR-05 · thống kê có trọng số 1/2 + 8/8 = 9/10 (90%) và trạng 
   await expect(page.getByText("90%").first()).toBeVisible();
   await expect(page.getByText("Tỷ lệ chính xác (9/10)")).toBeVisible();
   await expect(page.getByText(/Đã loại: 1 lỗi kỹ thuật/)).toBeVisible();
+  for (const [selector, axis] of [[".skill-bar-fill", "width"], [".trend-bar", "height"]] as const) {
+    const bars = page.locator(selector);
+    await expect(bars.first()).toHaveCSS("transition-property", "transform");
+    const sizes = await bars.evaluateAll(
+      (items, dimension) => items.map((bar) => bar.getBoundingClientRect()[dimension]),
+      axis,
+    );
+    expect(sizes[1]).toBeGreaterThan(0);
+    expect(sizes[0] / sizes[1]).toBeCloseTo(0.5);
+  }
 
   await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);

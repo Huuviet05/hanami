@@ -93,7 +93,6 @@ export function StudyCards({ initial }: { initial: Queue }) {
         pending.current = null;
         setIncidentCode(null);
         setLast("Đã lưu · Ôn lại lúc " + due(result.due_at, batch.timezone));
-        setBack(null);
         await reload();
       } catch {
         setProblem("retry");

@@ -155,7 +155,7 @@ export function TodayActivityChart({
                   onClick={() => setSelected(i === selected ? undefined : i)}
                   data-current={i === (selected ?? (isToday ? i : -1))}
                 >
-                  <span style={{ height: `${Math.max(d.seconds > 0 ? 4 : 0, pct)}%` }} />
+                  <span style={{ transform: `scaleY(${Math.max(d.seconds > 0 ? 4 : 0, pct) / 100})` }} />
                   <small>{label}</small>
                 </button>
               );

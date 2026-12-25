@@ -1,13 +1,5 @@
 "use client";
-import {
-  AlertTriangle,
-  CloudCheck,
-  CloudOff,
-  Loader2,
-  RefreshCw,
-  RotateCcw,
-  Save,
-} from "lucide-react";
+import { AlertTriangle, CloudCheck, CloudOff, Loader2, RefreshCw, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type SaveStatusKind =
@@ -67,7 +59,9 @@ export function SaveStatusBadge({
       aria-live={isAlert ? "assertive" : "polite"}
     >
       {status === "saved" && <CloudCheck size={16} />}
-      {(status === "saving" || status === "retrying") && <Loader2 size={15} className="animate-spin" />}
+      {(status === "saving" || status === "retrying") && (
+        <Loader2 size={15} className="motion-safe:animate-spin" />
+      )}
       {status === "unsaved" && <Save size={15} />}
       {(status === "offline" || status === "error") && <CloudOff size={15} />}
       {(status === "unconfirmed" || status === "conflict") && <AlertTriangle size={15} />}
@@ -76,12 +70,13 @@ export function SaveStatusBadge({
         {detail ? (detail.startsWith("(") ? ` ${detail}` : ` · ${detail}`) : ""}
         {incidentCode ? ` (Mã hỗ trợ: ${incidentCode})` : ""}
       </span>
-      {onRetry && (status === "unsaved" || status === "offline" || status === "unconfirmed" || status === "error") && (
-        <Button type="button" size="small" variant="outline" onClick={onRetry}>
-          <RotateCcw size={14} />
-          {retryLabel}
-        </Button>
-      )}
+      {onRetry &&
+        (status === "unsaved" || status === "offline" || status === "unconfirmed" || status === "error") && (
+          <Button type="button" size="small" variant="outline" onClick={onRetry}>
+            <RotateCcw size={14} />
+            {retryLabel}
+          </Button>
+        )}
       {onReload && status === "conflict" && (
         <Button type="button" size="small" variant="outline" onClick={onReload}>
           <RefreshCw size={14} />

@@ -118,12 +118,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .account label:has([type="radio"]) {
+  .account label:has([type="radio"]):not(.quiz-option) {
     transition:
       background-color 150ms,
       border-color 150ms;
-  }
-  .account button:active:enabled {
-    transform: scale(0.98);
   }
 }

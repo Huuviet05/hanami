@@ -312,7 +312,7 @@ export function QuizRunner({
           >
             {sync.submitting ? (
               <>
-                <Loader2 size={17} className="animate-spin" />
+                <Loader2 size={17} className="motion-safe:animate-spin" />
                 Đang chấm…
               </>
             ) : sync.hasPendingRequest() ? (

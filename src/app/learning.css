@@ -60,6 +60,7 @@
   padding: clamp(18px, 4vw, 40px);
 }
 .step-track {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-block: 1px solid var(--line);
@@ -75,8 +76,11 @@
   color: var(--muted);
   border-bottom: 3px solid transparent;
 }
+.step-track .step-marker {
+  bottom: 0;
+  background: var(--accent);
+}
 .step-track button[aria-current] {
-  border-color: var(--accent);
   color: var(--accent);
 }
 .step-track b {

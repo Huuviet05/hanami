@@ -1,0 +1,65 @@
+@media (prefers-reduced-motion: no-preference) {
+  html[data-pointer] .press:not(.grade, .review .press) {
+    transition-property: transform, opacity, background-color, border-color, color;
+    transition-duration: var(--release);
+    transition-timing-function: var(--ease-out);
+  }
+  html[data-pointer] .press:not(.grade, .review .press):active:not(:disabled, :focus-visible) {
+    transform: scale(0.975);
+    transition-duration: var(--press);
+  }
+
+  html[data-pointer] :is(.popup, .backdrop) {
+    transition: opacity var(--dialog) var(--ease-out);
+  }
+  html[data-pointer] .popup {
+    transition-property: opacity, transform;
+  }
+  html[data-pointer] :is(.popup, .backdrop)[data-ending-style] {
+    transition-duration: 150ms;
+  }
+  html[data-pointer] :is(.popup, .backdrop):is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+  html[data-pointer] .popup:is([data-starting-style], [data-ending-style]) {
+    transform: scale(0.98);
+  }
+
+  :is(.nav-item, .learn-nav a, .learn-nav-more, .nav-menu-panel a, .shortcut,
+      a.rec strong, .tool-chip, .word-link, .steps button, .steps button span,
+      .step-track b, .mode-tabs > *, .filter-tab, .kana-row-chip, .deck-progress i) {
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--release);
+    transition-timing-function: var(--ease-out);
+  }
+  .bar span {
+    transition: transform 220ms var(--ease-out), background-color var(--release) ease;
+  }
+  html[data-pointer] .learn-nav-more .lucide-chevron-down {
+    transition: transform var(--release) var(--ease-out);
+  }
+  .translation, .kana-hero {
+    animation: clarify 150ms var(--ease-out);
+  }
+  .save-status[data-tone="saved"] > svg {
+    animation: confirm-save 180ms var(--ease-out);
+  }
+  @keyframes clarify {
+    from { opacity: 0.45; }
+  }
+  @keyframes confirm-save {
+    from { opacity: 0.6; transform: scale(0.84); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .shortcut-art, .tool-chip > svg, .press > .lucide-arrow-right {
+    transition: transform var(--release) var(--ease-out);
+  }
+  .shortcut:hover .shortcut-art, .tool-chip:hover > svg {
+    transform: translateY(-2px);
+  }
+  .press:not(:disabled, .review .press):hover > .lucide-arrow-right {
+    transform: translateX(2px);
+  }
+}
