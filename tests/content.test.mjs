@@ -4,12 +4,16 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import seed from "../seed/LES-N5-001.json" with { type: "json" };
-import { analyzeContentFile } from "../scripts/content/validate.mjs";
+import { analyzeContentDirectory, analyzeContentFile } from "../scripts/content/validate.mjs";
 
 test("CMS · bản nháp LES-N5-001 đã làm giàu hợp lệ schema và chỉ còn chặn quyền + âm thanh thật", async () => {
   const raw = await readFile(new URL("../seed/LES-N5-001.json", import.meta.url), "utf8");
   const report = analyzeContentFile(raw, { file: "LES-N5-001.json" });
   assert.equal(report.ok, true);
+  assert.equal(report.structure_valid, true);
+  assert.equal(report.links_valid, true);
+  assert.equal(report.rights_approved, false);
+  assert.equal(report.media_status, "missing_or_invalid");
   assert.equal(report.publish_ready, false);
   assert.equal(report.errors.length, 0);
   assert.equal(report.warnings.length, 0);
@@ -23,7 +27,68 @@ test("CMS · bản nháp LES-N5-001 đã làm giàu hợp lệ schema và chỉ 
   ]);
 });
 
-test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và thiếu tệp media thực tế", async (t) => {
+test("CMS · không bao giờ trả publish_ready=true khi chưa truyền mediaDir hoặc tệp hỏng/rỗng/sai định dạng", async (t) => {
+  const approved = structuredClone(seed);
+  approved.rights_status = "approved";
+  approved.dialogue[0].audio_asset_id = "s-01.mp3";
+  approved.dialogue[1].audio_asset_id = "s-02.wav";
+  approved.quiz.questions[0].image_asset_id = "mizu-card.png";
+
+  // Without mediaDir -> MUST be unverified and publish_ready=false
+  const unverified = analyzeContentFile(JSON.stringify(approved), { file: "approved.json" });
+  assert.equal(unverified.ok, true);
+  assert.equal(unverified.media_status, "unverified");
+  assert.equal(unverified.publish_ready, false);
+  assert.equal(unverified.unverified_assets.length, 3);
+  assert.equal(unverified.status_code, "unverified_media");
+
+  const mediaRoot = await mkdtemp(join(tmpdir(), "hanami-media-"));
+  t.after(() => rm(mediaRoot, { recursive: true, force: true }));
+  await mkdir(join(mediaRoot, "lesson-audio"), { recursive: true });
+  await mkdir(join(mediaRoot, "lesson-media"), { recursive: true });
+
+  // Empty file & mismatched magic bytes
+  await writeFile(join(mediaRoot, "lesson-audio", "s-01.mp3"), Buffer.alloc(0));
+  await writeFile(join(mediaRoot, "lesson-audio", "s-02.wav"), Buffer.from("NOT_A_WAV_FILE_CONTENT"));
+  await writeFile(join(mediaRoot, "lesson-media", "mizu-card.png"), Buffer.from("FAKE_PNG_DATA_1234"));
+
+  const badMagic = analyzeContentFile(JSON.stringify(approved), {
+    file: "approved.json",
+    mediaDir: mediaRoot,
+  });
+  assert.equal(badMagic.publish_ready, false);
+  assert.equal(badMagic.media_status, "missing_or_invalid");
+  assert.equal(badMagic.blockers.some((b) => b.includes("rỗng (0 byte)")), true);
+  assert.equal(badMagic.blockers.some((b) => b.includes("không khớp định dạng .wav")), true);
+  assert.equal(badMagic.blockers.some((b) => b.includes("không khớp định dạng .png")), true);
+
+  // Oversized image (> 4 MB)
+  await writeFile(join(mediaRoot, "lesson-audio", "s-01.mp3"), Buffer.from("ID3placeholder1234"));
+  await writeFile(join(mediaRoot, "lesson-audio", "s-02.wav"), Buffer.from("RIFF1234WAVE"));
+  await writeFile(join(mediaRoot, "lesson-media", "mizu-card.png"), Buffer.alloc(4 * 1024 * 1024 + 1));
+  const oversized = analyzeContentFile(JSON.stringify(approved), {
+    file: "approved.json",
+    mediaDir: mediaRoot,
+  });
+  assert.equal(oversized.publish_ready, false);
+  assert.equal(oversized.blockers.some((b) => b.includes("vượt giới hạn 4 MB")), true);
+
+  // Valid magic bytes & sizes -> publish_ready=true
+  await writeFile(
+    join(mediaRoot, "lesson-media", "mizu-card.png"),
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]),
+  );
+  const ready = analyzeContentFile(JSON.stringify(approved), {
+    file: "approved.json",
+    mediaDir: mediaRoot,
+  });
+  assert.equal(ready.ok, true);
+  assert.equal(ready.media_status, "verified");
+  assert.equal(ready.publish_ready, true);
+  assert.equal(ready.status_code, "ready_to_publish");
+});
+
+test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và quét toàn bộ thư mục", async (t) => {
   const dup = analyzeContentFile('{"id":"A","id":"B"}', { file: "dup.json" });
   assert.equal(dup.ok, false);
   assert.match(dup.errors[0], /trùng trường id/);
@@ -38,33 +103,11 @@ test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và thiếu tệp medi
     true,
   );
 
-  const mediaRoot = await mkdtemp(join(tmpdir(), "hanami-media-"));
-  t.after(() => rm(mediaRoot, { recursive: true, force: true }));
-  const approved = structuredClone(seed);
-  approved.rights_status = "approved";
-  approved.dialogue[0].audio_asset_id = "s-01.mp3";
-  approved.dialogue[1].audio_asset_id = "s-02.wav";
-  approved.quiz.questions[0].image_asset_id = "mizu-card.png";
-
-  const missingMedia = analyzeContentFile(JSON.stringify(approved), {
-    file: "approved.json",
-    mediaDir: mediaRoot,
-  });
-  assert.equal(missingMedia.ok, true);
-  assert.equal(missingMedia.publish_ready, false);
-  assert.equal(missingMedia.blockers.length, 3);
-
-  await mkdir(join(mediaRoot, "lesson-audio"), { recursive: true });
-  await mkdir(join(mediaRoot, "lesson-media"), { recursive: true });
-  await writeFile(join(mediaRoot, "lesson-audio", "s-01.mp3"), Buffer.from("ID3placeholder"));
-  await writeFile(join(mediaRoot, "lesson-audio", "s-02.wav"), Buffer.from("RIFF1234WAVE"));
-  await writeFile(join(mediaRoot, "lesson-media", "mizu-card.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-
-  const ready = analyzeContentFile(JSON.stringify(approved), {
-    file: "approved.json",
-    mediaDir: mediaRoot,
-  });
-  assert.equal(ready.ok, true);
-  assert.equal(ready.publish_ready, true);
-  assert.equal(ready.blockers.length, 0);
+  const dir = await mkdtemp(join(tmpdir(), "hanami-dir-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, "a.json"), JSON.stringify(seed));
+  await writeFile(join(dir, "b.json"), JSON.stringify(seed));
+  const dirReport = analyzeContentDirectory(dir);
+  assert.equal(dirReport.ok, false);
+  assert.equal(dirReport.errors.some((e) => e.includes("Trùng mã bài và phiên bản LES-N5-001@1")), true);
 });
