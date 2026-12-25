@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdir, mkdtemp, readFile, rm, readdir, utimes, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -14,6 +16,8 @@ import { planRetention } from "../scripts/backup/retention.mjs";
 import { checkObject, storageSource } from "../scripts/backup/storage.mjs";
 import { unpackMedia } from "../scripts/backup/media-archive.mjs";
 import { analyzeBackupHealth, formatBytes, formatDurationMs } from "../src/features/monitoring/backup-analysis.ts";
+
+const execFileAsync = promisify(execFile);
 
 function manifest() {
   return {
@@ -228,7 +232,10 @@ test("OPS-06 · retention dry-run mặc định, giữ bản hợp lệ mới nh
   assert.deepEqual(dry.remove.map((r) => r.name), [dbOld1]);
   assert.equal(dry.keep.some((k) => k.name === dbOld2), true);
   assert.equal(dry.keep.some((k) => k.name === ledgerOnlyOld), true);
-  assert.equal(dry.warnings.length, 2);
+  assert.equal(dry.recoverable_pair.status, "none");
+  assert.equal(dry.warnings.some((w) => w.includes("Không còn cặp bản sao")), true);
+  assert.equal(dry.warnings.some((w) => w.includes("chưa có danh sách xóa tương thích")), true);
+  assert.equal(dry.warnings.length, 4);
   assert.equal(dry.ignored_count, 1);
   assert.equal((await readdir(root)).includes(dbOld1), true);
 
@@ -241,6 +248,130 @@ test("OPS-06 · retention dry-run mặc định, giữ bản hợp lệ mới nh
   assert.equal(left.includes(ledgerOnlyOld), true);
   assert.equal(left.includes("unrelated.txt"), true);
 });
+
+test("OPS-06 · retention bảo vệ cặp database format-2 + deletion ledger duy nhất còn phục hồi được", async (t) => {
+  const root = await workspace(t);
+  const nowMs = Date.parse("2026-12-26T00:00:00Z");
+  const storageHash = createHash("sha256").update("media").digest("hex");
+
+  const makeDb = async (id, daysAgo, format = 2) => {
+    const dir = join(root, `hanami-database-${id}`);
+    await mkdir(dir);
+    await writeFile(join(dir, "backup.age"), "test");
+    if (format === 2) await writeFile(join(dir, "storage.age"), "media");
+    await writeFile(
+      join(dir, "manifest.json"),
+      JSON.stringify({
+        ...manifest(),
+        format,
+        created_at: new Date(nowMs - daysAgo * 86400000).toISOString(),
+        storage_manifest:
+          format === 2
+            ? {
+                scope: "encrypted-files",
+                object_count: 1,
+                object_bytes: 5,
+                size_bytes: 5,
+                checksum_sha256: storageHash,
+              }
+            : { object_count: 0 },
+      }),
+    );
+    return `hanami-database-${id}`;
+  };
+  const makeLedger = async (id, daysAgo) => {
+    const dir = join(root, `hanami-deletions-${id}`);
+    await mkdir(dir);
+    await writeFile(join(dir, "backup.age"), "test");
+    await writeFile(
+      join(dir, "manifest.json"),
+      JSON.stringify({
+        ...manifest(),
+        kind: "deletions",
+        created_at: new Date(nowMs - daysAgo * 86400000).toISOString(),
+      }),
+    );
+    return `hanami-deletions-${id}`;
+  };
+
+  // Newest DB (1d ago, format 1, NO newer ledger) + older full DB (40d ago, format 2) + compatible ledger (38d ago)
+  const dbFullOld = await makeDb("00000000-0000-4000-8000-000000000010", 40, 2);
+  const ledgerCompat = await makeLedger("00000000-0000-4000-8000-000000000011", 38);
+  const dbLegacyNew = await makeDb("00000000-0000-4000-8000-000000000012", 1, 1);
+  const dbObsolete = await makeDb("00000000-0000-4000-8000-000000000013", 60, 1);
+
+  const plan = await planRetention(root, { retentionDays: 30, nowMs, apply: false });
+  assert.equal(plan.recoverable_pair.status, "full");
+  assert.equal(plan.recoverable_pair.database, dbFullOld);
+  assert.equal(plan.recoverable_pair.deletions, ledgerCompat);
+  assert.equal(plan.keep.some((k) => k.name === dbFullOld), true);
+  assert.equal(plan.keep.some((k) => k.name === ledgerCompat), true);
+  assert.equal(plan.keep.some((k) => k.name === dbLegacyNew), true);
+  assert.deepEqual(plan.remove.map((r) => r.name), [dbObsolete]);
+  assert.equal(plan.warnings.some((w) => w.includes("chưa có danh sách xóa tương thích")), true);
+  assert.equal(plan.warnings.some((w) => w.includes("định dạng cũ thiếu Storage")), true);
+
+  // Also test when ONLY legacy format-1 DB exists without any ledger -> status none
+  const emptyLedgerRoot = await workspace(t);
+  const dir = join(emptyLedgerRoot, "hanami-database-00000000-0000-4000-8000-000000000020");
+  await mkdir(dir);
+  await writeFile(join(dir, "backup.age"), "test");
+  await writeFile(join(dir, "manifest.json"), JSON.stringify(manifest()));
+  const noPair = await planRetention(emptyLedgerRoot, { retentionDays: 30, nowMs });
+  assert.equal(noPair.recoverable_pair.status, "none");
+  assert.equal(noPair.warnings.some((w) => w.includes("Không còn cặp bản sao")), true);
+});
+
+test(
+  "OPS-06 · script Windows Task Scheduler dry-run an toàn với đường dẫn có dấu cách và không lộ secret",
+  { skip: process.platform !== "win32" },
+  async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "hanami backup dir "));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const envFile = join(dir, "backup env.txt");
+    await writeFile(envFile, "PGPASSFILE=C:\\secret\\should_not_appear.txt\n");
+    const runner = join(process.cwd(), "ops", "windows-run-backup.ps1");
+    const register = join(process.cwd(), "ops", "windows-register-backup-task.ps1");
+
+    const runOut = await execFileAsync("powershell.exe", [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      runner,
+      "-RepoRoot",
+      process.cwd(),
+      "-EnvFile",
+      envFile,
+      "-NodeExe",
+      process.execPath,
+      "-DryRun",
+    ]);
+    const parsedRun = JSON.parse(runOut.stdout);
+    assert.equal(parsedRun.ok, true);
+    assert.equal(parsedRun.dry_run, true);
+    assert.equal(parsedRun.args[0], `--env-file=${envFile}`);
+    assert.equal(runOut.stdout.includes("should_not_appear"), false);
+
+    const regOut = await execFileAsync("powershell.exe", [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      register,
+      "-EnvFile",
+      envFile,
+      "-NodePath",
+      process.execPath,
+      "-SkipPreflight",
+    ]);
+    const parsedReg = JSON.parse(regOut.stdout);
+    assert.equal(parsedReg.ok, true);
+    assert.equal(parsedReg.dry_run, true);
+    assert.equal(parsedReg.arguments.includes(`"${envFile}"`), true);
+    assert.equal(regOut.stdout.includes("should_not_appear"), false);
+  },
+);
 
 test("OPS-06 · đối soát Firebase Auth export phát hiện zombie UID mà không lộ UID hay email", () => {
   const deletedUid = "firebase-uid-deleted-123";

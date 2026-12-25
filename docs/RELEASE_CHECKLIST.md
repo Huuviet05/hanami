@@ -29,6 +29,6 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
 
 ## 4. Vận hành
-- [ ] Thiết lập biến môi trường production (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DB_SESSION_KEY`, `LOGIN_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `APP_ORIGIN`).
+- [ ] Thiết lập biến môi trường production (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DB_SESSION_KEY`, `LOGIN_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `APP_ORIGIN`).
 - [ ] Kiểm tra `/quan-tri/he-thong` sau khi deploy để chắc chắn không có cảnh báo vượt ngưỡng.
 - [ ] Theo dõi `deletion_requests` còn bước `failed` để chạy lại dọn Firebase/Supabase khi có lỗi tạm thời.
