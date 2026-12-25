@@ -120,12 +120,7 @@ begin
  -- First attempt: 8 vocab correct + 1 grammar correct + 1 grammar wrong => 9/10 = 90%.
  insert into public.attempts(owner_id,mode,submitted_at,submitted_local_day,is_retry,technical_error)
   values(actor,'quick',now(),local_today,false,false) returning id into a1;
- for i in 0..7 loop
-  insert into hanami_private.attempt_items(attempt_id,owner_id,position,question_revision_id,question_code,choices,option_order,correct_option_id,selected_option_id,used_hint,is_correct,outcome)
-   values(a1,actor,i::smallint,q_vocab,'q1','{"A":"nước","B":"trà"}',array['A','B'],'A','A',false,true,'correct');
- end loop;
- -- Actually 1/2 grammar + 8/8 vocab needs distinct qrev per attempt_item due to unique(attempt_id,question_revision_id).
- delete from hanami_private.attempt_items where attempt_id=a1;
+ -- Each question revision may appear only once per attempt. Use separate attempts below.
  insert into hanami_private.attempt_items(attempt_id,owner_id,position,question_revision_id,question_code,choices,option_order,correct_option_id,selected_option_id,used_hint,is_correct,outcome)
   values(a1,actor,0,q_gram,'q3','{"A":"を","B":"に"}',array['A','B'],'A','A',false,true,'correct'),
         (a1,actor,1,q_vocab,'q1','{"A":"nước","B":"trà"}',array['A','B'],'A','A',false,true,'correct');

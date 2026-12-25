@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c), [P0/D](#p0d) và [P0/E](#p0e) đã triển khai **44/45** yêu cầu P0 (`OPS-06` giữ `[ ]` do giới hạn gói Free và chưa diễn tập `pg_restore` thật). Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
+**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c), [P0/D](#p0d) và [P0/E](#p0e) đã triển khai **44/45** yêu cầu P0. [OPS-06](#ops06) đã diễn tập thành công trên PostgreSQL cách ly, còn chờ lịch sao lưu vận hành và đối soát dữ liệu thật. Các phần 1–6 ghi lại bản xem trước.
 
 ## 1. Phân tích
 
@@ -180,7 +180,7 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 | OPS-03 | `[x]` | Thành phần `<SaveStatusBadge>` dùng chung với 8 trạng thái rõ ràng (`Đã lưu`, `Đang lưu…`, `Chưa lưu`, `Mất kết nối`, `Chưa xác nhận kết quả`, `Đang thử lại…`, `Xung đột dữ liệu`, `Chưa lưu được`) + cảnh báo `beforeunload` + `draft-storage.ts` cô lập `sessionStorage` theo `accountId` và dọn sạch khi đăng xuất. |
 | OPS-08 | `[x]` | Logger `recordOpsEvent` gọi `log_ops_event` qua `DB_SESSION_KEY` với lọc PII 2 lớp (ứng dụng + PostgreSQL). Đã gắn vào auth/session, âm thanh, chấm Flashcard, nhịp hoạt động, lưu đáp án và chấm quiz. Giao diện `/quan-tri/he-thong` hiển thị tỷ lệ lỗi, cảnh báo vượt ngưỡng, tra cứu mã `INC-...` và tình trạng sao lưu. |
 | ACC-08 | `[x]` | Trang `/cai-dat` hiển thị rõ dữ liệu sẽ bị xóa/giữ lại, yêu cầu xác thực lại bằng liên kết Firebase Auth (`intent=delete`, cookie AES-256-GCM 10 phút), cho phép hủy trước xác nhận cuối và bắt buộc gõ `XÓA TÀI KHOẢN`. Saga `request_account_deletion` → `execute_account_purge` → `deleteFirebaseAccount` → `mark_deletion_step` thu hồi phiên ngay, giữ học liệu dùng chung và chặn đăng nhập lại bằng tombstone `ACCOUNT_DELETED`. |
-| OPS-06 | `[ ]` | Đã hoàn tất RPC (`record_backup_run`, `backup_health`, `reconcile_after_restore`), script (`scripts/backup-verify.mjs`, `scripts/rehearse-restore.mjs`), kiểm thử manifest/tombstone bằng unit test & SQL, và tài liệu [BACKUP_RESTORE.md](./BACKUP_RESTORE.md). **Chưa đánh dấu `[x]`** vì Supabase `hanami` ở gói Free (chưa có sao lưu tự động hằng ngày) và máy cục bộ chưa chạy Docker/`pg_dump`/`psql` để diễn tập `pg_restore` thật trên môi trường cách ly. |
+| OPS-06 | `[ ]` | Đã có công cụ sao lưu PostgreSQL mã hóa, lịch mẫu systemd và diễn tập với dữ liệu thử. Xem [kết quả mới](#ops06) và [quy trình](./BACKUP_RESTORE.md). |
 
 ### Bằng chứng kiểm tra P0/E
 
@@ -199,10 +199,20 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 
 - **Đã kiểm thử trên dịch vụ thật:** migration 1–8 và 4 bộ SQL `p0a`/`p0c`/`p0d`/`p0e` trên Supabase `hanami`.
 - **Kiểm thử bằng Emulator / fixture:** toàn bộ luồng giao diện P0/E (kể cả xóa tài khoản `ACC-08`, báo lỗi `CMS-06`, thu hồi `CMS-07`, giám sát `OPS-08`) chạy qua Firebase Auth Emulator và PostgREST mô phỏng để không chạm tài khoản thật hay dữ liệu sản xuất.
-- **Chưa đủ điều kiện xác minh:** `OPS-06` sao lưu tự động hằng ngày và diễn tập `pg_restore` thật; xuất bản học liệu chính thức (`LES-N5-001` "Gọi món" vẫn ở trạng thái nháp); thử trên điện thoại vật lý và hộp thư email production.
+- **Chưa đủ điều kiện xác minh** gồm lịch sao lưu tự động và phục hồi bản vận hành, bản sao tệp Storage và Firebase Auth, xuất bản học liệu chính thức, điện thoại vật lý và hộp thư production.
+
+<a id="ops06"></a>
+
+## OPS-06 · Diễn tập phục hồi ngày 26/12/2026
+
+- Đã đối chiếu phiên bản PostgreSQL 17.12, 8 migration và tên 23 bảng trên Supabase bằng truy vấn chỉ đọc. Không xuất dữ liệu thật. Tất cả lượt thử ghi dữ liệu chạy trong Docker với các bảng phụ thuộc Auth/Storage tối thiểu.
+- `pnpm backup:sql` áp dụng 8 migration từ đầu và chạy thành công bốn bộ SQL P0/A+B, C, D, E. Khi chạy lại mã P0/E cũ, dữ liệu thử chèn cùng một câu tám lần trong một lượt và vi phạm khóa duy nhất. Đã bỏ vòng lặp chèn rồi xóa này, giữ phần tạo các lượt riêng và các kiểm tra 9/10, 90% cùng nhóm loại trừ.
+- `pnpm backup:drill` lúc 02:18 giờ Việt Nam dùng age 1.4.0, hai container PostgreSQL độc lập và khóa tạm. Kiểm tra ghi nhận thất bại, thành công và checksum qua `backup_health()`. Bản mã hóa thử có SHA-256 `67e4f3b104c481fc0745923a0b04d93846c537317036d4350fd26752fc1506fd`. Tệp bị sửa bị từ chối. Đã thu dọn bản thử và khóa sau khi chạy.
+- Phục hồi và đối soát trong **4,307 giây** với 2 lượt ôn, 2 thẻ và 2 bài đã chốt. Sau khi áp dụng 1 yêu cầu xóa phát sinh sau snapshot, còn 1 tài khoản, 1 lượt ôn, 1 thẻ, 1 bài đạt 4 điểm và nguyên 1 học liệu dùng chung. Chạy lại không xóa thêm. Đăng nhập bằng UID đã xóa trả `ACCOUNT_DELETED`. Đây là thời gian trên bộ thử nhỏ, chưa đo RTO vận hành.
+- Lint, typecheck, build production 35 route và 31/31 ca Node đạt. Không sửa giao diện. Lịch [systemd](../ops/hanami-backup.timer) và [service](../ops/hanami-backup.service) là mẫu chưa được kích hoạt. Công cụ chỉ đếm metadata Storage, chưa sao lưu tệp hoặc xuất Firebase Auth.
 
 ## Phần còn lại
 
-1. Hoàn tất hạ tầng sao lưu mã hóa ngoài GitHub và diễn tập `pg_restore` thật để đóng `OPS-06`.
+1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, kho mã hóa ngoài GitHub và theo dõi bản hằng ngày. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.
 2. Cấp quyền biên tập viên/admin thật (khi chủ dự án cho phép), duyệt bản thu và xuất bản bài học đầu tiên theo [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md).
 3. Chỉ bắt đầu P1 sau khi hoàn thành kiểm tra mở thử với nhóm người dùng nhỏ.

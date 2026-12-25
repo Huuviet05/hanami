@@ -1,0 +1,95 @@
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { REQUIRED_TABLES } from "../backup-verify.mjs";
+
+const exposed = new Set(["profiles", "lesson_revisions", "cards", "attempts", "audio_reports"]);
+export const tables = [
+  ...REQUIRED_TABLES,
+  "accounts",
+  "staff",
+  "audio_reports",
+  "ops_incidents",
+  "ops_counters",
+  "backup_runs",
+];
+const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
+
+export function inventory(ledger = false) {
+  const list = ledger ? ["deletion_requests"] : tables;
+  const counts = list.map((t) => `'${t}',(select count(*) from ${qualify(t)})`).join(",");
+  // Per-row hashes keep the score check sensitive to swaps even when totals match.
+  const fingerprint = (table, cols, order, filter = "true") =>
+    `(select encode(sha256(convert_to(coalesce(string_agg(encode(sha256(convert_to(jsonb_build_array(${cols})::text,'UTF8')),'hex'),'' order by ${order}),''),'UTF8')),'hex')
+        from ${qualify(table)} where ${filter})`;
+  const fields = [
+    `'row_counts',jsonb_build_object(${counts})`,
+    `'deletions',${fingerprint("deletion_requests", "id,account_id,firebase_uid_hash,status,created_at", "id")}`,
+  ];
+  if (!ledger)
+    fields.push(
+      "'submitted',(select count(*) from public.attempts where submitted_at is not null)",
+      `'scores',${fingerprint("attempts", "id,owner_id,score,completed,result", "id", "submitted_at is not null")}`,
+      `'reviews',${fingerprint("review_log", "owner_id,event_id,card_id,rating,version,after_state", "owner_id,event_id")}`,
+      `'schedules',${fingerprint("cards", "id,owner_id,version,state,due_at,schedule", "id")}`,
+    );
+  return "jsonb_build_object(" + fields.join(",") + ")";
+}
+
+export async function inspect(db, ledger = false) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger)};`));
+}
+
+// Keep the exporting transaction open until pg_dump has finished reading exactly this snapshot.
+export async function withSnapshot(db, ledger, consume) {
+  const child = db.session();
+  const lines = createInterface({ input: child.stdout });
+  try {
+    const first = once(lines, "line");
+    const ended = child.done.then(() => {
+      throw Error("Không lấy được snapshot");
+    });
+    child.stdin.write(`begin isolation level repeatable read read only;
+      set local timezone='UTC';
+      select jsonb_build_object('snapshot',pg_export_snapshot(),'created_at',transaction_timestamp(),
+        'relations',(select jsonb_agg(schemaname||'.'||tablename) from pg_catalog.pg_tables where schemaname in ('public','hanami_private')),
+        'inventory',${inventory(ledger)},'objects',(select count(*) from storage.objects where bucket_id in ('lesson-audio','lesson-media')));
+      \n`);
+    const [line] = await Promise.race([first, ended]);
+    const { snapshot, relations, ...info } = JSON.parse(line);
+    const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer"];
+    if (!ledger && (relations.length !== expected.length || relations.some((t) => !expected.includes(t))))
+      throw Error("Cần cập nhật danh sách bảng trước khi sao lưu");
+    if (!/^[0-9a-f-]+$/i.test(snapshot)) throw Error("Snapshot không hợp lệ");
+    const args = ledger
+      ? ["--table=hanami_private.deletion_requests"]
+      : [
+          "--schema=public",
+          "--schema=hanami_private",
+          "--exclude-table-data=hanami_private.sessions",
+          "--exclude-table-data=hanami_private.session_issuer",
+        ];
+    await consume(
+      db.tool("pg_dump", [
+        "-w",
+        "--format=custom",
+        "--data-only",
+        "--no-owner",
+        "--no-acl",
+        "--snapshot=" + snapshot,
+        ...args,
+      ]),
+    );
+    return info;
+  } finally {
+    child.stdin.end("rollback;\n");
+    await child.done;
+  }
+}
+
+export async function checksum(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}

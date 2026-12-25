@@ -1,0 +1,20 @@
+[Unit]
+Description=Hanami daily encrypted PostgreSQL backup
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/mnt/hanami-backups
+
+[Service]
+Type=oneshot
+User=hanami-backup
+WorkingDirectory=/opt/hanami
+EnvironmentFile=/etc/hanami/backup.env
+ExecStartPre=/usr/bin/mountpoint -q /mnt/hanami-backups
+ExecStart=/usr/bin/node scripts/backup/cli.mjs daily
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/mnt/hanami-backups
+TimeoutStartSec=1h

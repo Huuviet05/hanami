@@ -112,5 +112,5 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 ## Mở rộng
 
 - Khi kho bài lớn hơn, cần phân trang và tìm kiếm từ điển/sổ ghi chú tại PostgreSQL.
-- Cần hoàn thiện hạ tầng sao lưu mã hóa ngoài GitHub và diễn tập `pg_restore` thật để đóng `OPS-06` trước khi mở thử rộng.
+- `scripts/backup/` chạy độc lập với Next.js. Tác vụ lấy số liệu đối soát và `pg_dump` từ cùng một snapshot PostgreSQL, mã hóa bằng age và ghi trạng thái vào `backup_runs`. Công cụ kiểm tra dựng database mới từ migration trong Docker cách ly, đối chiếu lịch ôn, điểm và áp dụng lại danh sách xóa mới hơn. Còn thiếu hạ tầng chạy định kỳ và đối soát Storage, Firebase thật.
 - Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng hiện tại.

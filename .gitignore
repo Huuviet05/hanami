@@ -19,3 +19,9 @@ __pycache__/
 *.key
 *firebase-adminsdk*.json
 *serviceAccountKey*.json
+*.age
+*.dump
+*.pgpass
+*.backup
+hanami-database-*/
+hanami-deletions-*/

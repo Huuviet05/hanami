@@ -34,10 +34,11 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
   if (!manifest || typeof manifest !== "object") {
     return { ok: false, errors: ["Manifest không hợp lệ."] };
   }
-  if (!manifest.created_at || Number.isNaN(Date.parse(manifest.created_at))) {
+  if (typeof manifest.created_at !== "string" || Number.isNaN(Date.parse(manifest.created_at))) {
     errors.push("Thiếu hoặc sai định dạng created_at.");
   } else {
     const ageHours = (nowMs - Date.parse(manifest.created_at)) / 3600000;
+    if (ageHours < -1 / 60) errors.push("Thời điểm sao lưu nằm trong tương lai.");
     if (ageHours > 26) errors.push(`Bản sao lưu đã quá hạn (${ageHours.toFixed(1)} giờ > 26 giờ).`);
   }
   if (!manifest.checksum_sha256 || !/^[a-f0-9]{64}$/i.test(manifest.checksum_sha256)) {
@@ -54,15 +55,16 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
     errors.push("Thiếu row_counts.");
   } else {
     for (const table of REQUIRED_TABLES) {
-      if (typeof counts[table] !== "number" || counts[table] < 0) {
+      if (!Object.hasOwn(counts, table) || !Number.isSafeInteger(counts[table]) || counts[table] < 0) {
         errors.push(`Thiếu số dòng cho bảng bắt buộc: ${table}`);
       }
     }
   }
-  if (!manifest.storage_manifest || typeof manifest.storage_manifest.object_count !== "number") {
+  const objects = manifest.storage_manifest?.object_count;
+  if (!Number.isSafeInteger(objects) || objects < 0) {
     errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");
   }
-  if (!manifest.firebase_export_note) {
+  if (typeof manifest.firebase_export_note !== "string" || !manifest.firebase_export_note.trim()) {
     errors.push("Thiếu ghi chú phạm vi xuất định danh Firebase Auth.");
   }
   return { ok: errors.length === 0, errors };

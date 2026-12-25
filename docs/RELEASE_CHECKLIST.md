@@ -19,7 +19,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] `CMS-06` / `CMS-07`: báo lỗi đúng phiên bản, ẩn khẩn cấp/gỡ hoàn toàn không làm sai lệch điểm cũ.
 - [x] `OPS-02` / `OPS-03`: 8 trạng thái lưu thống nhất, `beforeunload`, giữ `request_id` khi mất mạng sau khi nộp bài.
 - [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
-- [ ] **OPS-06 (Chặn bởi hạ tầng Free):** bật sao lưu tự động hằng ngày ngoài GitHub và diễn tập `pg_restore` thật trên database cách ly.
+- [x] **OPS-06 · Diễn tập cục bộ**. Đã chạy `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp mã hóa và yêu cầu xóa phát sinh sau snapshot.
+- [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng, chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md).
 
 ## 3. Học liệu trước khi mở cho người dùng thật
 - [ ] Biên tập viên/Admin thật duyệt và xuất bản ít nhất 1 bài học (`LES-N5-001` "Gọi món" hiện vẫn ở trạng thái nháp và chưa có bản thu chính thức).

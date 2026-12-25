@@ -1,0 +1,10 @@
+[Unit]
+Description=Hanami daily backup at 03:00 in Vietnam
+
+[Timer]
+OnCalendar=*-*-* 20:00:00 UTC
+Persistent=true
+Unit=hanami-backup.service
+
+[Install]
+WantedBy=timers.target
