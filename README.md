@@ -17,7 +17,7 @@ Khi cho phép xem trước, khách có thể dùng [Gọi món](http://localhost
 
 ## Học bằng tài khoản
 
-Mở [Bài học](http://localhost:3000/bai-hoc), [Tra từ](http://localhost:3000/tra-tu), [Ngữ pháp](http://localhost:3000/ngu-phap) hoặc [Bảng chữ](http://localhost:3000/bang-chu) sau khi đăng nhập và chọn mục tiêu. Có thể luyện kana ngay khi kho bài còn trống. Từ điển, ví dụ và bài nghe lấy từ bản đã xuất bản. Nút **Chữ Nhật** điều chỉnh furigana, rōmaji và kích thước chữ theo tài khoản.
+Mở [Bài học](http://localhost:3000/bai-hoc), [Tra từ](http://localhost:3000/tra-tu), [Ngữ pháp](http://localhost:3000/ngu-phap) hoặc [Bảng chữ](http://localhost:3000/bang-chu) sau khi đăng nhập và chọn mục tiêu. Có thể luyện kana ngay khi kho bài còn trống. Từ điển, ví dụ và bài nghe lấy từ bản đã xuất bản. Nút **Chữ Nhật** điều chỉnh furigana, rōmaji và kích thước chữ theo tài khoản. Giao diện áp dụng hệ thống màu/chuyển động Hanami (Sakura Progress theo tiến độ ngày thật, thẻ ôn 3D lật/vuốt chỉ lật không tự chấm, CompletionSeal khi đạt bài và hỗ trợ giảm chuyển động) — xem [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
 
 Khi học, dùng **Đã đọc** cho từng lời thoại và mở từ được gạch chân. Chuyển bước trực tiếp không đánh dấu hoàn thành. Chờ chỉ báo **Đã lưu** trước khi đổi thiết bị, sau đó chọn **Học tiếp**. Xem [quy trình duyệt và cấu trúc dữ liệu](./docs/ACCOUNT_SETUP.md).
 

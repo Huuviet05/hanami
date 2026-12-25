@@ -58,11 +58,13 @@ Be Vietnam Pro dùng cho giao diện, Noto Sans JP cho ngữ liệu. Màu anh đ
 
 | Token trong `src/app/globals.css` | Sáng | Tối | Công dụng |
 | --- | --- | --- | --- |
-| `--bg` / `--panel` | #F7F8FA / #FFFFFF | #131821 / #1D2432 | Nền và mặt đọc |
-| `--ink` / `--muted` | #20283C / #596276 | #F3F4F8 / #B7C1D4 | Chữ chính và phụ |
-| `--primary` / `--accent` | #CA304E / #B82645 | #C72F51 / #FF91AA | Nút chính và chữ nhấn |
-| `--tint` / `--line` | #FCE9ED / #E2E5EB | #442B3A / #343E50 | Mục đang chọn và đường phân cách |
-| `--success` / `--blue` | #087652 / #415D89 | #67DFB8 / #B1CDFA | Kết quả đúng và tiến độ JLPT |
+| `--bg` / `--panel` | #F8F9FB / #FFFFFF | #121722 / #1A2130 | Nền và mặt đọc |
+| `--ink` / `--muted` | #20283C / #596276 | #F2F4F8 / #B4BFD2 | Chữ chính và phụ |
+| `--primary` / `--accent` | #C53D58 / #B52B47 | #C93B5B / #F395AB | Nút chính và chữ nhấn |
+| `--tint` / `--line` | #FBECEF / #E6E8ED | #392433 / #2E394E | Mục đang chọn và đường phân cách |
+| `--sakura` / `--blush` | #DB4D69 / #D48999 | #EB7690 / #BC7C8E | Cành hoa, nhấn biểu đồ và thanh tiến độ |
+| `--success` / `--sage` | #0B7353 / #548573 | #64D9B2 / #7CC9AE | Kết quả đúng và đài hoa/trạng thái đạt |
+| `--blue` / `--indigo` / `--sky` | #465B84 / #53658A / #EDF2F9 | #AEC8F4 / #A9BCE0 / #25344B | Ví dụ, tiến độ JLPT, sóng nước và tiêu điểm |
 
 Nạp font cục bộ qua Fontsource. Tiêu đề 24–33 px, tên bài nổi bật 26–48 px, thân bài 16 px, điều hướng 12–15 px. Câu Nhật có `lang="ja"`, chiều cao dòng 2,2 lần cỡ chữ, `rt` 0,52 em. Câu hỏi không có `ruby`. Dùng biểu tượng kèm chữ cho kết quả. Có liên kết bỏ qua menu, vòng tiêu điểm 3 px và vùng bấm chính ít nhất 44 × 44 px.
 
@@ -70,20 +72,27 @@ Thanh bên 232 px, thu gọn còn 84 px. Ở 881–1100 px chỉ giữ cột bi�
 
 Mỗi lối tắt có một hình vẽ trong `src/features/dashboard/shortcut-art.tsx`. Các gợi ý xếp ngang ở màn hình rộng, thành danh sách khi còn 610 px trở xuống. Hình Phú Sĩ đánh dấu tiến độ N5. Màn hình tra từ dùng khung ô vuông có đường căn giữa để nhìn rõ cấu trúc chữ.
 
-## 1. Nhịp chuyển động
+## 1. Hệ thống chuyển động và điểm nhấn đặc trưng
+
+Token dùng chung được đồng bộ giữa [`src/lib/motion.ts`](../src/lib/motion.ts) (Motion for React) và [`src/app/globals.css`](../src/app/globals.css) + [`src/app/motion.css`](../src/app/motion.css) (CSS). Ba đường cong chính: `--ease-out: cubic-bezier(.23,1,.32,1)`, `--ease-soft: cubic-bezier(.22,1,.36,1)`, `--ease-expo: cubic-bezier(.16,1,.3,1)`; lò xo `snap` (bounce `0`), `settle` (bounce `0.08`), `flip` (`stiffness: 340, damping: 34, mass: 0.85`), `back` (`stiffness: 420, damping: 36`). Hàm `stagger(index)` sinh độ trễ không đều trong khoảng `30–60 ms`.
 
 | Thành phần | Vai trò | Bắt đầu | Thời lượng | Chuyển động | Quan hệ |
 | --- | --- | --- | --- | --- | --- |
-| Hộp thoại | Chính | 0 ms | Mở 200 ms, đóng 150 ms | Mờ và thu về 98% khi đóng | Mang toàn bộ nội dung |
-| Lớp nền | Phụ | 0 ms | Mở 200 ms, đóng 150 ms | Độ mờ | Cùng hộp thoại |
-| Nút nhấn | Chính | 0 ms | Nhấn 85 ms, thả 160 ms | Thu về 97,5% | Biểu tượng đi theo nhãn |
-| Gạch dưới bước học | Chính | 0 ms | 260 ms | Lò xo không nảy theo trục X | Nội dung đổi ngay |
-| Menu công cụ | Chính | 0 ms | Mở 160 ms, đóng 120 ms | Mờ, dịch 4 px từ góc trên phải | Mục và nền đi cùng nhau |
-| Cột và thanh thống kê | Phụ | 0 ms | 220 ms | Co giãn từ đáy hoặc cạnh trái | Trục và nhãn đứng yên |
-| Bản dịch, chữ kana | Phụ | 0 ms | 150 ms | Tăng độ rõ | Giữ vị trí chữ |
-| Biểu tượng đã lưu | Phụ | 0 ms | 180 ms | Tăng từ 84% lên 100% | Nhãn trạng thái hiện ngay |
+| Chuyển trang (`.page-enter`) | Chính | 0 ms | 240 ms | Mờ + dịch 4 px | Tắt khi trang có `.today-dashboard` hoặc `.result-hero` (một lớp vào trang duy nhất) |
+| Trang Hôm nay | wave | 0/50/90/125 ms | 260 ms | Mờ + dịch 6 px, khoảng cách giảm dần | `learning` dẫn trước, cột phải đi sau |
+| **Sakura Progress** (`sakura-progress.tsx`) | Điểm nhấn | 0 ms | 480 ms | 7 bông 5 cánh sakura mở theo % phút học thật; 5 cánh rơi 1 lần khi vượt `<100 → ≥100%` | Lưu `sessionStorage` theo ngày học để không phát lại khi tải lại trang |
+| **Flashcard 3D** (`flashcard.tsx`) | Chính | 0 ms | Lò xo `flip` / đổi thẻ 240 ms vào, 130 ms ra | Xoay `rotateY(180°)` có `perspective`, bóng đổi theo góc, xấp thẻ depth, vuốt ngang chỉ để **lật** | `AnimatePresence` + `useIsPresent()` + `inert`; giảm chuyển động chỉ hiện mặt phẳng |
+| Chỉ báo điều hướng (`.nav-ink`) | Phụ | 0 ms | 280 ms | FLIP `translateX + scaleX` giữa trang trước và trang sau | Chỉ chạy khi có `data-pointer` và không giảm chuyển động |
+| Ô bảng chữ (`.kana-mark`) | Phụ | 0 ms | Lò xo `snap` | `layoutId` trượt nền ô đang chọn + `clarify` chữ/ví dụ | Phản hồi tức thì khi dùng bàn phím |
+| Quiz & **CompletionSeal** | Chính | 0–460 ms | Câu 220 ms theo hướng, vòng 560 ms, tích 360 ms, 4 chỉ số `200–335 ms` | Dấu tích trung tính khi chọn (không lộ đáp án), chuyển câu theo hướng `next/prev`; **JLPT tắt trang trí** (`data-motion="off"`) | Kết quả chỉ phát 1 lần trong 30 giây đầu (`sessionStorage`) |
+| Sóng nước (`水`) & dạng sóng âm (`waveform.tsx`) | Phản hồi | 0 ms | Sóng 720 ms; waveform khi đang phát | Vòng mờ `--indigo` thu gọn trong `.kanji` / `.definition`; 4 cột tĩnh khi không phát | Chạy khi con trỏ tương tác / audio đang phát |
+| Hộp thoại & menu công cụ | Chính | 0 ms | Hộp thoại 200/150 ms; menu 160/120 ms | Mờ và thu nhẹ `98%` từ `transform-origin` | Lớp nền đi cùng hộp thoại |
+| Thanh thống kê (`.skill-bar-fill`, `.trend-bar`) | Phụ | 0 ms | 460 ms / chuyển lọc 220 ms | Lộ bằng `clip-path` (giữ nguyên kích thước layout) + `scaleX/Y` khi lọc | Trục và nhãn đứng yên |
+| Biểu tượng đã lưu / bookmark | Phụ | 0 ms | 180 ms | Tăng từ `88%` lên `100%` | Nhãn trạng thái hiện ngay |
 
-[`MotionProvider`](../src/components/ui/motion-provider.tsx) theo dõi cách nhập và cài đặt giảm chuyển động cho cả tài khoản và bản xem trước. [`StepMarker`](../src/components/ui/step-marker.tsx) dùng chung cho hai màn đọc bài. Menu dùng `AnimatePresence` để đổi hướng khi đóng rồi mở lại nhanh. [CSS dùng chung](../src/app/motion.css) dùng `--ease-out` cho nút và hộp thoại Base UI. Khi rê chuột chính xác, biểu tượng lối tắt nhích lên 2 px.
+[`MotionProvider`](../src/components/ui/motion-provider.tsx) theo dõi cách nhập (`data-pointer`) và cài đặt giảm chuyển động cho cả tài khoản và bản xem trước. [`StepMarker`](../src/components/ui/step-marker.tsx) dùng chung cho hai màn đọc bài. Khi rê chuột chính xác (`(hover: hover) and (pointer: fine)`), `.tool-chip` nâng nhẹ `2 px` kèm `--shadow-lift`, ảnh gợi ý nhích `2 px`, biểu tượng lối tắt nhích `2 px` — không áp nâng thẻ đại trà lên mọi `.surface`. Không có `transition: all`, `scale(0)` hay `ease-in` trên UI.
+
+*Ghi chú phạm vi:* chưa vẽ bản đồ nhiệt (heatmap) nhiều tháng vì schema P0 chưa lưu đủ chuỗi ngày dài hạn để hiển thị trung thực.
 
 ## 2. Phần đứng yên
 

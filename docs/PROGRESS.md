@@ -278,6 +278,30 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
   - `pnpm backup:drill`: **PASS** (`5,106 s`, `submitted: 2`, `reviews: 2`, `cards: 2`, `shared_lessons: 1`, `purged_count: 1`, `storage.verified: true`, `objects: 2`, `bytes: 7`, SHA-256 `92d788e65365f56b16c254861a2a03ca1919d5bacb4f807ee7de2fdd9c92f2ef`).
   - Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, chỉ đọc): **10/10 migration**, `accounts: 1`, `sessions: 1`, `profiles: 1`, `staff: 0`, `lesson_revisions: 0`, `attempts: 0`, `cards: 0`, `backup_runs: 0`, `storage_objects: 0`.
 
+## Redesign giao diện và hệ thống chuyển động · 26/12/2026
+
+*Giữ nguyên phạm vi P0 ở **44/45** (`OPS-06` vẫn `[ ]`), không thay đổi API, DB, FSRS hay ranh giới đáp án.*
+
+- **Bảng màu và motion system (`src/app/globals.css`, `src/app/motion.css`, `src/lib/motion.ts`):**
+  - Tinh chỉnh palette Modern Japanese Editorial cho Light mode (`#F8F9FB`, `#FFFFFF`, `#20283C`, `#C53D58`, `#FBECEF`, `#548573`, `#53658A`) và Dark mode xanh than dịu (`#121722`, `#1A2130`, `#F395AB`, `#64D9B2`, `#A9BCE0`), bảo toàn tương phản AA.
+  - Bổ sung bộ token dùng chung (`duration`, `ease`, `spring`, `stagger` không đều `30–60 ms`), khóa `.page-enter` chỉ chạy một lớp vào trang duy nhất, hover đều nằm trong `@media (hover: hover) and (pointer: fine)`, tắt chuyển động khi `prefers-reduced-motion: reduce`. Không có `transition: all`, `scale(0)` hay `ease-in`.
+- **Trang Hôm nay & Sakura Progress (`src/components/ui/sakura-progress.tsx`, `src/features/account/home.tsx`, `src/features/dashboard/today-widgets.tsx`, `src/features/dashboard/goals.tsx`):**
+  - Cành hoa anh đào **thuần SVG + CSS** (không nhập `motion/react` vào bundle trang `/`): 7 bông sakura 5 cánh có khía, nụ giọt lệ kèm đài hoa `--sage`, nở theo % phút học thật trong ngày, thả 5 cánh hoa một lần duy nhất khi vượt ngưỡng `<100 → ≥100%`, không phát lại khi tải lại trang (`sessionStorage` theo ngày học).
+  - Thêm lời chào theo múi giờ hồ sơ kèm `lang="ja"`, căn giữa cành hoa trên tablet, mở rộng nhẹ lớp phủ gradient trên hero để dòng mô tả rõ ràng hơn và giữ nhãn múi giờ của `Hoạt động 7 ngày` gọn gàng.
+- **Flashcard 3D lật & vuốt (`src/components/ui/flashcard.tsx`, `src/features/cards/session.tsx`, `src/features/review/review.tsx`, `src/app/cards.css`, `src/app/review.css`):**
+  - Perspective 3D + lò xo `flip` (`stiffness: 340, damping: 34, mass: 0.85`), bóng đổi theo góc xoay, xấp thẻ depth, `AnimatePresence` + `useIsPresent()` + `inert` khi đổi thẻ, vuốt ngang chỉ gọi yêu cầu **lật** (không bao giờ tự chấm điểm), hiển thị nhắc gọn từ mặt trước sau khi lật, giữ cố định chiều cao khung `.flash-stage` để 4 nút tự chấm đứng yên tuyệt đối; chế độ giảm chuyển động render một mặt phẳng không 3D.
+- **Quiz, chế độ thi JLPT và khoảnh khắc hoàn thành bài (`src/features/quiz/runner.tsx`, `src/features/quiz/result.tsx`, `src/components/ui/completion-seal.tsx`, `src/app/quiz.css`):**
+  - Dấu tích SVG trung tính khi chọn (không lộ đáp án trước khi nộp), chuyển câu theo hướng `next`/`prev`, tắt toàn bộ hiệu ứng trang trí trong chế độ `jlpt` (`data-motion="off"`).
+  - `CompletionSeal` vẽ vòng tỷ lệ + dấu tích khi đạt bài, 4 chỉ số lệch pha co dần (`200–335 ms`) và 5 cánh hoa rơi một lần trong khung `.seal` (chỉ phát khi vừa nộp trong 30 giây, không phát lại khi tải lại).
+- **Điều hướng, bảng chữ, từ vựng và âm thanh (`src/features/study/navigation.tsx`, `src/features/study/kana.tsx`, `src/features/lesson/word.tsx`, `src/features/study/word.tsx`, `src/components/ui/waveform.tsx`, `src/features/cards/editor.tsx`):**
+  - Thanh chỉ báo `.nav-ink` trượt FLIP giữa các trang khi dùng con trỏ (nhảy tức thì khi dùng bàn phím), ô bảng chữ `.kana-mark` dùng `layoutId` + `clarify` ví dụ, sóng nước `ripple` trên `水` được cắt gọn tránh tràn ngang 360 px, dạng sóng `Waveform` chỉ động khi audio đang phát, biểu tượng bookmark `check-pop` khi lưu từ.
+- **Ảnh chụp trước/sau & kiểm chứng:**
+  - Chụp 13 ảnh `docs/preview/r-*.png` (đối chiếu với ảnh trước như `e-dashboard-desktop.png`, `e-dashboard-mobile.png`, `e-analytics-dark.png`, `d-*.png`) trên các kích thước `360`, `390`, `768`, `1366`, `1920 px`, Light & Dark mode, zoom tương đương `200%`.
+  - `pnpm lint`: **0 lỗi, 0 cảnh báo**. `pnpm typecheck`: **Đạt**. `pnpm test`: **52/52** (thêm `tests/motion.test.mjs`). `pnpm build`: **38/38** route.
+  - `TEST_PRODUCTION=1 pnpm test:e2e`: **12/12** (`15,3 s`, sau khi chuyển `SakuraProgress` sang thuần CSS và gia cố chiều cao `.plot`/`.bar` trong `insights.css`).
+  - `pnpm test:accounts` (chia nhóm không ghi đè ảnh cũ): **26/26** ca cũ + **4/4** ca mới `tests/redesign.account.ts`.
+  - *Chưa xác minh tự động:* thao tác vuốt cảm ứng trên điện thoại vật lý, Safari/iOS, âm thanh thực tế và không vẽ heatmap nhiều tháng do schema P0 chưa lưu đủ lịch sử dài hạn.
+
 ## Phần còn lại
 
 1. Cấu hình máy chạy lịch, kết nối PostgreSQL riêng, khóa đọc Storage phía máy chủ, khóa age và kho lưu độc lập ngoài GitHub. Xác minh lịch tự chạy và cảnh báo khi thất bại. Diễn tập từ bản được phép, kiểm tra yêu cầu xóa mới nhất và đối soát Storage, Firebase trước khi đóng `OPS-06`.
