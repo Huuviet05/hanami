@@ -1,17 +1,35 @@
+"use client";
+
+import { useState } from "react";
 import { Bookmark, BookmarkCheck, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePointerMotion } from "@/components/ui/motion-provider";
 import { useSession } from "@/features/progress/store";
 import { Speech } from "./speech";
 import type { Lesson } from "./model";
 
 export function WordDetail({ word }: { word: Lesson["word"] }) {
   const { data, update } = useSession();
+  const pointer = usePointerMotion();
+  const [ripple, setRipple] = useState(0);
   return (
     <div className="word-detail" data-large={data.large}>
       <div className="word-heading">
         <div className="flex items-center gap-4">
-          <span className="kanji" lang="ja">
+          <span
+            className="kanji ripple-host"
+            lang="ja"
+            onPointerDown={() => {
+              if (pointer) setRipple((n) => n + 1);
+            }}
+          >
             {word.word}
+            {ripple > 0 && (
+              <span key={ripple} aria-hidden="true">
+                <span className="ripple" />
+                <span className="ripple second" />
+              </span>
+            )}
           </span>
           <div>
             <p lang="ja" className="text-xl">
@@ -37,12 +55,12 @@ export function WordDetail({ word }: { word: Lesson["word"] }) {
       >
         {data.saved ? (
           <>
-            <BookmarkCheck />
+            <BookmarkCheck key="saved" className="check-pop" />
             Đã lưu vào bộ thẻ
           </>
         ) : (
           <>
-            <Bookmark />
+            <Bookmark key="plain" />
             Lưu vào bộ thẻ
           </>
         )}

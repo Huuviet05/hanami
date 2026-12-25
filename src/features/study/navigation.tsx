@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { usePointerMotion } from "@/components/ui/motion-provider";
 import Link from "next/link";
@@ -50,6 +50,47 @@ function isRouteActive(path: string, href: string) {
   return path === href || path.startsWith(href + "/");
 }
 
+type Ink = { x: number; w: number };
+const lastInk: Record<string, Ink | undefined> = {};
+
+/**
+ * Thanh chỉ báo mục đang chọn trượt từ vị trí của trang trước sang trang này.
+ * Thanh điều hướng được dựng lại ở mỗi trang nên vị trí cũ được nhớ ở cấp module.
+ */
+function useNavInk(ref: RefObject<HTMLElement | null>, key: string, path: string) {
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    const ink = nav?.querySelector<HTMLElement>(".nav-ink");
+    if (!nav || !ink) return;
+    nav.dataset.ink = "1";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function place(animateFrom: Ink | undefined) {
+      const active = nav!.querySelector<HTMLElement>('a[aria-current="page"], .learn-nav-more[data-active="true"]');
+      if (!active || !active.offsetWidth) {
+        ink!.style.opacity = "0";
+        return;
+      }
+      const target = { x: active.offsetLeft, w: active.offsetWidth };
+      ink!.style.opacity = "1";
+      const at = (v: Ink) => `translateX(${v.x}px) scaleX(${v.w})`;
+      const pointer = document.documentElement.hasAttribute("data-pointer");
+      if (animateFrom && pointer && !reduce && (animateFrom.x !== target.x || animateFrom.w !== target.w)) {
+        ink!.style.transition = "none";
+        ink!.style.transform = at(animateFrom);
+        void ink!.offsetWidth;
+        ink!.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
+      } else {
+        ink!.style.transition = "none";
+      }
+      ink!.style.transform = at(target);
+      lastInk[key] = target;
+    }
+    place(lastInk[key]);
+    const observer = new ResizeObserver(() => place(undefined));
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [ref, key, path]);
+}
 const closed = { opacity: 0, y: -4, scale: 0.985 };
 
 function menuItems(wrapper: HTMLDivElement) {
@@ -89,6 +130,8 @@ export function StudyNav() {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(path);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const desktopRef = useRef<HTMLElement>(null);
+  const mobileRef = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const animate = usePointerMotion();
 
@@ -112,6 +155,9 @@ export function StudyNav() {
       document.removeEventListener("focusin", dismiss);
     };
   }, [open]);
+
+  useNavInk(desktopRef, "desktop", path);
+  useNavInk(mobileRef, "mobile", path);
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" && open) {
@@ -144,7 +190,7 @@ export function StudyNav() {
 
   return (
     <div ref={wrapRef} className="learn-nav-wrap" onKeyDown={navigate}>
-      <nav aria-label="Không gian học" className="learn-nav learn-nav-desktop">
+      <nav ref={desktopRef} aria-label="Không gian học" className="learn-nav learn-nav-desktop">
         {primaryDesktop.map(([href, title, Icon]) => (
           <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
             <Icon size={18} />
@@ -163,9 +209,10 @@ export function StudyNav() {
           <ChevronDown size={18} />
           Công cụ
         </button>
+        <span className="nav-ink" aria-hidden="true" />
       </nav>
 
-      <nav aria-label="Điều hướng di động" className="learn-nav learn-nav-mobile">
+      <nav ref={mobileRef} aria-label="Điều hướng di động" className="learn-nav learn-nav-mobile">
         {mobilePrimary.map(([href, title, Icon]) => (
           <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
             <Icon size={18} />
@@ -184,6 +231,7 @@ export function StudyNav() {
           {open ? <X size={18} /> : <Menu size={18} />}
           <span>Thêm</span>
         </button>
+        <span className="nav-ink" aria-hidden="true" />
       </nav>
 
       <AnimatePresence initial={false} custom={animate}>

@@ -261,3 +261,20 @@
     margin-bottom: 1rem;
   }
 }
+
+/* Ô chữ đang chọn: nền trượt giữa các ô */
+.definition { overflow: clip; }
+.kana-grid button { position: relative; }
+.kana-grid button > :not(.kana-mark) { position: relative; z-index: 1; }
+.kana-mark {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: 11px;
+  background: var(--tint);
+  border: 1px solid var(--accent);
+}
+.kana-grid button[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+}

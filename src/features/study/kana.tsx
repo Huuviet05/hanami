@@ -1,5 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { LayoutGroup, motion } from "motion/react";
+import { usePointerMotion } from "@/components/ui/motion-provider";
+import { spring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Speech } from "@/features/lesson/speech";
 import { KanaPractice } from "@/features/quiz/kana-practice";
@@ -11,6 +14,8 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
   const [tab, setTab] = useState<"chart" | "practice">(initialTab);
   const [script, setScript] = useState<"h" | "k">("h");
   const [active, setActive] = useState(kana[0]!);
+  const groupId = useId();
+  const pointer = usePointerMotion();
   const { romaji } = useReading();
   const example =
     words.find((w) => normalize(w.reading).startsWith(active.h)) ??
@@ -54,7 +59,7 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
           <Speech key={letter} text={letter} label={letter} />
         </div>
         {example ? (
-          <div className="mt-3 border-t pt-3">
+          <div key={letter} className="kana-example mt-3 border-t pt-3">
             <Japanese surface={example.surface} reading={example.reading} /> · {example.gloss_vi}
             <p lang="ja">{example.example_ja}</p>
             <p className="text-sm text-muted">{example.example_vi}</p>
@@ -63,6 +68,7 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
           <p className="mt-3 text-sm text-muted">Chưa có ví dụ đã duyệt cho âm này.</p>
         )}
       </div>
+      <LayoutGroup id={groupId}>
       <div className="kana-grid">
         {kana.map((item, i) =>
           item ? (
@@ -72,6 +78,14 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
               aria-pressed={active === item}
               onClick={() => setActive(item)}
             >
+              {active === item && (
+                <motion.span
+                  layoutId="kana-mark"
+                  className="kana-mark"
+                  transition={pointer ? spring.snap : { duration: 0 }}
+                  aria-hidden="true"
+                />
+              )}
               <span lang="ja">{item[script]}</span>
               {romaji && <small>{item.roman}</small>}
             </button>
@@ -80,6 +94,7 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
           ),
         )}
       </div>
+      </LayoutGroup>
       </div>
       )}
     </div>

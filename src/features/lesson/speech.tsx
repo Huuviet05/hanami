@@ -3,6 +3,7 @@
 import { Volume2, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Waveform } from "@/components/ui/waveform";
 
 export function Speech({ text, label }: { text: string; label: string }) {
   const [error, setError] = useState("");
@@ -54,15 +55,18 @@ export function Speech({ text, label }: { text: string; label: string }) {
   }
   return (
     <div className="flex flex-col items-end gap-2">
-      <Button
-        className="rounded-full"
-        variant="soft"
-        size="icon"
-        aria-label={(playing ? "Dừng " : error ? "Thử nghe lại " : "Nghe ") + label}
-        onClick={play}
-      >
-        {playing ? <Square /> : <Volume2 />}
-      </Button>
+      <div className="flex items-center gap-2.5">
+        {playing && <Waveform playing className="text-accent" />}
+        <Button
+          className="rounded-full"
+          variant="soft"
+          size="icon"
+          aria-label={(playing ? "Dừng " : error ? "Thử nghe lại " : "Nghe ") + label}
+          onClick={play}
+        >
+          {playing ? <Square /> : <Volume2 />}
+        </Button>
+      </div>
       {error && (
         <p role="status" className="max-w-40 text-xs text-accent">
           {error}

@@ -9,6 +9,7 @@ import { report } from "./actions";
 import { segments } from "./text";
 import { Japanese, useReading } from "./workspace";
 import { Definition } from "./word";
+import { Waveform } from "@/components/ui/waveform";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 
 export function Dialogue({
@@ -142,6 +143,7 @@ export function Dialogue({
             <Button variant="ink" onClick={() => play()}>
               {playing ? <Pause /> : <Play />}
               {playing ? "Tạm dừng" : "Nghe câu"}
+              {playing && <Waveform playing />}
             </Button>
             <Button variant="outline" onClick={() => play(true)}>
               <RotateCcw />

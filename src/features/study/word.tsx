@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { usePointerMotion } from "@/components/ui/motion-provider";
 import { Japanese } from "./workspace";
 import { search } from "./text";
 import type { Library } from "./model";
@@ -25,13 +26,21 @@ export function Definition({
   contentVersion,
 }: Source & { lessonId?: string | null; lessonRevisionId?: string | null; contentVersion?: number }) {
   const audio = line?.audio_asset_id;
+  const pointer = usePointerMotion();
+  const [ripple, setRipple] = useState(pointer ? 1 : 0);
   return (
     <div className="definition">
       <p className="mb-3 text-sm font-semibold text-accent">
         {Object.hasOwn(parts, word.part_of_speech) ? parts[word.part_of_speech] : word.part_of_speech}
       </p>
-      <h2 className="mb-1">
+      <h2 className="ripple-host mb-1" onPointerDown={() => setRipple((n) => n + 1)}>
         <span lang="ja">{word.surface}</span>
+        {ripple > 0 && (
+          <span key={ripple} aria-hidden="true">
+            <span className="ripple" />
+            <span className="ripple second" />
+          </span>
+        )}
       </h2>
       <p lang="ja" className="text-muted">
         {word.reading}
