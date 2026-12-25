@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b) và [P0/C](#p0c) đã triển khai 25 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
+**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c) và [P0/D](#p0d) đã triển khai 35 yêu cầu. Các phần 1–6 ghi lại bản xem trước trước khi có tài khoản thật.
 
 ## 1. Phân tích
 
@@ -130,6 +130,33 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - Supabase trả `P0/A+B PASS` và `P0/C PASS` cho [bộ SQL cũ](../supabase/tests/p0a.sql) và [bộ SQL mới](../supabase/tests/p0c.sql). Học liệu kiểm thử và quyền thử đều được hoàn tác. Kho thật chưa có bài được duyệt nên luồng lưu từ trong bài dùng học liệu thử. Bản nháp Gọi món vẫn chưa xuất bản.
 - Lint, typecheck, build production đạt. 14/14 ca Node, 11/11 ca Chrome cho khách và xem trước, 9/9 ca Chrome cho tài khoản qua Firebase Auth Emulator và PostgREST mô phỏng. Playwright đã ngắt phản hồi sau khi xử lý và kiểm tra nút Gửi lại dùng cùng mã.
 
+<a id="p0d"></a>
+
+## P0/D · Làm bài và sửa sai · 26/12/2026
+
+Đã xây dựng [migration P0/D](../supabase/migrations/20261226003000_quiz_and_mistakes.sql) và [bộ kiểm thử SQL giao dịch](../supabase/tests/p0d.sql) (mọi thay đổi dùng `ROLLBACK`). Giữ nguyên Firebase Auth, phiên Hanami và toàn bộ chữ ký RPC của P0/A–C.
+
+| Yêu cầu | Đã triển khai và kiểm tra |
+| --- | --- |
+| QUI-01 | Tạo bài luyện nhanh tại `/luyen-tap` theo cấp độ, chủ đề và số lượng 5/10/20 câu. Đếm số câu thực tế qua `/api/v1/attempts/bank`, không lặp câu, hỏi làm X câu khi thiếu (ví dụ 7/10) và có trạng thái kho rỗng dẫn sang luyện bảng chữ. |
+| QUI-02 | Quiz engine dùng chung (`src/features/quiz/runner.tsx`, `use-answer-sync.ts`) hỗ trợ văn bản, `prompt_ja`, ảnh (`/hinh-anh/[asset]`), âm thanh (`/am-thanh/[asset]`), xáo trộn `option_order` giữ mã phương án cố định, lưu nháp theo `sequence`, chặn 409 `stale_sequence` và khôi phục lượt trên thiết bị thứ hai. Không gửi đáp án, lời giải hoặc furigana trước khi nộp. |
+| KAN-02 | Tích hợp tab **Luyện nhận mặt chữ** ngay trong `/bang-chu?tab=luyen`. Hỗ trợ Hiragana/Katakana, chọn nhiều hàng chữ (lưới 4×4), hai chiều Chữ → Âm và Âm → Chữ, không trùng phương án (kể cả cặp `じ`/`ぢ` = `ji`, `ず`/`づ` = `zu`), chặn khi phạm vi dưới 4 lựa chọn khác nhau. |
+| GRM-02 | Trang `/luyen-tap/tro-tu` và liên kết từ `/ngu-phap`. Dữ liệu bài tập trợ từ đi kèm `particle` có cấu trúc trong `lessonSchema` (`sentence_ja`, `sentence_vi`, `role_vi`, `distractor_notes_vi`). Sau khi nộp hiển thị câu hoàn chỉnh, nghĩa Việt, vai trò trợ từ đúng và lý do phương án đã chọn chưa phù hợp. |
+| QUI-03 | Chấm điểm hoàn toàn phía máy chủ qua `POST /api/v1/attempts/[id]/submit` (`grade_attempt`). Hiển thị đúng, sai, bỏ trống, tổng hợp lệ, tỷ lệ làm tròn 1 chữ số thập phân (`Chưa có dữ liệu` khi tổng = 0), lọc `Tất cả / Đúng / Sai / Bỏ trống`, gửi lại cùng `request_id` trả kết quả đã lưu mà không chấm trùng. |
+| LES-04 · T07 | Nâng cấp bước kiểm tra tại `/luot-hoc/[id]` dùng chung `QuizRunner` và `QuizResultView`. Bắt buộc hoàn tất bước đọc và tra từ, nộp `A, B, B, A, B` đạt `4/5` (`80%`), chỉ ghi `q-02` vào Sổ lỗi. Lượt làm lại (`retry_lesson`) giữ nguyên lịch sử và trạng thái hoàn thành đã đạt trước đó (`ever_completed`), đặt lại về câu 1. |
+| JLT-01 | Khu vực `/jlpt` cho luyện tập N5 rút gọn (5 hoặc 10 câu theo nhóm Từ vựng, Ngữ pháp, Đọc hiểu, Nghe hiểu hoặc Tổng hợp). Hiển thị nhãn bài luyện rút gọn cả trước và sau khi nộp, chỉ báo số câu đúng và tỷ lệ luyện tập, không quy đổi điểm JLPT chính thức. |
+| ERR-01 | Tự động ghi câu sai và bỏ trống vào sổ lỗi (`hanami_private.mistakes`, `mistake_events`), gộp theo người học và phiên bản câu hỏi (`wrong_count` tăng lên 2 khi sai ở hai lượt khác nhau), giữ nguyên `source_label` gốc khi luyện lại từ Sổ lỗi, gửi lại yêu cầu nộp không tăng số lần sai. |
+| ERR-02 | Trang `/so-loi` cho mở lại câu gốc, lựa chọn đã nộp (có nhãn riêng `Bỏ trống`), đáp án đúng, lời giải Việt, phân tích trợ từ, số lần sai, thời điểm gần nhất theo múi giờ hồ sơ và lưu từ vựng liên kết vào hệ thống Flashcard P0/C. Ghi chú trùng giữ nguyên lịch FSRS và bổ sung `question_sources`. |
+| ERR-03 · T08 | Chọn một hoặc nhiều lỗi tạo lượt luyện lại mới. Triển khai đủ 6 quy tắc: sai/bỏ trống → `Cần ôn` (0/2 ngày); đúng không gợi ý trong ngày mới → `Đang củng cố` (1/2) và `Đã khắc phục` (2/2, giữ trần ở 2); đúng nhiều lần trong cùng ngày chỉ tính 1 ngày; đúng nhờ gợi ý không tăng; sai lại mở lại về `Cần ôn` và đặt chuỗi về 0; giữ nguyên `local_day` lịch sử khi đổi múi giờ. |
+
+### Bằng chứng kiểm tra và giới hạn môi trường
+
+- `pnpm lint`: 0 lỗi, 0 cảnh báo. `pnpm typecheck`: đạt. `pnpm test`: 20/20 ca Node đạt (gồm `check.mjs` và kiểm tra đồng bộ JSON Schema giữa `lessonSchema` Zod và `hanami_private.validate_package`). `pnpm build`: 26/26 route thành công.
+- `TEST_PRODUCTION=1 pnpm test:e2e`: 11/11 ca Chrome đạt (gồm kiểm tra khách bị chặn ở `/luyen-tap`, `/luyen-tap/tro-tu`, `/luyen-tap/[id]`, `/jlpt`, `/so-loi`, `/hinh-anh/test.png`).
+- `pnpm test:accounts` (Firebase Auth Emulator + Next production + PostgREST mô phỏng + fixture tách riêng tại `tests/fixtures/quiz.ts`): 15/15 ca Chrome đạt (9 ca P0/A–C + 6 ca P0/D gồm T07 với ngắt phản hồi khi nộp, retry 2/5 giữ hoàn thành cũ, cross-device restore + 409 `stale_sequence`, T08 qua nhiều ngày, T09 hai tài khoản, IME composition, 6 viewport 360×800 / 390×844 / 640×400 tương đương 200% / 768×1024 / 1366×768 / 1440×900, Light/Dark và `prefers-reduced-motion`).
+- Ảnh chụp rà soát giao diện: [Tạo bài luyện](./preview/d-practice.png), [Quiz 360 × 800](./preview/d-quiz-mobile.png), [Kết quả chế độ tối](./preview/d-result-dark.png), [Luyện Katakana lưới 4×4](./preview/d-kana-quiz.png), [Sổ lỗi](./preview/d-mistakes.png). Đã phát hiện và sửa trực tiếp 3 điểm từ ảnh chụp: độ ưu tiên CSS của số thứ tự trong radio `.quiz-option`, khoảng thở và lưới 4×4 cho hàng Katakana, cùng căn chỉnh baseline của `select` so với nhóm nút.
+- **Giới hạn đã xác minh**: Máy cục bộ chưa đăng nhập Supabase CLI / chưa có `SUPABASE_ACCESS_TOKEN` hoặc Supabase MCP nên chưa áp dụng trực tiếp migration `20261226003000_quiz_and_mistakes.sql` lên dự án Supabase thật và chưa chạy `supabase/tests/p0d.sql` trực tiếp trên PostgreSQL. Dữ liệu kiểm thử (`tests/fixtures/quiz.ts`) hoàn toàn tách khỏi ứng dụng thật; chưa xuất bản bản nháp Gọi món và chưa cấp quyền quản trị.
+
 ## Phần còn lại
 
-Tiếp theo là P0/D về làm bài và sửa sai. Chưa đồng bộ từng lựa chọn quiz nháp qua thiết bị, chưa có sổ lỗi đầy đủ, đề thi JLPT hoặc kho bài đầy đủ. Dữ liệu xem trước tách khỏi tài khoản.
+Tiếp theo là P0/E về sẵn sàng mở thử (Hôm nay với dữ liệu thật, thống kê kỹ năng ERR-05, báo lỗi/thu hồi học liệu CMS-06/07, xóa tài khoản ACC-08, giám sát OPS-02/03/06/08). Cần áp dụng migration P0/D và chạy `supabase/tests/p0d.sql` trên Supabase phát triển khi có phiên quản trị.

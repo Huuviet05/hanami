@@ -2,11 +2,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Speech } from "@/features/lesson/speech";
+import { KanaPractice } from "@/features/quiz/kana-practice";
 import { Japanese, useReading } from "./workspace";
 import { kana } from "./kana-data";
 import { normalize } from "./text";
 import type { Word } from "./model";
-export function Kana({ words }: { words: Word[] }) {
+export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTab?: "chart" | "practice" }) {
+  const [tab, setTab] = useState<"chart" | "practice">(initialTab);
   const [script, setScript] = useState<"h" | "k">("h");
   const [active, setActive] = useState(kana[0]!);
   const { romaji } = useReading();
@@ -15,7 +17,19 @@ export function Kana({ words }: { words: Word[] }) {
     words.find((w) => normalize(w.reading).includes(active.h));
   const letter = active[script];
   return (
-    <div className="kana-layout">
+    <div className="grid gap-5">
+      <div className="mode-tabs" role="group" aria-label="Chế độ bảng chữ">
+        <button type="button" aria-pressed={tab === "chart"} onClick={() => setTab("chart")}>
+          Bảng chữ tương tác
+        </button>
+        <button type="button" aria-pressed={tab === "practice"} onClick={() => setTab("practice")}>
+          Luyện nhận mặt chữ
+        </button>
+      </div>
+      {tab === "practice" ? (
+        <KanaPractice />
+      ) : (
+        <div className="kana-layout">
       <div className="surface kana-info">
         <div className="mb-4 grid grid-cols-2 gap-2">
           {(["h", "k"] as const).map((k) => (
@@ -66,6 +80,8 @@ export function Kana({ words }: { words: Word[] }) {
           ),
         )}
       </div>
+      </div>
+      )}
     </div>
   );
 }

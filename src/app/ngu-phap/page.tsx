@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PenLine } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Frame } from "@/features/account/frame";
 import { Workspace } from "@/features/study/workspace";
 import { resources } from "@/features/study/repository";
@@ -14,6 +15,12 @@ export default async function Patterns({ searchParams }: { searchParams: Promise
   return (
     <Frame role={role}>
       <Workspace initial={prefs} title="Ngữ pháp" eyebrow="Mẫu câu theo bài học">
+        <div className="mb-5 flex flex-wrap gap-2">
+          <Link href="/luyen-tap/tro-tu" className={buttonVariants({ variant: "soft", size: "small" })}>
+            <PenLine />
+            Bài tập trợ từ
+          </Link>
+        </div>
         {!books ? (
           <p role="alert">Chưa tải được ngữ pháp.</p>
         ) : current ? (

@@ -1,9 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, Check, CloudCheck } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
+import { QuizRunner } from "@/features/quiz/runner";
+import { QuizResultView } from "@/features/quiz/result";
+import type { QuizItem, QuizResult } from "@/features/quiz/model";
 import { type Attempt, steps } from "./model";
 import { Dialogue } from "./dialogue";
 import { Quiz } from "./quiz";
@@ -13,7 +17,45 @@ import { Definition } from "./word";
 import { finish } from "./actions";
 import { useBookmark } from "./use-bookmark";
 
-export function Reader({ id, lesson }: { id: string; lesson: Attempt }) {
+function toQuizItems(lesson: Attempt): QuizItem[] {
+  return lesson.questions.map((q, idx) => ({
+    item_id: q.item_id ?? q.id,
+    position: idx,
+    question_code: q.id,
+    level: lesson.level,
+    topic: lesson.title,
+    skill: q.skill ?? "vocab",
+    jlpt_group: "vocab",
+    source_label: lesson.title,
+    lesson_id: lesson.lesson_id ?? null,
+    prompt: q.prompt,
+    prompt_ja: q.prompt_ja ?? null,
+    image_asset_id: q.image_asset_id ?? null,
+    audio_asset_id: q.audio_asset_id ?? null,
+    choices: q.choices,
+    option_order: q.option_order ?? Object.keys(q.choices),
+    selected_option_id: (lesson.finished ? q.picked : q.selected_option_id) ?? null,
+    answer_sequence: q.answer_sequence ?? 0,
+    has_linked_vocab: Boolean(q.sense_snapshot),
+    correct_option_id: q.answer,
+    explanation_vi: q.note,
+    outcome:
+      q.outcome ??
+      (lesson.finished
+        ? q.picked == null
+          ? "blank"
+          : q.picked === q.answer
+            ? "correct"
+            : "wrong"
+        : undefined),
+    is_correct: lesson.finished ? q.picked === q.answer : undefined,
+    particle: q.particle ?? null,
+    sense_snapshot: q.sense_snapshot ?? null,
+  }));
+}
+
+export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: string; lesson: Attempt; timezone?: string }) {
+  const router = useRouter();
   const { step, position, move, status, seen, opened, flush } = useBookmark(id, lesson);
   const [revealed, setRevealed] = useState<string | null>(lesson.opened);
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -31,11 +73,40 @@ export function Reader({ id, lesson }: { id: string; lesson: Attempt }) {
   const missing = required[0] && unread >= 0 ? 0 : required[1] && !opened ? 1 : null;
   const done = [unread < 0, !!opened, false, false];
   const last = position === counts[step] - 1;
-  useEffect(() => {
-    if (lesson.step === 3 && !lesson.finished && lesson.positions[3] > 0)
-      document.getElementById("question-" + lesson.positions[3])?.scrollIntoView({ block: "center" });
-  }, [lesson]);
-  if (lesson.finished)
+  const hasUnifiedQuiz = lesson.questions.every((q) => Boolean(q.item_id));
+
+  if (lesson.finished) {
+    if (lesson.score !== null && hasUnifiedQuiz) {
+      const items = toQuizItems(lesson);
+      const total = items.length;
+      const computedResult: QuizResult = lesson.result ?? {
+        attempt_id: id,
+        status: "submitted",
+        mode: "lesson",
+        correct: lesson.score,
+        wrong: items.filter((i) => i.outcome === "wrong").length,
+        blank: items.filter((i) => i.outcome === "blank").length,
+        total,
+        percent: total ? Math.round((lesson.score * 1000) / total) / 10 : null,
+        pass_min: lesson.pass,
+        lesson_completed: lesson.completed,
+        mistake_item_ids: items.filter((i) => i.outcome !== "correct").map((i) => i.question_code),
+        mistake_updates: [],
+        submitted_at: new Date().toISOString(),
+        submitted_local_day: "",
+      };
+      return (
+        <QuizResultView
+          mode="lesson"
+          result={computedResult}
+          items={items}
+          timezone={timezone}
+          lessonId={lesson.lesson_id}
+          everCompleted={lesson.ever_completed ?? lesson.completed}
+          history={lesson.history ?? []}
+        />
+      );
+    }
     return (
       <div className="mx-auto grid max-w-2xl gap-6">
         <h2>
@@ -48,6 +119,7 @@ export function Reader({ id, lesson }: { id: string; lesson: Attempt }) {
         </Link>
       </div>
     );
+  }
   return (
     <>
       <nav className="step-track" aria-label="Các bước học">
@@ -148,16 +220,29 @@ export function Reader({ id, lesson }: { id: string; lesson: Attempt }) {
                 </Button>
               </div>
             )}
-            <Quiz
-              lesson={lesson}
-              id={id}
-              selected={choices}
-              onPosition={(index, key) => {
-                setChoices((old) => ({ ...old, [lesson.questions[index].id]: key }));
-                move(3, index);
-              }}
-              disabled={missing !== null || status !== "ok"}
-            />
+            {hasUnifiedQuiz ? (
+              <QuizRunner
+                attemptId={id}
+                mode="lesson"
+                items={toQuizItems(lesson)}
+                initialIndex={lesson.positions[3] ?? 0}
+                passMin={lesson.pass}
+                disabled={missing !== null || status !== "ok"}
+                onIndexChange={(idx) => move(3, idx)}
+                onSubmitted={() => router.refresh()}
+              />
+            ) : (
+              <Quiz
+                lesson={lesson}
+                id={id}
+                selected={choices}
+                onPosition={(index, key) => {
+                  setChoices((old) => ({ ...old, [lesson.questions[index].id]: key }));
+                  move(3, index);
+                }}
+                disabled={missing !== null || status !== "ok"}
+              />
+            )}
             {!required[3] && (
               <ActionForm className="mt-4" action={finish.bind(null, id)}>
                 <Submit disabled={missing !== null || status !== "ok"}>Kết thúc không làm kiểm tra</Submit>

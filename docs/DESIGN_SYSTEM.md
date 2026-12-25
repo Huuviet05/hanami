@@ -20,6 +20,16 @@ Màn ôn dùng một mặt giấy giữa trang. Nhãn bộ và trạng thái n�
 
 Hiệu ứng hiện đáp án kéo dài 160 ms và dịch tối đa 4 px, chỉ áp dụng khi người học cho phép chuyển động. Bộ thẻ dùng danh sách hai cột trên màn rộng và xếp dọc trên điện thoại. Màu hoa anh đào đánh dấu mục đang chọn và trạng thái có nhãn.
 
+## Làm bài, luyện chữ và sổ lỗi
+
+Thanh điều hướng học có 8 điểm đến (`Hôm nay`, `Bài học`, `Luyện tập`, `Sổ lỗi`, `Ôn thẻ`, `Tra từ`, `Ngữ pháp`, `Bảng chữ`), xếp một hàng trên màn rộng và lưới 4×2 gọn trên màn `<= 720 px` để mọi vùng chạm đạt tối thiểu 44 × 44 px mà không cuộn ngang.
+
+- **Tạo bài luyện và JLPT N5 rút gọn** (`/luyen-tap`, `/luyen-tap/tro-tu`, `/jlpt`): dùng chung bộ chọn chế độ dạng segmented tab, các ô `select` (`setup-field`) căn thẳng hàng với nhóm nút chọn số câu `5 / 10 / 20`, hiển thị số câu thực có và thông báo rõ phạm vi bài luyện rút gọn (không quy đổi điểm JLPT chính thức).
+- **Luyện nhận mặt chữ** (`/bang-chu?tab=luyen`): bố cục lưới 4×4 cho 16 hàng kana (2 cột trên màn hẹp), chọn nhiều hàng, có cảnh báo rõ khi số phương án khác nhau nhỏ hơn 4.
+- **Màn làm bài (`QuizRunner`)**: thanh tiến độ dùng `transform: scaleX(...)`, các nút chuyển câu tối thiểu 44 × 44 px phân biệt bằng viền/gạch chân/nền (không dựa vào màu đơn thuần), lựa chọn radio giữ số thứ tự nằm giữa vòng tròn 32 px, tôn trọng `lang="ja"`, không hiển thị furigana `<rt>` và không đặt chuyển động trên thao tác chọn đáp án.
+- **Kết quả và phân tích trợ từ (`QuizResultView`)**: phần đầu kết quả xuất hiện nhẹ (`220 ms`, `translateY(6px)`), danh sách câu mờ vào `200 ms` lệch `40 ms` (chuyển sang fade đơn thuần khi `prefers-reduced-motion: reduce`). Bốn chỉ số `Đúng`, `Sai`, `Bỏ trống`, `Tổng hợp lệ` dùng số tabular. Câu trợ từ nổi bật câu hoàn chỉnh trong hộp xanh chàm (`--sky`) và lý do loại phương án sai trong hộp nhấn (`--tint`).
+- **Sổ lỗi (`/so-loi`)**: dòng lỗi gồm ô chọn 44 × 44 px, huy hiệu trạng thái có biểu tượng (`Cần ôn`, `Đang củng cố`, `Đã khắc phục`), nhãn riêng `Bỏ trống`, thông tin nguồn và số lần sai, cùng khối `Mở lại lời giải` và nút `Lưu từ` tái sử dụng hộp thoại Flashcard P0/C.
+
 ## Bố cục
 
 Dùng hai cột lệch nhau, nội dung học căn trái, chỉ số đặt cạnh việc có thể làm ngay. Điểm nhận diện là hoa anh đào và quán ăn của mèo tam thể. Giữ nét vẽ cho ngữ cảnh học, dùng Lucide cho thao tác. Bỏ phương án lưới chỉ số đồng dạng vì người học phải tìm bài đang dở trước khi bắt đầu.

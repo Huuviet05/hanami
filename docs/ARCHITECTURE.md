@@ -13,6 +13,8 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 | `src/lib/supabase` | Kiểu dữ liệu sinh từ PostgreSQL và client theo yêu cầu, dùng publishable key |
 | `src/features/content` | Kiểm tra tệp, gửi bản nháp, duyệt, lưu âm thanh, mở và nộp lượt học |
 | `src/features/cards` | Ghi chú, bộ thẻ, phiên ôn, kiểm tra dữ liệu và lập lịch FSRS |
+| `src/features/quiz` | Engine trắc nghiệm dùng chung, bộ sinh câu hỏi kana, tạo bài luyện nhanh/trợ từ/JLPT N5, đồng bộ nháp và hiển thị kết quả |
+| `src/features/mistakes` | Giao diện Sổ lỗi cá nhân, lọc trạng thái/kỹ năng, mở lại lời giải, lưu từ liên kết và tạo lượt luyện lại |
 | `supabase/migrations` | Chính sách RLS, các hàm kiểm quyền, giao dịch và lược đồ JSON. Áp dụng theo thứ tự tên |
 | `src/components/ui` | Button và Dialog theo cấu trúc shadcn/ui, dùng Base UI, cva và biến giao diện |
 | `src/features/shell` | Điều hướng máy tính và di động, hồ sơ, tùy chọn, thông báo và tra cứu |
@@ -51,6 +53,20 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - `GET /api/v1/reviews/queue` nhận `deck_id` tùy chọn và `limit` từ 1 đến 100. Giao diện lấy một mặt trước mỗi lần và gọi Server Action khi lật. Hạn mức đếm các nhật ký chấm lần đầu theo ngày địa phương và toàn tài khoản. Bảng ghi giữ nguyên ngày đã chốt khi thay đổi múi giờ.
 - `POST /api/v1/reviews` nhận `event_id`, `card_id`, `version`, `rating`. Lượt đọc của `review_step` kiểm tra chủ sở hữu, mã đã dùng, phiên bản và điều kiện đến hạn. Next.js dùng [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) với mục tiêu 0,90, tắt nhiễu ngẫu nhiên và lấy thời gian từ PostgreSQL. Lượt ghi khóa hàng hồ sơ, kiểm tra lại và cập nhật thẻ cùng nhật ký trong một giao dịch. Mã cũ cùng nội dung nhận lại kết quả đã lưu. Mã trùng khác nội dung, thẻ cũ hoặc hết suất trả 409. Mã gửi lại nằm trong bộ nhớ của trang đang mở.
 
+## Làm bài và sửa sai P0/D
+
+- `supabase/migrations/20261226003000_quiz_and_mistakes.sql` mở rộng `public.attempts` (hỗ trợ `mode` gồm `lesson`, `quick`, `kana`, `particle`, `jlpt`, `mistake`; `create_request_id`, `submit_request_id`, `submit_payload_hash`, `result`, `submitted_local_day`), thêm bucket riêng `lesson-media` cho ảnh câu hỏi (`/hinh-anh/[asset]`), và tạo các bảng nội bộ `hanami_private.question_revisions`, `attempt_items`, `mistakes`, `mistake_events` (bật RLS, thu hồi quyền truy cập trực tiếp).
+- `hanami_private.current_questions` chỉ lấy câu hỏi từ các `lesson_revisions` mới nhất đã xuất bản và chưa bị gỡ. Khi xuất bản (`publish_lesson`), máy chủ đồng bộ câu hỏi và `sense_snapshot` sang `question_revisions`. `start_lesson` và `retry_lesson` giữ nguyên `revision_id` của lượt đang mở để không trộn phiên bản cũ/mới.
+- Bộ API REST dưới `/api/v1/`:
+  - `GET /api/v1/attempts/bank` (`question_bank_count`) đếm câu hợp lệ theo bộ lọc, không trả đáp án.
+  - `POST /api/v1/attempts` (`create_quiz_attempt`) tạo lượt mới hoặc phát lại theo `request_id`; không lặp câu, trả 409 `INSUFFICIENT_QUESTIONS` khi thiếu số câu. Riêng `mode: "kana"` sinh câu hỏi phía máy chủ từ `kana-data.ts` và xác thực bằng `DB_SESSION_KEY`.
+  - `GET /api/v1/attempts/[id]` (`read_quiz_attempt`) chỉ trả trường hiển thị khi lượt đang mở; chỉ mở `correct_option_id`, `explanation_vi`, `particle` và `sense_snapshot` sau khi nộp.
+  - `PUT /api/v1/attempts/[id]/answers` (`save_attempt_answer`) khóa lượt `FOR UPDATE`, kiểm tra `sequence` đơn điệu tăng, trả 409 khi lượt đã chốt (`locked`) hoặc thứ tự cũ (`stale_sequence`).
+  - `POST /api/v1/attempts/[id]/submit` (`grade_attempt`) chạy toàn bộ giao dịch chấm điểm, cập nhật `attempt_items`, `mistakes`, `mistake_events`, trạng thái bài học và khóa lượt trong một transaction. Gửi lại cùng `request_id` và payload trả kết quả đã lưu (`replayed: true`), khác nội dung hoặc lượt đã chốt trả 409.
+  - `GET /api/v1/mistakes` (`list_mistakes`) trả sổ lỗi theo chủ phiên, hỗ trợ lọc `status`, `skill`, `source_mode`.
+- `save_note` hỗ trợ thêm `mistake` và `question_item` (kiểm tra lượt đã nộp), ghi nhận `question_sources` trên `hanami_private.notes` kể cả khi trùng từ mà không làm xáo trộn lịch FSRS hiện có. Khi luyện lại trong `mode: "mistake"`, máy chủ bảo toàn `source_label` gốc và dừng tăng `correct_day_streak` ở mốc `2` khi lỗi đã `resolved`.
+- `/luot-hoc/[id]` bước 3 tái sử dụng trực tiếp `QuizRunner` và `QuizResultView` thay vì chạy hai hệ thống quiz song song.
+
 ## Luồng dữ liệu xem trước
 
 1. Trang `/` chọn tiêu đề, cấp độ và ngưỡng đạt. Từ hồ sơ mẫu, tám thẻ chưa ôn và một bài đã đọc hội thoại, người học có thể ôn ngay hoặc đi tiếp. Trang `/bai-hoc/goi-mon` mở bước đã lưu. Tham số `buoc` từ 0 đến 3 mở thẳng một phần. Bốn phần hiển thị gồm ba bước bắt buộc và ngữ pháp tự chọn.
@@ -78,6 +94,6 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 
 ## Mở rộng
 
-- Chưa đồng bộ từng lựa chọn quiz nháp trên máy chủ. Vị trí câu hỏi gần nhất đã được lưu theo lượt.
-- Thêm sổ lỗi bền vững trước khi tính PLN-01 từ dữ liệu thật. Thư viện thẻ hiện tải toàn bộ ghi chú cá nhân khi quản lý bộ, cần phân trang khi số lượng tăng.
-- Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng mẫu.
+- Khi kho bài lớn hơn, cần phân trang và tìm kiếm từ điển/sổ ghi chú tại PostgreSQL.
+- Cần triển khai P0/E để nối số liệu Hôm nay từ thống kê kỹ năng thật (`ERR-05`), luồng báo lỗi/thu hồi học liệu (`CMS-06/07`), xóa tài khoản (`ACC-08`) và giám sát vận hành (`OPS-02/03/06/08`).
+- Khi có API truy vấn cần phân trang, làm mới và quản lý bộ nhớ đệm, cân nhắc TanStack Query. Hiện Server Components và Server Actions đủ cho luồng hiện tại.

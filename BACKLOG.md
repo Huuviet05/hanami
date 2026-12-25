@@ -52,16 +52,18 @@ Lưu 水, lật thẻ, chấm và kiểm tra lại hạn ôn trên thiết bị 
 
 Nộp quiz mẫu, xem giải thích, mở lỗi và luyện lại bằng lượt mới.
 
-- [ ] [QUI-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-01) Tạo bài luyện nhanh — Cần CMS-02
-- [ ] [QUI-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-02) Câu hỏi một đáp án — Cần QUI-01
-- [ ] [KAN-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-02) Luyện nhận mặt chữ — Cần KAN-01, QUI-02
-- [ ] [GRM-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-02) Bài tập trợ từ — Cần GRM-01, QUI-02
-- [ ] [QUI-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-03) Nộp và xem lời giải — Cần QUI-02
-- [ ] [LES-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-04) Kiểm tra cuối bài — Cần LES-02, QUI-03
-- [ ] [JLT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-01) Bài luyện N5 rút gọn — Cần QUI-03
-- [ ] [ERR-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-01) Ghi lỗi tự động — Cần QUI-03
-- [ ] [ERR-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-02) Mở lại lời giải — Cần ERR-01, VOC-04
-- [ ] [ERR-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-03) Luyện lại câu sai — Cần ERR-01
+- [x] [QUI-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-01) Tạo bài luyện nhanh — Cần CMS-02
+- [x] [QUI-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-02) Câu hỏi một đáp án — Cần QUI-01
+- [x] [KAN-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-02) Luyện nhận mặt chữ — Cần KAN-01, QUI-02
+- [x] [GRM-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-02) Bài tập trợ từ — Cần GRM-01, QUI-02
+- [x] [QUI-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-03) Nộp và xem lời giải — Cần QUI-02
+- [x] [LES-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-04) Kiểm tra cuối bài — Cần LES-02, QUI-03
+- [x] [JLT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-01) Bài luyện N5 rút gọn — Cần QUI-03
+- [x] [ERR-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-01) Ghi lỗi tự động — Cần QUI-03
+- [x] [ERR-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-02) Mở lại lời giải — Cần ERR-01, VOC-04
+- [x] [ERR-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-03) Luyện lại câu sai — Cần ERR-01
+
+Đã hoàn tất 10 chức năng bước D (tổng cộng 35/45 yêu cầu P0). Xem [bằng chứng kiểm thử, ảnh giao diện và lưu ý áp dụng migration trên Supabase](./docs/PROGRESS.md#p0d).
 
 ## P0 / E · Sẵn sàng mở thử (10)
 

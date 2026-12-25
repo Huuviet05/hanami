@@ -12,6 +12,7 @@
 @import "./account.css";
 @import "./learning.css";
 @import "./cards.css";
+@import "./quiz.css";
 
 
 @custom-variant dark (&:where(.dark, .dark *));

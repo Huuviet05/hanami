@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { lessonSchema, type LessonFile } from "@/features/content/schema";
+import { questionOutcome, questionParticle, quizResult, senseSnapshot } from "@/features/quiz/model";
 
 export const preferences = z.object({
   furigana: z.boolean().default(true),
@@ -36,6 +37,7 @@ export const library = z.array(
 export type Library = z.infer<typeof library>;
 export const attempt = z.object({
   ...lessonSchema.pick({ dialogue: true, vocabulary: true, grammar: true, level: true }).shape,
+  lesson_id: z.string().optional(),
   title: z.string(),
   revision: z.number(),
   pass: z.number(),
@@ -48,14 +50,40 @@ export const attempt = z.object({
   opened: z.string().nullable(),
   finished: z.boolean(),
   completed: z.boolean(),
+  ever_completed: z.boolean().optional(),
+  result: quizResult.nullish(),
+  history: z
+    .array(
+      z.object({
+        id: z.string(),
+        revision: z.number(),
+        score: z.number().nullable(),
+        total: z.number(),
+        percent: z.number().nullable(),
+        completed: z.boolean(),
+        submitted_at: z.string(),
+      }),
+    )
+    .optional(),
   questions: z.array(
     z.object({
       id: z.string(),
+      item_id: z.uuid().optional(),
       prompt: z.string(),
+      prompt_ja: z.string().nullish(),
+      skill: z.string().optional(),
+      image_asset_id: z.string().nullish(),
+      audio_asset_id: z.string().nullish(),
       choices: z.record(z.string(), z.string()),
+      option_order: z.array(z.string()).optional(),
+      selected_option_id: z.string().nullish(),
+      answer_sequence: z.number().int().nonnegative().optional(),
       answer: z.string().optional(),
       note: z.string().optional(),
-      picked: z.string().optional(),
+      picked: z.string().nullish(),
+      outcome: questionOutcome.optional(),
+      particle: questionParticle.nullish(),
+      sense_snapshot: senseSnapshot.nullish(),
     }),
   ),
 });

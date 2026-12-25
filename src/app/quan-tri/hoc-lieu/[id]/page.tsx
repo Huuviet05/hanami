@@ -106,11 +106,43 @@ export default async function Inspect({ params }: { params: Promise<{ id: string
               <h3 className="font-semibold">
                 {q.id} · {q.prompt}
               </h3>
+              {q.prompt_ja && (
+                <p lang="ja" className="mt-1 text-lg">
+                  {q.prompt_ja}
+                </p>
+              )}
+              {q.image_asset_id && (
+                <p className="mt-1 text-sm text-muted">Ảnh · {q.image_asset_id}</p>
+              )}
+              {q.audio_asset_id && (
+                <div className="mt-2">
+                  <p className="text-sm text-muted">Âm thanh · {q.audio_asset_id}</p>
+                  <audio
+                    src={"/am-thanh/" + q.audio_asset_id}
+                    controls
+                    preload="none"
+                    aria-label={"Nghe câu " + q.id}
+                  />
+                </div>
+              )}
+              {q.sense_id && <p className="mt-1 text-sm text-muted">Liên kết từ · {q.sense_id}</p>}
               {Object.entries(q.choices).map(([key, value]) => (
                 <p key={key}>
                   {key}. <span lang={/[ぁ-ヿ一-龯]/.test(value) ? "ja" : "vi"}>{value}</span>
                 </p>
               ))}
+              {q.particle && (
+                <div className="mt-2 rounded-lg bg-soft p-3 text-sm">
+                  <p lang="ja">{q.particle.sentence_ja}</p>
+                  <p className="text-muted">{q.particle.sentence_vi}</p>
+                  <p className="mt-1">Vai trò trợ từ · {q.particle.role_vi}</p>
+                  {Object.entries(q.particle.distractor_notes_vi).map(([k, v]) => (
+                    <p key={k} className="text-muted">
+                      Loại {k}: {v}
+                    </p>
+                  ))}
+                </div>
+              )}
               <p className="mt-2 text-sm text-success">
                 Đáp án {q.correct_option_id} · {q.explanation_vi}
               </p>

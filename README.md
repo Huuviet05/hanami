@@ -27,6 +27,12 @@ Sau khi đăng nhập, mở [Bộ thẻ](http://localhost:3000/bo-the) để t�
 
 Vào [Ôn thẻ](http://localhost:3000/on-the), chọn **Xem đáp án**, rồi chấm bằng nút hoặc phím 1–4. Mặc định mỗi ngày có 10 thẻ mới. Chỉnh trong **Bộ thẻ → Nhịp học mỗi ngày**. Đặt 0 để tiếp tục ôn thẻ cũ. Khi mất phản hồi, chọn **Gửi lại** để kiểm tra đúng lượt vừa chấm.
 
+### Luyện tập, JLPT N5 rút gọn và Sổ lỗi
+
+Sau khi đăng nhập, mở [Luyện tập](http://localhost:3000/luyen-tap) để tạo bài luyện nhanh (5/10/20 câu, không lặp), [Bài tập trợ từ](http://localhost:3000/luyen-tap/tro-tu) để luyện điền trợ từ theo ngữ cảnh, hoặc [JLPT N5 rút gọn](http://localhost:3000/jlpt) (5 hoặc 10 câu theo nhóm kỹ năng, không quy đổi điểm thi thật). Trong [Bảng chữ](http://localhost:3000/bang-chu?tab=luyen), chọn tab **Luyện nhận mặt chữ** để luyện Hiragana/Katakana theo hàng ngay cả khi kho bài còn trống.
+
+Các câu sai hoặc bỏ trống khi nộp bài tự động vào [Sổ lỗi](http://localhost:3000/so-loi). Người học có thể mở lại lời giải, lưu từ liên kết vào bộ thẻ (giữ nguyên lịch FSRS nếu trùng) và chọn câu để luyện lại theo lộ trình `Cần ôn → Đang củng cố → Đã khắc phục` qua 2 ngày khác nhau không dùng gợi ý.
+
 ## Bắt đầu
 
 1. Đọc [bài Gọi món](./docs/Dac-ta-web-hoc-tieng-Nhat.md#p6) rồi mở [bước A trong danh sách công việc](./BACKLOG.md).

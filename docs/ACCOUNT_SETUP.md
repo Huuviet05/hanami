@@ -20,7 +20,7 @@ Dùng `.env.example` làm mẫu. Lưu thông số thật trong `.env.local` ho�
 | `DB_SESSION_KEY` | 32 byte ngẫu nhiên khác, biểu diễn hex. Chỉ Next giữ giá trị gốc. Cơ sở dữ liệu giữ SHA-256 |
 | `ENABLE_PREVIEW` | `1` mở bản mẫu cho khách ở máy phát triển. Đặt `0` khi đưa lên mạng |
 
-Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Các migration tiếp theo bổ sung tiến độ, kiểm tra học liệu, bộ thẻ và lịch ôn. Nếu đã cài đủ P0/B, chỉ áp dụng [migration P0/C](../supabase/migrations/20261225164046_decks_and_review.sql) một lần. Giữ nguyên khóa phiên đã cấu hình. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
+Với **dự án Supabase trống mới**, chạy toàn bộ migration trong `supabase/migrations` theo thứ tự tên. Từ migration thứ ba, tài khoản dùng UID Firebase. Các migration tiếp theo bổ sung tiến độ, kiểm tra học liệu, bộ thẻ, lịch ôn, ngân hàng câu hỏi, luyện tập và sổ lỗi. Nếu đã cài đủ P0/C, chỉ áp dụng [migration P0/D](../supabase/migrations/20261226003000_quiz_and_mistakes.sql) một lần (bản cập nhật này cũng tạo bucket riêng `lesson-media` cho ảnh câu hỏi). Giữ nguyên khóa phiên đã cấu hình. Tạo hai khóa riêng bằng bộ sinh số ngẫu nhiên bảo mật, mỗi lần chạy lệnh dưới đây lấy một khóa. Không lưu giá trị vào lịch sử mã nguồn.
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -73,6 +73,21 @@ returning user_id, role;
 
 Ví dụ bảng chữ lấy từ mục từ của bài đã duyệt, ưu tiên cách đọc bắt đầu bằng âm đang chọn. Biên tập viên xem số lần báo lỗi bản thu theo câu trong mục Các phiên bản. Không có danh tính người báo trong kết quả tổng hợp.
 
+## Trường câu hỏi tùy chọn cho P0/D
+
+Mỗi câu hỏi trong `quiz.questions` giữ tương thích ngược hoàn toàn với bài mẫu cũ, đồng thời hỗ trợ thêm:
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `topic` | Chủ đề riêng của câu hỏi (mặc định lấy theo `topic` của bài học hoặc `Giao tiếp`) |
+| `jlpt_group` | Nhóm báo cáo rút gọn: `vocab`, `grammar`, `reading` hoặc `listening` |
+| `prompt_ja` | Ngữ liệu tiếng Nhật tách riêng để hiển thị với `lang="ja"` |
+| `image_asset_id` | Tên tệp PNG/WebP/JPG/JPEG đã tải lên bucket riêng `lesson-media` |
+| `audio_asset_id` | Tên tệp MP3/WAV đã tải lên bucket riêng `lesson-audio` |
+| `sense_id` | Liên kết tới một mục từ trong `vocabulary` của cùng bài để lưu vào Flashcard từ lời giải/sổ lỗi |
+| `grammar_id` | Liên kết tới một mẫu câu trong `grammar` của cùng bài |
+| `particle` | Gồm `sentence_ja`, `sentence_vi`, `role_vi` và `distractor_notes_vi` (phải có lý do loại trừ cho mọi phương án sai) |
+
 ## Chạy lại kiểm thử
 
 ```sh
@@ -84,4 +99,4 @@ pnpm test:e2e
 pnpm test:accounts
 ```
 
-Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211. Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql) và [p0c.sql](../supabase/tests/p0c.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata âm thanh trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.
+Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211 (chạy tuần tự 1 worker). Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql), [p0c.sql](../supabase/tests/p0c.sql) và [p0d.sql](../supabase/tests/p0d.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata media trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.

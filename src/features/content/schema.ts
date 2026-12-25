@@ -4,12 +4,27 @@ const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/);
 const text = z.string().regex(/\S/).max(2400);
 const level = z.enum(["N5", "N4", "N3", "N2", "N1"]);
 const audio = z.string().regex(/^[A-Za-z0-9_-]{1,96}\.(mp3|wav)$/);
+const imageAsset = z.string().regex(/^[A-Za-z0-9_-]{1,96}\.(png|webp|jpg|jpeg)$/);
+const particle = z.strictObject({
+  sentence_ja: text,
+  sentence_vi: text,
+  role_vi: text,
+  distractor_notes_vi: z.record(z.string().regex(/^[A-Z]$/), text),
+});
 const question = z.strictObject({
   id,
   level,
   skill: id,
   type: z.literal("single_choice"),
   prompt: text,
+  topic: text.optional(),
+  jlpt_group: z.enum(["vocab", "grammar", "reading", "listening"]).optional(),
+  prompt_ja: text.optional(),
+  image_asset_id: imageAsset.nullable().optional(),
+  audio_asset_id: audio.nullable().optional(),
+  sense_id: id.optional(),
+  grammar_id: id.optional(),
+  particle: particle.optional(),
   choices: z.record(z.string().regex(/^[A-Z]$/), text),
   correct_option_id: z.string().regex(/^[A-Z]$/),
   explanation_vi: text,
@@ -127,6 +142,32 @@ export function parsePackage(input: unknown): { error: string } | { lessons: Les
         return {
           error: at + " · quiz.questions." + q.id + " cần các phương án khác nhau và đúng một khóa hợp lệ.",
         };
+      if (q.sense_id && !lesson.vocabulary.some((v) => v.sense_id === q.sense_id))
+        return { error: at + " · quiz.questions." + q.id + " không khớp từ " + q.sense_id };
+      if (q.grammar_id && !lesson.grammar.some((g) => g.id === q.grammar_id))
+        return { error: at + " · quiz.questions." + q.id + " không khớp ngữ pháp " + q.grammar_id };
+      if (q.particle) {
+        const notes = q.particle.distractor_notes_vi;
+        for (const key of Object.keys(notes)) {
+          if (!Object.hasOwn(q.choices, key))
+            return {
+              error:
+                at + " · quiz.questions." + q.id + " · particle.distractor_notes_vi." + key + " không tồn tại.",
+            };
+        }
+        for (const key of Object.keys(q.choices)) {
+          if (key !== q.correct_option_id && !Object.hasOwn(notes, key))
+            return {
+              error:
+                at +
+                " · quiz.questions." +
+                q.id +
+                " thiếu lý do loại trừ cho phương án " +
+                key +
+                ".",
+            };
+        }
+      }
     }
     lessons.push(lesson);
   }

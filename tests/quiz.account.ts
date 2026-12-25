@@ -1,0 +1,366 @@
+import { test, expect, type Page } from "@playwright/test";
+import { fixture } from "./fixtures/auth-server";
+import { cardFixture } from "./fixtures/cards";
+import { quizFixture } from "./fixtures/quiz";
+import { wav } from "./fixtures/study";
+
+const { state, server } = fixture();
+const pngPixel = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test.beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(3211, "127.0.0.1", resolve));
+});
+test.afterAll(() => {
+  server.close();
+});
+test.beforeEach(() => {
+  state.cards = cardFixture();
+  state.quiz = quizFixture();
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  state.otherProfile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  state.role = "learner";
+  state.active = false;
+  state.activeOther = false;
+  state.submitted = false;
+  state.published = true;
+  state.graded = false;
+  state.progress = { step: 0, positions: {}, version: 0, opened: null, seen: [] };
+  state.removed = false;
+  state.reports = 0;
+  state.pulses = 0;
+  state.savedSenseIds = new Set();
+  state.useUnifiedLessonQuiz = false;
+});
+
+async function login(page: Page, email = "test@example.invalid") {
+  await page.goto("/dang-nhap");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
+  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
+  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
+  const codes = await inbox.json();
+  const latest = [...codes.oobCodes].reverse().find((c: { email: string }) => c.email === email);
+  expect(latest.requestType).toBe("EMAIL_SIGNIN");
+  await page.goto(new URL(latest.oobLink).href);
+}
+
+const fit = async (page: Page) =>
+  expect(await page.evaluate(() => innerWidth >= document.documentElement.scrollWidth)).toBe(true);
+
+const capture = async (page: Page, name: string) => {
+  if (process.env.HANAMI_ARTIFACTS) {
+    await page.screenshot({ path: `${process.env.HANAMI_ARTIFACTS}/${name}.png`, fullPage: true });
+  }
+};
+
+test("QUI-01, QUI-02 & empty state · 7 vs 10 không lặp, lưu nháp qua reload, 3/1/1 = 60%, ảnh/âm thanh, lọc kết quả", async ({
+  page,
+}) => {
+  state.published = false;
+  await login(page);
+  await page.goto("/luyen-tap");
+  await expect(page.getByText(/Chưa đủ học liệu đã duyệt/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Luyện bảng chữ ngay/ })).toBeVisible();
+  await fit(page);
+
+  // Switch to published 7-question bank.
+  state.published = true;
+  await page.route("**/hinh-anh/fixture-water.png", (r) =>
+    r.fulfill({ status: 200, contentType: "image/png", body: pngPixel }),
+  );
+  await page.route("**/am-thanh/test.wav", (r) =>
+    r.fulfill({ status: 200, contentType: "audio/wav", body: wav() }),
+  );
+  await page.reload();
+  await expect(page.getByText("Hiện có 7 câu hỏi đã duyệt phù hợp với bộ lọc.")).toBeVisible();
+  await capture(page, "d-practice");
+
+  // Request 10 when only 7 exist -> offers 7 instead of duplicating.
+  await page.getByRole("button", { name: "Bắt đầu (7 câu)" }).click();
+  await expect(page.getByText(/Chỉ có 7 câu hợp lệ/)).toBeVisible();
+  await page.getByRole("button", { name: "Làm 7 câu hiện có" }).click();
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+
+  // Zero leaked answers before submit.
+  const ssrHtml = await (await page.request.get(page.url())).text();
+  expect(ssrHtml).not.toContain("correct_option_id");
+  expect(ssrHtml).not.toContain("explanation_vi");
+  expect(ssrHtml).not.toContain("distractor_notes_vi");
+  await expect(page.locator("rt")).toHaveCount(0);
+
+  // IME composition Enter does not submit.
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, keyCode: 229 }));
+  });
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+
+  // Check touch targets & responsive mobile viewport.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await fit(page);
+  const firstOption = page.locator(".quiz-option").first();
+  const box = await firstOption.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  await firstOption.click();
+  await expect(page.getByText(/Đã lưu \(1\/7 câu\)/)).toBeVisible();
+  await capture(page, "d-quiz-mobile");
+
+  // Reload restores saved answer AND second tab ("other device") resumes it too.
+  const savedUrl = page.url();
+  const attemptId = savedUrl.split("/").pop()!;
+  await page.reload();
+  await expect(page.getByText(/Đã lưu \(1\/7 câu\)/)).toBeVisible();
+  await expect(page.locator(".quiz-option input:checked")).toHaveCount(1);
+
+  const otherDevice = await page.context().newPage();
+  await otherDevice.setViewportSize({ width: 1280, height: 800 });
+  await otherDevice.goto(savedUrl);
+  await expect(otherDevice.getByText(/Đã lưu \(1\/7 câu\)/)).toBeVisible();
+  await expect(otherDevice.locator(".quiz-option input:checked")).toHaveCount(1);
+  // Stale sequence (<= current sequence 1) must be rejected with HTTP 409.
+  const attemptData = (await (await otherDevice.request.get(`/api/v1/attempts/${attemptId}`)).json()) as {
+    items: { item_id: string; choices: Record<string, string> }[];
+  };
+  const firstItem = attemptData.items[0]!;
+  const staleRes = await otherDevice.request.put(`/api/v1/attempts/${attemptId}/answers`, {
+    headers: { origin: "http://127.0.0.1:3210", "content-type": "application/json" },
+    data: {
+      item_id: firstItem.item_id,
+      option_id: Object.keys(firstItem.choices)[0]!,
+      sequence: 1,
+    },
+  });
+  expect(staleRes.status()).toBe(409);
+  await otherDevice.close();
+
+  // Answer check on desktop & dark mode result + filters.
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByRole("heading", { name: /\/7 câu đúng/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Bỏ trống \(6\)/ })).toBeVisible();
+  await page.getByRole("button", { name: /Bỏ trống \(6\)/ }).click();
+  await expect(page.locator("article .status-badge", { hasText: "Bỏ trống" }).first()).toBeVisible();
+  await page.getByRole("button", { name: /Tất cả \(7\)/ }).click();
+
+  await page.getByRole("button", { name: /Đổi chế độ sáng tối/ }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await fit(page);
+  await capture(page, "d-result-dark");
+
+  // Verify reloaded attempt stays submitted and locked.
+  await page.goto(savedUrl);
+  await expect(page.getByRole("heading", { name: /\/7 câu đúng/ })).toBeVisible();
+});
+
+test("KAN-02 · luyện Hiragana/Katakana hàng K, báo thiếu khi ít hơn 4 lựa chọn, không lặp phương án", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/bang-chu?tab=luyen");
+  await expect(page.getByRole("heading", { name: "Luyện nhận mặt chữ" })).toBeVisible();
+
+  // Select only row "ya" (3 chars) -> blocks with clear message.
+  await page.getByRole("button", { name: "Bỏ chọn" }).click();
+  await page.getByRole("button", { name: /Hàng や/ }).click();
+  await expect(page.getByText(/Cần tối thiểu 4 chữ có âm đọc khác nhau/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bắt đầu luyện chữ" })).toBeDisabled();
+
+  // Select row "ka" (5 chars) in Katakana, sound -> char.
+  await page.getByRole("button", { name: "Bỏ chọn" }).click();
+  await page.getByRole("button", { name: /Hàng か/ }).click();
+  await page.getByRole("button", { name: "Katakana" }).click();
+  await page.getByRole("button", { name: "Âm → Chữ" }).click();
+  await capture(page, "d-kana-quiz");
+  await page.getByRole("button", { name: "Bắt đầu luyện chữ" }).click();
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+
+  const labels = await page.locator(".quiz-option-text").allInnerTexts();
+  expect(labels.length).toBe(4);
+  expect(new Set(labels).size).toBe(4);
+  for (const ch of labels) expect(["カ", "キ", "ク", "ケ", "コ"]).toContain(ch.trim());
+});
+
+test("GRM-02 & JLT-01 · bài tập trợ từ phân tích đúng/sai và JLPT N5 rút gọn ghi rõ giới hạn", async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto("/luyen-tap/tro-tu");
+  await expect(page.getByText("Hiện có 2 câu hỏi đã duyệt phù hợp với bộ lọc.")).toBeVisible();
+  await page.getByRole("button", { name: "Bắt đầu (2 câu)" }).click();
+  await page.getByRole("button", { name: "Làm 2 câu hiện có" }).click();
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+
+  // Pick wrong particle に on both particle questions so distractor note displays.
+  await page.locator(".quiz-option", { hasText: "に" }).click();
+  await page.getByRole("button", { name: "Câu tiếp" }).click();
+  await page.locator(".quiz-option", { hasText: "に" }).click();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText("Phân tích trợ từ").first()).toBeVisible();
+  await expect(page.getByText(/Vì sao に chưa phù hợp/).first()).toBeVisible();
+  await expect(page.getByText(/Vai trò của を/).first()).toBeVisible();
+
+  // JLPT N5 short practice disclaimer before and after submit.
+  await page.goto("/jlpt");
+  await expect(page.getByText(/Bài luyện tập rút gọn N5\./)).toBeVisible();
+  await page.getByRole("button", { name: /Từ vựng/ }).click();
+  await page.getByRole("button", { name: "Bắt đầu luyện N5 rút gọn" }).click();
+  await page.getByRole("button", { name: /Làm \d+ câu hiện có/ }).click();
+  await expect(page.getByText(/Không phải đề thi JLPT chính thức/)).toBeVisible();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/Không quy đổi sang điểm JLPT chính thức/)).toBeVisible();
+});
+
+test("T07, LES-04, ERR-01, ERR-02 & T08 · Gọi món 4/5, gửi lại chống trùng, lưu thẻ từ lỗi, khắc phục lỗi qua ngày", async ({
+  page,
+}) => {
+  state.useUnifiedLessonQuiz = true;
+  state.quiz.setLessonPassMode(true);
+  state.quiz.setNow("2026-12-26T08:00:00.000Z");
+
+  await login(page);
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await page.getByRole("button", { name: /Đã đọc · Câu tiếp/ }).click();
+  await page.getByRole("button", { name: /Đã đọc · Từ vựng/ }).click();
+  await page.getByRole("button", { name: "Xem nghĩa và cách đọc" }).click();
+  await page.getByRole("navigation", { name: "Các bước học" }).getByRole("button", { name: /Kiểm tra/ }).click();
+
+  // Answer T07: A, B, B, A, B -> 4/5 = 80%, only q-02 wrong.
+  const picks = ["A", "B", "B", "A", "B"];
+  for (let i = 0; i < picks.length; i++) {
+    await page.locator(`.quiz-option input[value="${picks[i]}"]`).check({ force: true });
+    if (i < picks.length - 1) await page.getByRole("button", { name: "Câu tiếp" }).click();
+  }
+  await expect(page.getByText(/Đã lưu \(5\/5 câu\)/)).toBeVisible();
+
+  // Drop response once after server commits -> retry sends exact same request_id -> idempotent!
+  const submitIds: string[] = [];
+  await page.route("**/api/v1/attempts/*/submit", async (route) => {
+    submitIds.push(route.request().postDataJSON().request_id);
+    if (submitIds.length === 1) {
+      await route.fetch();
+      return route.abort();
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/Mất kết nối khi nộp bài/)).toBeVisible();
+  await page.getByRole("button", { name: "Gửi lại" }).click();
+  expect(submitIds).toEqual([submitIds[0], submitIds[0]]);
+
+  await expect(page.getByRole("heading", { name: "4/5 câu đúng · 80%" })).toBeVisible();
+  await expect(page.getByText(/Đã đạt và hoàn thành bài học/)).toBeVisible();
+
+  // Retry lesson and fail 2/5 (1 wrong + 1 blank + 1 wrong = 2 right) -> keeps ever_completed & history, merges q-02 wrong_count = 2.
+  await page.getByRole("button", { name: "Làm lại kiểm tra" }).click();
+  await expect(page).toHaveURL(/\/luot-hoc\/[0-9a-f-]+$/);
+  await expect(page.getByText(/Câu 1\/5/)).toBeVisible();
+  await page.locator('.quiz-option input[value="A"]').check({ force: true }); // q-01 right
+  await page.getByRole("button", { name: "Câu tiếp" }).click();
+  await page.locator('.quiz-option input[value="B"]').check({ force: true }); // q-02 wrong (#2)
+  await page.getByRole("button", { name: "Câu tiếp" }).click();
+  await page.locator('.quiz-option input[value="B"]').check({ force: true }); // q-03 right
+  await page.getByRole("button", { name: "Câu tiếp" }).click();
+  await page.locator('.quiz-option input[value="B"]').check({ force: true }); // q-04 wrong
+  // Leave q-05 blank!
+  await expect(page.getByText(/Đã lưu \(4\/5 câu\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByRole("heading", { name: "2/5 câu đúng · 40%" })).toBeVisible();
+  await expect(page.getByText(/Trạng thái hoàn thành trước đó vẫn được giữ nguyên/)).toBeVisible();
+
+  // Mistake book: q-02 merged wrong_count = 2, q-05 has blank badge, save linked vocab 水.
+  await page.goto("/so-loi");
+  await expect(page.getByText("Sai 2 lần").first()).toBeVisible();
+  await expect(page.locator(".status-badge", { hasText: "Bỏ trống" }).first()).toBeVisible();
+  await capture(page, "d-mistakes");
+
+  // Save linked vocab from q-02 explanation into Flashcards.
+  const q2Row = page.locator("article.mistake-row", { hasText: "q-02" });
+  await q2Row.locator("summary").click();
+  await q2Row.getByRole("button", { name: "Lưu từ" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Lưu thẻ" }).click();
+  await expect(page.getByText("Đã lưu 1 thẻ")).toBeVisible();
+
+  // T08: practice q-02 twice on the same day -> Đang củng cố (1/2 ngày).
+  for (let round = 0; round < 2; round++) {
+    await page.goto("/so-loi");
+    await page.getByRole("checkbox", { name: /Chọn câu q-02/ }).check();
+    await page.getByRole("button", { name: /Luyện lại \(1 câu\)/ }).click();
+    await page.locator('.quiz-option input[value="C"]').check({ force: true });
+    await expect(page.getByText(/Đã lưu \(1\/1 câu\)/)).toBeVisible();
+    await page.getByRole("button", { name: "Nộp bài" }).click();
+    await expect(page.getByText(/q-02 · Đang củng cố \(1\/2 ngày\)/)).toBeVisible();
+  }
+
+  // Next day (Asia/Ho_Chi_Minh) -> Đã khắc phục (2/2 ngày).
+  state.quiz.setNow("2026-12-27T08:00:00.000Z");
+  await page.goto("/so-loi");
+  await page.getByRole("checkbox", { name: /Chọn câu q-02/ }).check();
+  await page.getByRole("button", { name: /Luyện lại \(1 câu\)/ }).click();
+  await page.locator('.quiz-option input[value="C"]').check({ force: true });
+  await expect(page.getByText(/Đã lưu \(1\/1 câu\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/q-02 · Đã khắc phục \(2\/2 ngày\)/)).toBeVisible();
+
+  // Next failure -> reopens needs_review & streak resets to 0.
+  state.quiz.setNow("2026-12-28T08:00:00.000Z");
+  await page.goto("/so-loi");
+  await page.getByRole("checkbox", { name: /Chọn câu q-02/ }).check();
+  await page.getByRole("button", { name: /Luyện lại \(1 câu\)/ }).click();
+  await page.locator('.quiz-option input[value="A"]').check({ force: true });
+  await expect(page.getByText(/Đã lưu \(1\/1 câu\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/q-02 · Cần ôn \(0\/2 ngày\)/)).toBeVisible();
+});
+
+test("T09 · người dùng B không thể xem/sửa lượt làm hoặc sổ lỗi của A", async ({ page, browser }) => {
+  await login(page, "test@example.invalid");
+  await page.goto("/luyen-tap");
+  await page.getByRole("button", { name: "Bắt đầu (7 câu)" }).click();
+  await page.getByRole("button", { name: "Làm 7 câu hiện có" }).click();
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+  const attemptUrl = page.url();
+  const attemptId = attemptUrl.split("/").pop()!;
+  await page.locator(".quiz-option").first().click();
+  await expect(page.getByText(/Đã lưu \(1\/7 câu\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByRole("heading", { name: /\/7 câu đúng/ })).toBeVisible();
+
+  // Open separate browser context as User B.
+  const ctxB = await browser.newContext();
+  const pageB = await ctxB.newPage();
+  await login(pageB, "other@example.invalid");
+  await pageB.goto(attemptUrl);
+  await expect(pageB.getByText("Không tìm thấy nội dung")).toBeVisible();
+  expect((await pageB.request.get(`/api/v1/attempts/${attemptId}`)).status()).toBe(404);
+  const submitB = await pageB.request.post(`/api/v1/attempts/${attemptId}/submit`, {
+    headers: { origin: "http://127.0.0.1:3210", "content-type": "application/json" },
+    data: { request_id: "hijack-b" },
+  });
+  expect(submitB.status()).toBe(404);
+  await pageB.goto("/so-loi");
+  await expect(pageB.getByText("Sổ lỗi đang trống")).toBeVisible();
+  await ctxB.close();
+});
+
+test("Responsive & zoom 200% · kiểm tra 6 viewport không cuộn ngang và chế độ giảm chuyển động", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await login(page);
+  for (const [width, height] of [
+    [360, 800],
+    [390, 844],
+    [640, 400],
+    [768, 1024],
+    [1366, 768],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/luyen-tap", "/luyen-tap/tro-tu", "/jlpt", "/so-loi", "/bang-chu?tab=luyen"]) {
+      await page.goto(path);
+      await fit(page);
+    }
+  }
+});

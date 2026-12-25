@@ -18,10 +18,16 @@ export const answer = z.object({
   gloss: z.string(),
   examples: z.array(example),
 });
+const questionSource = z.object({
+  question_code: z.string(),
+  source_label: z.string(),
+  lesson_id: z.string().nullish(),
+});
 const note = answer.extend({
   id: z.uuid(),
   deck: z.uuid(),
   source: z.string().nullable(),
+  question_sources: z.array(questionSource).default([]),
   cards: z.array(card),
 });
 export const library = z.object({
@@ -73,8 +79,12 @@ export const save = z.union([
       code: z.string().max(100).optional(),
       attempt: z.uuid().optional(),
       line: z.string().max(80).optional(),
+      mistake: z.uuid().optional(),
+      question_item: z.uuid().optional(),
     })
-    .refine((x) => !!x.attempt !== !!x.code),
+    .refine(
+      (x) => [Boolean(x.attempt), Boolean(x.code), Boolean(x.mistake), Boolean(x.question_item)].filter(Boolean).length === 1,
+    ),
   z.strictObject({
     ...fields,
     id: z.uuid().optional(),

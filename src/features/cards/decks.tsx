@@ -176,6 +176,18 @@ export function Decks({ data }: { data: Library }) {
                     {c.state !== "new" && " · " + due(c.due_at, data.timezone)}
                   </p>
                 ))}
+                {n.question_sources.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {n.question_sources.map((qs, idx) => (
+                      <span
+                        key={qs.question_code + idx}
+                        className="rounded-lg bg-sky px-2.5 py-1 text-xs font-medium text-ink-blue"
+                      >
+                        Câu {qs.question_code} · {qs.source_label}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {n.source && (
                   <div className="mt-4">
                     <Start code={n.source} label={"Về bài " + n.source} />

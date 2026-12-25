@@ -1,0 +1,343 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowRight, BookOpen, Filter, Grid2X2, NotebookPen, Play, Sparkles } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  formatDateTime,
+  formatPercent,
+  modeLabels,
+  type BankCountResult,
+  type JlptLevel,
+  type PracticeOverview,
+} from "./model";
+
+const levels: JlptLevel[] = ["N5", "N4", "N3", "N2", "N1"];
+const counts = [5, 10, 20] as const;
+
+export function PracticeSetup({
+  overview,
+  defaultLevel,
+  timezone,
+  mode = "quick",
+}: {
+  overview: PracticeOverview;
+  defaultLevel: JlptLevel;
+  timezone: string;
+  mode?: "quick" | "particle";
+}) {
+  const router = useRouter();
+  const [level, setLevel] = useState<string>(defaultLevel);
+  const [topic, setTopic] = useState<string>("");
+  const [count, setCount] = useState<5 | 10 | 20>(mode === "particle" ? 5 : 10);
+  const [available, setAvailable] = useState<number>(() =>
+    mode === "particle"
+      ? overview.particle_count
+      : overview.levels.find((l) => l.level === defaultLevel)?.count ?? 0,
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [insufficient, setInsufficient] = useState<{ available: number; requested: number } | null>(null);
+  const queryKey = `${mode}|${level}|${topic}`;
+  const [loadedKey, setLoadedKey] = useState(queryKey);
+  const loadingCount = loadedKey !== queryKey;
+
+  const topics = [...new Set(overview.topics.filter((t) => !level || t.level === level).map((t) => t.topic))];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ mode });
+    if (level) params.set("level", level);
+    if (topic) params.set("topic", topic);
+    fetch("/api/v1/attempts/bank?" + params.toString(), { signal: controller.signal, cache: "no-store" })
+      .then(async (r) => {
+        if (!r.ok) return;
+        const data = (await r.json()) as BankCountResult;
+        setAvailable(data.available);
+        setLoadedKey(queryKey);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadedKey(queryKey);
+      });
+    return () => controller.abort();
+  }, [mode, level, topic, queryKey]);
+
+  async function start(allowFewer = false) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setInsufficient(null);
+    try {
+      const res = await fetch("/api/v1/attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode,
+          ...(level ? { level } : {}),
+          ...(topic ? { topic } : {}),
+          count,
+          allow_fewer: allowFewer,
+          request_id: crypto.randomUUID(),
+        }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | { attempt_id?: string; code?: string; available?: number; requested?: number; message_vi?: string }
+        | null;
+      if (res.status === 409 && body?.code === "INSUFFICIENT_QUESTIONS") {
+        setInsufficient({ available: body.available ?? available, requested: body.requested ?? count });
+        return;
+      }
+      if (!res.ok || !body?.attempt_id) {
+        setError(body?.message_vi ?? "Chưa tạo được bài luyện. Hãy thử lại.");
+        return;
+      }
+      router.push("/luyen-tap/" + body.attempt_id);
+    } catch {
+      setError("Mất kết nối khi tạo bài luyện. Hãy thử lại.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-8">
+      <div className="mode-tabs" role="navigation" aria-label="Chọn dạng luyện tập">
+        <Link href="/luyen-tap" aria-current={mode === "quick" ? "page" : undefined}>
+          Luyện nhanh
+        </Link>
+        <Link href="/luyen-tap/tro-tu" aria-current={mode === "particle" ? "page" : undefined}>
+          Bài tập trợ từ
+        </Link>
+        <Link href="/jlpt">JLPT N5 rút gọn</Link>
+        <Link href="/bang-chu?tab=luyen">Luyện bảng chữ</Link>
+      </div>
+
+      <section className="surface grid gap-5 p-5 sm:p-7">
+        <div>
+          <h2>{mode === "particle" ? "Thiết lập bài tập trợ từ" : "Tạo bài luyện nhanh"}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {mode === "particle"
+              ? "Điền trợ từ theo ngữ cảnh câu. Sau khi nộp, xem vai trò của trợ từ đúng và lý do loại phương án sai."
+              : "Chọn cấp độ, chủ đề và số câu. Câu hỏi lấy từ ngân hàng đã duyệt và không lặp trong cùng lượt."}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="setup-field grid content-start gap-2">
+            Cấp độ
+            <select
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value);
+                setTopic("");
+                setInsufficient(null);
+              }}
+            >
+              <option value="">Tất cả cấp độ</option>
+              {levels.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {lvl}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="setup-field grid content-start gap-2">
+            Chủ đề
+            <select
+              value={topic}
+              onChange={(e) => {
+                setTopic(e.target.value);
+                setInsufficient(null);
+              }}
+            >
+              <option value="">Tất cả chủ đề</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid content-start gap-2">
+            <p className="text-sm font-semibold">Số câu</p>
+            <div className="grid grid-cols-3 gap-2">
+              {counts.map((n) => (
+                <Button
+                  key={n}
+                  type="button"
+                  variant={count === n ? "soft" : "outline"}
+                  aria-pressed={count === n}
+                  onClick={() => {
+                    setCount(n);
+                    setInsufficient(null);
+                  }}
+                >
+                  {n}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <p role="status" className="text-sm text-muted">
+            {loadingCount
+              ? "Đang đếm câu hỏi…"
+              : `Hiện có ${available} câu hỏi đã duyệt phù hợp với bộ lọc.`}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(level !== "" || topic !== "") && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="small"
+                onClick={() => {
+                  setLevel("");
+                  setTopic("");
+                }}
+              >
+                <Filter />
+                Xóa bộ lọc
+              </Button>
+            )}
+            <Button
+              type="button"
+              disabled={busy || available === 0}
+              onClick={() => void start(false)}
+            >
+              <Play />
+              {busy ? "Đang tạo…" : `Bắt đầu (${Math.min(count, available)} câu)`}
+            </Button>
+          </div>
+        </div>
+
+        {insufficient && (
+          <div role="alert" className="grid gap-3 rounded-xl bg-tint p-4 text-sm">
+            <p className="flex items-start gap-2 font-medium text-accent">
+              <AlertCircle size={18} className="mt-0.5" />
+              <span>
+                Chỉ có {insufficient.available} câu hợp lệ (bạn chọn {insufficient.requested} câu). Hệ thống
+                không lặp câu để bù đủ số lượng.
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" disabled={busy} onClick={() => void start(true)}>
+                Làm {insufficient.available} câu hiện có
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
+                Đổi bộ lọc
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="text-sm font-medium text-accent">
+            {error}
+          </p>
+        )}
+
+        {!loadingCount && available === 0 && (
+          <div className="rounded-xl bg-soft p-5">
+            <p className="flex items-center gap-2 font-semibold">
+              <BookOpen size={18} className="text-accent" />
+              Chưa đủ học liệu đã duyệt cho bộ lọc này
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {overview.total_questions === 0
+                ? "Kho chính thức chưa có câu hỏi được xuất bản. Bạn vẫn có thể luyện bảng chữ Hiragana và Katakana ngay bây giờ."
+                : "Hãy đổi cấp độ, xóa lọc chủ đề hoặc luyện bảng chữ trong lúc chờ thêm bài mới."}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/bang-chu?tab=luyen" className={buttonVariants({ variant: "soft" })}>
+                <Grid2X2 />
+                Luyện bảng chữ ngay
+              </Link>
+              {overview.total_questions > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setLevel("");
+                    setTopic("");
+                  }}
+                >
+                  Xem tất cả cấp độ
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="practice-grid">
+        <Link href="/so-loi" className="surface grid gap-2 p-5 hover:border-accent">
+          <NotebookPen className="text-accent" />
+          <strong>Sổ lỗi cá nhân</strong>
+          <p className="text-sm text-muted">
+            {overview.mistakes.needs_review} cần ôn · {overview.mistakes.consolidating} đang củng cố ·{" "}
+            {overview.mistakes.resolved} đã khắc phục
+          </p>
+        </Link>
+        <Link href="/jlpt" className="surface grid gap-2 p-5 hover:border-accent">
+          <Sparkles className="text-ink-blue" />
+          <strong>JLPT N5 rút gọn</strong>
+          <p className="text-sm text-muted">
+            {overview.jlpt_n5.total} câu N5 sẵn sàng · Từ vựng, ngữ pháp và đọc hiểu.
+          </p>
+        </Link>
+        <Link href="/bang-chu?tab=luyen" className="surface grid gap-2 p-5 hover:border-accent">
+          <Grid2X2 className="text-accent" />
+          <strong>Luyện nhận mặt chữ</strong>
+          <p className="text-sm text-muted">Chọn hàng Hiragana hoặc Katakana, luyện chữ ↔ âm.</p>
+        </Link>
+      </section>
+
+      {overview.open_attempts.length > 0 && (
+        <section>
+          <h2 className="mb-3">Lượt đang làm dở</h2>
+          <div className="divide-y border-t">
+            {overview.open_attempts.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <strong>{modeLabels[a.mode]}</strong>
+                  <p className="text-sm text-muted">
+                    Đã chọn {a.answered}/{a.total} câu · {formatDateTime(a.started_at, timezone)}
+                  </p>
+                </div>
+                <Link href={"/luyen-tap/" + a.id} className={buttonVariants({ size: "small" })}>
+                  Tiếp tục <ArrowRight />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {overview.recent_attempts.length > 0 && (
+        <section>
+          <h2 className="mb-3">Lượt luyện gần đây</h2>
+          <div className="divide-y border-t">
+            {overview.recent_attempts.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+                <div>
+                  <strong>{modeLabels[a.mode]}</strong>
+                  <p className="text-muted">{formatDateTime(a.submitted_at, timezone)}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <strong>
+                    {a.correct ?? 0}/{a.total ?? 0} ({formatPercent(a.percent, a.total ?? 0)})
+                  </strong>
+                  <Link href={"/luyen-tap/" + a.id} className={buttonVariants({ variant: "outline", size: "small" })}>
+                    Xem lại
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

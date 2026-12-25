@@ -18,6 +18,7 @@ const note: Note = {
   id: randomUUID(),
   deck: deck.id,
   source: "TEST",
+  question_sources: [],
 };
 const settings = { timezone: "Asia/Ho_Chi_Minh", limit: 10 };
 type Input = ReviewEvent & { change?: { after: { due: string }; state: string }; directions: string[] };

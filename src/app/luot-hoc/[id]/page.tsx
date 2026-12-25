@@ -11,9 +11,12 @@ import { Reader } from "@/features/study/reader";
 export const metadata = { title: "Lượt học" };
 export default async function Study({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { db, role, prefs } = await learner();
+  const { db, role, prefs, id: userId } = await learner();
   if (!z.uuid().safeParse(id).success) notFound();
-  const { data, error } = await db.rpc("read_attempt", { attempt_id: id });
+  const [{ data, error }, prof] = await Promise.all([
+    db.rpc("read_attempt", { attempt_id: id }),
+    db.from("profiles").select("timezone").eq("user_id", userId).maybeSingle(),
+  ]);
   if (!error && data === null) notFound();
   const removed = z.object({ removed: z.literal(true) }).safeParse(data).success;
   const parsed = attempt.safeParse(data);
@@ -30,7 +33,7 @@ export default async function Study({ params }: { params: Promise<{ id: string }
   return (
     <Frame role={role}>
       <Workspace initial={prefs} title={lesson.title} eyebrow={lesson.level + " · Bản " + lesson.revision}>
-        <Reader key={id + ":" + lesson.finished} id={id} lesson={lesson} />
+        <Reader key={id + ":" + lesson.finished} id={id} lesson={lesson} timezone={prof.data?.timezone ?? "Asia/Ho_Chi_Minh"} />
       </Workspace>
     </Frame>
   );

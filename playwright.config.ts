@@ -8,6 +8,7 @@ const baseURL = (!accounts && process.env.TEST_URL) || `http://127.0.0.1:${port}
 export default defineConfig({
   testDir: "./tests",
   testMatch: accounts ? "**/*.account.ts" : "**/*.spec.ts",
+  workers: accounts ? 1 : undefined,
   timeout: 45000,
   use: { baseURL, channel: process.env.BROWSER_CHANNEL || "chrome", locale: "vi-VN" },
   webServer:

@@ -8,7 +8,16 @@ import type { Line, Word } from "@/features/study/model";
 import { editorData } from "./actions";
 import { directions, saved, type Deck, type Note, type Direction } from "./model";
 
-export type Source = { word: Word; line?: Line; attempt?: string; code?: string };
+export type Source = {
+  word: Word;
+  line?: Line;
+  attempt?: string;
+  code?: string;
+  mistakeId?: string;
+  questionItemId?: string;
+  questionCode?: string;
+  sourceLabel?: string;
+};
 type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string };
 type Example = { ja: string; vi: string };
 
@@ -64,7 +73,14 @@ export function Editor({ source, note, decks, deckId }: Props) {
       deck: field("deck"),
       directions: selected,
       ...(linked
-        ? { sense: word.sense_id, attempt: source?.attempt, code: source?.code, line: source?.line?.id }
+        ? {
+            sense: word.sense_id,
+            ...(source?.mistakeId
+              ? { mistake: source.mistakeId }
+              : source?.questionItemId
+                ? { question_item: source.questionItemId }
+                : { attempt: source?.attempt, code: source?.code, line: source?.line?.id }),
+          }
         : {
             id: current?.id,
             surface: field("surface"),
@@ -165,7 +181,11 @@ export function Editor({ source, note, decks, deckId }: Props) {
                   {original?.ja}
                 </p>
                 <p className="text-sm text-muted">{original?.vi}</p>
-                <p className="mt-2 text-sm text-accent">Kèm liên kết về bài học</p>
+                <p className="mt-2 text-sm text-accent">
+                  {source?.questionCode
+                    ? `Kèm nguồn câu hỏi ${source.questionCode}${source.sourceLabel ? " · " + source.sourceLabel : ""}`
+                    : "Kèm liên kết về bài học"}
+                </p>
               </div>
             ) : (
               <>

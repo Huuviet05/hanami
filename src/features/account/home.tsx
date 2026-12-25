@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, ArrowRight, Clock3, Pencil } from "lucide-react";
+import { BookOpen, ArrowRight, Clock3, Pencil, ClipboardCheck, NotebookPen } from "lucide-react";
 import { z } from "zod";
 import { buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { begin } from "@/features/content/study";
 import { getQueue } from "@/features/cards/repository";
+import { getPracticeOverview } from "@/features/quiz/repository";
 import { Frame } from "./frame";
 import { roles, label } from "./model";
 import { profile, type session } from "./session";
@@ -16,12 +17,14 @@ const catalog = z.array(
 export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnType<typeof session>>> }) {
   const goal = await profile(user);
   if (!goal) redirect("/muc-tieu");
-  const [lessons, attempts, time, batch] = await Promise.all([
+  const [lessons, attempts, time, batch, practice] = await Promise.all([
     user.db.rpc("catalog"),
-    user.db.from("attempts").select("id,lesson_id").eq("owner_id", user.id).is("submitted_at", null),
+    user.db.from("attempts").select("id,lesson_id").eq("owner_id", user.id).eq("mode", "lesson").is("submitted_at", null),
     user.db.rpc("today_seconds"),
     getQueue(user),
+    getPracticeOverview(user),
   ]);
+  const dueMistakes = practice?.mistakes.needs_review ?? 0;
   const items = catalog.safeParse(lessons.data);
   const target = goal.target_level === "beginner" ? "N5" : goal.target_level;
   const list = items.data?.filter((l) => l.level === target);
@@ -56,6 +59,14 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
           >
             {batch?.total === 0 ? "Bộ thẻ của tôi" : batch ? "Ôn " + batch.total + " thẻ" : "Ôn thẻ"}{" "}
             <ArrowRight />
+          </Link>
+          <Link className={buttonVariants({ variant: "outline" })} href="/luyen-tap">
+            <ClipboardCheck />
+            Luyện tập
+          </Link>
+          <Link className={buttonVariants({ variant: "outline" })} href="/so-loi">
+            <NotebookPen />
+            {dueMistakes > 0 ? `Sổ lỗi (${dueMistakes} cần ôn)` : "Sổ lỗi"}
           </Link>
           <Link className={buttonVariants({ variant: "outline" })} href="/muc-tieu">
             <Pencil />

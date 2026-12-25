@@ -19,50 +19,71 @@ export type Database = {
           answers: Json | null
           bookmark_version: number
           completed: boolean
+          config: NonNullable<Json>
+          create_request_id: string | null
           id: string
-          lesson_id: string
+          lesson_id: string | null
+          mode: string
           opened_sense: string | null
           owner_id: string
           positions: NonNullable<Json>
-          revision_id: string
+          result: Json | null
+          revision_id: string | null
           score: number | null
           seen_lines: string[]
           started_at: string
           step: number
+          submit_payload_hash: string | null
+          submit_request_id: string | null
           submitted_at: string | null
+          submitted_local_day: string | null
         }
         ComputedFields: never
         Insert: {
           answers?: Json | null
           bookmark_version?: number
           completed?: boolean
+          config?: NonNullable<Json>
+          create_request_id?: string | null
           id?: string
-          lesson_id: string
+          lesson_id?: string | null
+          mode?: string
           opened_sense?: string | null
           owner_id: string
           positions?: NonNullable<Json>
-          revision_id: string
+          result?: Json | null
+          revision_id?: string | null
           score?: number | null
           seen_lines?: string[]
           started_at?: string
           step?: number
+          submit_payload_hash?: string | null
+          submit_request_id?: string | null
           submitted_at?: string | null
+          submitted_local_day?: string | null
         }
         Update: {
           answers?: Json | null
           bookmark_version?: number
           completed?: boolean
+          config?: NonNullable<Json>
+          create_request_id?: string | null
           id?: string
-          lesson_id?: string
+          lesson_id?: string | null
+          mode?: string
           opened_sense?: string | null
           owner_id?: string
           positions?: NonNullable<Json>
-          revision_id?: string
+          result?: Json | null
+          revision_id?: string | null
           score?: number | null
           seen_lines?: string[]
           started_at?: string
           step?: number
+          submit_payload_hash?: string | null
+          submit_request_id?: string | null
           submitted_at?: string | null
+          submitted_local_day?: string | null
         }
         Relationships: [
           {
@@ -225,28 +246,36 @@ export type Database = {
     Functions: {
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       change_deck: { Args: { payload: Json }; Returns: Json }
+      create_quiz_attempt: { Args: { payload: Json }; Returns: Json }
       current_account: { Args: Record<PropertyKey, never>; Returns: Json }
       deck_library: { Args: Record<PropertyKey, never>; Returns: Json }
       end_session: { Args: Record<PropertyKey, never>; Returns: undefined }
       finish_reading: { Args: { attempt_id: string }; Returns: undefined }
+      grade_attempt: { Args: { payload: Json }; Returns: Json }
       heartbeat: { Args: { seconds: number }; Returns: undefined }
       import_lessons: { Args: { package: Json }; Returns: number }
       issue_session: {
         Args: { address: string; issuer: string; subject: string }
         Returns: string
       }
+      list_mistakes: { Args: { payload: Json }; Returns: Json }
       member_role: { Args: Record<PropertyKey, never>; Returns: string }
+      practice_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       publish_lesson: { Args: { draft_id: string }; Returns: undefined }
+      question_bank_count: { Args: { payload: Json }; Returns: Json }
       read_attempt: { Args: { attempt_id: string }; Returns: Json }
+      read_quiz_attempt: { Args: { attempt_id: string }; Returns: Json }
       references_for_study: { Args: Record<PropertyKey, never>; Returns: Json }
       report_audio: {
         Args: { attempt_id: string; line_id: string }
         Returns: undefined
       }
       report_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      retry_lesson: { Args: { code: string }; Returns: string }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
       review_queue: { Args: { payload: Json }; Returns: Json }
       review_step: { Args: { payload: Json }; Returns: Json }
+      save_attempt_answer: { Args: { payload: Json }; Returns: Json }
       save_bookmark: {
         Args: {
           attempt_id: string
