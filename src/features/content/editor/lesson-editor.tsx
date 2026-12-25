@@ -53,7 +53,12 @@ export function LessonEditor({
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveStatusKind>("saved");
   const [message, setMessage] = useState("");
+  const [linkedItemIds, setLinkedItemIds] = useState<string[]>([]);
   const savingRef = useRef(false);
+
+  function addLinkedItems(ids: string[]) {
+    setLinkedItemIds((prev) => [...new Set([...prev, ...ids])]);
+  }
 
   const audioAssets = useMemo(
     () => assets.filter((a) => a.bucket === "lesson-audio"),
@@ -123,6 +128,15 @@ export function LessonEditor({
           setMessage(data?.message_vi ?? "Chưa tạo được bản nháp. Kiểm tra lại thông tin.");
           return;
         }
+        if (linkedItemIds.length > 0) {
+          await fetch(`/api/v1/admin/lessons/${data.id}/links`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              links: linkedItemIds.map((item_id, sort_order) => ({ item_id, sort_order })),
+            }),
+          }).catch(() => null);
+        }
         setDirty(false);
         setSaveState("saved");
         router.push(`/quan-tri/hoc-lieu/${data.id}/sua?tao=1`);
@@ -153,6 +167,15 @@ export function LessonEditor({
         setSaveState("error");
         setMessage(data?.message_vi ?? "Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại.");
         return;
+      }
+      if (revisionId && linkedItemIds.length > 0) {
+        await fetch(`/api/v1/admin/lessons/${revisionId}/links`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            links: linkedItemIds.map((item_id, sort_order) => ({ item_id, sort_order })),
+          }),
+        }).catch(() => null);
       }
       if (typeof data?.edit_version === "number") setEditVersion(data.edit_version);
       if (Array.isArray(data?.issues)) setServerIssues(data.issues);
@@ -260,16 +283,26 @@ export function LessonEditor({
             <GeneralSection lesson={lesson} isExisting={mode === "edit"} onChange={handleChange} />
           )}
           {section === "dialogue" && (
-            <DialogueSection lesson={lesson} audioAssets={audioAssets} onChange={handleChange} />
+            <DialogueSection
+              lesson={lesson}
+              audioAssets={audioAssets}
+              onChange={handleChange}
+              onLinkItems={addLinkedItems}
+            />
           )}
-          {section === "vocabulary" && <VocabSection lesson={lesson} onChange={handleChange} />}
-          {section === "grammar" && <GrammarSection lesson={lesson} onChange={handleChange} />}
+          {section === "vocabulary" && (
+            <VocabSection lesson={lesson} onChange={handleChange} onLinkItems={addLinkedItems} />
+          )}
+          {section === "grammar" && (
+            <GrammarSection lesson={lesson} onChange={handleChange} onLinkItems={addLinkedItems} />
+          )}
           {section === "quiz" && (
             <QuizSection
               lesson={lesson}
               audioAssets={audioAssets}
               mediaAssets={mediaAssets}
               onChange={handleChange}
+              onLinkItems={addLinkedItems}
             />
           )}
           {section === "assets" && (

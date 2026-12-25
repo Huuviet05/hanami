@@ -1,19 +1,42 @@
 "use client";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Library, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonFile } from "../schema";
 import type { CmsAsset } from "../cms-types";
+import type { ContentItem } from "../shared/types";
+import { LibraryPickerDialog } from "./library-picker-dialog";
 
 export function DialogueSection({
   lesson,
   audioAssets,
   onChange,
+  onLinkItems,
 }: {
   lesson: LessonFile;
   audioAssets: CmsAsset[];
   onChange: (next: LessonFile) => void;
+  onLinkItems?: (ids: string[]) => void;
 }) {
   const lines = lesson.dialogue;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  function handlePicked(picked: ContentItem[]) {
+    const added = picked
+      .filter((p) => !lines.some((l) => l.id === p.code))
+      .map((p) => ({
+        id: p.code,
+        speaker_vi: String(p.data?.speaker_vi ?? "Nhân vật"),
+        ja: p.primary_text,
+        vi: p.meaning_vi || "—",
+        audio_asset_id: p.audio_asset_id ?? null,
+        terms: [],
+      }));
+    if (added.length > 0) {
+      onChange({ ...lesson, dialogue: [...lines, ...added] });
+      onLinkItems?.(picked.map((p) => p.id));
+    }
+  }
 
   function patchLine(index: number, patch: Partial<LessonFile["dialogue"][number]>) {
     onChange({
@@ -66,10 +89,22 @@ export function DialogueSection({
     <section className="grid gap-4" aria-label="Hội thoại">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Hội thoại ({lines.length})</h2>
-        <Button type="button" variant="soft" size="small" onClick={addLine}>
-          <Plus size={16} /> Thêm câu thoại
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="small" onClick={() => setPickerOpen(true)}>
+            <Library size={15} /> Chọn từ Kho học liệu
+          </Button>
+          <Button type="button" variant="soft" size="small" onClick={addLine}>
+            <Plus size={16} /> Thêm câu thoại
+          </Button>
+        </div>
       </div>
+      <LibraryPickerDialog
+        open={pickerOpen}
+        type="dialogue"
+        existingCodes={new Set(lines.map((l) => l.id))}
+        onClose={() => setPickerOpen(false)}
+        onPick={handlePicked}
+      />
 
       {lines.map((line, i) => (
         <article key={`${line.id}-${i}`} id={`dialogue-${line.id}`} className="surface grid gap-4 p-5">

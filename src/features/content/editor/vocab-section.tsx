@@ -1,16 +1,40 @@
 "use client";
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Library, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonFile } from "../schema";
+import type { ContentItem } from "../shared/types";
+import { LibraryPickerDialog } from "./library-picker-dialog";
 
 export function VocabSection({
   lesson,
   onChange,
+  onLinkItems,
 }: {
   lesson: LessonFile;
   onChange: (next: LessonFile) => void;
+  onLinkItems?: (ids: string[]) => void;
 }) {
   const items = lesson.vocabulary;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  function handlePicked(picked: ContentItem[]) {
+    const added = picked
+      .filter((p) => !items.some((v) => v.sense_id === p.code))
+      .map((p) => ({
+        sense_id: p.code,
+        surface: p.primary_text,
+        reading: p.reading_text || p.primary_text,
+        gloss_vi: p.meaning_vi || "—",
+        part_of_speech: String(p.data?.part_of_speech ?? p.subtype ?? "noun"),
+        example_ja: String(p.data?.example_ja ?? p.primary_text),
+        example_vi: String(p.data?.example_vi ?? p.meaning_vi ?? "—"),
+      }));
+    if (added.length > 0) {
+      onChange({ ...lesson, vocabulary: [...items, ...added] });
+      onLinkItems?.(picked.map((p) => p.id));
+    }
+  }
 
   function patch(index: number, next: Partial<LessonFile["vocabulary"][number]>) {
     onChange({
@@ -47,10 +71,22 @@ export function VocabSection({
     <section className="grid gap-4" aria-label="Từ vựng">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Từ vựng ({items.length})</h2>
-        <Button type="button" variant="soft" size="small" onClick={add}>
-          <Plus size={16} /> Thêm từ vựng
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="small" onClick={() => setPickerOpen(true)}>
+            <Library size={15} /> Chọn từ Kho học liệu
+          </Button>
+          <Button type="button" variant="soft" size="small" onClick={add}>
+            <Plus size={16} /> Thêm từ vựng
+          </Button>
+        </div>
       </div>
+      <LibraryPickerDialog
+        open={pickerOpen}
+        type="vocabulary"
+        existingCodes={new Set(items.map((v) => v.sense_id))}
+        onClose={() => setPickerOpen(false)}
+        onPick={handlePicked}
+      />
       {items.map((v, i) => (
         <article key={`${v.sense_id}-${i}`} id={`vocab-${v.sense_id}`} className="surface grid gap-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">

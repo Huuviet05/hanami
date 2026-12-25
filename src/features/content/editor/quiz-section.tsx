@@ -1,8 +1,11 @@
 "use client";
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Library, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonFile } from "../schema";
 import type { CmsAsset } from "../cms-types";
+import type { ContentItem } from "../shared/types";
+import { LibraryPickerDialog } from "./library-picker-dialog";
 
 const choiceLetters = ["A", "B", "C", "D"];
 
@@ -11,13 +14,47 @@ export function QuizSection({
   audioAssets,
   mediaAssets,
   onChange,
+  onLinkItems,
 }: {
   lesson: LessonFile;
   audioAssets: CmsAsset[];
   mediaAssets: CmsAsset[];
   onChange: (next: LessonFile) => void;
+  onLinkItems?: (ids: string[]) => void;
 }) {
   const { quiz } = lesson;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  function handlePicked(picked: ContentItem[]) {
+    const added = picked
+      .filter((p) => !quiz.questions.some((q) => q.id === p.code))
+      .map((p) => {
+        const d = p.data ?? {};
+        const choices = (d.choices as Record<string, string> | undefined) ?? { A: "A", B: "B" };
+        const rawGroup = String(d.jlpt_group ?? "vocab");
+        const jlpt_group =
+          rawGroup === "grammar" || rawGroup === "reading" || rawGroup === "listening" ? rawGroup : "vocab";
+        return {
+          id: p.code,
+          level: p.level,
+          skill: String(d.skill ?? "vocab"),
+          jlpt_group: jlpt_group as "vocab" | "grammar" | "reading" | "listening",
+          topic: p.topic,
+          type: "single_choice" as const,
+          prompt: p.primary_text,
+          ...(p.reading_text ? { prompt_ja: p.reading_text } : {}),
+          ...(p.audio_asset_id ? { audio_asset_id: p.audio_asset_id } : {}),
+          ...(p.image_asset_id ? { image_asset_id: p.image_asset_id } : {}),
+          choices,
+          correct_option_id: String(d.correct_option_id ?? "A"),
+          explanation_vi: String(d.explanation_vi ?? p.meaning_vi ?? "—"),
+        };
+      });
+    if (added.length > 0) {
+      patchQuiz({ questions: [...quiz.questions, ...added] });
+      onLinkItems?.(picked.map((p) => p.id));
+    }
+  }
 
   function patchQuiz(patch: Partial<LessonFile["quiz"]>) {
     onChange({ ...lesson, quiz: { ...quiz, ...patch } });
@@ -62,10 +99,22 @@ export function QuizSection({
     <section className="grid gap-4" aria-label="Câu hỏi kiểm tra">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Câu hỏi kiểm tra ({quiz.questions.length})</h2>
-        <Button type="button" variant="soft" size="small" onClick={addQuestion}>
-          <Plus size={16} /> Thêm câu hỏi
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="small" onClick={() => setPickerOpen(true)}>
+            <Library size={15} /> Chọn từ Kho học liệu
+          </Button>
+          <Button type="button" variant="soft" size="small" onClick={addQuestion}>
+            <Plus size={16} /> Thêm câu hỏi
+          </Button>
+        </div>
       </div>
+      <LibraryPickerDialog
+        open={pickerOpen}
+        type="question"
+        existingCodes={new Set(quiz.questions.map((q) => q.id))}
+        onClose={() => setPickerOpen(false)}
+        onPick={handlePicked}
+      />
 
       <div className="surface grid gap-3 p-5 sm:grid-cols-2">
         <label className="setup-field">
