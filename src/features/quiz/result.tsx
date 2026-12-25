@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { CompletionSeal, useFreshResult } from "@/components/ui/completion-seal";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { Editor } from "@/features/cards/editor";
 import { ReportContentButton } from "@/features/reports/report-dialog";
@@ -28,11 +29,14 @@ import {
 
 type Filter = "all" | "correct" | "wrong" | "blank";
 
-function OutcomeBadge({ outcome }: { outcome: "correct" | "wrong" | "blank" }) {
+function OutcomeBadge({ outcome, fresh = false }: { outcome: "correct" | "wrong" | "blank"; fresh?: boolean }) {
   if (outcome === "correct")
     return (
       <span className="status-badge" data-tone="correct">
-        <CheckCircle2 size={15} />
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <path d="M8.5 12.2l2.4 2.4 4.8-5.1" pathLength="1" className={fresh ? "draw" : undefined} style={fresh ? ({ "--d": "140ms" } as React.CSSProperties) : undefined} />
+        </svg>
         Đúng
       </span>
     );
@@ -107,11 +111,18 @@ export function QuizResultView({
   const filtered = items.filter((item) => filter === "all" || item.outcome === filter);
   const isLesson = mode === "lesson";
   const passed = isLesson ? Boolean(result.lesson_completed) : null;
+  const fresh = useFreshResult(result.attempt_id, result.submitted_at);
 
   return (
     <div className="quiz-shell">
-      <section className="result-hero" role="region" aria-label="Kết quả bài làm">
+      <section className="result-hero" role="region" aria-label="Kết quả bài làm" data-play={fresh || undefined}>
         <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="result-title">
+            <CompletionSeal
+              ratio={result.total > 0 ? result.correct / result.total : null}
+              passed={passed === true}
+              play={fresh}
+            />
           <div role="status">
             <p className="kicker">{modeLabels[mode]}</p>
             <h2 className="text-[clamp(1.6rem,4vw,2.2rem)] font-bold">
@@ -138,6 +149,7 @@ export function QuizResultView({
                 )}
               </p>
             )}
+          </div>
           </div>
           <div className="flex flex-wrap gap-2">
             {isLesson && lessonId ? (
@@ -241,7 +253,7 @@ export function QuizResultView({
             return (
               <article className="surface grid gap-3 p-5 sm:p-6" key={item.item_id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <OutcomeBadge outcome={outcome} />
+                  <OutcomeBadge outcome={outcome} fresh={fresh} />
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span>
                       Câu {item.position + 1} · {item.question_code} · {item.source_label}

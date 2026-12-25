@@ -39,6 +39,7 @@ export function QuizRunner({
   onIndexChange?: (index: number) => void;
 }) {
   const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), Math.max(0, items.length - 1)));
+  const [dir, setDir] = useState<"next" | "prev" | "none">("none");
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
   const [audioError, setAudioError] = useState<Record<string, boolean>>({});
   const online = useOnline();
@@ -60,6 +61,7 @@ export function QuizRunner({
 
   function goTo(next: number) {
     if (next < 0 || next >= items.length) return;
+    setDir(next > safeIndex ? "next" : next < safeIndex ? "prev" : "none");
     setIndex(next);
     onIndexChange?.(next);
   }
@@ -193,7 +195,13 @@ export function QuizRunner({
           />
         </div>
 
-        <fieldset disabled={sync.submitting || sync.status === "stale"}>
+        <fieldset
+          key={current.item_id}
+          className="quiz-fieldset"
+          data-motion={mode === "jlpt" ? "off" : "on"}
+          data-dir={dir}
+          disabled={sync.submitting || sync.status === "stale"}
+        >
           <legend className="text-lg font-semibold leading-snug sm:text-xl">
             {safeIndex + 1}. {current.prompt}
           </legend>
@@ -251,7 +259,10 @@ export function QuizRunner({
                     onChange={() => sync.select(current.item_id, optionId)}
                   />
                   <span className="quiz-option-index" aria-hidden="true">
-                    {visualIdx + 1}
+                    <span className="quiz-option-number">{visualIdx + 1}</span>
+                    <svg className="quiz-tick" viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6.5 12.5l3.7 3.7 7.3-8" pathLength="1" />
+                    </svg>
                   </span>
                   <span className="quiz-option-text" lang={isJa ? "ja" : "vi"}>
                     {label}

@@ -422,7 +422,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-pointer] .quiz-progress-fill {
+  .quiz-progress-fill {
     transition: transform 200ms var(--ease-out);
   }
   .result-hero {
@@ -497,4 +497,77 @@
     font-size: 0.86rem;
     letter-spacing: 0.01em;
   }
+}
+
+/* Lựa chọn: dấu tích trung tính (không tiết lộ đúng/sai trước khi nộp) */
+.quiz-fieldset { min-width: 0; }
+.quiz-tick {
+  position: absolute;
+  inset: 5px;
+  width: 22px;
+  height: 22px;
+  stroke: #fff;
+  opacity: 0;
+}
+.quiz-option-index { position: relative; }
+.quiz-option input:checked + .quiz-option-index .quiz-tick { opacity: 1; }
+.quiz-option input:checked + .quiz-option-index .quiz-option-number { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-option,
+  .quiz-option input {
+    transition-property: border-color, background-color;
+    transition-duration: var(--release);
+    transition-timing-function: var(--ease-out);
+  }
+  .quiz-option input:checked + .quiz-option-index .quiz-tick path {
+    stroke-dasharray: 1;
+    animation: draw 220ms var(--ease-out) both;
+  }
+  .quiz-fieldset[data-motion="off"] .quiz-option input:checked + .quiz-option-index .quiz-tick path {
+    animation: none;
+  }
+  html[data-pointer] .quiz-fieldset[data-motion="on"] .quiz-option:active {
+    transform: scale(0.99);
+    transition: transform var(--press) var(--ease-out);
+  }
+  .quiz-fieldset[data-motion="on"][data-dir="next"] {
+    animation: question-next 220ms var(--ease-soft) both;
+  }
+  .quiz-fieldset[data-motion="on"][data-dir="prev"] {
+    animation: question-prev 220ms var(--ease-soft) both;
+  }
+  @keyframes question-next {
+    from { opacity: 0; transform: translateX(10px); }
+  }
+  @keyframes question-prev {
+    from { opacity: 0; transform: translateX(-10px); }
+  }
+
+  /* Kết quả: các số liệu hiện lần lượt (khoảng co dần), chỉ khi vừa nộp bài */
+  .result-hero[data-play="true"] .result-metric {
+    animation: rise-in 280ms var(--ease-expo) both;
+  }
+  .result-hero[data-play="true"] .result-metric:nth-child(1) { animation-delay: 200ms; }
+  .result-hero[data-play="true"] .result-metric:nth-child(2) { animation-delay: 250ms; }
+  .result-hero[data-play="true"] .result-metric:nth-child(3) { animation-delay: 295ms; }
+  .result-hero[data-play="true"] .result-metric:nth-child(4) { animation-delay: 335ms; }
+}
+.result-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 22px);
+  min-width: 0;
+}
+.seal {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(56px, 9vw, 76px);
+}
+.seal svg { display: block; width: 100%; }
+.seal .petal-field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 136px;
+  overflow: hidden;
+  pointer-events: none;
 }
