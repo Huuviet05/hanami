@@ -1,0 +1,762 @@
+[
+  {
+    "code": "LES-N3-001",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-001-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "Trong câu này, 再開する có nghĩa gì?",
+        "prompt_ja": "運転を再開するまでの時間を駅員に聞いた。",
+        "choices": {
+          "A": "Kết thúc sớm hơn dự định",
+          "B": "Tiếp tục sau khi tạm dừng",
+          "C": "Đổi sang tuyến khác"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "再 là lại, 開 là mở. 運転を再開する nói về việc phương tiện hoạt động trở lại."
+      },
+      {
+        "id": "n3-001-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "乗り遅れない＿＿、早めに駅に着いた。",
+        "choices": {
+          "A": "うちで",
+          "B": "ばかりに",
+          "C": "ように"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Đến ga sớm là hành động nhằm tránh lỡ tàu. Thể ない đi cùng ように để nói mục đích này."
+      },
+      {
+        "id": "n3-001-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Chậm nhất lúc nào phải gửi tài liệu?",
+        "prompt_ja": "会議は十時から十時半に変更します。資料は開始の十五分前までに送ってください。",
+        "choices": {
+          "A": "10 giờ 15",
+          "B": "9 giờ 45",
+          "C": "10 giờ 30"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "Giờ họp mới là 10 giờ 30. Lùi 15 phút theo yêu cầu mới được 10 giờ 15."
+      },
+      {
+        "id": "n3-001-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Ước tính phải chờ bao lâu nữa?",
+        "audio_asset_id": "hanami-n3-001-s-02-v1.wav",
+        "choices": {
+          "A": "Nhiều nhất nửa tiếng",
+          "B": "Đúng mười phút",
+          "C": "Ít nhất khoảng một tiếng"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "あと一時間は nhấn mạnh một tiếng là mức tối thiểu người nói dự đoán."
+      },
+      {
+        "id": "n3-001-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói ước lượng thời gian cho việc gì?",
+        "audio_asset_id": "hanami-n3-001-s-04-v1.wav",
+        "choices": {
+          "A": "Đi bộ đến ga tàu điện ngầm",
+          "B": "Đi tàu đến công ty",
+          "C": "Chờ tàu chạy lại"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "歩いて十分ぐらい là đi bộ khoảng mười phút. Đích đến đứng trước まで."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-002",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-002-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "勤務時間 là khoảng thời gian nào?",
+        "prompt_ja": "来週の勤務時間を確認した。",
+        "choices": {
+          "A": "Giờ đi từ nhà đến quán",
+          "B": "Thời gian nghỉ phép",
+          "C": "Thời gian làm việc"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "勤務 là làm việc theo nhiệm vụ. 勤務時間 là thời gian làm việc theo lịch."
+      },
+      {
+        "id": "n3-002-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "店長との話し合いで、来月から日曜も店を開ける＿＿。",
+        "choices": {
+          "A": "ことがある",
+          "B": "ことになった",
+          "C": "ところだった"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "話し合いで dẫn vào kết quả đã thống nhất. ことになった thông báo sự sắp xếp mới."
+      },
+      {
+        "id": "n3-002-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Lúc 13 giờ 30 thứ Bảy, ai đang trực?",
+        "prompt_ja": "土曜の朝は林さん、午後は田中さんが入ります。二人が交代するのは午後二時です。",
+        "choices": {
+          "A": "Hayashi",
+          "B": "Tanaka",
+          "C": "Cả hai đã tan ca"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "交代 là đổi ca. Đến 14 giờ Tanaka mới nhận ca của Hayashi."
+      },
+      {
+        "id": "n3-002-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói đang nhờ điều gì?",
+        "audio_asset_id": "hanami-n3-002-s-01-v1.wav",
+        "choices": {
+          "A": "Cho xem lịch thứ Hai",
+          "B": "Làm thay ca thứ Bảy",
+          "C": "Đổi giờ mở cửa"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "シフトを代わってもらえませんか là lời nhờ người nghe nhận ca thay mình."
+      },
+      {
+        "id": "n3-002-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Sau khi được phép, cần làm thêm việc gì?",
+        "audio_asset_id": "hanami-n3-002-s-06-v1.wav",
+        "choices": {
+          "A": "Xin nghỉ cả tuần",
+          "B": "Sửa lịch làm việc",
+          "C": "Gọi khách đặt bàn"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "許可が出たら nêu điều kiện. 予定表も直して yêu cầu sửa cả lịch."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-003",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-003-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "期限を守る trong ngữ cảnh thư viện nghĩa là gì?",
+        "prompt_ja": "本を借りた人は期限を守ってください。",
+        "choices": {
+          "A": "Tuân thủ hạn trả",
+          "B": "Giữ lại phiếu mượn",
+          "C": "Kéo dài thời hạn"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "守る đi cùng quy định hoặc thời hạn có nghĩa là tuân thủ."
+      },
+      {
+        "id": "n3-003-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "この棚から借りられる＿＿、一人二冊だけです。",
+        "choices": {
+          "A": "のは",
+          "B": "ので",
+          "C": "のに"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "の biến cụm 借りられる thành danh từ. は đưa nó thành chủ đề để nêu giới hạn hai cuốn."
+      },
+      {
+        "id": "n3-003-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Bỏ sách vào hòm lúc 18 giờ thứ Bảy thì ngày nào được ghi nhận, nếu thứ Hai mở cửa?",
+        "prompt_ja": "返却ポストに午後五時以降に入れた本は、翌開館日に返却したことになります。日曜は休館です。",
+        "choices": {
+          "A": "Chủ nhật",
+          "B": "Thứ Bảy",
+          "C": "Thứ Hai"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Sau 17 giờ tính vào ngày mở cửa tiếp theo. Chủ nhật đóng nên phải sang thứ Hai."
+      },
+      {
+        "id": "n3-003-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Hòm trả sách ở đâu?",
+        "audio_asset_id": "hanami-n3-003-s-02-v1.wav",
+        "choices": {
+          "A": "Phía sau quầy",
+          "B": "Bên cạnh lối vào",
+          "C": "Trong phòng đọc"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "入口の横に cho biết vị trí ngay cạnh lối vào."
+      },
+      {
+        "id": "n3-003-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói dặn trả bằng cách nào?",
+        "audio_asset_id": "hanami-n3-003-s-06-v1.wav",
+        "choices": {
+          "A": "Gửi qua bưu điện sau giờ mở cửa",
+          "B": "Để ngoài cửa trước giờ mở",
+          "C": "Trả trực tiếp tại quầy khi thư viện mở"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "開館しているうちに giới hạn thời gian. 直接カウンターに chỉ cách trả trực tiếp."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-004",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-004-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "問い合わせをする nghĩa là gì?",
+        "prompt_ja": "駅に忘れ物の問い合わせをした。",
+        "choices": {
+          "A": "Gửi đồ về nhà",
+          "B": "Liên hệ để hỏi thông tin",
+          "C": "Nhờ giữ hành lý"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "問い合わせ là yêu cầu cung cấp thông tin. Ở đây người nói hỏi nhà ga về đồ để quên."
+      },
+      {
+        "id": "n3-004-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "たった今、駅員から連絡があった＿＿です。",
+        "choices": {
+          "A": "たび",
+          "B": "ばかり",
+          "C": "はずの"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "たった今 nhấn mạnh việc vừa mới xảy ra. あったばかり là vừa nhận được liên lạc."
+      },
+      {
+        "id": "n3-004-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Nếu đến tìm ô vào thứ Bảy thì nên tới đâu?",
+        "prompt_ja": "持ち主が分からない傘は、金曜日までは駅で、土曜日からは警察署で保管します。",
+        "choices": {
+          "A": "Quầy nhà ga",
+          "B": "Cửa hàng bán ô",
+          "C": "Đồn cảnh sát"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "土曜日からは chuyển nơi bảo quản sang đồn cảnh sát từ thứ Bảy."
+      },
+      {
+        "id": "n3-004-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói nghĩ đã để quên ô lúc nào và ở đâu?",
+        "audio_asset_id": "hanami-n3-004-s-01-v1.wav",
+        "choices": {
+          "A": "Sáng nay trên tàu",
+          "B": "Tối qua ở ga",
+          "C": "Sáng nay trong cửa hàng"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "今朝 là sáng nay, 電車の中 là trong tàu. みたいです cho biết người nói chưa khẳng định chắc chắn."
+      },
+      {
+        "id": "n3-004-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Nhân viên yêu cầu làm gì tại quầy?",
+        "audio_asset_id": "hanami-n3-004-s-06-v1.wav",
+        "choices": {
+          "A": "Xuất trình thứ chứng minh danh tính",
+          "B": "Viết mô tả chiếc ô",
+          "C": "Nộp tiền giữ đồ"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "ご本人だと分かるもの là giấy tờ hoặc vật giúp xác nhận người đến nhận."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-005",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-005-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "Từ nào gần nghĩa nhất với 知らせた trong câu?",
+        "prompt_ja": "会場の変更を全員に知らせた。",
+        "choices": {
+          "A": "伝えた",
+          "B": "調べた",
+          "C": "忘れた"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "知らせる và 伝える đều có nghĩa báo cho người khác biết, ở đây là thông tin đổi địa điểm."
+      },
+      {
+        "id": "n3-005-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "案内は日本語＿＿、ベトナム語でも書いてください。",
+        "choices": {
+          "A": "のせいで",
+          "B": "に代わって",
+          "C": "だけでなく"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "ベトナム語でも có も chỉ sự bổ sung, vì vậy cần だけでなく để giữ cả hai ngôn ngữ."
+      },
+      {
+        "id": "n3-005-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Nếu mưa, phần nào vẫn diễn ra?",
+        "prompt_ja": "雨の場合、屋台は中止しますが、演奏会は体育館で予定どおり行います。開場は開演の三十分前です。",
+        "choices": {
+          "A": "Các quầy hàng ngoài trời",
+          "B": "Cả hai đều bị hủy",
+          "C": "Buổi biểu diễn trong nhà thi đấu"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "が nối hai kết quả trái nhau. 予定どおり cho biết buổi biểu diễn vẫn diễn ra như lịch."
+      },
+      {
+        "id": "n3-005-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Dự báo thời tiết nói điều gì?",
+        "audio_asset_id": "hanami-n3-005-s-01-v1.wav",
+        "choices": {
+          "A": "Mưa sẽ dứt lúc trưa",
+          "B": "Gió sẽ mạnh lên từ buổi chiều",
+          "C": "Gió sẽ yếu đi vào buổi sáng"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "午後から là từ chiều. 風が強くなる là gió mạnh lên."
+      },
+      {
+        "id": "n3-005-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Sự kiện được chuyển đến đâu?",
+        "audio_asset_id": "hanami-n3-005-s-03-v1.wav",
+        "choices": {
+          "A": "Nhà thi đấu",
+          "B": "Công viên",
+          "C": "Sân trường"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "公園から là nơi ban đầu, 体育館に là địa điểm mới."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-006",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-006-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "届け先 chỉ địa chỉ của ai trong tình huống này?",
+        "prompt_ja": "伝票に届け先の住所を書いた。",
+        "choices": {
+          "A": "Người gửi",
+          "B": "Nhân viên bưu điện",
+          "C": "Người nhận"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "届け先 là nơi bưu kiện được giao đến, còn 差出人 là người gửi."
+      },
+      {
+        "id": "n3-006-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "発送の記録があるので、もう届いている＿＿です。",
+        "choices": {
+          "A": "つもり",
+          "B": "はず",
+          "C": "ように"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Người nói dựa trên hồ sơ gửi hàng để suy đoán kiện đã đến. はず thể hiện căn cứ đó."
+      },
+      {
+        "id": "n3-006-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Mang hàng tới lúc 16 giờ 20 thì khi nào hàng được gửi đi?",
+        "prompt_ja": "当日発送の受付は午後四時までです。それ以降に受け付けた荷物は翌朝発送します。",
+        "choices": {
+          "A": "Ngay chiều đó",
+          "B": "Tối hôm sau",
+          "C": "Sáng hôm sau"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "当日発送 chỉ nhận đến 16 giờ. Sau đó quy định dùng 翌朝, tức sáng hôm sau."
+      },
+      {
+        "id": "n3-006-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Khách cần hàng đến chậm nhất là ngày nào?",
+        "audio_asset_id": "hanami-n3-006-s-01-v1.wav",
+        "choices": {
+          "A": "Thứ Sáu",
+          "B": "Thứ Bảy",
+          "C": "Chủ nhật"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "金曜日までに diễn tả hạn cuối là thứ Sáu, giao sớm hơn vẫn được."
+      },
+      {
+        "id": "n3-006-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Dịch vụ này có hạn chế gì?",
+        "audio_asset_id": "hanami-n3-006-s-06-v1.wav",
+        "choices": {
+          "A": "Không được gửi vào thứ Sáu",
+          "B": "Không được chọn giờ giao",
+          "C": "Không nhận thêm phí"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "時間の指定はできません là không thể chỉ định giờ."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-007",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-007-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "Người nhận yêu cầu cần kiểm tra điều gì?",
+        "prompt_ja": "数字に誤りがないか調べてください。",
+        "choices": {
+          "A": "Số trang còn thiếu",
+          "B": "Sai sót trong số liệu",
+          "C": "Tên của khách hàng"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "誤り nghĩa là lỗi. ないか調べる là kiểm tra xem có lỗi nào không."
+      },
+      {
+        "id": "n3-007-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "先月＿＿、今月は注文が二割少ない。",
+        "choices": {
+          "A": "に比べて",
+          "B": "のたびに",
+          "C": "によると"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "先月 là mốc để so với 今月. 二割少ない nghĩa là ít hơn 20%."
+      },
+      {
+        "id": "n3-007-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Người sửa báo cáo phải chuyển phần nào?",
+        "prompt_ja": "図は一ページ目に残し、詳しい説明だけを最後のページに移してください。",
+        "choices": {
+          "A": "Chỉ hình minh họa",
+          "B": "Chỉ phần giải thích chi tiết",
+          "C": "Cả hình và phần giải thích"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "残し yêu cầu để hình ở trang đầu. だけ giới hạn phần di chuyển là lời giải thích chi tiết."
+      },
+      {
+        "id": "n3-007-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nhận xét còn băn khoăn về điểm nào?",
+        "audio_asset_id": "hanami-n3-007-s-02-v1.wav",
+        "choices": {
+          "A": "Cách trình bày quá khó hiểu",
+          "B": "Thời hạn gửi báo cáo",
+          "C": "Các con số"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "内容は分かりやすい là lời khen. Sau ただ, người nói nêu băn khoăn về 数字."
+      },
+      {
+        "id": "n3-007-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói định thêm lời giải thích ở đâu?",
+        "audio_asset_id": "hanami-n3-007-s-05-v1.wav",
+        "choices": {
+          "A": "Bên dưới biểu đồ",
+          "B": "Trên trang bìa",
+          "C": "Trong thư gửi khách"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "グラフの下に chỉ vị trí của lời giải thích sau khi kiểm tra lại tài liệu."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-008",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-008-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "Người nói đã yêu cầu điều gì?",
+        "prompt_ja": "修理の見積もりを頼んだ。",
+        "choices": {
+          "A": "Biên lai đã thanh toán",
+          "B": "Đơn hủy dịch vụ",
+          "C": "Báo giá dự kiến"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "見積もり là ước tính chi phí trước khi tiến hành công việc."
+      },
+      {
+        "id": "n3-008-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "故障の原因＿＿、必要な部品が違います。",
+        "choices": {
+          "A": "によって",
+          "B": "のうちに",
+          "C": "によると"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "違います chỉ sự khác biệt tùy nguyên nhân. によると dùng cho nguồn thông tin."
+      },
+      {
+        "id": "n3-008-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Nếu thợ tới lúc 14 giờ 20, khi nào khách nhận điện thoại?",
+        "prompt_ja": "訪問は午後一時から三時の間です。到着の十分前に電話します。作業には約一時間かかります。",
+        "choices": {
+          "A": "14 giờ 10",
+          "B": "13 giờ 20",
+          "C": "14 giờ 30"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "十分前 là mười phút trước khi đến. Một tiếng là thời gian làm việc dự kiến."
+      },
+      {
+        "id": "n3-008-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Vì sao khách đề nghị đến vào thứ Bảy?",
+        "audio_asset_id": "hanami-n3-008-s-03-v1.wav",
+        "choices": {
+          "A": "Thứ Bảy mới có linh kiện",
+          "B": "Ngày thường đi làm nên vắng nhà",
+          "C": "Ngày thường phí sửa cao hơn"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "平日は仕事で留守 nêu lý do vắng nhà vào ngày thường."
+      },
+      {
+        "id": "n3-008-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Khách muốn biết điều gì trước khi sửa?",
+        "audio_asset_id": "hanami-n3-008-s-05-v1.wav",
+        "choices": {
+          "A": "Họ tên người sửa",
+          "B": "Giờ đóng cửa của cửa hàng",
+          "C": "Chi phí sửa chữa"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "修理する前に là trước khi sửa. 費用 là chi phí."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-009",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-009-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "足元に注意する yêu cầu chú ý tới đâu?",
+        "prompt_ja": "足元に注意して、ゆっくり下りた。",
+        "choices": {
+          "A": "Chỗ đặt chân",
+          "B": "Bầu trời",
+          "C": "Biển chỉ đường ở xa"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "足元 là khu vực ngay dưới chân. Khi xuống dốc cần chú ý từng bước."
+      },
+      {
+        "id": "n3-009-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "霧が消えて、遠くの山まで見える＿＿。",
+        "choices": {
+          "A": "ようになった",
+          "B": "ためにした",
+          "C": "ことにした"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "見える diễn tả trạng thái nhìn thấy tự nhiên. ようになった cho thấy trước đó không thấy và bây giờ đã thấy."
+      },
+      {
+        "id": "n3-009-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Hôm nay cần dành ít nhất bao lâu để đi tới ga theo chỉ dẫn?",
+        "prompt_ja": "駅へは北の道なら二十分、南の道なら三十分です。本日は工事のため北の道を通れません。",
+        "choices": {
+          "A": "20 phút",
+          "B": "10 phút",
+          "C": "30 phút"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Đường phía bắc nhanh hơn nhưng đang thi công. Phải dùng đường phía nam mất 30 phút."
+      },
+      {
+        "id": "n3-009-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Biển chỉ dẫn ghi thời gian bao lâu kể từ đây?",
+        "audio_asset_id": "hanami-n3-009-s-02-v1.wav",
+        "choices": {
+          "A": "13 phút",
+          "B": "30 phút",
+          "C": "3 phút"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "三十分 là さんじゅっぷん, ba mươi phút. Mười ba phút là 十三分."
+      },
+      {
+        "id": "n3-009-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói gợi ý hoạt động nào?",
+        "audio_asset_id": "hanami-n3-009-s-04-v1.wav",
+        "choices": {
+          "A": "Cố leo tiếp đến đỉnh",
+          "B": "Ngắm cảnh ở đài quan sát",
+          "C": "Bơi ở hồ"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "無理に登らずに phủ định việc cố leo tiếp. 景色を楽しもう là lời rủ ngắm cảnh."
+      }
+    ]
+  },
+  {
+    "code": "LES-N3-010",
+    "revision": 1,
+    "questions": [
+      {
+        "id": "n3-010-p1",
+        "skill": "vocab",
+        "jlpt_group": "vocab",
+        "prompt": "聞き手 ở đây chỉ ai?",
+        "prompt_ja": "聞き手の反応を見ながら話そう。",
+        "choices": {
+          "A": "Người đang thuyết trình",
+          "B": "Người nghe",
+          "C": "Người viết bản thảo"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "聞き手 là người tiếp nhận lời nói, đối ứng với 話し手 là người nói."
+      },
+      {
+        "id": "n3-010-p2",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "練習する＿＿、少しずつ自信がついてきた。",
+        "choices": {
+          "A": "ところでなく",
+          "B": "代わりだ",
+          "C": "たびに"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "たびに diễn tả sự thay đổi sau từng lần luyện tập. 少しずつ nhấn mạnh quá trình từng chút một."
+      },
+      {
+        "id": "n3-010-p3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "prompt": "Khi không ai đặt câu hỏi thì điều gì xảy ra?",
+        "prompt_ja": "発表の後に質問を二つ受けます。質問がない場合は、司会者が発表の感想を述べます。",
+        "choices": {
+          "A": "Người nói phải trình bày lại",
+          "B": "Khán giả viết hai câu hỏi",
+          "C": "Người dẫn chương trình nêu cảm nghĩ"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "質問がない場合は nêu tình huống. Chủ ngữ của 述べます là 司会者."
+      },
+      {
+        "id": "n3-010-p4",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Khi luyện tập, người nói thường gặp khó khăn gì?",
+        "audio_asset_id": "hanami-n3-010-s-01-v1.wav",
+        "choices": {
+          "A": "Đang nói thì bí lời",
+          "B": "Quên giờ bắt đầu",
+          "C": "Không nghe rõ lời nhận xét"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "途中で là giữa chừng. 言葉が出なくなる nghĩa là không nghĩ ra lời để nói tiếp."
+      },
+      {
+        "id": "n3-010-p5",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "prompt": "Người nói định thay đổi cách chuẩn bị thế nào?",
+        "audio_asset_id": "hanami-n3-010-s-05-v1.wav",
+        "choices": {
+          "A": "Ghi đầy đủ mọi câu vào giấy",
+          "B": "Ghi ý chính rồi nói bằng lời của mình",
+          "C": "Nhờ người khác nói thay"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "要点だけ là chỉ những ý chính. 自分の言葉で nói rõ cách diễn đạt."
+      }
+    ]
+  }
+]

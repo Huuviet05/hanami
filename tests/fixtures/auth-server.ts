@@ -14,6 +14,7 @@ export function fixture() {
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const otherUser = { id: randomUUID(), email: "other@example.invalid" };
   const state = {
+    course: [] as (typeof lesson)[],
     cards: cardFixture(),
     quiz: quizFixture(),
     active: false,
@@ -656,6 +657,14 @@ export function fixture() {
     if (path === "/rest/v1/rpc/report_audio") {
       state.reports++;
       return send(null, 204);
+    }
+    if (state.course.length && state.published) {
+      if (path === "/rest/v1/rpc/references_for_study") return send(state.course.map(d => ({
+        code: d.id, title: d.title_vi, words: d.vocabulary, lines: d.dialogue, grammar: d.grammar,
+      })));
+      if (path === "/rest/v1/rpc/catalog") return send(state.course.map(d => ({
+        lesson_id: d.id, title: d.title_vi, level: d.level, topic: d.topic, revision: d.revision,
+      })));
     }
     if (path === "/rest/v1/rpc/references_for_study") return send(state.published ? [book] : []);
     if (path === "/rest/v1/rpc/save_bookmark") {

@@ -28,7 +28,8 @@ try {
 
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
-    "/", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong", "/thong-ke", "/cai-dat",
+    "/", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
+    "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(login);

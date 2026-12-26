@@ -8,7 +8,11 @@ Xem [hướng dẫn triển khai](./docs/DEPLOYMENT.md) và [kết quả kiểm 
 
 ## Học 10 bài N3 đầu tiên
 
-Đăng nhập rồi chọn **N3** trong [Bài học](https://hanami-nihongo.vercel.app/bai-hoc). Bắt đầu với **Đổi tàu để kịp họp** hoặc chọn một [tình huống trong danh sách](./seed/n3/README.md). Có 60 câu thoại dùng giọng tổng hợp **VOICEVOX Nemo**, 80 mục từ, 20 mẫu ngữ pháp và 50 câu kiểm tra, trong đó có 10 câu nghe. Chạy `pnpm content:listen:n3` để mở bản nghe ngoại tuyến `out/nghe-n3.html`. Kiểm tra bộ N3 bằng `pnpm content:review:n3` và diễn tập trên Docker bằng `pnpm content:drill:n3`.
+Mở [lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3) để học theo 5 chủ đề hoặc tiếp tục bài đang học. Chọn [Nghe và nhại](https://hanami-nihongo.vercel.app/luyen-nghe/LES-N3-001) để nghe liền mạch, nhắc lại trong khoảng nghỉ hoặc nói đuổi theo câu Nhật. Bạn có thể lặp một đoạn và tự so giọng mình với mẫu. Bản thu tối đa 30 giây chỉ ở trong trình duyệt.
+
+[Luyện nhanh N3](https://hanami-nihongo.vercel.app/luyen-tap?level=N3) có 100 câu, gồm 50 câu cuối bài và 50 câu bổ sung. Dùng [bộ lọc nghe](https://hanami-nihongo.vercel.app/luyen-tap?level=N3&group=listening) để luyện với 30 đoạn khác nhau.
+
+Bạn cũng có thể chọn **N3** trong [Bài học](https://hanami-nihongo.vercel.app/bai-hoc). Bắt đầu với **Đổi tàu để kịp họp** hoặc chọn một [tình huống trong danh sách](./seed/n3/README.md). Có 60 câu thoại dùng giọng tổng hợp **VOICEVOX Nemo**, 80 mục từ, 20 mẫu ngữ pháp và 50 câu kiểm tra cuối bài, trong đó có 10 câu nghe. Chạy `pnpm content:listen:n3` để mở bản nghe ngoại tuyến `out/nghe-n3.html`. Kiểm tra bộ N3 bằng `pnpm content:review:n3` và diễn tập trên Docker bằng `pnpm content:drill:n3`.
 
 ## Nghe thử 10 bài N5
 

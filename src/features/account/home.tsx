@@ -151,9 +151,9 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             <h2>Truy cập nhanh</h2>
             <div className="practice-rail">
               {quickLinks.map(({ href, label: name, artIndex }) => (
-                <Link key={href} href={href} className="shortcut">
+                <Link key={href} href={target === "N3" && href === "/jlpt" ? "/lo-trinh/n3" : href} className="shortcut">
                   <ShortcutArt index={artIndex} />
-                  {name}
+                  {target === "N3" && href === "/jlpt" ? "Lộ trình N3" : name}
                 </Link>
               ))}
             </div>

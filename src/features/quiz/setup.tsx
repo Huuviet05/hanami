@@ -10,6 +10,8 @@ import {
   modeLabels,
   type BankCountResult,
   type JlptLevel,
+  jlptGroupLabels,
+  type JlptGroup,
   type PracticeOverview,
 } from "./model";
 
@@ -19,17 +21,24 @@ const counts = [5, 10, 20] as const;
 export function PracticeSetup({
   overview,
   defaultLevel,
+  defaultTopic,
+  defaultGroup,
   timezone,
   mode = "quick",
 }: {
   overview: PracticeOverview;
   defaultLevel: JlptLevel;
+  defaultTopic?: string;
+  defaultGroup?: JlptGroup;
   timezone: string;
   mode?: "quick" | "particle";
 }) {
   const router = useRouter();
   const [level, setLevel] = useState<string>(defaultLevel);
-  const [topic, setTopic] = useState<string>("");
+  const [topic, setTopic] = useState(overview.topics.some(t => t.level === defaultLevel && t.topic === defaultTopic) ? defaultTopic! : "");
+  const [group, setGroup] = useState<string>(defaultGroup ?? "");
+  const [retryCount, retry] = useState(0);
+  const [failedKey, setFailedKey] = useState("");
   const [count, setCount] = useState<5 | 10 | 20>(mode === "particle" ? 5 : 10);
   const [available, setAvailable] = useState<number>(() =>
     mode === "particle"
@@ -39,8 +48,8 @@ export function PracticeSetup({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [insufficient, setInsufficient] = useState<{ available: number; requested: number } | null>(null);
-  const queryKey = `${mode}|${level}|${topic}`;
-  const [loadedKey, setLoadedKey] = useState(queryKey);
+  const queryKey = `${mode}|${level}|${topic}|${group}|${retryCount}`;
+  const [loadedKey, setLoadedKey] = useState(group || topic || mode === "particle" ? "" : queryKey);
   const loadingCount = loadedKey !== queryKey;
 
   const topics = [...new Set(overview.topics.filter((t) => !level || t.level === level).map((t) => t.topic))];
@@ -48,23 +57,26 @@ export function PracticeSetup({
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({ mode });
+    if (group) params.set("jlpt_group", group);
     if (level) params.set("level", level);
     if (topic) params.set("topic", topic);
     fetch("/api/v1/attempts/bank?" + params.toString(), { signal: controller.signal, cache: "no-store" })
       .then(async (r) => {
-        if (!r.ok) return;
+        if (!r.ok) throw Error();
         const data = (await r.json()) as BankCountResult;
+        if (controller.signal.aborted) return;
+        setFailedKey("");
         setAvailable(data.available);
         setLoadedKey(queryKey);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setLoadedKey(queryKey);
+        if (!controller.signal.aborted) setFailedKey(queryKey);
       });
     return () => controller.abort();
-  }, [mode, level, topic, queryKey]);
+  }, [mode, level, topic, group, queryKey]);
 
   async function start(allowFewer = false) {
-    if (busy) return;
+    if (busy || loadingCount || failedKey === queryKey) return;
     setBusy(true);
     setError("");
     setInsufficient(null);
@@ -74,6 +86,7 @@ export function PracticeSetup({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mode,
+          ...(group ? { jlpt_group: group } : {}),
           ...(level ? { level } : {}),
           ...(topic ? { topic } : {}),
           count,
@@ -109,6 +122,7 @@ export function PracticeSetup({
         <Link href="/luyen-tap/tro-tu" aria-current={mode === "particle" ? "page" : undefined}>
           Bài tập trợ từ
         </Link>
+        <Link href="/lo-trinh/n3">Nghe và shadowing N3</Link>
         <Link href="/jlpt">JLPT N5 rút gọn</Link>
         <Link href="/bang-chu?tab=luyen">Luyện bảng chữ</Link>
       </div>
@@ -123,7 +137,7 @@ export function PracticeSetup({
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className={mode === "quick" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-4 sm:grid-cols-3"}>
           <label className="setup-field grid content-start gap-2">
             Cấp độ
             <select
@@ -159,6 +173,13 @@ export function PracticeSetup({
               ))}
             </select>
           </label>
+          {mode === "quick" && <label className="setup-field grid content-start gap-2">
+            Kỹ năng
+            <select value={group} onChange={e => { setGroup(e.target.value); setInsufficient(null); }}>
+              <option value="">Tất cả kỹ năng</option>
+              {Object.entries(jlptGroupLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            </select>
+          </label>}
           <div className="grid content-start gap-2">
             <p className="text-sm font-semibold">Số câu</p>
             <div className="grid grid-cols-3 gap-2">
@@ -182,17 +203,19 @@ export function PracticeSetup({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p role="status" className="text-sm text-muted">
-            {loadingCount
+            {failedKey === queryKey ? <Button variant="outline" onClick={() => retry(n => n + 1)}>Chưa đếm được câu hỏi · Thử lại</Button> : loadingCount
               ? "Đang đếm câu hỏi…"
               : `Hiện có ${available} câu hỏi đã duyệt phù hợp với bộ lọc.`}
           </p>
           <div className="flex flex-wrap gap-2">
-            {(level !== "" || topic !== "") && (
+            {(level !== "" || topic !== "" || group !== "") && (
               <Button
                 type="button"
                 variant="ghost"
                 size="small"
                 onClick={() => {
+                  setGroup("");
+                  setInsufficient(null);
                   setLevel("");
                   setTopic("");
                 }}
@@ -203,7 +226,7 @@ export function PracticeSetup({
             )}
             <Button
               type="button"
-              disabled={busy || available === 0}
+              disabled={busy || loadingCount || available === 0}
               onClick={() => void start(false)}
             >
               <Play />
@@ -259,6 +282,8 @@ export function PracticeSetup({
                   type="button"
                   variant="outline"
                   onClick={() => {
+                    setGroup("");
+                    setInsufficient(null);
                     setLevel("");
                     setTopic("");
                   }}

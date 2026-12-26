@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ListRestart } from "lucide-react";
+import { ArrowRight, BookOpen, Headphones, ListRestart } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { begin } from "@/features/content/study";
+import { isCourse } from "@/features/listening/course";
 import { steps, type Entry } from "./model";
 
 export function Start({ code, label }: { code: string; label: string }) {
@@ -56,6 +57,9 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
   };
   return (
     <>
+      {items.some(x => isCourse(x.lesson_id)) && <Link href="/lo-trinh/n3" className="mb-6 flex min-h-14 items-center gap-3 rounded-xl bg-tint px-4 py-3 font-semibold text-accent">
+        <Headphones size={21} /> Lộ trình N3 · Nghe và shadowing <ArrowRight className="ml-auto" size={18} />
+      </Link>}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Filter label="Cấp độ" value={level} options={["N5", "N4", "N3", "N2", "N1"]} change={setLevel} />
         <Filter
@@ -127,6 +131,9 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
                     ),
                 )}
             </div>
+            {isCourse(item.lesson_id) && <Link className={buttonVariants({variant: "soft"})} href={"/luyen-nghe/" + item.lesson_id}>
+              <Headphones /> Nghe và nhại
+            </Link>}
             {item.active ? (
               <Link className={buttonVariants()} href={"/luot-hoc/" + item.active}>
                 Học tiếp <ArrowRight />

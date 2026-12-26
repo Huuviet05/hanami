@@ -77,8 +77,11 @@ test("N3 · nghe được WAV thật, có ghi nguồn và giữ kín lời giả
     return route.fulfill({ contentType: "audio/wav", path: "seed/n3/media/lesson-audio/" + file });
   });
   await login(page);
-  await page.goto("/luyen-tap");
+  await page.goto("/luyen-tap?level=N3&group=listening");
+  await expect(page.getByRole("combobox", { name: "Kỹ năng", exact: true })).toHaveValue("listening");
+  const creation = page.waitForRequest(r => r.url().endsWith("/api/v1/attempts") && r.method() === "POST");
   await page.getByRole("button", { name: "Bắt đầu (10 câu)" }).click();
+  expect((await creation).postDataJSON()).toMatchObject({ mode: "quick", level: "N3", jlpt_group: "listening" });
   await expect(page.getByText(/VOICEVOX Nemo/)).toBeVisible();
   await fit(page);
   const audio = page.getByLabel("Nghe âm thanh câu 1");

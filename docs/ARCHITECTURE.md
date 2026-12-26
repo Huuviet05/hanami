@@ -75,6 +75,14 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - `save_note` hỗ trợ thêm `mistake` và `question_item` (kiểm tra lượt đã nộp), ghi nhận `question_sources` trên `hanami_private.notes` kể cả khi trùng từ mà không làm xáo trộn lịch FSRS hiện có. Khi luyện lại trong `mode: "mistake"`, máy chủ bảo toàn `source_label` gốc và dừng tăng `correct_day_streak` ở mốc `2` khi lỗi đã `resolved`.
 - `/luot-hoc/[id]` bước 3 tái sử dụng trực tiếp `QuizRunner` và `QuizResultView` thay vì chạy hai hệ thống quiz song song.
 
+## Lộ trình và luyện nghe N3
+
+- `courseFor` trong `src/features/listening` sắp các mã trong danh mục được phép xem thành 5 chặng. Tiến độ dùng lại cờ hoàn thành và lượt học đang mở của tài khoản. Chỉ nghe sẽ không tự mở lượt hay hoàn thành bài.
+- Trang nghe chỉ chuyển lời thoại, từ vựng và liên kết âm thanh cho trình duyệt. `decodeLesson` lấy 6 WAV riêng qua phiên Hanami, nối PCM theo số mẫu thực và tính mốc câu. `timeline.ts` lập lịch cho Web Audio. Đồng hồ âm thanh điều khiển phụ đề, lượt và khoảng nghỉ. Đổi câu, dừng, ẩn tab hoặc rời trang sẽ hủy các nguồn đã hẹn. Nhịp hoạt động nhận biết cả Web Audio và thẻ audio.
+- `useRecording` chỉ xin mic sau khi người học bấm ghi. MediaRecorder giữ tối đa 30 giây trong bộ nhớ. Ghi lại, bỏ, rời trang sẽ giải phóng luồng và thu hồi URL tạm. Không có API nhận giọng học viên.
+- Migration `20261226102357_n3_practice.sql` thêm RPC riêng cho gói 50 câu được duyệt. Server Action và PostgreSQL cùng kiểm tra quyền quản trị và SHA-256 của JSON đã tuần tự hóa. Một giao dịch kiểm tra cả mười bản nguồn, tham chiếu WAV và ghi nhật ký cho từng câu. Gửi lại cùng gói không nhân đôi dữ liệu. Câu mới gắn với bản bài học v1, tự rời kho hiện hành khi bản nguồn bị thu hồi hoặc thay thế. Khi nâng phiên bản cần duyệt lại các câu liên quan.
+- Phần luyện nhanh lọc theo cấp độ, chủ đề và nhóm kỹ năng trên máy chủ. Đề cuối bài vẫn lấy ID từ `body.quiz.questions`. Các lượt đã tạo dùng bản chụp cũ. Gói có lời giải nằm ngoài bộ tệp triển khai Vercel.
+
 ## Luồng dữ liệu xem trước
 
 1. Trang `/` chọn tiêu đề, cấp độ và ngưỡng đạt. Từ hồ sơ mẫu, tám thẻ chưa ôn và một bài đã đọc hội thoại, người học có thể ôn ngay hoặc đi tiếp. Trang `/bai-hoc/goi-mon` mở bước đã lưu. Tham số `buoc` từ 0 đến 3 mở thẳng một phần. Bốn phần hiển thị gồm ba bước bắt buộc và ngữ pháp tự chọn.

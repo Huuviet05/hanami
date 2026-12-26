@@ -1,0 +1,163 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { VoiceCredit } from "@/features/lesson/voice-credit";
+import { ReportContentButton } from "@/features/reports/report-dialog";
+import type { Line, Word } from "@/features/study/model";
+import { segments } from "@/features/study/text";
+import { Japanese } from "@/features/study/workspace";
+import { Controls } from "./controls";
+import { cueAt, stamp, type Settings, type Range } from "./timeline";
+import { Recording } from "./recording";
+import { useRecording } from "./use-recording";
+import { usePlayer } from "./use-player";
+
+const modes = [
+  ["listen", "Nghe", "Nghe liền mạch. Chọn một câu trong lời thoại để nghe từ đó."],
+  ["echo", "Nhại sau", "Sau mỗi câu, bạn có đúng thời gian vừa nghe để nhắc lại."],
+  ["shadow", "Nói đuổi", "Nói theo giọng mẫu, chậm hơn một vài âm tiết. Bài nghe chạy liên tục."],
+] as const;
+const defaults: Settings = { mode: "listen", rate: 1, repeat: 1, gap: 0 };
+
+export function Studio({ lines, words, code, version }: { lines: Line[]; words: Word[]; code: string; version: number }) {
+  const audio = usePlayer(lines);
+  const mic = useRecording();
+  const [options, setOptions] = useState(defaults);
+  const [range, setRange] = useState<Range | null>(null);
+  const [ja, setJa] = useState(true);
+  const [vi, setVi] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  const { position, duration, starts, phase } = audio;
+  const failed = phase === "failed";
+  const ready = !failed && duration > 0;
+  const enabled = ready && !mic.busy;
+  const hold = ["echo", "gap", "done"].includes(phase);
+  const index = Math.min(lines.length - 1, cueAt(starts, position - (hold ? 0.0001 : offset)));
+  const line = lines[index];
+  const showJa = ja || options.mode === "shadow" || failed;
+  const bounds = range ?? { a: 0, b: duration };
+  const mode = modes.find(m => m[0] === options.mode)!;
+
+  useEffect(() => {
+    const container = list.current;
+    const row = container?.children[index] as HTMLElement | undefined;
+    if (!container || !row) return;
+    container.scrollTop = row.offsetTop - (container.clientHeight - row.clientHeight) / 2;
+  }, [index, showJa, vi]);
+
+  function change(settings: Settings) {
+    audio.stop(range?.a ?? starts[index] ?? 0);
+    setOptions(settings);
+  }
+  function selection(value: Range | null) {
+    audio.stop(value?.a ?? 0);
+    setRange(value);
+  }
+  function start(segment: Range, settings = options) {
+    mic.pause();
+    audio.play(segment, settings);
+  }
+  function jump(n: number, single = false) {
+    if (!enabled || n < 0 || n >= lines.length) return;
+    setRange(null);
+    start({ a: starts[n], b: single ? starts[n + 1] : duration }, single ? defaults : options);
+  }
+  function toggle() {
+    if (audio.playing || phase === "paused") return audio.toggle();
+    const a = phase !== "done" && position >= bounds.a && position < bounds.b ? position : bounds.a;
+    start({ a, b: bounds.b });
+  }
+  const playingText = phase === "echo" ? "Đến lượt bạn" : phase === "gap" ? "Nghỉ giữa lượt"
+    : phase === "done" ? "Đã nghe xong" : phase === "paused" ? "Đã tạm dừng" : phase === "play" ? "Đang phát"
+    : phase === "loading" ? "Đang tải âm thanh…" : failed ? "Thiếu âm thanh" : "Sẵn sàng";
+
+  return <div className="listening-layout" data-study-playing={phase === "play"}>
+    <div className="surface min-w-0 p-4 sm:p-6">
+      <div className="listening-modes" role="group" aria-label="Cách luyện">
+        {modes.map(([key, label]) => <button key={key} aria-pressed={options.mode === key}
+          onClick={() => change({ ...options, mode: key })}>{label}</button>)}
+      </div>
+      <p className="mt-3 min-h-12 text-sm leading-6 text-muted">{mode[2]}</p>
+      <div className="listening-focus">
+        <div className="flex flex-wrap items-center justify-between gap-1 text-sm font-semibold text-accent">
+          <span>{index + 1}/{lines.length} · {line.speaker_vi}</span>
+          <span role="status">{playingText}</span>
+          {(phase === "echo" || phase === "gap") && <span>{audio.remaining} s</span>}
+        </div>
+        {showJa ? <p className="spoken my-4" lang="ja">
+          {segments(line.ja, line.terms).map(({ text, term }, i) => {
+            const word = term && words.find(w => w.sense_id === term.sense_id);
+            return word ? <Japanese key={i} surface={text} reading={term?.reading ?? (text === word.surface ? word.reading : undefined)} /> : text;
+          })}
+        </p> : <p className="my-8 text-muted">Lời Nhật đang ẩn</p>}
+        {vi && <p className="mb-4 text-base leading-7">{line.vi}</p>}
+        <VoiceCredit asset={line.audio_asset_id} />
+      </div>
+      {failed && <div role="alert" className="my-3 text-sm text-accent">
+        Chưa phát được bài nghe. Bạn vẫn có thể đọc lời thoại.
+        <Button variant="outline" onClick={audio.reload}>Thử lại</Button>
+      </div>}
+      <div className="listening-transport mt-3">
+        <input type="range" aria-label="Vị trí phát" aria-valuetext={stamp(position)}
+          min={0} max={duration || 1} step="0.01" value={position} disabled={!enabled}
+          onChange={e => { setRange(null); audio.stop(Number(e.target.value)); }} />
+        <div className="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted">
+          <span>{stamp(position)} / {stamp(duration)}</span>
+          {range && <span>A–B · {stamp(range.a)} – {stamp(range.b)}</span>}
+          <span>Lượt {audio.turn}/{options.repeat}</span>
+        </div>
+        {range && <Button size="small" variant="ghost" onClick={() => selection(null)}>Bỏ giới hạn</Button>}
+        <div className="my-4 flex items-center justify-center gap-1 sm:gap-3">
+          <Button variant="ghost" size="icon" aria-label="Câu trước" disabled={!enabled || !index} onClick={() => jump(index - 1)}><ChevronLeft /></Button>
+          <Button variant="ghost" size="icon" aria-label="Phát lại từ đầu" disabled={!enabled} onClick={() => start(bounds)}><RotateCcw /></Button>
+          <Button variant="ink" className="size-14 rounded-full" aria-label={audio.playing ? "Tạm dừng" : phase === "paused" ? "Tiếp tục" : "Phát"}
+            disabled={!enabled} onClick={toggle}>{audio.playing ? <Pause /> : <Play />}</Button>
+          <Button variant="ghost" size="icon" aria-label="Dừng phát" disabled={!ready} onClick={() => { mic.pause(); audio.stop(bounds.a); }}><Square /></Button>
+          <Button variant="ghost" size="icon" aria-label="Câu sau" disabled={!enabled || index === lines.length - 1} onClick={() => jump(index + 1)}><ChevronRight /></Button>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <label>Tốc độ
+          <select value={options.rate} onChange={e => change({ ...options, rate: Number(e.target.value) })}>
+            {[0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5].map(n => <option key={n} value={n}>{n}×</option>)}
+          </select>
+        </label>
+        <label>Số lượt
+          <select value={options.repeat} onChange={e => change({ ...options, repeat: Number(e.target.value) })}>
+            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+        </label>
+      </div>
+      <Controls at={position} duration={duration} settings={options} change={change} selectRange={selection} offset={offset} sync={setOffset} />
+      <Recording mic={mic} index={index} stop={() => audio.stop(starts[index])} sample={n => jump(n, true)} ready={ready} />
+    </div>
+    <section className="listening-script min-w-0">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2>Lời thoại</h2>
+        <div className="flex gap-2">
+          <Button size="small" variant={showJa ? "soft" : "outline"} disabled={options.mode === "shadow" || failed}
+            aria-pressed={showJa} onClick={() => setJa(!ja)}>Lời Nhật</Button>
+          <Button size="small" variant={vi ? "soft" : "outline"} aria-pressed={vi} onClick={() => setVi(!vi)}>Dịch Việt</Button>
+        </div>
+      </div>
+      <ol ref={list} aria-label="Các câu thoại">
+        {lines.map((l, n) => <li key={l.id}>
+          <button disabled={!enabled} aria-current={n === index ? "step" : undefined} onClick={() => jump(n)}>
+            <span className="mb-1 flex flex-wrap justify-between gap-2 text-sm font-semibold">
+              <span>Câu {n + 1} · {l.speaker_vi}</span><span>{ready ? stamp(starts[n]) : "—"}</span>
+            </span>
+            {showJa && <span lang="ja">{l.ja}</span>}
+            {vi && <span className="mt-1 block text-sm leading-6 text-muted">{l.vi}</span>}
+          </button>
+        </li>)}
+      </ol>
+      <div className="mt-3 flex flex-wrap justify-between gap-2">
+        <Button variant="soft" disabled={!enabled} onClick={() => selection({ a: starts[index], b: starts[index + 1] })}>Chỉ luyện câu {index + 1}</Button>
+        <ReportContentButton contentType="dialogue" contentId={line.id} lessonId={code} contentVersion={version}
+          defaultReason="audio_broken" label="Báo lỗi bản thu" />
+      </div>
+    </section>
+  </div>;
+}

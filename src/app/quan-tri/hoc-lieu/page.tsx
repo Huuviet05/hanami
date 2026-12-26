@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { z } from "zod";
 import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
@@ -51,6 +52,7 @@ export default async function Library({
         Excel/CSV/JSON, gắn tài nguyên media và kiểm duyệt từng phiên bản trước khi xuất bản.
       </p>
       <ContentSubnav />
+      {role === "admin" && <Link href="/quan-tri/hoc-lieu/luyen-n3" className="inline-flex min-h-11 items-center font-medium text-accent">Duyệt câu luyện N3</Link>}
       {message && (
         <p role="status" className="mb-4 rounded-xl bg-sky p-3.5 text-sm font-semibold text-ink-blue">
           {message}

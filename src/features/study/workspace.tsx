@@ -41,7 +41,8 @@ export function useActivity() {
     document.addEventListener("visibilitychange", visibility);
     const interval = setInterval(() => {
       const now = Date.now();
-      const playing = Array.from(document.querySelectorAll("audio")).some(
+      // Web Audio schedules decoded lesson clips without an HTMLAudioElement.
+      const playing = !!document.querySelector('[data-study-playing="true"]') || Array.from(document.querySelectorAll("audio")).some(
         (a) => !a.paused && !a.ended && a.readyState >= 2,
       );
       const seconds = availableTime(now, input, tick, !document.hidden, playing);

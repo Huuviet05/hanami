@@ -47,8 +47,28 @@ test("CMS · khách và học viên bị chặn ở API và trang biên tập", 
   await login(page);
   expect((await page.request.get("/api/v1/admin/lessons")).status()).toBe(403);
   expect((await page.request.get("/api/v1/admin/assets")).status()).toBe(403);
-  await page.goto("/quan-tri/hoc-lieu/tao-moi");
+  for (const path of ["/quan-tri/hoc-lieu/tao-moi", "/quan-tri/hoc-lieu/luyen-n3"]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toContainText("Không tìm thấy");
+  }
+});
+
+test("N3 · chỉ quản trị viên được duyệt, từ chối gói sai nội dung", async ({ page }) => {
+  const path = "/quan-tri/hoc-lieu/luyen-n3";
+  state.role = "editor";
+  await login(page);
+  await page.goto(path);
   await expect(page.locator("h1")).toContainText("Không tìm thấy");
+  state.role = "admin";
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto(path);
+  await page.locator('input[type=file]').setInputFiles({
+    name: "n3-v1.json", mimeType: "application/json", buffer: Buffer.from("[]"),
+  });
+  await page.getByRole("checkbox").check();
+  await fit(page);
+  await page.getByRole("button", { name: "Duyệt và xuất bản 50 câu" }).click();
+  await expect(page.getByText("Nội dung khác gói N3 đã kiểm tra. Chưa xuất bản.")).toBeVisible();
 });
 
 test("CMS · biên tập viên lọc danh mục, tạo/sửa bài nháp, xung đột 409, upload tài nguyên & xem trước an toàn", async ({

@@ -125,7 +125,8 @@ test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu �
   const menu = page.getByRole("menu", { name: "Công cụ học tập" });
   await tools.click();
   await expect(menu).toHaveCSS("opacity", "1");
-  await expect(menu.getByRole("menuitem")).toHaveCount(6);
+  await expect(menu.getByRole("menuitem")).toHaveCount(7);
+  await expect(menu.getByRole("menuitem", { name: "Lộ trình N3" })).toHaveAttribute("href", "/lo-trinh/n3");
   await capture(page, "motion-tools");
   await tools.dblclick();
   await expect(menu).toHaveCount(1);
@@ -142,7 +143,8 @@ test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu �
   await page.emulateMedia({ reducedMotion: "reduce" });
   const more = page.getByRole("button", { name: "Thêm", exact: true });
   await more.click();
-  await expect(menu.getByRole("menuitem")).toHaveCount(8);
+  await expect(menu.getByRole("menuitem")).toHaveCount(9);
+  await expect(menu.getByRole("menuitem", { name: "Lộ trình N3" })).toBeVisible();
   await expect(menu).toHaveCSS("transform", "none");
   await expect(menu).toHaveCSS("opacity", "1");
   await fit(page);

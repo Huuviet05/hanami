@@ -3,10 +3,12 @@ import { learner } from "@/features/study/repository";
 import { getPracticeOverview } from "@/features/quiz/repository";
 import { PracticeSetup } from "@/features/quiz/setup";
 import { ActivityTracker } from "@/features/study/activity-tracker";
-import type { JlptLevel } from "@/features/quiz/model";
+import { jlptGroup, jlptLevel, type JlptLevel } from "@/features/quiz/model";
 
 export const metadata = { title: "Luyện tập" };
-export default async function PracticePage() {
+export default async function PracticePage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const query = await searchParams;
+  const group = jlptGroup.safeParse(query.group).data;
   const user = await learner();
   const overview = await getPracticeOverview(user);
   const { data: prof } = await user.db.from("profiles").select("timezone").eq("user_id", user.id).maybeSingle();
@@ -18,7 +20,10 @@ export default async function PracticePage() {
       {overview ? (
         <PracticeSetup
           overview={overview}
-          defaultLevel={user.target as JlptLevel}
+          key={JSON.stringify([query.level, query.topic, group])}
+          defaultLevel={jlptLevel.safeParse(query.level).data ?? user.target as JlptLevel}
+          defaultTopic={query.topic}
+          defaultGroup={group}
           timezone={prof?.timezone ?? "Asia/Ho_Chi_Minh"}
           mode="quick"
         />

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { sandbox } from "../backup/sandbox.mjs";
 import { matchDrafts } from "./sync-n5.mjs";
@@ -51,6 +51,27 @@ await sandbox(async db => {
   assert.equal(await db.sql(`select count(*),(select count(*) from hanami_private.current_questions),
     (select count(*) from storage.objects) from hanami_private.current_lessons;`), "20|100|112");
 
+  const pack = JSON.parse(readFileSync("seed/n3/practice/n3-v1.json", "utf8"));
+  const supplement = "select public.publish_n3_practice(convert_from(decode('" +
+    Buffer.from(JSON.stringify(pack)).toString("hex") + "','hex'),'UTF8'));";
+  const count = () => db.sql("select count(*) from hanami_private.current_questions;");
+  await assert.rejects(db.sql(learner + supplement));
+  await assert.rejects(db.sql(admin + "select public.publish_n3_practice('[]');"));
+  await assert.rejects(db.sql("begin; delete from storage.objects where name='hanami-n3-010-s-05-v1.wav';" + admin + supplement + "commit;"));
+  assert.equal(await count(), "100");
+  assert.equal(await db.sql(admin + supplement), "50");
+  assert.equal(await db.sql(admin + supplement), "0");
+  assert.equal(await count(), "150");
+  assert.equal(await db.sql("select count(*) from hanami_private.content_audit_log where target_type='question_revision' and action='publish';"), "50");
+  const filter = { mode: "quick", level: "N3", jlpt_group: "listening" };
+  const total = await db.sql(learner + `select public.question_bank_count(${json(filter)})->>'available';`);
+  assert.equal(total, "30");
+  const result = JSON.parse(await db.sql(learner +
+    `select public.create_quiz_attempt(${json({ ...filter, count: 20, request_id: "listen-wave-7" })});`));
+  assert.equal(result.total, 20);
+  const opened = JSON.parse(await db.sql(learner + `select public.read_quiz_attempt('${result.attempt_id}');`));
+  assert.ok(opened.items.every(q => q.audio_asset_id && !q.prompt_ja && !q.explanation_vi && !q.correct_option_id));
+  assert.equal(new Set(opened.items.map(q => q.audio_asset_id)).size, 20);
   // Bind the same named parameters as PostgREST, keeping quiz keys on the server.
   await exerciseLessons({
     async rpc(name, params) {
@@ -65,5 +86,5 @@ await sandbox(async db => {
       return { data: JSON.parse(data) };
     },
   }, n3);
-  console.log("PASS N5 + N3 · 20 lessons, 100 questions, 112 assets, learner cannot publish");
+  console.log("PASS N5 + N3 · 20 lessons, 150 questions, 112 assets, learner cannot publish");
 });

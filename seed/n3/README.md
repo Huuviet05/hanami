@@ -2,6 +2,8 @@
 
 Mỗi bài có 6 lượt thoại, 8 mục từ kèm ví dụ, 2 mẫu ngữ pháp và 5 câu kiểm tra. Các câu lần lượt kiểm tra cách đọc, trợ từ, mẫu câu, đọc hiểu thông báo và nghe một lượt thoại. Cần đọc đủ hội thoại, mở một từ và đạt ít nhất 4/5 để hoàn thành. Thứ tự học là gợi ý.
 
+[Lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3) xếp các cặp 001 và 004, 002 và 007, 006 và 008, 005 và 009, 003 và 010 thành 5 chặng. Mỗi bài có thêm 5 câu luyện tự do trong `practice/n3-v1.json`, gồm từ vựng, ngữ pháp, đọc hiểu và hai câu nghe. Gói chứa đáp án nên chỉ dùng trong CMS và kiểm thử. Không ghép vào đề cuối bài hoặc bản nghe ngoại tuyến.
+
 | Mã | Tình huống | Mẫu câu |
 | --- | --- | --- |
 | `LES-N3-001` | Đổi tàu để kịp họp | 〜せいで · 〜ように |

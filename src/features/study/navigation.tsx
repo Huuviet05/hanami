@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   Grid2X2,
   House,
+  Headphones,
   Languages,
   Layers,
   Menu,
@@ -31,6 +32,7 @@ const primaryDesktop = [
 ] as const;
 
 const secondaryItems = [
+  ["/lo-trinh/n3", "Lộ trình N3", Headphones],
   ["/bo-the", "Bộ thẻ", Layers],
   ["/jlpt", "JLPT N5 rút gọn", Target],
   ["/bang-chu", "Bảng chữ", Grid2X2],
@@ -43,6 +45,7 @@ const mobilePrimary = primaryDesktop.slice(0, 4);
 const mobileMore = [primaryDesktop[4], primaryDesktop[5], ...secondaryItems] as const;
 
 function isRouteActive(path: string, href: string) {
+  if (href === "/lo-trinh/n3" && path.startsWith("/luyen-nghe/")) return true;
   if (href === "/") return path === "/";
   if (href === "/bai-hoc" && path.startsWith("/luot-hoc/")) return true;
   if (href === "/luyen-tap" && path === "/jlpt") return true;

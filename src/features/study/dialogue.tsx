@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Eye, EyeOff, Languages, Pause, Play, RotateCcw, Flag, Search } from "lucide-react";
+import { Eye, EyeOff, Headphones, Languages, Pause, Play, RotateCcw, Flag, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { Line, Word } from "./model";
 import { report } from "./actions";
 import { segments } from "./text";
 import { Japanese, useReading } from "./workspace";
+import { isCourse } from "@/features/listening/course";
 import { Definition } from "./word";
 import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { Waveform } from "@/components/ui/waveform";
@@ -154,6 +155,9 @@ export function Dialogue({
           </>
         )}
       </div>
+      {isCourse(lessonId) && <Link href={"/luyen-nghe/" + lessonId} className={buttonVariants({ variant: "soft", className: "mt-3" })}>
+        <Headphones /> Luyện nghe và shadowing
+      </Link>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
         <p>{line.terms.length ? "Chạm từ gạch chân để xem nghĩa." : "Sao chép cụm từ để tìm thủ công."}</p>
         <div className="flex flex-wrap items-center gap-1">

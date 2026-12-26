@@ -327,6 +327,7 @@ export type Database = {
       practice_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       preview_undo_import_batch: { Args: { p_batch_id: string }; Returns: Json }
       publish_lesson: { Args: { draft_id: string }; Returns: undefined }
+      publish_n3_practice: { Args: { batch: string }; Returns: number }
       question_bank_count: { Args: { payload: Json }; Returns: Json }
       read_attempt: { Args: { attempt_id: string }; Returns: Json }
       read_quiz_attempt: { Args: { attempt_id: string }; Returns: Json }

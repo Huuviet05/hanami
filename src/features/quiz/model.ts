@@ -183,6 +183,7 @@ export const createAttemptInput = z.discriminatedUnion("mode", [
   z.strictObject({
     mode: z.literal("quick"),
     level: jlptLevel.optional(),
+    jlpt_group: jlptGroup.optional(),
     topic: z.string().trim().min(1).max(120).optional(),
     count: z.union([z.literal(5), z.literal(10), z.literal(20)]),
     allow_fewer: z.boolean().default(false),
