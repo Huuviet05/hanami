@@ -808,13 +808,27 @@
     "acceptance": "Hoàn tác một lần khôi phục hạn cũ và số thẻ mới còn lại. Nhật ký gốc được đánh dấu đã hủy."
   },
   {
+    "id": "SRS-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Ôn tập ngắt quãng",
+    "title": "Cấu hình ôn theo bộ thẻ",
+    "depends_on": [
+      "SRS-03",
+      "DEK-01"
+    ],
+    "behavior": "Cho tạo, sao chép và gán một cấu hình cho nhiều bộ. Mặc định ghi nhớ 90%, đề xuất cho chỉnh từ 70% đến 97% và bật hoãn thẻ cùng ghi chú. Trước khi lưu, liệt kê các bộ bị ảnh hưởng và cảnh báo mức nhớ cao thường tăng số lượt ôn. Giữ giới hạn thẻ mới toàn tài khoản.",
+    "acceptance": "Đổi từ 90% lên 92% chỉ tác động lần chấm kế tiếp của các bộ dùng chung. Lịch đã chốt và lịch sử cũ giữ nguyên. Hai thiết bị sửa cùng phiên bản chỉ có một lần lưu thành công."
+  },
+  {
     "id": "SRS-06",
     "priority": "P1",
     "milestone": null,
     "module": "Ôn tập ngắt quãng",
     "title": "Tạm ẩn thẻ liên quan",
     "depends_on": [
-      "SRS-03"
+      "SRS-03",
+      "SRS-09"
     ],
     "behavior": "Khi vừa học một hướng, hoãn các thẻ cùng ghi chú đến ngày học kế tiếp nếu đã bật tùy chọn này.",
     "acceptance": "Chấm thẻ hỏi nghĩa sẽ ẩn thẻ hỏi cách đọc cùng ghi chú. Qua ngày, thẻ đủ điều kiện lại xuất hiện."
@@ -953,13 +967,27 @@
     "acceptance": "Hai từ đồng nghĩa gây nhiều đáp án đúng bị loại khỏi phương án nhiễu. Quiz không thay đổi lịch FSRS."
   },
   {
+    "id": "JLT-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Luyện thi JLPT từ N5 đến N1",
+    "title": "Danh mục dạng câu theo cấp và phiên bản",
+    "depends_on": [
+      "JLT-01",
+      "CMS-02"
+    ],
+    "behavior": "Tách cấp, phần thi, kỹ năng, dạng bài và kiểu trả lời. Mỗi dạng có mã ổn định, tên Nhật và Việt, tài liệu đối chiếu, năm áp dụng và ràng buộc về đoạn đọc, lượt nghe, thứ tự câu. Không dùng riêng số thứ tự Mondai làm định danh.",
+    "acceptance": "Cùng số thứ tự ở N5 và N3 có thể trỏ tới hai dạng khác nhau. Câu cũ chưa phân loại vẫn dùng được khi luyện nhanh, không tự đưa vào mẫu đề theo dạng."
+  },
+  {
     "id": "JLT-02",
     "priority": "P1",
     "milestone": null,
     "module": "Luyện thi JLPT từ N5 đến N1",
     "title": "Luyện theo dạng câu",
     "depends_on": [
-      "JLT-01"
+      "JLT-01",
+      "JLT-09"
     ],
     "behavior": "Lọc theo cấp, kỹ năng và dạng như đọc kanji, điền từ, sắp xếp câu, đọc thông báo hoặc nghe ý chính.",
     "acceptance": "Chọn đọc thông báo N3 giữ cả đoạn văn và các câu liên quan. Đề chưa đủ dữ liệu hiển thị lý do."
@@ -1007,7 +1035,8 @@
     "module": "Biên soạn và kiểm duyệt",
     "title": "Theo dõi độ phủ",
     "depends_on": [
-      "CMS-02"
+      "CMS-02",
+      "JLT-09"
     ],
     "behavior": "Đếm theo cấp, dạng, kỹ năng và trạng thái duyệt. Cảnh báo câu thiếu ví dụ, thiếu âm thanh hoặc đang có lỗi mở.",
     "acceptance": "Khi cần 10 câu nghe và chỉ có 7 câu đã duyệt, báo thiếu 3. Bản nháp không tính vào số sẵn sàng."
@@ -1151,6 +1180,20 @@
     "acceptance": "きって và きて hiển thị khác biệt ở っ. Lời gốc chỉ mở sau khi nộp hoặc chủ động xin xem."
   },
   {
+    "id": "MED-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Nghe và nhại theo câu",
+    "title": "Tra từ và cấu trúc ngay trong phụ đề",
+    "depends_on": [
+      "MED-03",
+      "VOC-02",
+      "GRM-01"
+    ],
+    "behavior": "Chọn cụm bằng chạm hoặc bàn phím để tạm dừng, xem dạng gốc, cách đọc, nghĩa theo câu và mẫu ngữ pháp đã gắn. Cho tìm thủ công nếu thiếu liên kết. Đóng bảng trả tiêu điểm về cụm vừa chọn và giữ vị trí, tốc độ, vòng lặp.",
+    "acceptance": "Một cụm xuất hiện hai lần mở đúng nghĩa theo vị trí trong câu. Giữ nguyên ngữ liệu gốc. Không cấp dữ liệu tra cứu của câu thi đang bị khóa."
+  },
+  {
     "id": "MED-08",
     "priority": "P1",
     "milestone": null,
@@ -1158,7 +1201,8 @@
     "title": "Tạo thẻ từ phụ đề",
     "depends_on": [
       "MED-03",
-      "VOC-04"
+      "VOC-04",
+      "MED-09"
     ],
     "behavior": "Chọn từ hoặc cả câu đang phát để lưu văn bản, mã nguồn, thời điểm và liên kết trở lại đoạn nghe.",
     "acceptance": "Mở từ thẻ phát đúng đoạn nếu còn quyền. Nếu nguồn bị gỡ, thẻ văn bản cá nhân vẫn dùng được khi được phép."
@@ -1225,13 +1269,28 @@
     "acceptance": "Từ chối bắt buộc có lý do. Người viết xem được phần cần sửa, phiên bản công khai giữ nguyên."
   },
   {
+    "id": "CMS-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Biên soạn và kiểm duyệt",
+    "title": "Quyền sử dụng và nguồn gốc từng tài nguyên",
+    "depends_on": [
+      "CMS-02",
+      "CMS-07"
+    ],
+    "behavior": "Gắn phiên bản câu, đoạn đọc, hình và âm thanh với nguồn, người duyệt, bằng chứng quyền sử dụng, phạm vi, hạn và yêu cầu ghi công. Phân biệt tự biên soạn, được cấp phép và nguồn cá nhân. Chặn chia sẻ hoặc gửi AI khi quyền chỉ cho học riêng.",
+    "acceptance": "Hết quyền giữa hai lượt thì chặn phát mới, ngừng phân phối gói có tệp đó và báo liên kết bị ảnh hưởng. Giữ điểm cũ, xử lý văn bản theo quyền còn lại."
+  },
+  {
     "id": "CMS-05",
     "priority": "P1",
     "milestone": null,
     "module": "Biên soạn và kiểm duyệt",
     "title": "Lắp ráp đề hoàn chỉnh",
     "depends_on": [
-      "CMS-03"
+      "CMS-03",
+      "JLT-09",
+      "CMS-09"
     ],
     "behavior": "Thiết lập mẫu đề theo cấp, phần, dạng câu, số lượng và thời lượng. Kiểm tra khối đọc và thứ tự tệp nghe.",
     "acceptance": "Thiếu một phần, tệp chưa sẵn sàng hoặc câu trùng đều chặn xuất bản. Hiện chính xác vị trí cần sửa."
@@ -1262,6 +1321,20 @@
     "acceptance": "Đổi từ nhại sau sang nói đuổi hủy khoảng nghỉ cũ. Người từ chối mic vẫn dùng được cả hai chế độ."
   },
   {
+    "id": "JLT-10",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Luyện thi JLPT từ N5 đến N1",
+    "title": "Kiểm tra điều kiện mở đề và thử loa",
+    "depends_on": [
+      "CMS-05",
+      "CMS-08",
+      "JLT-02"
+    ],
+    "behavior": "Hiện danh mục đề theo cấp và năm, số phần, thời lượng và trạng thái sẵn sàng. Đối chiếu từng định mức với câu đã duyệt, quyền sử dụng, tệp nghe và cấu trúc đoạn văn. Thử loa bằng tệp mẫu độc lập trước lúc tính giờ.",
+    "acceptance": "Thiếu tệp, trùng câu hoặc khối đọc không đủ câu sẽ chặn bắt đầu và nêu vị trí cho biên tập. Lỗi thử loa không tạo lượt tính điểm. Không đưa âm thanh đề thật ra trước giờ."
+  },
+  {
     "id": "JLT-03",
     "priority": "P1",
     "milestone": null,
@@ -1269,7 +1342,8 @@
     "title": "Thi thử đủ phần",
     "depends_on": [
       "JLT-02",
-      "CMS-05"
+      "CMS-05",
+      "JLT-10"
     ],
     "behavior": "Chọn đề đã xuất bản có phiên bản cấu trúc, danh sách phần và thời lượng. Kiểm tra loa trước khi bắt đầu.",
     "acceptance": "N5 tạo ba phần có giờ riêng. N2 tạo hai phần. Đề thiếu tệp nghe không được khởi động."
@@ -1340,13 +1414,27 @@
     "acceptance": "Tải lại không tăng thời gian. Qua hạn, phần cũ bị khóa. Đổi đồng hồ máy cá nhân không kéo dài bài thi."
   },
   {
+    "id": "QUI-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Quiz và cách chấm",
+    "title": "Thời gian trả lời theo từng câu",
+    "depends_on": [
+      "QUI-03",
+      "OPS-01"
+    ],
+    "behavior": "Ghi khoảng xem chủ động từ khi câu hiển thị đến khi rời câu, ẩn trang, nộp hoặc hết hạn. Dùng mốc máy chủ, loại sự kiện trùng và gộp khoảng giao nhau của cùng người trên cùng câu. Tách thời gian tải, mất kết nối và thời gian chờ chủ phòng. Không dùng số đo này để kéo dài giờ thi.",
+    "acceptance": "Xem 8 giây, ẩn 12 giây rồi xem thêm 5 giây được 13 giây. Dữ liệu thiếu hiển thị chưa đo được. Giờ thi vẫn trôi khi tab ẩn."
+  },
+  {
     "id": "JLT-07",
     "priority": "P1",
     "milestone": null,
     "module": "Luyện thi JLPT từ N5 đến N1",
     "title": "Báo cáo theo kỹ năng",
     "depends_on": [
-      "JLT-03"
+      "JLT-03",
+      "QUI-09"
     ],
     "behavior": "Tách từ vựng, ngữ pháp, đọc, nghe và nhóm báo cáo theo cấp. Hiện đúng/tổng, bỏ trống và thời gian.",
     "acceptance": "Đúng 8/10 từ vựng và 3/5 đọc cho tổng 11/15 trên hai nhóm. Không hiển thị điểm quy đổi chính thức."
@@ -1388,6 +1476,136 @@
     ],
     "behavior": "Sau khi nộp hết bài, mở lời giải, từ mới, bản dịch và đoạn âm thanh có liên quan. Cho thêm vào sổ lỗi.",
     "acceptance": "Khi phần nghe chưa kết thúc, không lấy được đáp án phần trước. Chữa đề không làm thay đổi điểm cũ."
+  },
+  {
+    "id": "SRS-10",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Ôn tập ngắt quãng",
+    "title": "Lịch sử và hoàn tác trên từng thẻ",
+    "depends_on": [
+      "SRS-05"
+    ],
+    "behavior": "Trong thông tin thẻ, hiện từng lần chấm, mức nhớ, hạn trước và sau, phiên bản cấu hình nếu có. Đánh dấu lượt đã hoàn tác và giải thích khi không còn quyền hoàn tác. Hai hướng của cùng ghi chú có lịch riêng.",
+    "acceptance": "Hoàn tác khôi phục hạn và suất thẻ mới, tăng phiên bản hiện tại, giữ dấu vết lần chấm cũ. Nhật ký của hướng còn lại không thay đổi."
+  },
+  {
+    "id": "SRS-11",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Ôn tập ngắt quãng",
+    "title": "Dự báo số thẻ đến hạn",
+    "depends_on": [
+      "SRS-01",
+      "SRS-04"
+    ],
+    "behavior": "Hiện thẻ quá hạn riêng và số thẻ đang hẹn trong từng ngày của 7 hoặc 30 ngày tới, theo múi giờ tài khoản và bộ đang hoạt động. Giải thích đây là ảnh chụp lịch hiện tại, không dự đoán các lần chấm trong tương lai.",
+    "acceptance": "Thẻ mới chưa học, thẻ tạm ngưng và bộ lưu trữ không vào dự báo. Tổng khi mở một ngày phải khớp danh sách tại cùng thời điểm."
+  },
+  {
+    "id": "MED-10",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Nghe và nhại theo câu",
+    "title": "Thư viện riêng và chỉnh mốc phụ đề",
+    "depends_on": [
+      "MED-02",
+      "MED-03"
+    ],
+    "behavior": "Lưu nguồn riêng cùng phiên bản văn bản Nhật, bản dịch, mốc mili giây và vị trí nghe cuối. Cho sửa mốc, xem thử trước khi xác nhận, tìm đoạn theo chữ và tiếp tục trên thiết bị khác. Không công khai tệp. Đổi phiên bản phải xử lý con trỏ từ thẻ cũ.",
+    "acceptance": "Chặn khoảng âm, đảo mốc hoặc vượt độ dài. Cảnh báo chồng lấn. Sửa cùng phiên bản trên hai thiết bị báo xung đột và giữ bản chưa gửi. Không tự chuyển thẻ sang đoạn khác."
+  },
+  {
+    "id": "QUI-10",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Quiz và cách chấm",
+    "title": "Phân tích lượt luyện và phương án sai",
+    "depends_on": [
+      "QUI-09",
+      "ERR-01"
+    ],
+    "behavior": "Sau khi được phép xem kết quả, hiển thị từng câu, lựa chọn đã lưu, đúng, sai, bỏ trống, thời gian chủ động và liên kết về lời giải. Cho lọc theo kỹ năng hoặc dạng, chuyển sang bài sửa sai. Lượt nộp gốc bất biến.",
+    "acceptance": "Ba đúng, một sai, một trống cho 60%. Một câu không đo được thời gian không làm giảm thời gian trung bình. Lượt chưa nộp không trả khóa hay lời giải qua API."
+  },
+  {
+    "id": "JLT-11",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Luyện thi JLPT từ N5 đến N1",
+    "title": "Từ kết quả thi đến bài luyện cùng dạng",
+    "depends_on": [
+      "JLT-08",
+      "ERR-07"
+    ],
+    "behavior": "Từ báo cáo đã mở khóa, chọn dạng cần củng cố để luyện câu khác cùng cấp và dạng. Tránh dùng câu vừa thi, giữ nguyên khối đọc. Nêu rõ số câu thực có và gợi ý xem lại lời giải nếu thiếu.",
+    "acceptance": "Không đổi điểm, thời hạn hay thứ tự đề gốc. Bài luyện mới có nguồn liên kết đến lượt thi. Tài khoản khác không mở được báo cáo bằng mã lượt."
+  },
+  {
+    "id": "PLN-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Hôm nay và lộ trình",
+    "title": "Điểm kinh nghiệm từ hoạt động đã xác nhận",
+    "depends_on": [
+      "PLN-05",
+      "SRS-03",
+      "QUI-03"
+    ],
+    "behavior": "Máy chủ cấp XP theo sự kiện học hợp lệ, ghi phiên bản quy tắc, lý do và ngày địa phương. Điểm chỉ phản ánh hoạt động. Chấm lại, hoàn tác hoặc hủy kết quả phải có bút toán điều chỉnh liên kết với sự kiện gốc. Cho ẩn điểm.",
+    "acceptance": "Nộp lại cùng lượt không tăng XP. Hoàn tác lấy lại đúng XP đã cấp, không giảm hai lần. Điểm không tác động FSRS, điểm kiến thức, quyền truy cập hay kết quả JLPT."
+  },
+  {
+    "id": "PLN-10",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Hôm nay và lộ trình",
+    "title": "Nhiệm vụ ngày và tuần",
+    "depends_on": [
+      "PLN-09"
+    ],
+    "behavior": "Chọn nhiệm vụ từ hoạt động có sẵn như ôn thẻ đến hạn, nghe trọn một đoạn hoặc sửa lỗi. Hiện điều kiện, tiến độ và ngày hết hạn theo múi giờ hồ sơ. Cho đổi nhiệm vụ không thể thực hiện. Chốt tuần từ thứ Hai và khóa quy tắc trong kỳ.",
+    "acceptance": "Người chưa có thẻ không nhận mục tiêu ôn thẻ bắt buộc. Một sự kiện hợp lệ chỉ tính một lần trong từng nhiệm vụ. Tắt nhắc nhở không xóa thành tích."
+  },
+  {
+    "id": "PLN-11",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Hôm nay và lộ trình",
+    "title": "Lộ trình theo chặng và khu luyện cá nhân",
+    "depends_on": [
+      "PLN-02",
+      "PLN-07",
+      "ERR-03"
+    ],
+    "behavior": "Mỗi chặng có mục tiêu, bài được duyệt, điều kiện hoàn thành và đường vào học lại. Đề xuất một hoạt động theo hạn ôn, lỗi hoặc bài dở. Khu luyện cho chọn nghe, từ vựng hoặc sửa sai, nêu lý do và cho đổi lựa chọn.",
+    "acceptance": "Thiếu dữ liệu thì hiện bài dở hoặc hành động tạo thẻ đầu tiên. Thay thứ tự chặng không đặt lại tiến độ. Chỉ nghe và xem trước không tự đánh dấu học xong."
+  },
+  {
+    "id": "OPS-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Đồng bộ và vận hành",
+    "title": "Nhật ký phát hành ngoài phiên ứng dụng",
+    "depends_on": [
+      "CMS-02",
+      "OPS-06"
+    ],
+    "behavior": "Mỗi đợt nhập vận hành có mã lô, nguồn thao tác, định danh người hoặc dịch vụ thực thi, tham chiếu phê duyệt, dấu kiểm tra gói, thời điểm, số bản ghi và mã bản sao. Phân biệt phê duyệt với thực thi. Không ghi khóa, phiên hoặc nội dung trả lời vào nhật ký.",
+    "acceptance": "Thiếu phê duyệt hoặc sai dấu kiểm tra phải dừng toàn lô. Cùng mã và gói trả kết quả cũ. Lịch sử thiếu danh tính được ghi nhận là chưa xác định, không gán cho người dùng khác."
+  },
+  {
+    "id": "AID-09",
+    "priority": "P1",
+    "milestone": null,
+    "module": "Trợ giảng AI và tự động hóa",
+    "title": "Quản lý phiên bản kết quả AI và xóa dữ liệu",
+    "depends_on": [
+      "AID-08",
+      "AID-03"
+    ],
+    "behavior": "Ghi rõ đoạn nguồn, ngôn ngữ, phiên bản bản dịch hoặc giải thích và nhãn máy tạo. Cho so sánh với bản tự sửa, khôi phục, báo sai và yêu cầu xóa. Thu hồi đồng ý phải ngăn yêu cầu mới và chặn lưu kết quả đến muộn ngoài phạm vi cho phép.",
+    "acceptance": "Không tự thay nội dung đã duyệt, đáp án, lịch ôn hay bản dịch cá nhân. Xóa kết quả riêng không ảnh hưởng câu chung. Trạng thái lưu tại nhà cung cấp phải phản ánh đúng cam kết đã công bố."
   },
   {
     "id": "PLN-08",
@@ -1699,7 +1917,8 @@
     "module": "Lớp học và giao bài",
     "title": "Bảng kết quả lớp",
     "depends_on": [
-      "CLS-02"
+      "CLS-02",
+      "QUI-10"
     ],
     "behavior": "Xem tỷ lệ nộp, điểm kiến thức và thống kê từng câu. Tách chưa làm, đang làm, đã nộp và chờ chấm.",
     "acceptance": "Một học viên rời lớp không làm thay đổi sĩ số ghi nhận khi giao bài. Không lộ tiến độ ngoài bài được giao."
@@ -1777,5 +1996,59 @@
     ],
     "behavior": "Chủ phòng xem tỷ lệ chọn từng phương án và mở lại câu khó. Người học xem lỗi của mình sau khi kết thúc.",
     "acceptance": "Bảng chung ẩn câu trả lời cá nhân. Chữa lại một câu không đổi bảng điểm đã chốt."
+  },
+  {
+    "id": "LIV-09",
+    "priority": "P2",
+    "milestone": null,
+    "module": "Thi đấu và phòng học chung",
+    "title": "Phòng tự làm hoặc do chủ phòng điều khiển",
+    "depends_on": [
+      "LIV-03"
+    ],
+    "behavior": "Khóa chế độ trước khi bắt đầu. Phòng đồng bộ chờ người điều phối mở câu. Phòng tự làm giữ tiến độ từng thành viên và cùng hạn kết thúc. Cả hai chế độ chốt theo giờ máy chủ, không trả đáp án trong lúc còn người được phép làm.",
+    "acceptance": "Mất kết nối rồi quay lại không khởi động lại đồng hồ hay mở khóa câu đã chốt. Đổi chế độ khi trận đã bắt đầu bị từ chối."
+  },
+  {
+    "id": "LIV-10",
+    "priority": "P2",
+    "milestone": null,
+    "module": "Thi đấu và phòng học chung",
+    "title": "Báo cáo phiên trực tiếp theo người và câu",
+    "depends_on": [
+      "LIV-04",
+      "LIV-09",
+      "QUI-10"
+    ],
+    "behavior": "Chủ phòng xem tiến độ trong trận và báo cáo sau trận theo người, câu, tỷ lệ đúng, tỷ lệ hoàn thành, phân bố lựa chọn và thời gian được đo. Điểm tốc độ hiển thị riêng. Người tham gia chỉ thấy phần cá nhân và dữ liệu tổng hợp cho phép.",
+    "acceptance": "Xếp hạng theo điểm trò chơi không làm đổi số câu đúng. Người rời trận vẫn thuộc danh sách ban đầu. Chưa đóng trận chỉ trả trạng thái tiến độ được phép."
+  },
+  {
+    "id": "CLS-09",
+    "priority": "P2",
+    "milestone": null,
+    "module": "Lớp học và giao bài",
+    "title": "Báo cáo lượt giao và bài bổ sung theo dạng",
+    "depends_on": [
+      "CLS-04",
+      "CLS-06",
+      "QUI-10",
+      "JLT-09"
+    ],
+    "behavior": "Giáo viên lọc theo lần giao, dạng, câu và tình trạng nộp. Hiện số học viên, số lượt hợp lệ, phương án sai phổ biến và thời gian trung bình có mẫu số. Chọn nhóm cần luyện rồi xem trước danh sách nhận bài bổ sung.",
+    "acceptance": "Lượt làm lại không tăng sĩ số. Mặc định dùng lượt hợp lệ cuối đã nộp của từng người. Chuyển lớp hoặc thu hồi quyền phải kiểm tra lại quyền xem, tải báo cáo và giao thêm bài."
+  },
+  {
+    "id": "LIV-11",
+    "priority": "P2",
+    "milestone": null,
+    "module": "Thi đấu và phòng học chung",
+    "title": "Nhiệm vụ tuần cùng bạn học",
+    "depends_on": [
+      "LIV-08",
+      "PLN-10"
+    ],
+    "behavior": "Hai người cùng đồng ý tham gia một mục tiêu tuần, chốt múi giờ và hạn khi bắt đầu. Chỉ chia sẻ tên hiển thị và mức đóng góp cho mục tiêu chung. Cho từ chối, rời nhóm, ẩn tên và tắt lời mời.",
+    "acceptance": "Không tự công bố điểm, sổ lỗi, thông tin liên lạc hay lịch học. Sự kiện trùng không tăng tiến độ. Rời nhiệm vụ ngăn truy cập mới và giữ thành tích cá nhân."
   }
 ]

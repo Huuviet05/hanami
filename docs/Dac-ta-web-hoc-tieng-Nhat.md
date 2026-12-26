@@ -1,12 +1,13 @@
 # Đặc tả chức năng web học tiếng Nhật cho người Việt
 
-**Phiên bản 1.0, ngày 25/12/2026.** 144 yêu cầu trong 18 nhóm, 20 ca kiểm thử xuyên suốt.
+**Phiên bản 2.0 · 26/12/2026** · 164 yêu cầu trong 18 nhóm, 40 kịch bản nghiệm thu xuyên suốt.
 
 ## Mục lục
 
+- [Đối chiếu năm nền tảng và phạm vi 2.0](#v2)
 - [Phạm vi sản phẩm](#p3)
 - [Vai trò và điều hướng](#p4)
-- [Bốn luồng học chính](#p5)
+- [Sáu luồng học chính](#p5)
 - [Bài mẫu N5 để chạy thử](#p6)
 - [ACC · Tài khoản và mục tiêu](#p7)
 - [PLN · Hôm nay và lộ trình](#p8)
@@ -54,8 +55,8 @@ Người học nhận ra chữ, hiểu nghĩa trong câu, nhớ lại khi đư�
 | Giai đoạn | Trải nghiệm chính | Điều kiện chuyển tiếp |
 | --- | --- | --- |
 | P0 · 45 mục | Bài N5, kana, tra từ, nghe câu, thẻ nhớ, quiz, sổ lỗi, tiến độ và quản trị tối thiểu. | Một người dùng thật hoàn thành trọn buổi, quay lại đúng chỗ và nhận lịch ôn đã lưu. |
-| P1 · 68 mục | Đọc mở rộng, kanji, chia thể, phụ đề, ghi âm, nhập thẻ, thi thử đủ phần và trợ lý tùy chọn. | Mở từng cấp sau khi đủ nội dung đã duyệt. Học thủ công vẫn chạy nếu dịch vụ AI ngừng. |
-| P2 · 31 mục | Phòng thi đấu, học cùng bạn, lớp học, giao bài, hội thoại và góp ý bài nói hoặc viết. | Kiểm tra phân quyền nhóm, độ ổn định khi nhiều người thi cùng lúc và cơ chế thu hồi chia sẻ. |
+| P1 · 84 mục | Cấu hình FSRS, thẻ nâng cao, đọc, kanji, chia thể, phụ đề, ghi âm, quiz, thi thử, nhiệm vụ và trợ lý tùy chọn. | Mở từng cấp sau khi đủ nội dung đã duyệt. Học thủ công vẫn chạy nếu dịch vụ AI ngừng. |
+| P2 · 35 mục | Phòng thi đấu, nhiệm vụ cùng bạn, lớp học, giao bài, báo cáo, hội thoại và góp ý bài nói hoặc viết. | Kiểm tra phân quyền nhóm, độ ổn định khi nhiều người thi cùng lúc và cơ chế thu hồi chia sẻ. |
 
 ### Cách giữ bản đầu vừa sức
 
@@ -64,6 +65,24 @@ Làm một bài mẫu chạy xuyên suốt trước. Người biên soạn nhậ
 ### Cách kết hợp các công cụ tham khảo
 
 Từ Anki [1–2], lấy cơ chế tự nhớ và hẹn ngày ôn. Từ Miraa [3], lấy cách nghe và nhại từng câu. Từ Quizizz/Wayground [4] và Ôn JLPT [5], lấy cách luyện theo phiên và xem lại kết quả. Điểm kết nối là sổ lỗi có đường dẫn về đúng từ, câu và đoạn nghe.
+
+<a id="v2"></a>
+
+### Đọc bản 2.0 theo nhu cầu người học
+
+Mốc đối chiếu là [Beta đợt 7](./PROGRESS.md#n3-wave-7). Giữ 144 mã và 20 ca cũ, bổ sung 20 mã cùng T21–T40. Các mã mới đều **chưa triển khai**. [BACKLOG](../BACKLOG.md) ghi tình trạng từng mã. [Bản rà soát PostgreSQL](./DATABASE_REVIEW_V2.md) phân biệt các bảng đã có với thiết kế cần kiểm chứng.
+
+| Cơ chế đã đối chiếu | Hanami hiện làm được | Đích của bản 2.0 và cách kiểm tra |
+| --- | --- | --- |
+| Anki có [tự chấm](#ref1), [cấu hình dùng chung và hoãn thẻ liên quan](#ref2), [lịch sử, dự báo](#ref8). | Hai hướng thẻ, bốn mức, FSRS mục tiêu 90% cố định, giới hạn thẻ mới chung. | [Cấu hình](#srs-09), [lịch sử](#srs-10), [dự báo](#srs-11) cùng SRS-05–08. Thử hai thiết bị, hoàn tác và đổi ngày ở T21–T23. |
+| [Miraa](#ref3) có phụ đề song ngữ, nhại theo câu, chuyển giọng nói thành chữ, dịch và giải thích bằng AI. | Nghe 10 bài N3, lời Nhật và bản dịch có sẵn, lặp, nhại, nói đuổi, thu tạm. Tra từ nằm ở màn hình bài học. | [Tra tại chỗ](#med-09), [lưu thẻ theo đoạn](#med-08), [thư viện cá nhân](#med-10), chép chính tả, trợ lý tùy chọn. Kiểm tra quyền nguồn và quyền AI ở T17, T24–T25, T36. |
+| Quizizz/Wayground có [hai cách điều phối](#ref9) và [báo cáo](#ref4) cho phiên trực tiếp, bài giao. | Luyện cá nhân, chấm tại máy chủ, bài đã nộp, sổ lỗi. Chưa đo thời gian từng câu. | [Thời gian](#qui-09), [phân tích cá nhân](#qui-10), [phòng](#liv-09), [báo cáo trận](#liv-10) và [báo cáo lớp](#cls-09). T26–T27, T37–T39 kiểm tra cả mẫu số và quyền xem. |
+| Duolingo kết hợp [lộ trình](#ref10), [luyện theo kỹ năng và lỗi](#ref11), [chuỗi hoạt động](#ref12), [thành tích](#ref13), [nhiệm vụ cùng bạn](#ref14). | Có mục tiêu phút, chuỗi ngày, bài nên học tiếp và 5 chặng N3. Huy hiệu PLN-08 còn mở. | [XP](#pln-09), [nhiệm vụ](#pln-10), [khu luyện](#pln-11), [mục tiêu chung](#liv-11). Chống nhận thưởng trùng và giữ riêng tư ở T31–T33, T40. |
+| [Ôn JLPT](#ref5) giới thiệu luyện nhanh theo cấp, luyện đề và phòng học có hẹn giờ tập trung. | Luyện nhanh với dữ liệu N5 và N3. Màn JLPT chỉ có N5 rút gọn 5 hoặc 10 câu. | [Danh mục dạng](#jlt-09), [kiểm tra trước thi](#jlt-10), [luyện lại](#jlt-11), [phòng tập trung](#liv-07). T14–T16, T28–T30 kiểm tra hạn, học liệu và quyền xem lời giải. |
+
+**Quyết định riêng của Hanami.** Việc gắn thẻ với đoạn nghe, ngưỡng FSRS cho phép chỉnh, cách cộng XP, thời lượng phòng, quy tắc tính hoạt động và hạn lưu là đề xuất của dự án. Nguồn tham khảo không cung cấp thuật toán độc quyền hoặc giấy phép tái sử dụng học liệu. Quyền phát hành và dấu vết vận hành có hai ca riêng [CMS-09](#cms-09) và [OPS-09](#ops-09), tương ứng T34 và T35.
+
+**Điều kiện mở tính năng.** Đọc [mục 35](#p35) cùng [kế hoạch đợt 9–19](../BACKLOG.md#waves-v2). Mỗi cấp cần kiểm tra độ phủ theo dạng, chưa đủ thì ghi số thiếu. Với kho hiện tại, 52 WAV hội thoại N5 chưa tạo ra câu hỏi nghe nào. N3 có 30 câu nghe nhưng chưa có mẫu đề hoàn chỉnh được duyệt. Chỉ rõ tính năng khả dụng trong từng ngữ cảnh và để người học tự chọn hướng khác khi thiếu dữ liệu.
 
 ### Đối tượng và giả định
 
@@ -101,7 +120,7 @@ Giữ cùng tên mục trong thanh bên. Trang đọc có bảng tra cứu bên 
 
 <a id="p5"></a>
 
-## 05. Bốn luồng học chính
+## 05. Sáu luồng học chính
 
 Mỗi luồng có điểm bắt đầu, điều kiện hoàn thành và cách tiếp tục khi bị gián đoạn. Dùng các luồng này để chia kịch bản kiểm thử xuyên suốt.
 
@@ -120,6 +139,27 @@ Chọn bài nghe → nghe không nhìn chữ → mở phụ đề Nhật → l�
 ### 04    Từ thi thử đến kế hoạch ôn    P1
 
 Chọn cấp và đề → thử loa → làm từng phần → nộp → xem kết quả theo kỹ năng → chữa một câu → luyện câu khác cùng dạng. Lỗi phát âm thanh nghiêm trọng được gắn cờ để tách khỏi thống kê năng lực.
+
+### 05    Từ luyện cá nhân đến duy trì thói quen    P1
+
+Hoàn tất một lượt → xem câu sai và thời gian → chọn bài luyện khác cùng dạng → nhận tiến độ nhiệm vụ → ôn thẻ đúng hạn ngày sau. Học lại một lượt không xóa kết quả gốc. Người tắt XP vẫn dùng đủ lộ trình và ôn tập.
+
+### 06    Từ phòng trực tiếp đến bài giao    P2
+
+Giáo viên chọn phiên bản quiz → chọn điều phối hoặc tự làm → khóa danh sách → mở phòng → chốt kết quả → xem câu thường sai → giao bài bổ sung cho nhóm đã chọn. Người rời phòng giữ kết quả đã xác nhận. Quyền chủ phòng không tự cấp quyền xem lớp.
+
+### Trợ giúp theo ngữ cảnh
+
+| Trạng thái | Được phép | Bị khóa ở cả giao diện và máy chủ |
+| --- | --- | --- |
+| Học và nghe tự do | Tua, lặp, tra cụm, dịch, tạo thẻ nếu còn quyền. | Nội dung chưa duyệt của người khác và dịch vụ AI chưa được đồng ý. |
+| Chép chính tả | Nghe lại và nhập qua IME. Xin xem lời chuyển lượt thành có trợ giúp. | Lời gốc, bản dịch gợi đáp án và dữ liệu phụ đề trước khi nộp hoặc xin xem. |
+| Ôn thẻ | Mặt trước rồi lật để tự chấm. | Dữ liệu mặt sau trước khi lật, chấm trùng và chấm khi thẻ đã đổi phiên bản. |
+| Quiz tự luyện | Lưu nháp, gợi ý theo QUI-07 nếu cấu hình cho phép. | Khóa đúng, lời giải và furigana làm lộ cách đọc trước thời điểm được xem. |
+| Thi thử, phòng thi đấu | Tệp và câu đã mở, tiến độ của mình, trạng thái cho phép của phòng. | Dữ liệu phần sau, bản dịch, tra cứu, gợi ý, tạo thẻ từ đề, lời giải và thống kê lựa chọn có thể lộ đáp án. |
+| Chữa bài | Nội dung đã mở khóa, còn quyền và thuộc lượt được xem. | Sửa điểm gốc, mở lại phần đã khóa hoặc xem ghi chú riêng của bạn học. |
+
+Khi chuyển từ học tự do sang thi, dùng dữ liệu trả về riêng cho lượt thi. Không tái sử dụng gói bài học chứa toàn bộ lời thoại rồi ẩn bằng CSS. Khi cần giữ kín đề, dùng nguồn riêng cho thi, tách khỏi thư viện học tự do. Lỗi mạng chỉ khôi phục trạng thái đã được máy chủ xác nhận.
 
 | Khi quay lại | Khôi phục | Không tự thay đổi |
 | --- | --- | --- |
@@ -331,6 +371,36 @@ Tặng mốc 7 và 30 ngày có hoạt động liên tiếp. Cho tắt huy hiệ
 **Nghiệm thu** — Học hai phiên trong một ngày chỉ cộng một ngày. Tắt huy hiệu vẫn giữ số phút học.
 
 **Cần trước** — [PLN-05](#pln-05).
+
+<a id="pln-09"></a>
+
+### PLN-09 · Điểm kinh nghiệm từ hoạt động đã xác nhận (P1)
+
+Máy chủ cấp XP theo sự kiện học hợp lệ, ghi phiên bản quy tắc, lý do và ngày địa phương. Điểm chỉ phản ánh hoạt động. Chấm lại, hoàn tác hoặc hủy kết quả phải có bút toán điều chỉnh liên kết với sự kiện gốc. Cho ẩn điểm.
+
+**Nghiệm thu** — Nộp lại cùng lượt không tăng XP. Hoàn tác lấy lại đúng XP đã cấp, không giảm hai lần. Điểm không tác động FSRS, điểm kiến thức, quyền truy cập hay kết quả JLPT.
+
+**Cần trước** — [PLN-05](#pln-05), [SRS-03](#srs-03), [QUI-03](#qui-03).
+
+<a id="pln-10"></a>
+
+### PLN-10 · Nhiệm vụ ngày và tuần (P1)
+
+Chọn nhiệm vụ từ hoạt động có sẵn như ôn thẻ đến hạn, nghe trọn một đoạn hoặc sửa lỗi. Hiện điều kiện, tiến độ và ngày hết hạn theo múi giờ hồ sơ. Cho đổi nhiệm vụ không thể thực hiện. Chốt tuần từ thứ Hai và khóa quy tắc trong kỳ.
+
+**Nghiệm thu** — Người chưa có thẻ không nhận mục tiêu ôn thẻ bắt buộc. Một sự kiện hợp lệ chỉ tính một lần trong từng nhiệm vụ. Tắt nhắc nhở không xóa thành tích.
+
+**Cần trước** — [PLN-09](#pln-09).
+
+<a id="pln-11"></a>
+
+### PLN-11 · Lộ trình theo chặng và khu luyện cá nhân (P1)
+
+Mỗi chặng có mục tiêu, bài được duyệt, điều kiện hoàn thành và đường vào học lại. Đề xuất một hoạt động theo hạn ôn, lỗi hoặc bài dở. Khu luyện cho chọn nghe, từ vựng hoặc sửa sai, nêu lý do và cho đổi lựa chọn.
+
+**Nghiệm thu** — Thiếu dữ liệu thì hiện bài dở hoặc hành động tạo thẻ đầu tiên. Thay thứ tự chặng không đặt lại tiến độ. Chỉ nghe và xem trước không tự đánh dấu học xong.
+
+**Cần trước** — [PLN-02](#pln-02), [PLN-07](#pln-07), [ERR-03](#err-03).
 
 > Ví dụ cho buổi 15 phút gồm 5 phút ôn thẻ, 6 phút học một đoạn hội thoại và 4 phút làm quiz. Thời lượng này chỉ để lập kế hoạch.
 
@@ -858,7 +928,7 @@ Khi vừa học một hướng, hoãn các thẻ cùng ghi chú đến ngày h�
 
 **Nghiệm thu** — Chấm thẻ hỏi nghĩa sẽ ẩn thẻ hỏi cách đọc cùng ghi chú. Qua ngày, thẻ đủ điều kiện lại xuất hiện.
 
-**Cần trước** — [SRS-03](#srs-03).
+**Cần trước** — [SRS-03](#srs-03), [SRS-09](#srs-09).
 
 <a id="srs-07"></a>
 
@@ -880,9 +950,39 @@ Tạo phiên luyện riêng theo nhãn, lỗi hoặc bộ thẻ. Hiển thị r�
 
 **Cần trước** — [SRS-03](#srs-03).
 
+<a id="srs-09"></a>
+
+### SRS-09 · Cấu hình ôn theo bộ thẻ (P1)
+
+Cho tạo, sao chép và gán một cấu hình cho nhiều bộ. Mặc định ghi nhớ 90%, đề xuất cho chỉnh từ 70% đến 97% và bật hoãn thẻ cùng ghi chú. Trước khi lưu, liệt kê các bộ bị ảnh hưởng và cảnh báo mức nhớ cao thường tăng số lượt ôn. Giữ giới hạn thẻ mới toàn tài khoản.
+
+**Nghiệm thu** — Đổi từ 90% lên 92% chỉ tác động lần chấm kế tiếp của các bộ dùng chung. Lịch đã chốt và lịch sử cũ giữ nguyên. Hai thiết bị sửa cùng phiên bản chỉ có một lần lưu thành công.
+
+**Cần trước** — [SRS-03](#srs-03), [DEK-01](#dek-01).
+
+<a id="srs-10"></a>
+
+### SRS-10 · Lịch sử và hoàn tác trên từng thẻ (P1)
+
+Trong thông tin thẻ, hiện từng lần chấm, mức nhớ, hạn trước và sau, phiên bản cấu hình nếu có. Đánh dấu lượt đã hoàn tác và giải thích khi không còn quyền hoàn tác. Hai hướng của cùng ghi chú có lịch riêng.
+
+**Nghiệm thu** — Hoàn tác khôi phục hạn và suất thẻ mới, tăng phiên bản hiện tại, giữ dấu vết lần chấm cũ. Nhật ký của hướng còn lại không thay đổi.
+
+**Cần trước** — [SRS-05](#srs-05).
+
+<a id="srs-11"></a>
+
+### SRS-11 · Dự báo số thẻ đến hạn (P1)
+
+Hiện thẻ quá hạn riêng và số thẻ đang hẹn trong từng ngày của 7 hoặc 30 ngày tới, theo múi giờ tài khoản và bộ đang hoạt động. Giải thích đây là ảnh chụp lịch hiện tại, không dự đoán các lần chấm trong tương lai.
+
+**Nghiệm thu** — Thẻ mới chưa học, thẻ tạm ngưng và bộ lưu trữ không vào dự báo. Tổng khi mở một ngày phải khớp danh sách tại cùng thời điểm.
+
+**Cần trước** — [SRS-01](#srs-01), [SRS-04](#srs-04).
+
 > Nhãn “Khó” dùng khi nhớ đúng nhưng phải suy nghĩ lâu. Nếu không nhớ hoặc trả lời sai, chọn “Quên” để thuật toán nhận tín hiệu phù hợp.
 
-Tham khảo [nguồn 1](#ref1), [nguồn 2](#ref2).
+Tham khảo [nguồn 1](#ref1), [nguồn 2](#ref2) và [nguồn 8](#ref8).
 
 <a id="p15"></a>
 
@@ -971,7 +1071,27 @@ Chọn từ hoặc cả câu đang phát để lưu văn bản, mã nguồn, th�
 
 **Nghiệm thu** — Mở từ thẻ phát đúng đoạn nếu còn quyền. Nếu nguồn bị gỡ, thẻ văn bản cá nhân vẫn dùng được khi được phép.
 
-**Cần trước** — [MED-03](#med-03), [VOC-04](#voc-04).
+**Cần trước** — [MED-03](#med-03), [VOC-04](#voc-04), [MED-09](#med-09).
+
+<a id="med-09"></a>
+
+### MED-09 · Tra từ và cấu trúc ngay trong phụ đề (P1)
+
+Chọn cụm bằng chạm hoặc bàn phím để tạm dừng, xem dạng gốc, cách đọc, nghĩa theo câu và mẫu ngữ pháp đã gắn. Cho tìm thủ công nếu thiếu liên kết. Đóng bảng trả tiêu điểm về cụm vừa chọn và giữ vị trí, tốc độ, vòng lặp.
+
+**Nghiệm thu** — Một cụm xuất hiện hai lần mở đúng nghĩa theo vị trí trong câu. Giữ nguyên ngữ liệu gốc. Không cấp dữ liệu tra cứu của câu thi đang bị khóa.
+
+**Cần trước** — [MED-03](#med-03), [VOC-02](#voc-02), [GRM-01](#grm-01).
+
+<a id="med-10"></a>
+
+### MED-10 · Thư viện riêng và chỉnh mốc phụ đề (P1)
+
+Lưu nguồn riêng cùng phiên bản văn bản Nhật, bản dịch, mốc mili giây và vị trí nghe cuối. Cho sửa mốc, xem thử trước khi xác nhận, tìm đoạn theo chữ và tiếp tục trên thiết bị khác. Không công khai tệp. Đổi phiên bản phải xử lý con trỏ từ thẻ cũ.
+
+**Nghiệm thu** — Chặn khoảng âm, đảo mốc hoặc vượt độ dài. Cảnh báo chồng lấn. Sửa cùng phiên bản trên hai thiết bị báo xung đột và giữ bản chưa gửi. Không tự chuyển thẻ sang đoạn khác.
+
+**Cần trước** — [MED-02](#med-02), [MED-03](#med-03).
 
 > Trong bài nghe thi thử, tắt lặp, chỉnh tốc độ, phụ đề, tra cứu và thu âm. Chỉ bật các trợ giúp này khi người học chuyển sang chữa bài.
 
@@ -1157,6 +1277,26 @@ Chọn bộ, hướng kiểm tra và số câu. Chỉ lấy mục có đáp án 
 
 **Cần trước** — [DEK-02](#dek-02), [QUI-03](#qui-03).
 
+<a id="qui-09"></a>
+
+### QUI-09 · Thời gian trả lời theo từng câu (P1)
+
+Ghi khoảng xem chủ động từ khi câu hiển thị đến khi rời câu, ẩn trang, nộp hoặc hết hạn. Dùng mốc máy chủ, loại sự kiện trùng và gộp khoảng giao nhau của cùng người trên cùng câu. Tách thời gian tải, mất kết nối và thời gian chờ chủ phòng. Không dùng số đo này để kéo dài giờ thi.
+
+**Nghiệm thu** — Xem 8 giây, ẩn 12 giây rồi xem thêm 5 giây được 13 giây. Dữ liệu thiếu hiển thị chưa đo được. Giờ thi vẫn trôi khi tab ẩn.
+
+**Cần trước** — [QUI-03](#qui-03), [OPS-01](#ops-01).
+
+<a id="qui-10"></a>
+
+### QUI-10 · Phân tích lượt luyện và phương án sai (P1)
+
+Sau khi được phép xem kết quả, hiển thị từng câu, lựa chọn đã lưu, đúng, sai, bỏ trống, thời gian chủ động và liên kết về lời giải. Cho lọc theo kỹ năng hoặc dạng, chuyển sang bài sửa sai. Lượt nộp gốc bất biến.
+
+**Nghiệm thu** — Ba đúng, một sai, một trống cho 60%. Một câu không đo được thời gian không làm giảm thời gian trung bình. Lượt chưa nộp không trả khóa hay lời giải qua API.
+
+**Cần trước** — [QUI-09](#qui-09), [ERR-01](#err-01).
+
 > Tách điểm kiến thức khỏi điểm trò chơi. Người học làm chậm vẫn nhận đủ điểm kiến thức nếu chọn đúng trước hạn.
 
 Tham khảo [nguồn 4](#ref4).
@@ -1188,7 +1328,7 @@ Lọc theo cấp, kỹ năng và dạng như đọc kanji, điền từ, sắp x
 
 **Nghiệm thu** — Chọn đọc thông báo N3 giữ cả đoạn văn và các câu liên quan. Đề chưa đủ dữ liệu hiển thị lý do.
 
-**Cần trước** — [JLT-01](#jlt-01).
+**Cần trước** — [JLT-01](#jlt-01), [JLT-09](#jlt-09).
 
 <a id="jlt-03"></a>
 
@@ -1198,7 +1338,7 @@ Chọn đề đã xuất bản có phiên bản cấu trúc, danh sách phần v
 
 **Nghiệm thu** — N5 tạo ba phần có giờ riêng. N2 tạo hai phần. Đề thiếu tệp nghe không được khởi động.
 
-**Cần trước** — [JLT-02](#jlt-02), [CMS-05](#cms-05).
+**Cần trước** — [JLT-02](#jlt-02), [CMS-05](#cms-05), [JLT-10](#jlt-10).
 
 <a id="jlt-04"></a>
 
@@ -1238,7 +1378,7 @@ Tách từ vựng, ngữ pháp, đọc, nghe và nhóm báo cáo theo cấp. Hi�
 
 **Nghiệm thu** — Đúng 8/10 từ vựng và 3/5 đọc cho tổng 11/15 trên hai nhóm. Không hiển thị điểm quy đổi chính thức.
 
-**Cần trước** — [JLT-03](#jlt-03).
+**Cần trước** — [JLT-03](#jlt-03), [QUI-09](#qui-09).
 
 <a id="jlt-08"></a>
 
@@ -1249,6 +1389,36 @@ Sau khi nộp hết bài, mở lời giải, từ mới, bản dịch và đoạ
 **Nghiệm thu** — Khi phần nghe chưa kết thúc, không lấy được đáp án phần trước. Chữa đề không làm thay đổi điểm cũ.
 
 **Cần trước** — [JLT-07](#jlt-07), [ERR-01](#err-01).
+
+<a id="jlt-09"></a>
+
+### JLT-09 · Danh mục dạng câu theo cấp và phiên bản (P1)
+
+Tách cấp, phần thi, kỹ năng, dạng bài và kiểu trả lời. Mỗi dạng có mã ổn định, tên Nhật và Việt, tài liệu đối chiếu, năm áp dụng và ràng buộc về đoạn đọc, lượt nghe, thứ tự câu. Không dùng riêng số thứ tự Mondai làm định danh.
+
+**Nghiệm thu** — Cùng số thứ tự ở N5 và N3 có thể trỏ tới hai dạng khác nhau. Câu cũ chưa phân loại vẫn dùng được khi luyện nhanh, không tự đưa vào mẫu đề theo dạng.
+
+**Cần trước** — [JLT-01](#jlt-01), [CMS-02](#cms-02).
+
+<a id="jlt-10"></a>
+
+### JLT-10 · Kiểm tra điều kiện mở đề và thử loa (P1)
+
+Hiện danh mục đề theo cấp và năm, số phần, thời lượng và trạng thái sẵn sàng. Đối chiếu từng định mức với câu đã duyệt, quyền sử dụng, tệp nghe và cấu trúc đoạn văn. Thử loa bằng tệp mẫu độc lập trước lúc tính giờ.
+
+**Nghiệm thu** — Thiếu tệp, trùng câu hoặc khối đọc không đủ câu sẽ chặn bắt đầu và nêu vị trí cho biên tập. Lỗi thử loa không tạo lượt tính điểm. Không đưa âm thanh đề thật ra trước giờ.
+
+**Cần trước** — [CMS-05](#cms-05), [CMS-08](#cms-08), [JLT-02](#jlt-02).
+
+<a id="jlt-11"></a>
+
+### JLT-11 · Từ kết quả thi đến bài luyện cùng dạng (P1)
+
+Từ báo cáo đã mở khóa, chọn dạng cần củng cố để luyện câu khác cùng cấp và dạng. Tránh dùng câu vừa thi, giữ nguyên khối đọc. Nêu rõ số câu thực có và gợi ý xem lại lời giải nếu thiếu.
+
+**Nghiệm thu** — Không đổi điểm, thời hạn hay thứ tự đề gốc. Bài luyện mới có nguồn liên kết đến lượt thi. Tài khoản khác không mở được báo cáo bằng mã lượt.
+
+**Cần trước** — [JLT-08](#jlt-08), [ERR-07](#err-07).
 
 > Đề luyện do nhóm tự biên soạn hoặc có quyền sử dụng. Bài rút gọn không mang nhãn “thi thử đủ phần” dù có đồng hồ đếm ngược.
 
@@ -1434,6 +1604,36 @@ Gửi lời mời làm cùng một đề trong thời hạn. Ẩn kết quả đ
 
 **Cần trước** — [QUI-03](#qui-03), [ACC-06](#acc-06).
 
+<a id="liv-09"></a>
+
+### LIV-09 · Phòng tự làm hoặc do chủ phòng điều khiển (P2)
+
+Khóa chế độ trước khi bắt đầu. Phòng đồng bộ chờ người điều phối mở câu. Phòng tự làm giữ tiến độ từng thành viên và cùng hạn kết thúc. Cả hai chế độ chốt theo giờ máy chủ, không trả đáp án trong lúc còn người được phép làm.
+
+**Nghiệm thu** — Mất kết nối rồi quay lại không khởi động lại đồng hồ hay mở khóa câu đã chốt. Đổi chế độ khi trận đã bắt đầu bị từ chối.
+
+**Cần trước** — [LIV-03](#liv-03).
+
+<a id="liv-10"></a>
+
+### LIV-10 · Báo cáo phiên trực tiếp theo người và câu (P2)
+
+Chủ phòng xem tiến độ trong trận và báo cáo sau trận theo người, câu, tỷ lệ đúng, tỷ lệ hoàn thành, phân bố lựa chọn và thời gian được đo. Điểm tốc độ hiển thị riêng. Người tham gia chỉ thấy phần cá nhân và dữ liệu tổng hợp cho phép.
+
+**Nghiệm thu** — Xếp hạng theo điểm trò chơi không làm đổi số câu đúng. Người rời trận vẫn thuộc danh sách ban đầu. Chưa đóng trận chỉ trả trạng thái tiến độ được phép.
+
+**Cần trước** — [LIV-04](#liv-04), [LIV-09](#liv-09), [QUI-10](#qui-10).
+
+<a id="liv-11"></a>
+
+### LIV-11 · Nhiệm vụ tuần cùng bạn học (P2)
+
+Hai người cùng đồng ý tham gia một mục tiêu tuần, chốt múi giờ và hạn khi bắt đầu. Chỉ chia sẻ tên hiển thị và mức đóng góp cho mục tiêu chung. Cho từ chối, rời nhóm, ẩn tên và tắt lời mời.
+
+**Nghiệm thu** — Không tự công bố điểm, sổ lỗi, thông tin liên lạc hay lịch học. Sự kiện trùng không tăng tiến độ. Rời nhiệm vụ ngăn truy cập mới và giữ thành tích cá nhân.
+
+**Cần trước** — [LIV-08](#liv-08), [PLN-10](#pln-10).
+
 > Hạn trả lời do máy chủ quyết định. Khi mất kết nối, ưu tiên khôi phục trạng thái đã được xác nhận và hiển thị rõ câu nào đã hết giờ.
 
 Tham khảo [nguồn 4](#ref4), [nguồn 5](#ref5).
@@ -1485,7 +1685,7 @@ Xem tỷ lệ nộp, điểm kiến thức và thống kê từng câu. Tách ch
 
 **Nghiệm thu** — Một học viên rời lớp không làm thay đổi sĩ số ghi nhận khi giao bài. Không lộ tiến độ ngoài bài được giao.
 
-**Cần trước** — [CLS-02](#cls-02).
+**Cần trước** — [CLS-02](#cls-02), [QUI-10](#qui-10).
 
 <a id="cls-05"></a>
 
@@ -1526,6 +1726,16 @@ Tạo bộ câu riêng cho lớp, sao chép bản được cấp phép và lưu 
 **Nghiệm thu** — Sửa câu hôm nay không đổi câu và điểm của lần giao hôm qua. Kho của lớp khác không xuất hiện.
 
 **Cần trước** — [CLS-01](#cls-01), [CMS-03](#cms-03).
+
+<a id="cls-09"></a>
+
+### CLS-09 · Báo cáo lượt giao và bài bổ sung theo dạng (P2)
+
+Giáo viên lọc theo lần giao, dạng, câu và tình trạng nộp. Hiện số học viên, số lượt hợp lệ, phương án sai phổ biến và thời gian trung bình có mẫu số. Chọn nhóm cần luyện rồi xem trước danh sách nhận bài bổ sung.
+
+**Nghiệm thu** — Lượt làm lại không tăng sĩ số. Mặc định dùng lượt hợp lệ cuối đã nộp của từng người. Chuyển lớp hoặc thu hồi quyền phải kiểm tra lại quyền xem, tải báo cáo và giao thêm bài.
+
+**Cần trước** — [CLS-04](#cls-04), [CLS-06](#cls-06), [QUI-10](#qui-10), [JLT-09](#jlt-09).
 
 > Nếu có 20 học viên khi giao, 16 người đã nộp và 1 người rời sau đó, tỷ lệ của lần giao vẫn là 16/20. Ghi riêng thay đổi thành viên.
 
@@ -1588,7 +1798,7 @@ Thiết lập mẫu đề theo cấp, phần, dạng câu, số lượng và th�
 
 **Nghiệm thu** — Thiếu một phần, tệp chưa sẵn sàng hoặc câu trùng đều chặn xuất bản. Hiện chính xác vị trí cần sửa.
 
-**Cần trước** — [CMS-03](#cms-03).
+**Cần trước** — [CMS-03](#cms-03), [JLT-09](#jlt-09), [CMS-09](#cms-09).
 
 <a id="cms-06"></a>
 
@@ -1618,7 +1828,17 @@ Cho ẩn khẩn cấp nội dung sai, tạo bản sửa rồi xuất bản lại
 
 **Nghiệm thu** — Khi cần 10 câu nghe và chỉ có 7 câu đã duyệt, báo thiếu 3. Bản nháp không tính vào số sẵn sàng.
 
-**Cần trước** — [CMS-02](#cms-02).
+**Cần trước** — [CMS-02](#cms-02), [JLT-09](#jlt-09).
+
+<a id="cms-09"></a>
+
+### CMS-09 · Quyền sử dụng và nguồn gốc từng tài nguyên (P1)
+
+Gắn phiên bản câu, đoạn đọc, hình và âm thanh với nguồn, người duyệt, bằng chứng quyền sử dụng, phạm vi, hạn và yêu cầu ghi công. Phân biệt tự biên soạn, được cấp phép và nguồn cá nhân. Chặn chia sẻ hoặc gửi AI khi quyền chỉ cho học riêng.
+
+**Nghiệm thu** — Hết quyền giữa hai lượt thì chặn phát mới, ngừng phân phối gói có tệp đó và báo liên kết bị ảnh hưởng. Giữ điểm cũ, xử lý văn bản theo quyền còn lại.
+
+**Cần trước** — [CMS-02](#cms-02), [CMS-07](#cms-07).
 
 > Bản đầu có thể nhập bằng lệnh quản trị thay cho màn hình biên tập. Cùng một bộ kiểm tra áp dụng cho lệnh nhập, biểu mẫu và tác vụ tự động.
 
@@ -1711,6 +1931,16 @@ Theo dõi nhập tệp, dịch và xuất dữ liệu. Phân biệt chờ, đang
 
 **Cần trước** — [QUI-03](#qui-03), [SRS-03](#srs-03).
 
+<a id="ops-09"></a>
+
+### OPS-09 · Nhật ký phát hành ngoài phiên ứng dụng (P1)
+
+Mỗi đợt nhập vận hành có mã lô, nguồn thao tác, định danh người hoặc dịch vụ thực thi, tham chiếu phê duyệt, dấu kiểm tra gói, thời điểm, số bản ghi và mã bản sao. Phân biệt phê duyệt với thực thi. Không ghi khóa, phiên hoặc nội dung trả lời vào nhật ký.
+
+**Nghiệm thu** — Thiếu phê duyệt hoặc sai dấu kiểm tra phải dừng toàn lô. Cùng mã và gói trả kết quả cũ. Lịch sử thiếu danh tính được ghi nhận là chưa xác định, không gán cho người dùng khác.
+
+**Cần trước** — [CMS-02](#cms-02), [OPS-06](#ops-06).
+
 > Ở P0, chưa có xác nhận từ máy chủ thì giao diện không được báo đã lưu. Học ngoại tuyến đầy đủ cần xử lý thêm xung đột và dung lượng lưu trên thiết bị.
 
 <a id="p24"></a>
@@ -1802,6 +2032,16 @@ Nêu dữ liệu gửi đi, bên xử lý, thời gian lưu và chi phí dự ki
 
 **Cần trước** — [ACC-06](#acc-06), [OPS-07](#ops-07).
 
+<a id="aid-09"></a>
+
+### AID-09 · Quản lý phiên bản kết quả AI và xóa dữ liệu (P1)
+
+Ghi rõ đoạn nguồn, ngôn ngữ, phiên bản bản dịch hoặc giải thích và nhãn máy tạo. Cho so sánh với bản tự sửa, khôi phục, báo sai và yêu cầu xóa. Thu hồi đồng ý phải ngăn yêu cầu mới và chặn lưu kết quả đến muộn ngoài phạm vi cho phép.
+
+**Nghiệm thu** — Không tự thay nội dung đã duyệt, đáp án, lịch ôn hay bản dịch cá nhân. Xóa kết quả riêng không ảnh hưởng câu chung. Trạng thái lưu tại nhà cung cấp phải phản ánh đúng cam kết đã công bố.
+
+**Cần trước** — [AID-08](#aid-08), [AID-03](#aid-03).
+
 > Trợ giảng không được sửa đáp án hay lịch FSRS. Nội dung do máy tạo có nhãn riêng, có nút báo sai và không tự động xuất bản.
 
 Tham khảo [nguồn 3](#ref3).
@@ -1823,6 +2063,13 @@ SRS-01 đến SRS-04 dùng chung một lịch do máy chủ quản lý. Tách d�
 ### Cách ghi một lượt ôn
 
 Ánh xạ Quên = 1, Khó = 2, Nhớ = 3, Dễ = 4. Khởi tạo mức ghi nhớ mục tiêu 0,90. Lưu phiên bản thư viện, tham số, trạng thái trước và sau cùng thời điểm đánh giá. Kết quả lịch lấy từ thư viện đã kiểm thử [2]. Không tự gán mỗi nút một số ngày cố định.
+
+### Lịch ôn khi đổi cấu hình
+
+- Khi chưa có cấu hình riêng, dùng mục tiêu 0,90 và tham số hiện hành. Cấu hình theo bộ được lưu theo phiên bản. Trước khi áp dụng cho nhiều bộ phải xem danh sách ảnh hưởng. Chỉ tính lịch trong lần chấm đã xác nhận, không viết lại hàng loạt ngày đến hạn.
+- SRS-06 hoãn các thẻ cùng ghi chú đến nửa đêm kế tiếp theo ngày học tại thời điểm chấm. Thẻ đang học trong ngày giữ bước ngắn đã hẹn. Hoàn tác chỉ bỏ lần hoãn do sự kiện đó tạo nếu không có nguyên nhân hoãn khác.
+- Thẻ bị tạm ngưng, thẻ hoãn và thẻ trong bộ lưu trữ có lý do riêng. Khi mở lại, kiểm tra toàn bộ lý do trước khi đưa vào hàng đợi. Luyện tự do và quiz từ thẻ không gọi thao tác chấm FSRS.
+- Khi chuyển một thẻ giữa hai bộ, giữ lịch đã có. Lần chấm kế tiếp dùng cấu hình đích. Mất mạng sau khi gửi sẽ truy vấn lại cùng mã, không tính lại lịch với tham số mới.
 
 ### Tránh chấm trùng
 
@@ -1850,6 +2097,17 @@ Quy tắc áp dụng cho QUI, GRM, KAN, ERR và phần luyện JLPT. Loại câu
 
 Mỗi câu khách quan hợp lệ có 1 điểm. Tổng câu bằng đúng + sai + bỏ trống. Tỷ lệ đúng = số đúng / tổng câu hợp lệ × 100, làm tròn một chữ số thập phân khi cần. Nếu mẫu số bằng 0, hiển thị “Chưa có dữ liệu”. Không tính trung bình cộng các tỷ lệ của từng nhóm.
 
+### Mẫu số báo cáo
+
+| Chỉ số | Quy tắc của Hanami | Ví dụ |
+| --- | --- | --- |
+| Hoàn thành lần giao | Số người có ít nhất một bài nộp hợp lệ chia sĩ số lúc giao. Hiện tổng lượt riêng. | 16 người nộp, 3 người nộp lại trong lớp 20 người vẫn là 80%. |
+| Chính xác theo câu | Đúng trên số lượt hợp lệ được giao câu đó, gồm bỏ trống. Bỏ câu đã hủy, lượt sự cố và bài chưa nộp. Mỗi người trong lớp dùng một lượt theo CLS-09. | 6 đúng, 2 sai, 2 trống cho 60%. Tỷ lệ không tính người chưa nhận câu. |
+| Thời gian trả lời | Trung bình số giây chủ động ở những câu đã trả lời có số đo hợp lệ. Hiện số mẫu bên cạnh. Giữ riêng thời gian xem câu bỏ trống. | Hai câu trả lời mất 5 và 9 giây, một câu không đo được cho trung bình 7 giây trên 2 mẫu. |
+| Phân bố phương án | Đếm số người chọn từng mã trên cùng tập lượt. Ghi riêng bỏ trống và trả lời nhiều lựa chọn. | Một người chọn A và C được đếm ở cả hai cột, tổng tỷ lệ có thể vượt 100%. |
+
+**Ba loại điểm.** Kiến thức dùng đúng trên tổng. Thi đua dựa trên quy tắc LIV-04 và thời điểm máy chủ nhận câu trả lời, không lấy thời gian tự báo của trình duyệt. XP phản ánh hoạt động học đã xác nhận. Không dùng thứ hạng hay XP để đánh giá năng lực. Báo cáo lớp và trận công bố sau khi đóng hoặc theo lịch trả bài. Dữ liệu xuất tệp phải kiểm tra quyền lại lúc tải.
+
 ### Trạng thái của lỗi
 
 Sai hoặc bỏ trống → cần ôn. Đúng không gợi ý một ngày → đang củng cố. Đúng thêm ở lượt khác ngày → đã khắc phục. Lặp đúng trong cùng ngày hoặc đúng nhờ gợi ý không tăng số ngày. Sai mới mở lại lỗi, đặt chuỗi về 0.
@@ -1871,6 +2129,24 @@ Mẫu thời lượng dưới đây dựa trên hướng dẫn JLPT 2026 [6]. Đ
 | N3 | Từ vựng 30 | Ngữ pháp và đọc 70 | 40 | 140 |
 | N2 | Từ vựng, ngữ pháp và đọc 105 | Gộp ở phần đầu | 50 | 155 |
 | N1 | Từ vựng, ngữ pháp và đọc 110 | Gộp ở phần đầu | 55 | 165 |
+
+### Danh mục dạng và điều kiện mở
+
+Tài liệu [mục đích từng dạng N5 và N3](#ref15) giúp phân loại học liệu. Bảng dưới là ví dụ cho biên tập viên. Phải rà lại từng cấp và năm trước khi chốt mẫu đề.
+
+| Nhóm | Dạng ví dụ | Dữ liệu bắt buộc khi lắp đề |
+| --- | --- | --- |
+| Từ vựng | 漢字読み · đọc kanji | Từ đích trong câu, vị trí cần hỏi, phương án cách đọc. Không gửi furigana của từ đích. |
+| Ngữ pháp | 文の組み立て · sắp câu | Mảnh câu có mã, vị trí cần trả lời và thứ tự được duyệt. |
+| Đọc | 情報検索 · tìm thông tin | Một bản thông báo cùng các câu liên quan, giữ thành một khối khi rút đề. |
+| Nghe | 即時応答 · phản hồi nhanh | Đoạn dẫn, âm thanh và quy tắc hiển thị lựa chọn kèm thứ tự phát. Không tiết lộ lời thoại trước khi chữa. |
+
+Thiết lập bộ lọc theo cấp → kỹ năng → dạng bài. Phân biệt cấu trúc câu hỏi với kiểu trả lời. Một bài đọc có thể chứa nhiều câu một đáp án. Một câu nhiều đáp án trong kho luyện không tự trở thành câu thi JLPT.
+
+1. Chọn phiên bản mẫu và khóa nguồn theo quyền sử dụng. Tính phần thiếu sau khi loại trùng, câu đang lỗi, khối không hoàn chỉnh và học liệu bị thu hồi. Không lấy câu khác dạng để bù.
+2. Trước khi mở lượt, kiểm tra lại quyền và thử loa. Khi bắt đầu, chụp thứ tự, quy tắc, phiên bản đề và giới hạn phát. Một phiên bản xuất bản sau đó chỉ áp dụng cho lượt mới.
+3. Trong phần nghe, xác thực tệp theo lượt và phần đang mở. Ghi nhận lỗi tải riêng với lỗi trả lời. Khi sự cố nghiêm trọng, cho kết thúc với trạng thái sự cố hoặc tạo lượt mới, không nhân đôi điểm hay lỗi học tập.
+4. Khi hết tất cả phần mới mở báo cáo. Tách lượt thi, lượt luyện lại và câu cần chữa. Bản quyền hết hạn có thể làm mất liên kết nghe, điểm đã chốt vẫn giữ nguyên.
 
 ### Cách mô phỏng giờ thi
 
@@ -1914,7 +2190,7 @@ Phụ đề 水をください。từ 12.500 đến 15.500 mili giây dài 3 gi�
 
 ## 29. Dữ liệu cần lưu
 
-Mô hình quan hệ đề xuất cho nhóm phát triển. Tên thực thể có thể đổi theo công nghệ đã chọn. Mỗi bản ghi quan trọng có mã ổn định và thời điểm tạo.
+Mô hình quan hệ đề xuất cho nhóm phát triển. [Rà soát database 2.0](./DATABASE_REVIEW_V2.md) nêu rõ tài nguyên hiện có, thứ tự thay đổi và cách kiểm tra phục hồi. Tên thực thể có thể đổi theo công nghệ đã chọn. Mỗi bản ghi quan trọng có mã ổn định và thời điểm tạo.
 
 | Thực thể | Trường cốt lõi | Ràng buộc |
 | --- | --- | --- |
@@ -1953,6 +2229,28 @@ Mô hình quan hệ đề xuất cho nhóm phát triển. Tên thực thể có 
 | POST /attempts/{id}/submit | request_id, section_id nếu có | Khóa và chấm một lần. Trả trạng thái hoặc kết quả đã chốt. |
 | GET /mistakes | status, skill, cursor | Danh sách lỗi thuộc tài khoản, liên kết tới câu khi được xem. |
 
+### Hợp đồng mở rộng cho P1 và P2
+
+Các đường dẫn dưới đây là đề xuất cho các đợt sau. Khi bắt đầu triển khai, kiểm tra route, Server Action và RPC đang có để dùng chung nghiệp vụ. Mã thao tác thuộc người dùng và loại thao tác. Gửi trùng với dữ liệu giống nhau trả cùng biên nhận. Cùng mã nhưng nội dung khác trả 409.
+
+| Thao tác đề xuất | Dữ liệu chính | Điều kiện và phản hồi |
+| --- | --- | --- |
+| PATCH /review-presets/{id} | version, retention, bury_siblings | Trả bản mới và danh sách bộ bị ảnh hưởng. Cấm gán bộ của người khác. |
+| POST /reviews/{event_id}/undo | request_id, card_version, session_id | Trả hạn, phiên bản mới và số suất còn lại. Từ chối nếu đã chấm tiếp hoặc hết phiên ôn. |
+| POST /notes/from-segment | request_id, deck_id, revision_id, segment_id, sense_id tùy chọn | Kiểm tra quyền tại nguồn, lấy chữ và mốc chuẩn từ máy chủ. Trả ghi chú mới hoặc liên kết đã gộp. |
+| POST /attempts/{id}/intervals | event_id, item_id, sequence, trạng thái hiển thị | Xác nhận khoảng đo hợp lệ. Không nhận số giây do máy khách tự cộng làm hạn thi. |
+| POST /exams/{id}/start-section | request_id, section_id, version | Trả giờ máy chủ, hạn chót và nội dung được phép của đúng phần. Gọi lại không cấp thêm thời gian. |
+| GET /practice/next | level, skill tùy chọn | Trả hành động, lý do, số mẫu và lựa chọn thay thế. Đọc gợi ý không cấp XP. |
+| POST /assistant/jobs | request_id, consent_id, revision_id, segment_id, mục đích | Kiểm tra quyền, đồng ý và hạn mức. Trả mã tác vụ hoặc lý do từ chối cùng cách tiếp tục học thủ công. |
+| POST /rooms/{id}/answers | request_id, round_id, answer, sequence | Xác thực thành viên, vòng và hạn. Trả trạng thái nhận, chưa gửi khóa đúng khi phòng còn mở. |
+| GET /assignments/{id}/report | lớp, dạng và lần giao theo quyền | Chỉ giáo viên của đúng phạm vi được xem báo cáo lớp. Người học dùng báo cáo cá nhân của mình. |
+
+### Quy tắc nghiệm thu liên dịch vụ
+
+- **Nhiệm vụ và XP.** Chỉ sự kiện học có biên nhận từ máy chủ mới được xét thưởng. Khi hai tác vụ cùng chốt, mỗi nguồn chỉ tạo một dòng thưởng. Sửa sai nghiệp vụ tạo bút toán bù. Cuối ngày theo múi giờ đã chốt, không lấy ngày do thiết bị gửi. Học tự do vẫn có ích khi ẩn chỉ số trò chơi.
+- **AI và quyền riêng tư.** Trước khi bật một nhà cung cấp, công bố loại dữ liệu, hạn lưu tại hai phía, đơn vị tính hạn mức và cách xóa. Chưa có thông tin này thì giữ chức năng gửi ở trạng thái tắt. Khi hủy, phân biệt chưa gửi, đã gửi và phí đã xác nhận. Tránh tự động thử lại nếu chưa biết kết quả thanh toán. Chỉ gửi phần tối thiểu đã chọn.
+- **Phiên và quyền xem.** Máy chủ quyết định lúc mở, khóa và công bố. Kết nối lại nhận bản chụp hiện tại cùng số thứ tự gần nhất. Kênh phòng không mang đáp án đúng hoặc dữ liệu sổ lỗi. Mọi đường xuất và tải tệp đều kiểm tra quyền hiện tại.
+
 > **Lỗi nhất quán giữa các màn hình**
 >
 > 401 yêu cầu đăng nhập. 403 hoặc 404 khi không có quyền. 409 báo xung đột, 422 chỉ rõ trường chưa hợp lệ, 429 nêu thời gian thử lại. Mỗi lỗi có code, message_vi và trace_id để tra sự cố.
@@ -1977,6 +2275,10 @@ POST /api/v1/reviews
 ### Thử ở hai thiết bị
 
 Điện thoại đã gửi ev-491 nhưng chưa nhận phản hồi. Gửi lại nguyên yêu cầu trả bản kết quả đã lưu. Một yêu cầu khác có mã ev-492 vẫn dùng phiên bản 7 phải nhận 409 và phiên bản 8. Dùng lại mã cũ với nội dung khác cũng trả 409.
+
+### Hoàn tác và phiên bản thẻ ở P1
+
+Giả sử ev-491 là lần chấm mới nhất của phiên hiện tại. Yêu cầu hoàn tác nhắm vào ev-491 và phiên bản 8. Máy chủ khôi phục lịch trước chấm nhưng cấp phiên bản **9**, ghi sự kiện đảo và trả lại suất nếu ev-491 là lần giới thiệu thẻ mới trong ngày. Cùng mã hoàn tác trả lại biên nhận cũ. Nếu thẻ đã được chấm tiếp trên thiết bị khác, từ chối và tải lại lịch. Gửi lại ev-491 không tái áp dụng lần chấm đã hủy.
 
 ### Chốt quiz trong bài Gọi món
 
@@ -2040,9 +2342,36 @@ Chạy trên tài khoản mới và tài khoản đã có lịch sử. Các ca d
 | T19   CLS-04 | Giao cho 20 người, 16 nộp rồi một người rời lớp. | Báo cáo lần giao vẫn là 16/20, không cho đọc sổ lỗi ngoài bài. |
 | T20   OUT-06 | Chia sẻ một bản nhật ký để giáo viên nhận xét rồi thu hồi. | Giáo viên không thể đọc ở lần mở tiếp. Các bản khác chưa từng xuất hiện. |
 
+### Ca bổ sung cho phiên bản 2.0
+
+T21–T36 thuộc P1, T37–T40 thuộc P2. Mỗi dòng là kịch bản nghiệm thu cần thực hiện khi xây tính năng. Riêng T24 kiểm tra cả MED-09 và MED-08.
+
+| Mã và liên kết | Dữ liệu và thao tác | Kết quả phải quan sát được |
+| --- | --- | --- |
+| T21   SRS-09 | Gán bộ A và B dùng chung cấu hình 90%, sao chép cho C. Đổi cấu hình chung thành 92% rồi chấm thẻ ở B và C. | B dùng 92%, C vẫn 90%. Nhật ký ghi phiên bản và tham số thực dùng. Không đổi hạn thẻ chưa chấm. |
+| T22   SRS-10 | Chấm một thẻ mới, hoàn tác rồi chấm lại. Dùng thiết bị khác gửi lệnh từ phiên bản cũ. | Thẻ chỉ tiêu một suất mới. Từ chối phiên bản cũ, không xóa lịch sử hay tạo hai lần chấm có hiệu lực. |
+| T23   SRS-11 | Ở giờ Việt Nam, tạo thẻ đến hạn lúc 23 giờ 59 và 0 giờ 01, một thẻ quá hạn và một thẻ mới. | Hai thẻ có lịch thuộc hai cột khác nhau. Quá hạn có mục riêng. Xem biểu đồ không đổi lịch. |
+| T24   MED-09 | Tra một từ đã chia thể khi đang lặp, lưu vào thẻ rồi mở lại sau đăng nhập. Thu hồi nguồn trước lần mở tiếp. | Khi còn quyền, thẻ phát đúng đoạn. Khi mất quyền, chặn cả yêu cầu phát, giữ phần chữ được phép và báo nguồn không khả dụng. |
+| T25   MED-10 | Nhập một tệp có ba đoạn, đánh dấu đoạn hai, sửa thời gian trên hai thiết bị và thử mở từ tài khoản khác. | Chỉ chủ sở hữu đọc được tệp. Mốc hợp lệ lưu một lần, bản cũ không ghi đè bản mới. Khi xóa nguồn, đường phát cũ hết hiệu lực theo chính sách quyền. |
+| T26   QUI-09 | Mở cùng câu ở hai tab trong khoảng giây 0–8 và 3–10. Gửi lại sự kiện đóng, rồi ẩn tab. | Ghi nhận 10 giây chủ động, không nhân đôi. Khoảng không có bằng chứng được đánh dấu thiếu. |
+| T27   QUI-10 | Nộp 5 câu, lần lượt có 3 câu đúng, 1 sai và 1 trống. Chỉ 4 câu có thời gian hợp lệ, tổng 48 giây. Luyện lại câu sai. | Báo cáo gốc vẫn 3/5 và trung bình 12 giây trên 4 câu đo được. Bài luyện lại có mã riêng. |
+| T28   JLT-09 | Gắn một thông báo với hai câu hỏi N3 và một câu N5 chưa phân dạng. Đổi số thứ tự dạng ở mẫu năm sau. | Hai câu N3 giữ chung một thông báo theo đúng thứ tự. Mẫu cũ giữ mã và năm. Câu N5 nằm trong danh sách chờ phân loại. |
+| T29   JLT-10 | Đặt định mức 10 câu nghe, cung cấp 7 câu đã duyệt, 2 nháp và một câu bị thu hồi. Thử vào đề bằng URL trực tiếp. | Báo thiếu 3, chặn cả giao diện và máy chủ. Luyện nhanh riêng với 7 câu vẫn được phép. |
+| T30   JLT-11 | Sai hai câu đọc thông báo trong một đề. Kho chỉ còn một khối khác có ba câu hợp lệ. Yêu cầu luyện năm câu. | Đề xuất ba câu trong khối mới, không lặp câu cũ để bù số lượng. Kết quả lượt thi vẫn giữ nguyên. |
+| T31   PLN-09 | Thiết lập thưởng 10 XP cho lần hoàn thành bài đầu tiên. Gửi hai lần từ hai máy và mở lại kết quả cũ. | Tổng tăng 10 XP, một dòng nguồn. Xem kết quả và làm lại cùng bài đã hoàn thành không cấp lại thưởng lần đầu. |
+| T32   PLN-10 | Đặt mục tiêu ôn 5 thẻ khác nhau. Chấm 4 thẻ và gửi lại một lần, sau đó chấm thẻ thứ năm qua nửa đêm. | Ngày cũ dừng ở 4/5. Ngày mới nhận sự kiện mới. Nhiệm vụ tuần cùng kỳ tính đủ 5 thẻ, thưởng một lần. |
+| T33   PLN-11 | Đang học dở bài 004 thì người biên tập chuyển vị trí bài trong lộ trình. Có thêm 2 thẻ đến hạn. Đăng nhập trên máy khác. | Ưu tiên ôn 2 thẻ, vẫn mở đúng lượt 004 từ lộ trình. Bài bị ẩn không xuất hiện trong gợi ý mới. |
+| T34   CMS-09 | Dùng một tệp trong hai bản đề và một thẻ. Thu hồi quyền phát nhưng vẫn cho phép giữ văn bản. | Cả hai đề đều ngừng cho bắt đầu. Đường phát từ thẻ cũng bị chặn. Chữ được phép và điểm cũ còn nguyên. |
+| T35   OPS-09 | Nhập 50 câu, thử gửi lại rồi đổi một lựa chọn trong gói và gửi cùng mã. Đối chiếu nhật ký và bản sao phục hồi. | Đúng 50 câu và 50 liên kết nhật ký về cùng lô. Gói khác bị từ chối, không cấp thêm quyền và không làm đổi lượt cũ. |
+| T36   AID-09 | Rút đồng ý khi yêu cầu đang chờ, sau đó dịch vụ trả kết quả hai lần. Thử tra từ thủ công. | Không lưu kết quả vào thư viện, không tính phí hai lần. Hiện trạng thái xử lý và vẫn tra được nghĩa đã duyệt. |
+| T37   LIV-09 | Hai người ở câu 2 và câu 5 trong phòng tự làm. Người thứ nhất kết nối lại rồi cố chuyển sang phòng đồng bộ bằng cùng mã lượt. | Khôi phục câu 2 và hạn cũ. Không thay nhịp làm bài của người thứ hai, không mở lời giải sớm. |
+| T38   LIV-10 | Ba người cùng nhận một câu. Hai người trả lời đúng trong 5 và 9 giây, người còn lại bỏ trống và rời trận. | Kết quả kiến thức chung 2/3. Trung bình 7 giây trên hai câu trả lời có số đo. Không coi người bỏ trống trả lời trong 0 giây. |
+| T39   CLS-09 | Giao cho 20 người, 16 người nộp, 3 người trong số đó nộp lại. Thu hồi vai trò giáo viên khi trang báo cáo đang mở. | Trước thu hồi báo 16/20 và 19 lượt nộp. Sau thu hồi không thể tải tệp, đọc chi tiết hoặc giao bài từ trang đã mở. |
+| T40   LIV-11 | Hai người đạt tổng 9/10. Cả hai cùng hoàn thành hoạt động cuối rồi một người rút khỏi nhóm. | Chỉ phát thưởng hoàn thành một lần cho mỗi người đủ điều kiện. Sau khi rút, liên kết cũ không đọc được đóng góp cá nhân. |
+
 > **Cách chạy theo đợt**
 >
-> P1 chạy T11–T17 cùng toàn bộ ca P0. P2 chạy bổ sung T18–T20. Mỗi yêu cầu vẫn phải đạt tiêu chí riêng trong mục tương ứng.
+> P1 chạy T11–T17 và T21–T36 cùng toàn bộ ca P0. P2 chạy bổ sung T18–T20 và T37–T40. Mỗi yêu cầu vẫn phải đạt tiêu chí riêng trong mục tương ứng.
 
 <a id="p34"></a>
 
@@ -2086,15 +2415,15 @@ Bắt đầu bằng bài N5 ở [mục 06](#p6). Trước khi mời nhóm học 
 
 Có giao diện và xử lý dữ liệu cần thiết, trạng thái trống hoặc lỗi, kiểm tra quyền và ca tự động cho quy tắc quan trọng. Chạy tiêu chí nghiệm thu với một trường hợp thành công và một trường hợp biên.
 
-> **Việc nên code đầu tiên**
+> **Áp dụng từ đợt 8**
 >
-> Tạo hai tài khoản thử, phân quyền và nhập một phiên bản của bài Gọi món. Sau đó làm đường đi từ màn hình bài học tới thẻ 水 và kết quả 4/5. Dùng đúng dữ liệu này để kiểm tra lại sau mỗi thay đổi.
+> Dùng bài Gọi món và kết quả 4/5 để kiểm tra hồi quy. Trước khi mở rộng, kiểm tra lại trên tài khoản được đồng ý sử dụng và thiết bị thật. Giữ các ca thất bại, xung đột, thu hồi quyền và khôi phục dữ liệu trong cùng đợt với luồng thành công. Mỗi thay đổi phải có bằng chứng trong [tiến độ](./PROGRESS.md).
 
 <a id="p36"></a>
 
 ## 36. Nguồn tham khảo và giới hạn
 
-Các liên kết dưới đây mô tả cơ chế tham khảo và cấu trúc thi. Những con số về hạn mức sử dụng, số câu luyện, thời gian lưu hay lộ trình P0–P2 là quyết định thiết kế đề xuất.
+Đối chiếu nguồn công khai ngày 26/12/2026. Các liên kết dưới đây mô tả cơ chế tham khảo và cấu trúc thi. Những con số về hạn mức sử dụng, số câu luyện, thời gian lưu hay lộ trình P0–P2 là quyết định thiết kế đề xuất.
 
 <a id="ref1"></a>
 
@@ -2130,6 +2459,46 @@ Thứ tự phần thi và thời lượng từng phần từ N5 đến N1.
 
 **[7]** [JLPT — Scaled scores](https://www.jlpt.jp/e/about/pdf/scaledscore_e.pdf)  
 Cơ sở phân biệt điểm chuẩn hóa chính thức với tỷ lệ đúng của đề luyện.
+
+<a id="ref8"></a>
+
+**[8]** [Anki Manual — Card Info, Graphs and Statistics](https://docs.ankiweb.net/manual/stats)
+mô tả lịch sử ôn trên một thẻ và biểu đồ số thẻ đến hạn.
+
+<a id="ref9"></a>
+
+**[9]** [Wayground — Live Session Modes](https://help.wayground.com/support/solutions/articles/158000404918-live-session-modes-on-wayground)
+phân biệt nhịp do giáo viên điều khiển và nhịp riêng từng người.
+
+<a id="ref10"></a>
+
+**[10]** [Duolingo — How to Use Duolingo for Language Learning](https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo/)
+mô tả học theo lộ trình xen kẽ luyện tập.
+
+<a id="ref11"></a>
+
+**[11]** [Duolingo — Practice tab](https://blog.duolingo.com/guide-to-duolingo-practice-hub/)
+mô tả cách chọn luyện kỹ năng, từ và lỗi đã gặp.
+
+<a id="ref12"></a>
+
+**[12]** [Duolingo — How the streak builds a habit](https://blog.duolingo.com/how-duolingo-streak-builds-habit/)
+giải thích cách dùng chuỗi ngày để duy trì thói quen.
+
+<a id="ref13"></a>
+
+**[13]** [Duolingo — Achievement badges](https://blog.duolingo.com/achievement-badges/)
+cho ví dụ về XP, cột mốc và kỷ lục cá nhân.
+
+<a id="ref14"></a>
+
+**[14]** [Duolingo — Friends Quests](https://blog.duolingo.com/friends-quests/)
+giới thiệu thử thách chung theo tuần. Hanami đề xuất cả hai chủ động đồng ý tham gia.
+
+<a id="ref15"></a>
+
+**[15]** JLPT — Purposes of test items, [N5](https://jlpt.jp/e/guideline/pdf/n5_e_revised.pdf) và [N3](https://www.jlpt.jp/e/guideline/pdf/n3_e.pdf).
+Đối chiếu mục đích từng dạng câu. Các tài liệu này không quyết định số câu hay thời lượng của một đề Hanami. Khi cập nhật mẫu theo năm cần rà soát lại tài liệu hiện hành.
 
 ### Giải thích tên nền tảng
 

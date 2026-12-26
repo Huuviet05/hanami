@@ -4,6 +4,10 @@
 
 Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh đăng nhập Google hoặc Email Link, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
 
+## Hướng mở rộng theo đặc tả 2.0
+
+Đọc [bản rà soát PostgreSQL và Storage](./DATABASE_REVIEW_V2.md) trước khi lập migration đợt 9. Bản rà soát phân biệt hiện trạng của 29 bảng với mô hình đề xuất cho thẻ, phụ đề, đề thi, báo cáo, phòng học và AI. Giữ dữ liệu cũ có thể đọc được. Mỗi bảng mới cần được xem xét trong danh mục sao lưu, quyền truy cập và quy trình xóa tài khoản. Đợt 8 chưa thay đổi schema hoặc ứng dụng Beta.
+
 ## Ranh giới mã nguồn
 
 | Vị trí | Trách nhiệm |

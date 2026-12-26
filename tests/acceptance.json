@@ -138,5 +138,145 @@
     "phase": "P2",
     "action": "Chia sẻ một bản nhật ký để giáo viên nhận xét rồi thu hồi.",
     "expected": "Giáo viên không thể đọc ở lần mở tiếp. Các bản khác chưa từng xuất hiện."
+  },
+  {
+    "id": "T21",
+    "requirement_id": "SRS-09",
+    "phase": "P1",
+    "action": "Gán bộ A và B dùng chung cấu hình 90%, sao chép cho C. Đổi cấu hình chung thành 92% rồi chấm thẻ ở B và C.",
+    "expected": "B dùng 92%, C vẫn 90%. Nhật ký ghi phiên bản và tham số thực dùng. Không đổi hạn thẻ chưa chấm."
+  },
+  {
+    "id": "T22",
+    "requirement_id": "SRS-10",
+    "phase": "P1",
+    "action": "Chấm một thẻ mới, hoàn tác rồi chấm lại. Dùng thiết bị khác gửi lệnh từ phiên bản cũ.",
+    "expected": "Thẻ chỉ tiêu một suất mới. Từ chối phiên bản cũ, không xóa lịch sử hay tạo hai lần chấm có hiệu lực."
+  },
+  {
+    "id": "T23",
+    "requirement_id": "SRS-11",
+    "phase": "P1",
+    "action": "Ở giờ Việt Nam, tạo thẻ đến hạn lúc 23 giờ 59 và 0 giờ 01, một thẻ quá hạn và một thẻ mới.",
+    "expected": "Hai thẻ có lịch thuộc hai cột khác nhau. Quá hạn có mục riêng. Xem biểu đồ không đổi lịch."
+  },
+  {
+    "id": "T24",
+    "requirement_id": "MED-09",
+    "phase": "P1",
+    "action": "Tra một từ đã chia thể khi đang lặp, lưu vào thẻ rồi mở lại sau đăng nhập. Thu hồi nguồn trước lần mở tiếp.",
+    "expected": "Khi còn quyền, thẻ phát đúng đoạn. Khi mất quyền, chặn cả yêu cầu phát, giữ phần chữ được phép và báo nguồn không khả dụng."
+  },
+  {
+    "id": "T25",
+    "requirement_id": "MED-10",
+    "phase": "P1",
+    "action": "Nhập một tệp có ba đoạn, đánh dấu đoạn hai, sửa thời gian trên hai thiết bị và thử mở từ tài khoản khác.",
+    "expected": "Chỉ chủ sở hữu đọc được tệp. Mốc hợp lệ lưu một lần, bản cũ không ghi đè bản mới. Khi xóa nguồn, đường phát cũ hết hiệu lực theo chính sách quyền."
+  },
+  {
+    "id": "T26",
+    "requirement_id": "QUI-09",
+    "phase": "P1",
+    "action": "Mở cùng câu ở hai tab trong khoảng giây 0–8 và 3–10. Gửi lại sự kiện đóng, rồi ẩn tab.",
+    "expected": "Ghi nhận 10 giây chủ động, không nhân đôi. Khoảng không có bằng chứng được đánh dấu thiếu."
+  },
+  {
+    "id": "T27",
+    "requirement_id": "QUI-10",
+    "phase": "P1",
+    "action": "Nộp 5 câu, lần lượt có 3 câu đúng, 1 sai và 1 trống. Chỉ 4 câu có thời gian hợp lệ, tổng 48 giây. Luyện lại câu sai.",
+    "expected": "Báo cáo gốc vẫn 3/5 và trung bình 12 giây trên 4 câu đo được. Bài luyện lại có mã riêng."
+  },
+  {
+    "id": "T28",
+    "requirement_id": "JLT-09",
+    "phase": "P1",
+    "action": "Gắn một thông báo với hai câu hỏi N3 và một câu N5 chưa phân dạng. Đổi số thứ tự dạng ở mẫu năm sau.",
+    "expected": "Hai câu N3 giữ chung một thông báo theo đúng thứ tự. Mẫu cũ giữ mã và năm. Câu N5 nằm trong danh sách chờ phân loại."
+  },
+  {
+    "id": "T29",
+    "requirement_id": "JLT-10",
+    "phase": "P1",
+    "action": "Đặt định mức 10 câu nghe, cung cấp 7 câu đã duyệt, 2 nháp và một câu bị thu hồi. Thử vào đề bằng URL trực tiếp.",
+    "expected": "Báo thiếu 3, chặn cả giao diện và máy chủ. Luyện nhanh riêng với 7 câu vẫn được phép."
+  },
+  {
+    "id": "T30",
+    "requirement_id": "JLT-11",
+    "phase": "P1",
+    "action": "Sai hai câu đọc thông báo trong một đề. Kho chỉ còn một khối khác có ba câu hợp lệ. Yêu cầu luyện năm câu.",
+    "expected": "Đề xuất ba câu trong khối mới, không lặp câu cũ để bù số lượng. Kết quả lượt thi vẫn giữ nguyên."
+  },
+  {
+    "id": "T31",
+    "requirement_id": "PLN-09",
+    "phase": "P1",
+    "action": "Thiết lập thưởng 10 XP cho lần hoàn thành bài đầu tiên. Gửi hai lần từ hai máy và mở lại kết quả cũ.",
+    "expected": "Tổng tăng 10 XP, một dòng nguồn. Xem kết quả và làm lại cùng bài đã hoàn thành không cấp lại thưởng lần đầu."
+  },
+  {
+    "id": "T32",
+    "requirement_id": "PLN-10",
+    "phase": "P1",
+    "action": "Đặt mục tiêu ôn 5 thẻ khác nhau. Chấm 4 thẻ và gửi lại một lần, sau đó chấm thẻ thứ năm qua nửa đêm.",
+    "expected": "Ngày cũ dừng ở 4/5. Ngày mới nhận sự kiện mới. Nhiệm vụ tuần cùng kỳ tính đủ 5 thẻ, thưởng một lần."
+  },
+  {
+    "id": "T33",
+    "requirement_id": "PLN-11",
+    "phase": "P1",
+    "action": "Đang học dở bài 004 thì người biên tập chuyển vị trí bài trong lộ trình. Có thêm 2 thẻ đến hạn. Đăng nhập trên máy khác.",
+    "expected": "Ưu tiên ôn 2 thẻ, vẫn mở đúng lượt 004 từ lộ trình. Bài bị ẩn không xuất hiện trong gợi ý mới."
+  },
+  {
+    "id": "T34",
+    "requirement_id": "CMS-09",
+    "phase": "P1",
+    "action": "Dùng một tệp trong hai bản đề và một thẻ. Thu hồi quyền phát nhưng vẫn cho phép giữ văn bản.",
+    "expected": "Cả hai đề đều ngừng cho bắt đầu. Đường phát từ thẻ cũng bị chặn. Chữ được phép và điểm cũ còn nguyên."
+  },
+  {
+    "id": "T35",
+    "requirement_id": "OPS-09",
+    "phase": "P1",
+    "action": "Nhập 50 câu, thử gửi lại rồi đổi một lựa chọn trong gói và gửi cùng mã. Đối chiếu nhật ký và bản sao phục hồi.",
+    "expected": "Đúng 50 câu và 50 liên kết nhật ký về cùng lô. Gói khác bị từ chối, không cấp thêm quyền và không làm đổi lượt cũ."
+  },
+  {
+    "id": "T36",
+    "requirement_id": "AID-09",
+    "phase": "P1",
+    "action": "Rút đồng ý khi yêu cầu đang chờ, sau đó dịch vụ trả kết quả hai lần. Thử tra từ thủ công.",
+    "expected": "Không lưu kết quả vào thư viện, không tính phí hai lần. Hiện trạng thái xử lý và vẫn tra được nghĩa đã duyệt."
+  },
+  {
+    "id": "T37",
+    "requirement_id": "LIV-09",
+    "phase": "P2",
+    "action": "Hai người ở câu 2 và câu 5 trong phòng tự làm. Người thứ nhất kết nối lại rồi cố chuyển sang phòng đồng bộ bằng cùng mã lượt.",
+    "expected": "Khôi phục câu 2 và hạn cũ. Không thay nhịp làm bài của người thứ hai, không mở lời giải sớm."
+  },
+  {
+    "id": "T38",
+    "requirement_id": "LIV-10",
+    "phase": "P2",
+    "action": "Ba người cùng nhận một câu. Hai người trả lời đúng trong 5 và 9 giây, người còn lại bỏ trống và rời trận.",
+    "expected": "Kết quả kiến thức chung 2/3. Trung bình 7 giây trên hai câu trả lời có số đo. Không coi người bỏ trống trả lời trong 0 giây."
+  },
+  {
+    "id": "T39",
+    "requirement_id": "CLS-09",
+    "phase": "P2",
+    "action": "Giao cho 20 người, 16 người nộp, 3 người trong số đó nộp lại. Thu hồi vai trò giáo viên khi trang báo cáo đang mở.",
+    "expected": "Trước thu hồi báo 16/20 và 19 lượt nộp. Sau thu hồi không thể tải tệp, đọc chi tiết hoặc giao bài từ trang đã mở."
+  },
+  {
+    "id": "T40",
+    "requirement_id": "LIV-11",
+    "phase": "P2",
+    "action": "Hai người đạt tổng 9/10. Cả hai cùng hoàn thành hoạt động cuối rồi một người rút khỏi nhóm.",
+    "expected": "Chỉ phát thưởng hoàn thành một lần cho mỗi người đủ điều kiện. Sau khi rút, liên kết cũ không đọc được đóng góp cá nhân."
   }
 ]

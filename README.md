@@ -69,26 +69,27 @@ Biên tập viên và quản trị viên quản lý tập trung **Từ vựng, K
 node check.mjs
 ```
 
-Kết quả mong đợi gồm 144 yêu cầu, 20 ca nghiệm thu được liên kết và ca mẫu T07 đạt 4/5, sai q-02. Lệnh kiểm tra cấu trúc, thứ tự phụ thuộc và cách chấm minh họa. Các ca nghiệm thu của website cần chạy sau khi có mã ứng dụng.
+Kết quả mong đợi gồm 164 yêu cầu, 40 ca nghiệm thu được liên kết và ca mẫu T07 đạt 4/5, sai q-02. Lệnh đối chiếu mã, hành vi, phụ thuộc, tiêu chí và kịch bản giữa Markdown và JSON, đồng thời kiểm tra cách chấm minh họa. Các kịch bản nghiệm thu cần được thực hiện riêng.
 
 ## Dùng tệp nào
 
 | Tệp | Công dụng |
 | --- | --- |
-| [Đặc tả](./docs/Dac-ta-web-hoc-tieng-Nhat.md) | Tra hành vi, nghiệm thu và thiết kế dữ liệu theo mã. |
+| [Đặc tả](./docs/Dac-ta-web-hoc-tieng-Nhat.md) | Tra hành vi và nghiệm thu của phiên bản 2.0 theo mã. |
+| [Rà soát database](./docs/DATABASE_REVIEW_V2.md) | Hiện trạng, thiết kế đích và trình tự migration an toàn. |
 | [BACKLOG.md](./BACKLOG.md) | Đánh dấu từng đầu việc từ A–E của P0 đến các nhóm P1 và P2. |
 | [requirements.json](./docs/requirements.json) | Danh sách theo thứ tự triển khai, có trường depends_on và acceptance. |
 | [LES-N5-001.json](./seed/LES-N5-001.json) | Hai lượt thoại có WAV, năm mục từ, một mẫu ngữ pháp và năm câu hỏi có lời giải. |
-| [acceptance.json](./tests/acceptance.json) | Hai mươi ca kiểm thử thủ công, mỗi ca gắn với một mã yêu cầu chính. |
+| [acceptance.json](./tests/acceptance.json) | Bốn mươi kịch bản nghiệm thu, mỗi ca gắn với một mã yêu cầu chính. |
 | [T07.json](./tests/T07.json) | Dữ liệu đầu vào và kết quả dự kiến để viết kiểm thử tích hợp. |
 
 ## Đưa vào ứng dụng
 
 JSON nguồn dùng để nhập bản nháp. Trên Supabase, bản 1 của cả 10 bài đã xuất bản. Chỉ nạp tệp có đáp án ở phía máy chủ hoặc trong kiểm thử. API lấy câu hỏi trước khi nộp cần bỏ các trường `correct_option_id` và `explanation_vi`. Mã lựa chọn trong bài này cố định theo từng câu, kể cả khi giao diện thay thứ tự. Chuẩn bị âm thanh, kiểm tra tiếng Nhật và phê duyệt nguồn trước khi xuất bản.
 
-## Yêu cầu có thể gửi cho Codex để bắt đầu
+## Tiếp tục sau đợt 8
 
-> Đọc BACKLOG.md và đặc tả ở thư mục docs của bộ khởi động này. Kiểm tra cấu trúc dự án hiện có. Triển khai bước A của P0 theo thứ tự phụ thuộc. Dùng seed/LES-N5-001.json cho môi trường thử nghiệm. Viết kiểm thử cho từng tiêu chí nghiệm thu, kiểm tra cả truy cập sai quyền và trường hợp nhập dữ liệu lỗi. Chạy kiểm thử và báo cáo mã nào đã đạt, mã nào còn vướng. Giữ tệp chứa đáp án ngoài thư mục công khai.
+Xem [kế hoạch đợt 9–19](./BACKLOG.md#waves-v2) và [tiến độ](./docs/PROGRESS.md#wave-8). Bước đầu đề xuất là cấu hình FSRS theo bộ, hoàn tác và kiểm tra lịch sau đồng bộ.
 
 ## Khi cập nhật
 

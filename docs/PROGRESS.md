@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 8](#wave-8) đã nâng đặc tả lên 2.0 và rà soát database. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -505,3 +505,23 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Trên bản sau nhập, kiểm tra đủ 50 câu bổ sung và 50 bản ghi duyệt. Tài khoản học thử trong Docker đếm được 100 câu N3, 30 câu nghe và 50 câu N5. Mở lượt 20 câu nghe trả 20 tệp riêng, không trả đáp án, lời giải hay câu Nhật gợi đáp án. Sau khi mô phỏng danh mục Storage trong Docker, gửi lại gói qua RPC quản trị của CMS trả về 0 câu mới.
 - Bản ứng dụng đợt 7 đã qua lint, typecheck, build, 89 kiểm thử Node, 15 kịch bản xem thử, 41 kịch bản tài khoản và `pnpm content:drill:n3`. Đã thử giao diện sáng, tối, bàn phím, 360 px, thu phóng 200%, giảm chuyển động, lỗi tải WAV, từ chối mic và ghi âm bằng luồng giả.
 - Sau khi xuất bản đã chạy lại `pnpm test` và `pnpm beta:check`. Chrome xác nhận các trang riêng, API và WAV chặn khách. Chưa thử tài khoản thật trên giao diện sau đợt nhập hoặc mic vật lý trên điện thoại. Nội dung tự biên soạn chưa có thẩm định độc lập của giáo viên bản ngữ.
+
+<a id="wave-8"></a>
+
+## Đợt 8 · Đặc tả 2.0 và kiến trúc dữ liệu ngày 26/12/2026
+
+### Kết quả bàn giao
+
+- [Đặc tả 2.0](./Dac-ta-web-hoc-tieng-Nhat.md#v2) đối chiếu Anki, Miraa, Quizizz/Wayground, Duolingo và Ôn JLPT. Tách nguồn quan sát được, lựa chọn riêng của Hanami và trạng thái Beta. Đã kiểm tra lại bảng thời lượng theo trang 2 của hướng dẫn JLPT 2026, cách báo điểm và mục đích dạng câu N5, N3. Xem [nguồn](./Dac-ta-web-hoc-tieng-Nhat.md#p36).
+- Giữ đủ 144 mã, 18 nhóm và T01–T20. Bổ sung 16 yêu cầu P1, 4 yêu cầu P2 và T21–T40. Có 6 luồng xuyên suốt, quy tắc trợ giúp khi thi, cách tính thời gian và mẫu số báo cáo. [Danh sách triển khai](../BACKLOG.md#waves-v2) ghi điều kiện bàn giao và phụ thuộc cho đợt 9–19.
+- Đã đồng bộ [requirements.json](./requirements.json), [acceptance.json](../tests/acceptance.json), Markdown và [trình kiểm tra](../check.mjs). Tổng số yêu cầu tăng từ 144 lên 164. Số đã đánh dấu hoàn thành vẫn là 49, gồm 45/45 P0, 4/84 P1 và 0/35 P2. Chưa có tính năng mới trên Beta trong đợt này.
+
+### Rà soát và kiểm tra
+
+- [Rà soát chỉ đọc](./DATABASE_REVIEW_V2.md) đối chiếu 17 tên và phiên bản migration, 29 bảng bật RLS, quyền của các vai trò, 27 bảng trong phạm vi sao lưu và 112 WAV. Supabase có 150 câu đang hiệu lực. Hai thông báo RLS về bảng phiên, 12 khóa ngoại thiếu chỉ mục hỗ trợ và 10 chỉ mục chưa ghi nhận sử dụng được phân loại trong báo cáo. Không thay quyền, tạo migration, sửa dữ liệu hay triển khai lại Vercel.
+- `node check.mjs` kiểm tra 164 mã, 40 liên kết kịch bản và ví dụ T07 đạt 4/5. Sáu phép thử trên bản sao đã phát hiện mất điểm neo, sai mô tả, đánh dấu hoàn thành khi chưa đủ phụ thuộc, sai giai đoạn, trùng mã ca và lệch liên kết backlog. Các ca T21–T40 vẫn là kế hoạch nghiệm thu.
+- `pnpm test` đạt 89/89 kiểm thử Node. Lint, typecheck, build và `pnpm backup:sql` trên PostgreSQL cách ly đều đạt. Đợt này không thay giao diện, không chạy lại kiểm thử trình duyệt hoặc diễn tập phục hồi dữ liệu thật.
+
+### Bước kế tiếp
+
+Ưu tiên cấu hình FSRS theo bộ và hoàn tác (SRS-09, SRS-05). Trước migration thêm bảng, cập nhật danh mục sao lưu, quyền tối thiểu, bộ đối soát và runtime của tác vụ Windows. Thử phục hồi trước và sau nâng cấp trên môi trường riêng.
