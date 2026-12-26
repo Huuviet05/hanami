@@ -569,3 +569,8 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Windows chạy `HanamiDailyBackup` từ `runtime-wave10` lúc 03 giờ hằng ngày, mã thoát 0. [Quy trình phục hồi](./BACKUP_RESTORE.md) kiểm tra thêm nội dung ghi chú. Máy cần bật và có phiên đăng nhập. Bản sao và khóa còn trên cùng máy.
 - Lint, typecheck, build, 97 kiểm thử Node, 9 bộ SQL, kiểm tra nâng cấp và thao tác đồng thời, diễn tập phục hồi 2 thẻ, 4 lượt ôn và 1 yêu cầu xóa đều đạt. Chrome qua 45 ca tài khoản với Firebase Emulator và RPC mô phỏng, 15 ca xem trước. Đã kiểm tra 360 px, desktop, giao diện tối, phóng to 200%, IME, bàn phím và giảm chuyển động.
 - [Backlog](../BACKLOG.md#waves-v2) đạt 60/164 mục. P0 đạt 45/45, P1 đạt 15/84, P2 đạt 0/35. Đợt kế tiếp dự kiến học từ phụ đề.
+
+### Phát hành Beta
+
+- [Mã ứng dụng aa7c902](https://github.com/Huuviet05/hanami/commit/aa7c902cf970bf513372bebb0c69dc46e2075a22) đã lên main. Đã đối chiếu 285 tệp với Git. [Vercel báo READY](https://vercel.com/veito/hanami-nihongo/5U7LfnQyw1p7SAfJyKpqh7wCEmYT) và gán tên miền [Hanami Beta](https://hanami-nihongo.vercel.app/bo-the).
+- `pnpm beta:check` đạt trên tên miền chính. Chrome kiểm tra trang đăng nhập 360 px, 13 đường dẫn cần phiên, 7 API, bảo vệ ảnh thẻ và âm thanh, callback Google và Email Link thiếu thông tin. Trên Beta chỉ kiểm tra với khách. Các lượt chấm có đăng nhập đã thử ở môi trường cách ly. Sau phát hành, Supabase giữ nguyên số bản ghi đã đối chiếu, 112 đoạn thoại đủ điều kiện tạo thẻ nghe, 28 chính sách đọc sao lưu và bản mới nhất ở trạng thái `verified`.
