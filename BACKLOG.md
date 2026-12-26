@@ -138,6 +138,12 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Sao lưu, nhập qua CMS, xác nhận quyền và xuất bản đủ 10 bài N3 trên Supabase. Phục hồi và đối chiếu nội dung cả hai cấp sau xuất bản.
 - [x] Diễn tập học, chấm điểm và chống lộ đáp án, kiểm tra danh mục và ngân hàng câu hỏi trên [Beta](https://hanami-nihongo.vercel.app/bai-hoc). Xem [kết quả đợt 6](./docs/PROGRESS.md#n3-wave-6).
 
+## Đợt 7 · Lộ trình, luyện nghe và shadowing N3
+
+- [x] [Lộ trình theo chủ đề](https://hanami-nihongo.vercel.app/lo-trinh/n3) gồm 5 chặng, 10 bài và tiến độ tài khoản.
+- [x] Xuất bản thêm 50 câu luyện tự do, nâng tổng số câu N3 lên 100, gồm 30 câu nghe. Mỗi đề cuối bài vẫn có 5 câu.
+- [x] Cho phép chọn câu, chỉnh phụ đề, lặp đoạn, nhại sau, nói đuổi và nghe lại bản thu của mình trên máy cho 10 bài. Xem [kiểm thử và giới hạn](./docs/PROGRESS.md#n3-wave-7).
+
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
 Ưu tiên các nhóm người học thực sự dùng. Chỉ mở từng cấp khi có đủ dữ liệu.
@@ -167,7 +173,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [SRS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-07) Xử lý thẻ hay quên — Cần SRS-03
 - [ ] [SRS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-08) Ôn ngoài lịch — Cần SRS-03
 - [ ] [MED-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-02) Nhập tệp và phụ đề — Cần ACC-06
-- [ ] [MED-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-03) Dòng phụ đề đồng bộ — Cần MED-01
+- [x] [MED-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-03) Dòng phụ đề đồng bộ — Cần MED-01
 - [ ] [OUT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-01) Hội thoại phân vai — Cần MED-01
 - [ ] [OUT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-05) Nhật ký bằng tiếng Nhật — Cần ACC-06
 - [ ] [QUI-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-04) Nhập đáp án tiếng Nhật — Cần QUI-03
@@ -189,7 +195,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [GRM-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-07) Tạo thẻ điền khuyết — Cần GRM-01, DEK-05
 - [ ] [LES-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-06) Đọc và tìm bằng chứng — Cần LES-05, QUI-03
 - [ ] [LES-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-07) Đọc văn bản cá nhân — Cần VOC-05, ACC-06
-- [ ] [MED-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-04) Lặp đoạn và đổi tốc độ — Cần MED-03
+- [x] [MED-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-04) Lặp đoạn và đổi tốc độ — Cần MED-03
 - [ ] [MED-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-07) Nghe chép chính tả — Cần MED-03, QUI-04
 - [ ] [MED-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-08) Tạo thẻ từ phụ đề — Cần MED-03, VOC-04
 - [ ] [OUT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-02) Luyện phản xạ — Cần OUT-01
@@ -199,12 +205,12 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [CMS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-04) Quy trình phản biện — Cần CMS-03
 - [ ] [CMS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-05) Lắp ráp đề hoàn chỉnh — Cần CMS-03
 - [ ] [AID-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-08) Đồng ý và hạn mức AI — Cần ACC-06, OPS-07
-- [ ] [MED-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-05) Nhại sau hoặc nói đuổi — Cần MED-04
+- [x] [MED-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-05) Nhại sau hoặc nói đuổi — Cần MED-04
 - [ ] [JLT-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-03) Thi thử đủ phần — Cần JLT-02, CMS-05
 - [ ] [AID-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-01) Tạo phụ đề tự động — Cần MED-02, OPS-07, AID-08
 - [ ] [AID-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-02) Dịch phụ đề theo ngữ cảnh — Cần MED-03, AID-08
 - [ ] [AID-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-03) Giải thích một câu — Cần VOC-02, GRM-01, AID-08
-- [ ] [MED-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-06) Ghi âm và đối chiếu — Cần MED-05
+- [x] [MED-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-06) Ghi âm và đối chiếu — Cần MED-05
 - [ ] [JLT-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-04) Đồng hồ và chuyển phần — Cần JLT-03
 - [ ] [JLT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-07) Báo cáo theo kỹ năng — Cần JLT-03
 - [ ] [JLT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-05) Phần nghe trong chế độ thi — Cần JLT-04, MED-03

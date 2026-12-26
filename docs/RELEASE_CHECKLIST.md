@@ -33,6 +33,7 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Bật Google, giữ Email Link và kiểm tra chuyển hướng HTTPS, ràng buộc cookie với trình duyệt, hủy và dùng lại mã trong bộ thử.
 - [x] Xác nhận đăng nhập Google thật giữ đúng hồ sơ, vai trò và mục tiêu của tài khoản đã dùng Email Link.
 - [x] N3 đợt 6 đã xuất bản đủ 10 bài. Kiểm tra `pnpm content:review:n3`, `pnpm content:drill:n3` và đối chiếu bản phục hồi 20 bài, 100 câu, 112 WAV. Xem [kết quả](./PROGRESS.md#n3-wave-6).
+- [x] [N3 đợt 7](./PROGRESS.md#n3-wave-7) kiểm tra 5 chặng, 10 bài nghe và 50 câu bổ sung, kiểm tra lại quyền quản trị và bản sao sau phát hành.
 - [ ] Đọc lại thư thực nhận trên điện thoại và thử mở trong cùng trình duyệt trên iOS Safari, Android Chrome.
 
 ## 4. Vận hành

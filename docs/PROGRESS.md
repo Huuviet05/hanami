@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 6](#n3-wave-6) đã bổ sung 10 bài N3, 60 WAV và 50 câu kiểm tra. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -481,3 +481,27 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Lint, typecheck, build, 85 kiểm thử Node, 15 kịch bản xem thử trên Chrome, 7 bộ SQL và kiểm thử hoàn tác đồng thời đều đạt. Chrome giải mã đủ 112 WAV. Kiểm tra bản nghe ngoại tuyến không chứa khóa đáp án hoặc lời giải. Diễn tập N5 vẫn phục hồi đúng 52 WAV.
 - 37 kịch bản tài khoản đều đã đạt qua các lượt chạy. Sau lỗi khởi động Emulator đã chạy Playwright trực tiếp. Đã sửa hai kiểm thử chạy trước khi giao diện sẵn sàng. Kiểm thử đo nút tự chấm chờ hiển thị và tải phông, kiểm thử tải WAV chờ phản hồi đối chiếu tài nguyên. Chạy riêng hai kịch bản đó và nghe WAV N3 ở 360 px hai lần liên tiếp, đạt 6/6.
 - Kiểm tra danh sách tệp Vercel trước triển khai, chỉ đóng gói dữ liệu mẫu Gọi món từ thư mục seed. `pnpm beta:check` kiểm tra chặn cả âm thanh N3 và N5 với khách.
+
+<a id="n3-wave-7"></a>
+
+## Đợt 7 · Lộ trình, luyện nghe và shadowing N3 ngày 26/12/2026
+
+### Trải nghiệm học
+
+- [Lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3) chia 10 bài thành 5 chặng. Người học có thể tiếp tục bài đang học, chọn một tình huống hoặc mở phần nghe riêng. Chỉ nghe sẽ không tự đánh dấu hoàn thành bài.
+- [Nghe và nhại](https://hanami-nihongo.vercel.app/luyen-nghe/LES-N3-001) dùng lại 60 WAV của VOICEVOX Nemo. Người học có thể nhảy đến từng câu, chỉnh thời điểm hiện phụ đề, ẩn lời Nhật, bật bản dịch, lặp đoạn A–B từ 1 đến 10 lượt và đổi tốc độ từ 0,5 đến 1,5×.
+- Nhại sau dành khoảng nghỉ bằng độ dài câu vừa nghe. Nói đuổi phát liên tục kèm chữ Nhật. Người học có thể thu tối đa 30 giây để tự đối chiếu với mẫu. Bản thu chỉ lưu tạm trên máy và bị xóa khi bỏ, ghi lại hoặc rời trang. Chưa có chấm phát âm tự động.
+
+### Xuất bản và bảo toàn dữ liệu
+
+- Vercel Production tại Singapore đã chạy [237fdaa](https://github.com/Huuviet05/hanami/commit/237fdaa67fe0965b3c9b6f4105186685aec71e0b). Migration `20261226102357_n3_practice.sql` đã có trên Supabase. Gói `seed/n3/practice/n3-v1.json` chứa đáp án, được loại khỏi gói triển khai Vercel.
+- Chủ dự án đã duyệt 50 câu. Vì không kết nối được trình duyệt quản trị, lúc 17 giờ 43 phút giờ Việt Nam đã dùng kết nối quản trị Supabase để nhập trực tiếp trong một giao dịch SQL. Đã xác minh SHA-256 của gói với mã đã duyệt, khóa các phiên bản nguồn và kiểm tra điều kiện xuất bản, liên kết WAV cùng số lượng trước khi ghi nhận kết quả. Nhật ký có 50 mục `publish` với lý do `Hanami N3 · practice-v1`. Trường `actor_id` để trống vì thao tác do quản trị cơ sở dữ liệu thực hiện ngoài phiên Hanami.
+- Đã đối chiếu đủ 50 câu với gói gốc, bao gồm các lựa chọn, đáp án, giải thích và liên kết âm thanh. Có thêm 10 câu từ vựng, 10 câu ngữ pháp, 10 câu đọc và 20 câu nghe. [Luyện nhanh N3](https://hanami-nihongo.vercel.app/luyen-tap?level=N3) có 100 câu, trong đó [30 câu nghe](https://hanami-nihongo.vercel.app/luyen-tap?level=N3&group=listening) dùng 30 WAV khác nhau. Cả 10 bài đều có 5 câu cuối bài và 5 câu luyện bổ sung. N5 giữ nguyên 50 câu.
+- Dấu kiểm tra trước và sau khi nhập khớp cho toàn bộ phiên bản bài học, câu hỏi cũ, lượt làm, từng câu trong lượt và phân quyền. Không tạo phiên hay tài khoản trên Beta cho lần nhập này.
+
+### Phục hồi và kiểm thử
+
+- Đã phục hồi hai bản sao mã hóa chụp lúc 17 giờ 40 phút 42 giây và 17 giờ 43 phút 56 giây vào PostgreSQL cách ly. Cả hai khớp 20/20 tài liệu và SHA-256 của 112/112 WAV (19.861.936 byte). Trên bản trước nhập, thử thiếu một WAV ở bài 010 và sửa gói đều bị từ chối, không có câu được nhập dở. Thử nhập lại gói hợp lệ không tạo trùng.
+- Trên bản sau nhập, kiểm tra đủ 50 câu bổ sung và 50 bản ghi duyệt. Tài khoản học thử trong Docker đếm được 100 câu N3, 30 câu nghe và 50 câu N5. Mở lượt 20 câu nghe trả 20 tệp riêng, không trả đáp án, lời giải hay câu Nhật gợi đáp án. Sau khi mô phỏng danh mục Storage trong Docker, gửi lại gói qua RPC quản trị của CMS trả về 0 câu mới.
+- Bản ứng dụng đợt 7 đã qua lint, typecheck, build, 89 kiểm thử Node, 15 kịch bản xem thử, 41 kịch bản tài khoản và `pnpm content:drill:n3`. Đã thử giao diện sáng, tối, bàn phím, 360 px, thu phóng 200%, giảm chuyển động, lỗi tải WAV, từ chối mic và ghi âm bằng luồng giả.
+- Sau khi xuất bản đã chạy lại `pnpm test` và `pnpm beta:check`. Chrome xác nhận các trang riêng, API và WAV chặn khách. Chưa thử tài khoản thật trên giao diện sau đợt nhập hoặc mic vật lý trên điện thoại. Nội dung tự biên soạn chưa có thẩm định độc lập của giáo viên bản ngữ.

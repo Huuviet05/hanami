@@ -15,7 +15,7 @@
 
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
-**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5 và 10 bài N3, đồng bộ 100 câu hỏi và kiểm tra 112 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Ưu tiên Google khi thử với nhóm nhỏ. Email Link dùng hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
+**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5 và 10 bài N3, đồng bộ 150 câu hỏi (100 câu N3, trong đó có 30 câu nghe) và kiểm tra 112 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Ưu tiên Google khi thử với nhóm nhỏ. Email Link dùng hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
 
 Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một quản trị viên và một người học. Đã dọn tài khoản kiểm thử tạm.
 

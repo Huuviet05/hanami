@@ -1,5 +1,9 @@
 # Trạng thái học liệu Hanami
 
+## Đợt 7 · 26/12/2026
+
+[50 câu luyện bổ sung](./PROGRESS.md#n3-wave-7) đã xuất bản cho 10 bài N3 v1. Mỗi bài có thêm 1 câu từ vựng, 1 câu ngữ pháp, 1 câu đọc và 2 câu nghe. Kho hiện có **150 câu** gồm 50 câu N5 và 100 câu N3. Trong số đó, 30 câu N3 dùng 30 WAV khác nhau. Đề cuối bài vẫn có 5 câu mỗi bài. Số tài liệu và tệp âm thanh không đổi.
+
 ## Đợt 6 · 26/12/2026
 
 Đã xuất bản [10 bài N3 đầu tiên](../seed/n3/README.md) qua CMS trên Supabase. Tất cả ở phiên bản 1, bản lưu 2. [Bản phục hồi sau phát hành](./PROGRESS.md#n3-wave-6) khớp 20 tài liệu đã duyệt và SHA-256 của 112 WAV.
