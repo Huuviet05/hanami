@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [P0/A](#p0a), [P0/B](#p0b), [P0/C](#p0c), [P0/D](#p0d) và [P0/E](#p0e) đã triển khai **44/45** yêu cầu P0. [OPS-06](#ops06-storage) đã diễn tập phục hồi PostgreSQL và tệp Storage mẫu, còn chờ lịch sao lưu vận hành và đối soát bản thật. Các phần 1–6 ghi lại bản xem trước.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Học liệu chưa đủ điều kiện phát hành. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -349,3 +349,12 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
 - `pnpm release:check` còn 2 mục bị chặn. Cần cấu hình sao lưu tự động và diễn tập phục hồi từ bản vận hành cho OPS-06. Mười bài N5 đều chờ duyệt quyền, thiếu tổng cộng 52 bản thu. Chưa kiểm thử đăng nhập email thật và chưa triển khai bản web lên máy chủ.
 
 Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệu](./CONTENT_DATA_MODEL.md).
+
+<a id="ops06-live"></a>
+## OPS-06 · Sao lưu thật trên Windows ngày 26/12/2026
+
+- Đã áp dụng migration `20261226001729_backup_operator` trên Supabase `hanami`. Đủ 16 migration, 29 bảng vẫn bật RLS. Công cụ sao lưu đọc 27 bảng, loại trừ phiên và khóa cấp phiên. Không cấp quyền quản trị cho người học.
+- Đã tạo hai bản mã hóa ngoài Git, mỗi bản gồm PostgreSQL, Storage và danh sách xóa. Lần hai chạy qua `HanamiDailyBackup`, mã thoát 0. Snapshot lúc 07:20:31 giờ Việt Nam đã phục hồi trong Docker cách ly và được Supabase ghi nhận `verified` lúc 07:20:49. Bản vận hành có 1 tài khoản, 1 hồ sơ, 0 lượt ôn, 0 bài đã nộp, 0 yêu cầu xóa và 0 tệp trong hai bucket.
+- Lịch chạy vào 03:00 giờ Việt Nam, có chạy bù và thử lại khi lỗi. Dọn sau 30 ngày, giữ cặp phục hồi đầy đủ mới nhất. Lần kiểm tra đã kích hoạt tác vụ theo yêu cầu, chưa chờ mốc tự chạy ngày hôm sau. Máy phải bật, có mạng và phiên Windows đăng nhập. Khóa và bản mã hóa còn cùng máy. Chưa có bản dự phòng ở thiết bị khác.
+- Kiểm thử mẫu đã đối soát 2 lượt ôn, 2 kết quả, 2 lịch thẻ, 2 tệp và áp dụng 1 yêu cầu xóa sau snapshot. Thử bỏ quyền đọc hồ sơ khiến tác vụ từ chối tạo bản thiếu. Đã kiểm tra mã đọc Storage sai, hết hạn và đã đóng. Không tạo dữ liệu mẫu trên Supabase thật. Firebase Auth có quy trình đối soát riêng.
+- 68/68 kiểm thử Node, 7 bộ SQL, kiểm thử hoàn tác đồng thời, `backup:drill`, lint, typecheck và build đã qua. `pnpm backup:status` đạt. `pnpm release:check -- --live-backup` còn 1 mục bị chặn do 10 bài chờ duyệt quyền và thiếu 52 tệp âm thanh. Xem [sổ tay vận hành](./BACKUP_RESTORE.md).

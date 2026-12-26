@@ -28,18 +28,46 @@ export function checkObject({ bucket, name, mime, size, etag }) {
     throw Error("Dữ liệu Storage không đúng quy tắc học liệu");
 }
 
-export function storageSource(env, request = fetch) {
+export function validScopedStorage(env) {
+  return /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(env.SUPABASE_URL ?? "")
+    && env.PGHOST === "db." + new URL(env.SUPABASE_URL).hostname
+    && env.PGUSER === "hanami_backup_role"
+    && /^sb_publishable_[\w-]+$/.test(env.SUPABASE_PUBLISHABLE_KEY ?? "");
+}
+
+// Empty buckets still have to respond through the Storage API.
+export async function probeStorage(env, token, request = fetch) {
+  if (!validScopedStorage(env) || !/^[a-f0-9]{64}$/.test(token)) throw Error("Sai phiên Storage");
+  for (const bucket of Object.keys(limits)) {
+    const response = await request(env.SUPABASE_URL + "/storage/v1/object/list/" + bucket, {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, "x-hanami-backup": token, "content-type": "application/json" },
+      body: JSON.stringify({ prefix: "", limit: 1 }),
+    });
+    if (!response.ok || !Array.isArray(await response.json()))
+      throw Error("Không kết nối được bucket Storage");
+  }
+}
+
+export function storageSource(env, request = fetch, token) {
   let key;
   return async (item) => {
     checkObject(item);
     const url = env.SUPABASE_URL;
-    if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url ?? "") || !env.HANAMI_STORAGE_KEY_FILE)
-      throw Error("Cần URL dự án Supabase và tệp khóa riêng cho Storage");
-    key ??= (await readFile(env.HANAMI_STORAGE_KEY_FILE, "utf8")).trim();
-    if (!/^sb_secret_[\w-]+$/.test(key)) throw Error("Sai loại khóa Storage");
+    const scoped = token !== undefined;
+    if (scoped) {
+      if (!validScopedStorage(env) || !/^[a-f0-9]{64}$/.test(token))
+        throw Error("Sai dự án hoặc phiên đọc Storage");
+      key = env.SUPABASE_PUBLISHABLE_KEY;
+    } else {
+      if (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url ?? "") || !env.HANAMI_STORAGE_KEY_FILE)
+        throw Error("Cần URL dự án Supabase và tệp khóa riêng cho Storage");
+      key ??= (await readFile(env.HANAMI_STORAGE_KEY_FILE, "utf8")).trim();
+      if (!/^sb_secret_[\w-]+$/.test(key)) throw Error("Sai loại khóa Storage");
+    }
     const { bucket, name, size, mime, etag } = item;
     const response = await request(`${url}/storage/v1/object/authenticated/${bucket}/${name}`, {
-      headers: { apikey: key, "accept-encoding": "identity" },
+      headers: { apikey: key, ...(scoped ? { "x-hanami-backup": token } : {}), "accept-encoding": "identity" },
       redirect: "error",
       signal: AbortSignal.timeout(60000),
     });

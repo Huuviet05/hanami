@@ -1,6 +1,6 @@
 # Mô hình dữ liệu Kho học liệu & Nhập hàng loạt (CONTENT_DATA_MODEL.md)
 
-Đã đối chiếu **15/15 migration** trên Supabase `hanami` ngày 26/12/2026. Đường nhập được kiểm tra trên PostgreSQL cách ly với hai kết nối ghi đồng thời.
+Đã đối chiếu **16/16 migration** trên Supabase `hanami` ngày 26/12/2026. Migration 16 bổ sung quyền đọc cho tác vụ sao lưu, giữ nguyên cấu trúc 6 bảng học liệu. Đường nhập được kiểm tra trên PostgreSQL cách ly với hai kết nối ghi đồng thời.
 
 ---
 

@@ -24,6 +24,7 @@ create schema storage;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(bucket_id text,name text,metadata jsonb,primary key(bucket_id,name));
 alter table storage.objects enable row level security;
+alter table storage.buckets enable row level security;
 `;
 
 export async function sandbox(work, { fixture = false } = {}) {
@@ -64,7 +65,7 @@ export async function sandbox(work, { fixture = false } = {}) {
     for (const file of (await readdir(migrations)).filter((f) => f.endsWith(".sql")).sort()) {
       await setup.sql(await readFile(new URL(file, migrations), "utf8"));
     }
-    return await work(fixture ? setup : db);
+    return await work(fixture ? setup : db, postgres(id, "postgres", fixture, "hanami_backup_role"));
   } finally {
     await run("docker", ["rm", "-f", id], "", true);
   }

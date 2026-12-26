@@ -12,8 +12,9 @@ import { reconcileFirebaseExport } from "../scripts/backup/firebase-audit.mjs";
 import { checkConnection } from "../scripts/backup/job.mjs";
 import { runPreflight } from "../scripts/backup/preflight.mjs";
 import { restoreCheck } from "../scripts/backup/restore.mjs";
+import { validDailyTask } from "../scripts/release/backup-status.mjs";
 import { planRetention } from "../scripts/backup/retention.mjs";
-import { checkObject, storageSource } from "../scripts/backup/storage.mjs";
+import { checkObject, probeStorage, storageSource } from "../scripts/backup/storage.mjs";
 import { unpackMedia } from "../scripts/backup/media-archive.mjs";
 import { analyzeBackupHealth, formatBytes, formatDurationMs } from "../src/features/monitoring/backup-analysis.ts";
 
@@ -148,6 +149,51 @@ test("OPS-06 · kiểm tra checksum, loại bản sao và ngày yêu cầu xóa 
   await writeFile(join(db, "backup.age"), "tEst");
   await assert.rejects(validateArchive(db, "database"), /checksum/);
   assert.equal(await readFile(join(db, "backup.age"), "utf8"), "tEst");
+});
+
+test("OPS-06 · báo lịch bị tắt, lỡ ngày, chạy lỗi hoặc thiếu bản của đúng lượt", () => {
+  const now = Date.parse("2026-12-26T02:00:00Z");
+  const task = { enabled: true, daily: true, retry: true, result: 0,
+    last: "2026-12-26T01:00:00Z", next: "2026-12-27T01:00:00Z" };
+  const at = "2026-12-26T01:00:05Z";
+  assert.equal(validDailyTask(task, at, now), true);
+  for (const change of [{ enabled: false }, { result: 1 }, { retry: false }, { daily: false },
+    { next: "2026-12-26T01:00:00Z" }, { last: "2026-12-26T01:55:00Z" }]) {
+    assert.equal(validDailyTask({ ...task, ...change }, at, now), false);
+  }
+  assert.equal(validDailyTask(task, at, now + 86400000), false);
+});
+
+test("OPS-06 · phiên Storage chỉ gửi tới đúng dự án và không theo chuyển hướng", async () => {
+  const env = {
+    SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+    SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    PGHOST: "db.abcdefghijklmnopqrst.supabase.co",
+    PGUSER: "hanami_backup_role",
+  };
+  const token = "c".repeat(64);
+  const item = { bucket: "lesson-audio", name: "sample.wav", size: 2, mime: "audio/wav", etag: '"id"' };
+  let calls = 0;
+  const download = storageSource(env, async (url, options) => {
+    calls++;
+    assert.equal(url, env.SUPABASE_URL + "/storage/v1/object/authenticated/lesson-audio/sample.wav");
+    assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY);
+    assert.equal(options.headers["x-hanami-backup"], token);
+    assert.equal(options.redirect, "error");
+    return new Response(Buffer.from([0, 1]), { headers: { "content-type": item.mime, etag: item.etag } });
+  }, token);
+  assert.deepEqual(await download(item), Buffer.from([0, 1]));
+  const buckets = [];
+  await probeStorage(env, token, async (url, options) => {
+    buckets.push(new URL(url).pathname);
+    assert.equal(options.headers["x-hanami-backup"], token);
+    return Response.json([]);
+  });
+  assert.deepEqual(buckets, ["/storage/v1/object/list/lesson-audio", "/storage/v1/object/list/lesson-media"]);
+  await assert.rejects(probeStorage(env, token, async () => new Response(null, { status: 403 })), /bucket/);
+  env.PGHOST = "db.zyxwvutsrqponmlkjihg.supabase.co";
+  await assert.rejects(download(item), /Sai dự án/);
+  assert.equal(calls, 1);
 });
 
 test("OPS-06 · preflight phân biệt chế độ drill/backup/all và không lộ giá trị bí mật", async () => {

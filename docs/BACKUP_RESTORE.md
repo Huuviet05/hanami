@@ -1,8 +1,40 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đã phục hồi PostgreSQL và tệp học liệu trong môi trường cách ly. Chưa bật lịch sao lưu hệ thống thật.** Diễn tập dùng dữ liệu giả và phản hồi HTTP Storage mô phỏng. Không cần tài khoản Hanami, kết nối Supabase hay khóa Firebase.
+**Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Cả hai bucket thật đều trống. Đã thử phục hồi nội dung từng byte với hai tệp giả lập.
 
-## Chạy thử ngay trên máy phát triển
+## Kiểm tra trên máy chạy lịch
+
+- Chạy `pnpm backup:status`. Kết quả cần có `ok: true` và `verified: true`. Thời gian in theo UTC. Lệnh đối chiếu lịch, lần chạy thành công gần nhất, tuổi bản sao tối đa 24 giờ, checksum tệp cục bộ và dấu xác minh phục hồi trong 30 ngày trên Supabase. Chỉ dùng kết nối đọc. Các giai đoạn báo lỗi là `configuration`, `schedule`, `archive` và `database`.
+- Dùng `pnpm release:check -- --live-backup` để đối chiếu khi kiểm tra phát hành. Lệnh mặc định chạy ngoại tuyến và không xác nhận trạng thái phục hồi trên máy chủ.
+- Máy cần bật, còn phiên Windows đăng nhập, ổ lưu sẵn sàng và kết nối IPv6 đến Supabase. Có thể khóa màn hình. Task Scheduler chạy bù khi có thể và thử lại tối đa 3 lần cách nhau 15 phút nếu tác vụ lỗi. Nếu mất mạng hoặc tắt máy quá lâu, bản mới nhất có thể cũ hơn 24 giờ. Không có máy chủ thứ hai chạy thay.
+- Dữ liệu mã hóa ở `D:\HanamiBackups`. Thư mục riêng `%LOCALAPPDATA%\Hanami\ops-06` chứa cấu hình, mật khẩu PostgreSQL, CA, bản mã chạy lịch và nhật ký mã thoát `hanami-backup-task.log`. Khóa riêng trong `%LOCALAPPDATA%\Hanami\recovery\hanami-recovery.key` chỉ cần khi phục hồi. Cả ba thư mục đã giới hạn quyền NTFS theo tài khoản Windows hiện tại.
+- **Sao chép khóa phục hồi vào kho bí mật ngoại tuyến riêng** và lưu thêm bản mã hóa trên thiết bị độc lập. Mất máy có thể làm mất cả khóa và dữ liệu vì hiện chúng ở cùng máy. Không gửi khóa qua chat, lưu trong Git, để cạnh thư mục bản mã hóa hoặc chép vào ứng dụng web.
+- Hằng ngày sau khi sao lưu thành công, cấu hình `HANAMI_BACKUP_RETENTION_DAYS=30` dọn các bản đủ điều kiện quá 30 ngày. Cặp phục hồi gần nhất được bảo vệ. Kiểm tra riêng bản lỗi hoặc tệp bị bỏ qua. Không đặt tài liệu khác trong kho.
+
+Trong PowerShell, kiểm tra lịch và yêu cầu chạy ngay nếu cần. Sau khi tác vụ kết thúc, chạy lệnh kiểm tra trạng thái.
+
+```powershell
+Get-ScheduledTaskInfo -TaskName HanamiDailyBackup
+Start-ScheduledTask -TaskName HanamiDailyBackup
+```
+
+Để diễn tập lại trên máy này, bật Docker Desktop và chạy các lệnh sau. Bản chạy lịch được giữ cố định ngoài Git. `verify-latest` chọn cặp đầy đủ mới nhất, chỉ phục hồi vào Docker và ghi xác nhận vào nhật ký Supabase khi khớp checksum của lần chạy. Không ghi dữ liệu phục hồi vào hệ thống thật.
+
+```powershell
+$base = Join-Path $env:LOCALAPPDATA 'Hanami'
+$ops = Join-Path $base 'ops-06'
+$env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
+try {
+  node --env-file="$ops\backup.env" "$ops\runtime\scripts\backup\cli.mjs" verify-latest
+} finally {
+  Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
+}
+pnpm backup:status
+```
+
+Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime` tương ứng ở các lệnh trên.
+
+## Chạy thử bằng dữ liệu mẫu
 
 Dùng Node.js 24, pnpm, Docker chạy Linux containers và [age](https://github.com/FiloSottile/age/releases) gồm `age` và `age-keygen`. Trên Windows có thể đặt hai tệp thực thi tại `%LOCALAPPDATA%\Hanami\tools\age-v1.4.0` hoặc dùng PATH. Lần đầu cần mạng để tải image Supabase PostgreSQL 17.12 đã cố định digest trong [sandbox.mjs](../scripts/backup/sandbox.mjs).
 
@@ -14,7 +46,7 @@ pnpm backup:drill
 
 Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restore`/`psql` 17+, TLS, khóa `age`, khóa Storage và dung lượng kho sao lưu) bằng `pnpm backup:preflight -- --mode=all`. Lệnh chỉ đọc và không in mật khẩu hay khóa bí mật.
 
-- Lệnh `backup:sql` tạo PostgreSQL tạm, áp dụng các migration từ đầu rồi chạy bốn bộ SQL với `ON_ERROR_STOP`.
+- Lệnh `backup:sql` tạo PostgreSQL tạm, áp dụng các migration từ đầu rồi chạy bảy bộ SQL và ca hoàn tác đồng thời với `ON_ERROR_STOP`.
 - Lệnh sau tạo khóa age tạm, hai học viên giả, hai lượt ôn, hai kết quả quiz và một bài học dùng chung. Tác vụ thử cả thất bại và thành công, kiểm tra `backup_health()`, ghi nhận một yêu cầu xóa **sau** mốc sao lưu, rồi phục hồi trong container khác.
 - Kết quả hợp lệ có `ok: true`, `fixture: true`, `submitted: 2`, `reviews: 2`, `purged_count: 1`, `storage.verified: true` và `storage.objects: 2`. Ca thử kiểm tra điểm của người còn lại, chặn đăng nhập UID đã xóa, bảo toàn bài dùng chung, so từng byte của hai tệp và từ chối tệp bị sửa. Hai chuỗi byte thử không dùng để đánh giá chất lượng hình hoặc tiếng.
 - Mỗi container chạy PostgreSQL trên tmpfs, không mở TCP, không gắn thư mục máy chủ và không nối mạng. Các bảng phụ thuộc của Auth và Storage được mô phỏng tối thiểu. Công cụ thu dọn container, khóa thử và tệp tạm khi hoàn tất. Nếu tiến trình bị buộc dừng, kiểm tra container có tên bắt đầu bằng `hanami-drill-` và thư mục tạm của chính lượt đó.
@@ -35,14 +67,14 @@ Manifest chứa số dòng, thời điểm, checksum và số liệu đối soá
 Chỉ áp dụng trên máy vận hành có kết nối PostgreSQL trực tiếp, kho riêng đã gắn và chính sách lưu giữ. Dùng `psql`, `pg_dump` tương thích máy chủ PostgreSQL 17, Node.js 24 và age. Công cụ sử dụng biến môi trường libpq riêng, không đọc `.env.local` của web.
 
 1. Tạo khóa bằng `age-keygen` trên máy phục hồi. Giữ khóa riêng ngoài máy chạy lịch, kiểm tra mở được bản thử. Máy chạy lịch chỉ nhận khóa công khai.
-2. Cấp tài khoản database phục vụ sao lưu có thể đọc đủ bảng, đọc `storage.buckets` và `storage.objects`, xuất snapshot và ghi trạng thái vào `hanami_private.backup_runs`. Dùng kết nối hỗ trợ hai phiên đồng thời cùng database. Tác vụ đặt `row_security=off` trong giao dịch đọc để PostgreSQL báo lỗi nếu RLS lọc hàng. Tùy chọn này không tự cấp thêm quyền.
+2. Cấp tài khoản database phục vụ sao lưu có thể đọc đủ bảng, đọc `storage.buckets` và `storage.objects`, xuất snapshot và ghi trạng thái vào `hanami_private.backup_runs`. Dùng kết nối hỗ trợ hai phiên đồng thời cùng database. Vai trò `hanami_backup_role` được tạo ở trạng thái `NOLOGIN` bởi migration 16. Khi cài mới, chủ database dùng `\password hanami_backup_role` trong psql để đặt mật khẩu riêng, sau đó bật `ALTER ROLE hanami_backup_role LOGIN`. Không lưu mật khẩu vào migration. Vai trò này dùng `--enable-row-security` và đối soát số dòng với `backup_coverage()` trước khi ghi. Các kết nối cũ dùng `row_security=off` để báo lỗi khi bị lọc.
 3. Đặt cấu hình ngoài kho mã nguồn, ví dụ `/etc/hanami/backup.env`. Thay các giá trị mẫu trước khi dùng. Tệp `PGPASSFILE` chỉ cho tài khoản chạy lịch đọc, quyền 0600 trên Linux.
 
 ```ini
 PGHOST=db.example.invalid
 PGPORT=5432
 PGDATABASE=postgres
-PGUSER=backup_operator
+PGUSER=hanami_backup_role
 PGSSLMODE=verify-full
 PGSSLROOTCERT=/etc/hanami/db-ca.crt
 PGPASSFILE=/etc/hanami/backup.pgpass
@@ -50,12 +82,12 @@ PGCONNECT_TIMEOUT=15
 HANAMI_BACKUP_DIR=/mnt/hanami-backups
 HANAMI_AGE_RECIPIENT=<khóa công khai age>
 SUPABASE_URL=https://<project-ref>.supabase.co
-HANAMI_STORAGE_KEY_FILE=/etc/hanami/storage.secret
+SUPABASE_PUBLISHABLE_KEY=<khóa công khai dự án>
 ```
 
-   Dùng URL của **cùng dự án** với kết nối PostgreSQL. Tệp `storage.secret` chỉ chứa [khóa bí mật Supabase](https://supabase.com/docs/guides/api/api-keys) riêng cho máy chạy lịch, dạng `sb_secret_…`. Giới hạn quyền đọc tệp như `PGPASSFILE`. Khóa này có đặc quyền cao, giữ ngoài môi trường web, Git và log. Khi cả hai bucket trống, tác vụ không đọc khóa, vì vậy một lần chạy với kho trống chưa chứng minh được quyền tải tệp.
+   Với vai trò này, đặt `PGHOST=db.<project-ref>.supabase.co` và `SUPABASE_URL=https://<project-ref>.supabase.co` cùng dự án. Cho phép đọc hai bucket bằng khóa công khai kết hợp mã ngẫu nhiên theo lượt. Mã hết hạn khi tác vụ kết thúc hoặc sau một giờ. Không cần `service_role`. Nếu dùng cơ chế cũ với một vai trò khác, cấu hình riêng `HANAMI_STORAGE_KEY_FILE` chứa khóa `sb_secret_…` được bảo vệ như tệp mật khẩu.
 
-4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30`. Công cụ luôn giữ bản database hợp lệ mới nhất, danh sách xóa hợp lệ mới nhất, **và cặp phục hồi `(database, deletions)` tương thích mới nhất** (ưu tiên định dạng 2 có `storage.age`; nếu không có thì giữ cặp định dạng 1 và cảnh báo rõ). Công cụ bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`. Không tự chạy xóa bản thật khi chưa được phép.
+4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30`. Công cụ luôn giữ bản database hợp lệ mới nhất, danh sách xóa hợp lệ mới nhất, **và cặp phục hồi `(database, deletions)` tương thích mới nhất** (ưu tiên định dạng 2 có `storage.age`; nếu không có thì giữ cặp định dạng 1 và cảnh báo rõ). Công cụ bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`. Chỉ bật tự dọn trong kho riêng dành cho tác vụ này. Khi không có biến cấu hình 30 ngày, lệnh `daily` không dọn bản cũ.
 5. **Tùy chọn A — Linux (systemd):** mẫu gồm [service](../ops/hanami-backup.service) và [timer](../ops/hanami-backup.timer). Xác minh tài khoản `hanami-backup`, đường dẫn Node, bản triển khai ở `/opt/hanami` và mount độc lập `/mnt/hanami-backups`. Service từ chối chạy khi kho chưa gắn. Sau khi cài unit trên máy được phép, chạy thử service một lần rồi mới bật timer.
 
 ```sh
@@ -106,7 +138,7 @@ pnpm backup:verify /secure/hanami-database-UUID /secure/hanami-deletions-UUID
 pnpm backup:verify /secure/hanami-database-UUID /secure/hanami-deletions-UUID /secure/rehearsal
 ```
 
-7. Tác vụ hủy database tạm, không ghi lên Supabase, không chuyển lưu lượng và không tự đánh dấu bản thật là `verified`. Đối chiếu danh sách xóa đến lúc chuyển đổi, xử lý lại các yêu cầu thu hồi học liệu trước khi đưa tệp vào bucket riêng qua Storage API. Kiểm tra Firebase, thiết lập khóa phiên mới, thu dọn bản giải mã và tệp dở dang sau diễn tập. Nếu chưa xác minh được danh sách xóa mới nhất, tiếp tục khóa truy cập.
+7. Lệnh `verify` ngoại tuyến hủy database tạm, không ghi lên Supabase, không chuyển lưu lượng và không tự đánh dấu bản thật là `verified`. Đối chiếu danh sách xóa đến lúc chuyển đổi, xử lý lại các yêu cầu thu hồi học liệu trước khi đưa tệp vào bucket riêng qua Storage API. Kiểm tra Firebase, thiết lập khóa phiên mới, thu dọn bản giải mã và tệp dở dang sau diễn tập. Nếu chưa xác minh được danh sách xóa mới nhất, tiếp tục khóa truy cập.
 
 ## Giám sát
 
@@ -114,4 +146,4 @@ Tác vụ hằng ngày ghi trạng thái `running`, `succeeded` hoặc `failed` 
 
 Xem `/quan-tri/he-thong` và kiểm tra cả trạng thái service. `backup_health()` tính 24 giờ từ lúc bắt đầu lượt đầy đủ thành công gần nhất. Lượt chỉ sao lưu database hoặc Storage không kéo dài thời hạn. Giao diện quản trị đồng thời chạy `analyzeBackupHealth()` (`src/features/monitoring/backup-analysis.ts`) để cảnh báo tác vụ chạy treo quá 90 phút, lượt thất bại dừng giữa chừng (thiếu thời điểm kết thúc/mã lỗi), lượt báo thành công nhưng thiếu checksum/dung lượng, lần thất bại mới hơn bản thành công cuối cùng và bản mới chưa xác minh diễn tập phục hồi. Theo dõi lỗi service độc lập vì khi mất kết nối hoặc tiến trình bị dừng, database có thể chưa ghi nhận thất bại.
 
-Để đóng OPS-06 cần xác minh lịch tự chạy vào kho riêng, bằng chứng diễn tập từ bản vận hành được phép, quy trình xóa và đối soát dịch vụ ngoài PostgreSQL. Mục tiêu mất tối đa 24 giờ dữ liệu và phục hồi trong 4 giờ chưa được đo trên hệ thống thật.
+Đã xác nhận phục hồi cách ly từ bản vận hành. Thời gian lấy lại toàn hệ thống sau sự cố, khả năng phục hồi Firebase Auth và mục tiêu mất tối đa 24 giờ dữ liệu khi máy tắt dài ngày vẫn cần đánh giá riêng.

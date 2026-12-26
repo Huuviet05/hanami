@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { analyzeContentDirectory } from "../content/validate.mjs";
+import { backupStatus } from "./backup-status.mjs";
 import { runPreflight } from "../backup/preflight.mjs";
 
 const REQUIRED_ENV_KEYS = [
@@ -63,7 +64,7 @@ function parseEnvValueForSafety(filePath, key) {
   return null;
 }
 
-export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, probes = {} } = {}) {
+export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, probes = {}, liveBackup = false } = {}) {
   const groups = {
     application: [],
     database: [],
@@ -177,9 +178,12 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   const drillCheck = await (probes.drillPreflight
     ? probes.drillPreflight()
     : runPreflight({ mode: "drill", env }));
-  const backupCheck = await (probes.backupPreflight
-    ? probes.backupPreflight()
-    : runPreflight({ mode: "backup", env }));
+  const windowsJob = process.platform === "win32" && env.LOCALAPPDATA &&
+    existsSync(join(env.LOCALAPPDATA, "Hanami", "ops-06", "backup.env"));
+  const projectUrl = env.SUPABASE_URL ?? parseEnvValueForSafety(envLocalPath, "SUPABASE_URL")?.replace(/^["']|["']$/g, "");
+  const backupCheck = probes.backupPreflight ? await probes.backupPreflight()
+    : windowsJob ? await backupStatus({ live: liveBackup, projectUrl })
+    : await runPreflight({ mode: "backup", env });
   groups.operations.push({
     id: "backup_drill_env",
     label_vi: "Điều kiện diễn tập phục hồi cách ly (Docker + age)",
@@ -191,10 +195,12 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   groups.operations.push({
     id: "backup_live_ops",
     label_vi: "Sao lưu tự động hằng ngày & đối soát phục hồi thật (OPS-06)",
-    status: backupCheck.ok ? "NOT VERIFIED" : "BLOCKED",
-    detail_vi: backupCheck.ok
-      ? "Đủ cấu hình máy chạy lịch, nhưng vẫn cần xác minh lần chạy & diễn tập bản thật."
-      : "Chưa cấu hình đầy đủ máy chạy lịch sao lưu (pg_dump 17+, TLS, kho lưu ngoài repo, khóa age/Storage).",
+    status: !backupCheck.ok ? "BLOCKED" : backupCheck.verified ? "PASS" : "NOT VERIFIED",
+    detail_vi: !backupCheck.ok
+      ? "Kiểm tra cấu hình, lịch chạy, bản sao đầy đủ trong 24 giờ qua và trạng thái sao lưu."
+      : backupCheck.verified
+        ? "Lịch hoạt động, checksum khớp Supabase và có bản phục hồi đã xác minh trong 30 ngày."
+        : "Chưa xác minh phục hồi trên máy chủ. Trên Windows dùng pnpm release:check -- --live-backup.",
   });
   const hasMonitoring = existsSync(join(cwd, "src/features/monitoring/logger.ts"));
   const hasDeletion = existsSync(join(cwd, "src/features/settings/actions.ts"));
@@ -263,7 +269,7 @@ function formatReport(result) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const asJson = process.argv.includes("--json");
-  runReleaseCheck({ cwd: resolve(".") })
+  runReleaseCheck({ cwd: resolve("."), liveBackup: process.argv.includes("--live-backup") })
     .then((result) => {
       console.log(asJson ? JSON.stringify(result, null, 2) : formatReport(result));
       process.exitCode = result.summary.BLOCKED > 0 ? 1 : 0;

@@ -21,7 +21,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
 - [x] **OPS-06 · Diễn tập cục bộ & công cụ vận hành**. Đã chạy `pnpm backup:preflight -- --mode=drill`, `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp Storage mô phỏng, dữ liệu mã hóa và yêu cầu xóa phát sinh sau snapshot. Đã bổ sung `backup:preflight`, `backup:retention` (dry-run mặc định 30 ngày), đối soát Firebase Auth export (`firebase-audit.mjs`), mẫu Windows Task Scheduler và cảnh báo chẩn đoán trên `/quan-tri/he-thong`.
 - [x] **Đợt 1 · Kho học liệu & Nhập hàng loạt** (ngoài đếm P0): 6 bảng riêng + 17 RPC, 6 bộ template, Import Wizard 5 bước, lịch sử & hoàn tác `admin`, xuất dữ liệu chống CWE-1236, tải media hàng loạt & picker trong `LessonEditor`. Xem [CONTENT_IMPORT_GUIDE.md](./CONTENT_IMPORT_GUIDE.md).
-- [ ] **OPS-06 · Vận hành**. Xác minh lịch sao lưu hằng ngày vào kho riêng (Windows Task Scheduler hoặc Linux systemd), chính sách lưu giữ, cảnh báo khi thất bại, phục hồi bản vận hành có đối chiếu yêu cầu xóa, Storage và Firebase. Xem [hướng dẫn](./BACKUP_RESTORE.md) và [triển khai](./DEPLOYMENT.md).
+- [x] **OPS-06 · Vận hành**. Đã kiểm tra lịch Windows, bản mã hóa 27 bảng cùng hai bucket trống và phục hồi cách ly có đối soát yêu cầu xóa. Xem [hướng dẫn](./BACKUP_RESTORE.md).
+- [ ] Trước khi mở rộng, cất bản sao khóa ở nơi an toàn tách khỏi máy, diễn tập lại khi có tệp thật và đối soát Firebase Auth riêng.
 
 ## 3. Học liệu trước khi mở cho người dùng thật
 - [x] Chuẩn bị 10 bản nháp N5 nguyên bản trong `seed/LES-N5-001..010.json` (52 câu thoại, 90 từ vựng, 19 ngữ pháp đủ 5 trường, 50 câu hỏi) và hoàn thiện trình biên tập CMS + công cụ `pnpm content:validate:all` (kiểm tra magic bytes/dung lượng, không trả `publish_ready=true` khi chưa xác minh media) + `pnpm release:check`.

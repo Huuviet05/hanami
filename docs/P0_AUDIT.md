@@ -1,15 +1,15 @@
 # Kiểm toán toàn bộ 45 yêu cầu P0 (P0_AUDIT.md)
 
-**Ngày kiểm toán:** 26/12/2026 (cập nhật sau Đợt 1 — Kho học liệu & Nhập hàng loạt, migration 11–14). Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`): **14/14 migration**, **0 ERROR / 0 WARN** advisors.
+**Cập nhật ngày 26/12/2026.** Đã đối chiếu 16 migration trên Supabase `hanami`, gồm `backup_operator`.
 
-*Ghi chú phạm vi:* Trình biên tập CMS, Asset Manager, Draft Preview, 9 bản nháp N5 bổ sung, `pnpm release:check` và toàn bộ **Đợt 1 (Kho học liệu & Nhập hàng loạt)** là các hạng mục mở rộng **ngoài backlog P0** — không làm thay đổi mẫu số hay tử số **44/45** P0 (`OPS-06` vẫn giữ `[ ]`, `DEK-06`/`DEK-07` chưa đánh dấu). Xem thêm [CONTENT_STATUS.md](./CONTENT_STATUS.md), [BETA_READINESS.md](./BETA_READINESS.md) và [CONTENT_DATA_MODEL.md](./CONTENT_DATA_MODEL.md).
+*Ghi chú phạm vi:* Trình biên tập CMS, Asset Manager, Draft Preview, 9 bản nháp N5 bổ sung, `pnpm release:check` và toàn bộ **Đợt 1 (Kho học liệu & Nhập hàng loạt)** là các hạng mục mở rộng **ngoài backlog P0**. `DEK-06` và `DEK-07` thuộc P1. Xem thêm [CONTENT_STATUS.md](./CONTENT_STATUS.md), [BETA_READINESS.md](./BETA_READINESS.md) và [CONTENT_DATA_MODEL.md](./CONTENT_DATA_MODEL.md).
 
 **Phân loại trạng thái trung thực:**
 - **Đã triển khai và kiểm thử:** có mã nguồn thật, kiểm thử tự động/tích hợp đạt, không còn lỗi chặn trong phạm vi P0.
 - **Đã triển khai nhưng chưa xác minh thực tế:** có mã nguồn/công cụ đầy đủ và đã thử bằng fixture/emulator/Docker cách ly, nhưng còn thiếu bước xác minh trên hạ tầng/học liệu thật.
 - **Đang thực hiện / Bị chặn do thiếu hạ tầng / Chưa triển khai:** ghi rõ nguyên nhân và bước cần làm.
 
-Tổng hợp: **44/45** yêu cầu P0 được đánh dấu `[x]` trong [BACKLOG.md](../BACKLOG.md); **1/45** (`OPS-06`) giữ `[ ]` vì chưa kích hoạt lịch sao lưu vận hành thật và diễn tập bản sao dữ liệu thật.
+Đã đánh dấu **45/45** yêu cầu P0 trong [BACKLOG.md](../BACKLOG.md). Xem điều kiện mở thử riêng ở [BETA_READINESS.md](./BETA_READINESS.md).
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -79,7 +79,7 @@ Tổng hợp: **44/45** yêu cầu P0 được đánh dấu `[x]` trong [BACKLOG
 | OPS-02 | Tiếp tục trên thiết bị khác | Đã triển khai và kiểm thử | `login.account.ts`, `quiz.account.ts` (409 `stale_sequence`), `p0e.account.ts`, `p0c.sql` | Không có | Giữ nguyên |
 | OPS-03 | Hiển thị trạng thái lưu | Đã triển khai và kiểm thử | `tests/p0e.test.mjs` (cô lập `sessionStorage` theo tài khoản), `p0e.account.ts` (503 → `Chưa xác nhận kết quả`) | Không có | Giữ nguyên |
 | OPS-08 | Giám sát lỗi học tập | Đã triển khai và kiểm thử | `tests/p0e.test.mjs` (lọc PII 2 lớp), `p0e.account.ts` (mã `INC-…`, trang `/quan-tri/he-thong`), `p0e.sql`, thêm ghi lỗi tải ảnh `/hinh-anh/[asset]` | Không có | Giữ nguyên |
-| OPS-06 | Sao lưu và phục hồi | Bị chặn do thiếu hạ tầng vận hành (đã xong công cụ & diễn tập cục bộ) | `tests/backup.test.mjs` (11 ca), `pnpm backup:preflight -- --mode=drill` (PASS), `pnpm backup:sql` (4/4 PASS), `pnpm backup:drill` (4,014s, 2 tệp Storage), `p0e.account.ts` (cảnh báo 24h, stalled/interrupted/incomplete/unverified) | Chưa có máy chạy lịch (PostgreSQL 17 client), kho lưu mã hóa ngoài repo, khóa age/Storage vận hành, lịch tự chạy và diễn tập bản dữ liệu thật | Hoàn tất cấu hình theo [BACKUP_RESTORE.md](./BACKUP_RESTORE.md) và [DEPLOYMENT.md](./DEPLOYMENT.md) |
+| OPS-06 | Sao lưu và phục hồi | Đã triển khai và kiểm thử | `backup:status`, `backup:drill`, `backup_operator.sql`, lịch Windows và phục hồi bản Supabase thật | Máy phải bật, có mạng và đăng nhập. Bucket thật trống. Chưa có bản ngoài máy | [Kiểm tra định kỳ](./BACKUP_RESTORE.md) và thử lại sau lần nhập media đầu tiên |
 
 ## Lỗ hổng bảo mật & chất lượng đã phát hiện và sửa trong lần kiểm toán này
 

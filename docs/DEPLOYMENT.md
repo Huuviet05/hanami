@@ -42,9 +42,11 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ## 4. So sánh phương án sao lưu tự động (OPS-06)
 
+Đã dùng Windows Task Scheduler trên máy hiện tại từ 26/12/2026. Lịch 03:00 giờ Việt Nam yêu cầu máy có phiên đăng nhập, ổ đĩa và mạng. Xem [cách kiểm tra và chạy bù](./BACKUP_RESTORE.md).
+
 | Phương án | Chi phí | Độ dễ vận hành cho cá nhân | Độ tin cậy & bảo mật | Khuyến nghị |
 | --- | --- | --- | --- | --- |
-| **Windows Task Scheduler** (`ops/windows-register-backup-task.ps1`) | **0đ** | Rất dễ, dùng trực tiếp máy Windows cá nhân | Chỉ chạy khi máy bật; cần ổ cứng rời / đồng bộ kho mã hóa riêng (chỉ lưu tệp `.age`, không lưu khóa riêng cùng chỗ) | Tốt nhất để bắt đầu ngay trên máy hiện có (cần cài PostgreSQL 17 client) |
+| **Windows Task Scheduler** (`ops/windows-register-backup-task.ps1`) | **0đ** | Rất dễ, dùng trực tiếp máy Windows cá nhân | Chỉ chạy khi máy bật; cần ổ cứng rời / đồng bộ kho mã hóa riêng (giữ cả tệp `.age` và `manifest.json`, lưu khóa riêng ở nơi khác) | Tốt nhất để bắt đầu ngay trên máy hiện có (cần cài PostgreSQL 17 client) |
 | **Máy chủ Linux nhỏ + systemd timer** (`ops/hanami-backup.service` + `.timer`) | Thấp (VPS nhỏ) | Trung bình | Chạy 24/7 lúc 03:00 giờ VN, phân quyền user `hanami-backup`, khóa file `0600`, mount riêng | Tốt nhất khi mở thử ổn định cho nhiều người dùng |
 | **GitHub Actions (cron)** | 0đ (hạn mức private repo) | Trung bình | **Không được lưu bản dump làm artifact công khai/GitHub**. Chỉ khả thi nếu đẩy thẳng tệp đã mã hóa `age` tới kho S3/B2/R2 riêng bằng GitHub Secrets và giới hạn IP/quyền tối thiểu | Chỉ dùng nếu đã có kho đối tượng riêng ngoài GitHub |
 | **Supabase Pro Backups / PITR** | Có phí hằng tháng | Dễ nhất | Sao lưu tự động quản lý sẵn (lưu ý vẫn phải đối soát riêng tệp Storage & Firebase Auth) | Cân nhắc khi có doanh thu/người dùng thường xuyên |

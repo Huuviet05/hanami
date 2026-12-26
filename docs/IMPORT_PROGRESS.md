@@ -1,7 +1,7 @@
 # Tiến độ Đợt 1 — Kho học liệu & Nhập hàng loạt
 
 **Cập nhật 26/12/2026.** Đã sửa 8 lỗi phát hiện sau M9 và áp dụng migration 15 trên Supabase thật. [Báo cáo kiểm thử và đối soát](./PROGRESS.md#ổn-định-luồng-học-liệu--26122026) ghi nhận các giới hạn còn lại. Bảng dưới đây lưu mốc triển khai ban đầu trước đợt sửa.
-Mốc P0 vẫn giữ nguyên **44/45** (`OPS-06` giữ `[ ]` do chờ hạ tầng sao lưu thực tế). Không đánh dấu hoàn thành `DEK-06`/`DEK-07`.
+Mốc M9 ghi nhận 44/45 yêu cầu P0. Đã hoàn tất `OPS-06` sau đó, xem [tiến độ hiện tại](./PROGRESS.md). `DEK-06` và `DEK-07` thuộc P1.
 
 | Mốc | Phạm vi | Trạng thái | Ghi chú / Commit |
 | --- | --- | --- | --- |

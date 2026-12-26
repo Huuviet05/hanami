@@ -1,14 +1,19 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { digest, probeStorage, storageSource, validScopedStorage } from "./storage.mjs";
 import { archive } from "./archive.mjs";
 
 // A direct PostgreSQL job can update the existing run ledger without the application's session issuer.
 // Never put libpq/age stderr or environment values in a database log.
 export async function daily(db, root, recipient, download) {
   const id = randomUUID();
-  await db.sql(`insert into hanami_private.backup_runs(id,kind,status,created_by)
-  values ('${id}','full','running','hanami-backup');`);
+  const token = db.restricted ? randomBytes(32).toString("hex") : undefined;
+  if (token && !download && !validScopedStorage(process.env)) throw Error("Sai cấu hình Storage cho tác vụ");
+  const verifier = token ? "decode('" + digest(token) + "','hex')" : "null";
+  await db.sql(`insert into hanami_private.backup_runs(id,kind,status,created_by,storage_read_digest)
+  values ('${id}','full','running','hanami-backup',${verifier});`);
   try {
-    const copy = await archive(db, root, recipient, false, download);
+    if (token && !download) await probeStorage(process.env, token);
+    const copy = await archive(db, root, recipient, false, download ?? storageSource(process.env, fetch, token));
     const latest = await archive(db, root, recipient, true);
     const { checksum_sha256, size_bytes, row_counts } = copy.manifest;
     const storage = copy.manifest.storage_manifest;

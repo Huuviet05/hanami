@@ -20,7 +20,11 @@ export function start(cmd, args, debug = false) {
     process.env.LOCALAPPDATA &&
     cmd.startsWith("age") &&
     join(process.env.LOCALAPPDATA, "Hanami", "tools", "age-v1.4.0", cmd + ".exe");
-  const child = spawn(portable && existsSync(portable) ? portable : cmd, args, {
+  const pgBin = process.env.HANAMI_PG_BIN;
+  const executable = pgBin && ["psql", "pg_dump", "pg_restore"].includes(cmd)
+    ? join(pgBin, cmd)
+    : portable && existsSync(portable) ? portable : cmd;
+  const child = spawn(executable, args, {
     windowsHide: true,
     env: environment(cmd === "docker" || cmd.startsWith("age")),
     stdio: ["pipe", "pipe", debug ? "inherit" : "ignore"],
@@ -61,13 +65,14 @@ export async function transfer(from, to, ...output) {
   }
 }
 
-export function postgres(container, db, debug = false) {
+export function postgres(container, db, debug = false, role = "postgres") {
   const command = (tool, args) =>
     container
-      ? ["docker", ["exec", "-i", container, tool, "-h", "/tmp", "-U", "postgres", "-d", db, ...args]]
+      ? ["docker", ["exec", "-i", container, tool, "-h", "/tmp", "-U", role, "-d", db, ...args]]
       : [tool, args];
   const psql = command("psql", ["-X", "-w", "-qAt", "-v", "ON_ERROR_STOP=1"]);
   return {
+    restricted: (container ? role : process.env.PGUSER?.split(".")[0]) === "hanami_backup_role",
     sql: (input) => run(...psql, input, debug),
     session: () => start(...psql, debug),
     tool: (name, args) => start(...command(name, args), debug),

@@ -78,9 +78,9 @@ Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và t
 - [x] [OPS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-02) Tiếp tục trên thiết bị khác — Cần SRS-03, LES-02
 - [x] [OPS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-03) Hiển thị trạng thái lưu — Cần QUI-03, SRS-03
 - [x] [OPS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-08) Giám sát lỗi học tập — Cần QUI-03, SRS-03
-- [ ] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
+- [x] [OPS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-06) Sao lưu và phục hồi — Cần ACC-08
 
-Đã hoàn tất 9/10 chức năng bước E (tổng cộng **44/45** yêu cầu P0). `OPS-06` đã hoàn thiện công cụ `backup:preflight`, `backup:retention` (dry-run 30 ngày, bảo vệ cặp phục hồi đầy đủ `database + deletion ledger`), đối soát Firebase Auth export, mẫu Windows Task Scheduler an toàn với đường dẫn có dấu cách, cảnh báo chẩn đoán trên `/quan-tri/he-thong` và diễn tập phục hồi PostgreSQL + Storage mẫu. Còn thiếu lịch tự chạy vào kho riêng và diễn tập bằng bản vận hành được phép.
+Đã hoàn tất 10/10 chức năng bước E và **45/45** yêu cầu P0. Ngày 26/12/2026 đã bật `HanamiDailyBackup` lúc 03:00 giờ Việt Nam. Đã phục hồi bản thật vào Docker cách ly và đối soát PostgreSQL, Storage, danh sách xóa. Máy phải có phiên Windows đăng nhập và mạng. Xem [quy trình kiểm tra](./docs/BACKUP_RESTORE.md).
 
 *Hạng mục Beta ngoài phạm vi đếm P0:* Đã bổ sung trình biên tập học liệu có cấu trúc (`/quan-tri/hoc-lieu/tao-moi`, `/[id]/sua`), trình quản lý tài nguyên kéo thả, chế độ xem trước bản nháp (`/xem-truoc`), 9 bản nháp N5 nguyên bản mới (tổng 10 bản nháp trong `seed/`), công cụ kiểm tra media nhị phân (`pnpm content:validate:all`) và công cụ kiểm tra sẵn sàng Beta (`pnpm release:check`). Xem [kiểm toán 45 yêu cầu P0](./docs/P0_AUDIT.md), [trạng thái học liệu](./docs/CONTENT_STATUS.md), [sẵn sàng Beta](./docs/BETA_READINESS.md), [hướng dẫn sao lưu](./docs/BACKUP_RESTORE.md) và [triển khai](./docs/DEPLOYMENT.md).
 
@@ -88,7 +88,7 @@ Kết nối Hôm nay, thống kê, xử lý lỗi mạng, xóa dữ liệu và t
 
 Đã kiểm thử lại 8 lỗi toàn vẹn và áp dụng [migration 15](./supabase/migrations/20261225235648_content_import_integrity.sql) lên dự án `hanami`. Xem [bằng chứng và giới hạn](./docs/PROGRESS.md#ổn-định-luồng-học-liệu--26122026).
 
-Triển khai hạ tầng quản trị nội dung độc lập bằng Excel, CSV, TSV và JSON. **Không thay đổi tổng P0 (vẫn 44/45, `OPS-06` giữ `[ ]`) và không đánh dấu hoàn thành `DEK-06`/`DEK-07` (tính năng nhập/xuất thẻ của người học P1).**
+Triển khai hạ tầng quản trị nội dung độc lập bằng Excel, CSV, TSV và JSON. Đợt này nằm ngoài P0 và chưa bao gồm `DEK-06`/`DEK-07` (nhập và xuất thẻ của người học P1).
 
 - [x] Mô hình dữ liệu 6 bảng riêng (`content_items`, `content_item_revisions`, `lesson_content_links`, `import_batches`, `import_batch_items`, `import_mapping_presets`) trên Supabase `hanami` (migration 11–15)
 - [x] Trang Tổng quan Kho học liệu (`/quan-tri/hoc-lieu`) & Thư viện học liệu (`/quan-tri/hoc-lieu/thu-vien`) tìm Kanji/kana/tiếng Việt không dấu (`nuoc` → `nước`), lọc, phân trang máy chủ, CRUD khóa lạc quan 409, lưu trữ mềm

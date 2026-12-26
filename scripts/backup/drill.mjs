@@ -29,8 +29,12 @@ try {
     },
   );
   const { copy, latest } = await sandbox(
-    async (db) => {
+    async (db, operator) => {
+      await db.sql("alter role hanami_backup_role login;");
       await db.sql(await readFile(new URL("./fixture.sql", import.meta.url), "utf8"));
+      await db.sql("drop policy backup_read on public.profiles;");
+      await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
+      await db.sql("create policy backup_read on public.profiles for select to hanami_backup_role using (true);");
       const empty = await archive(db, temp, recipient);
       assert.deepEqual(await unpackMedia(empty.folder, empty.manifest, key), {
         verified: true,
@@ -62,7 +66,7 @@ try {
         await db.sql("select count(*) from hanami_private.backup_runs where status='failed';"),
         "2",
       );
-      const { copy } = await daily(db, temp, recipient, source);
+      const { copy } = await daily(operator, temp, recipient, source);
       assert.equal(copy.manifest.storage_manifest.object_count, 2);
       assert.equal(JSON.stringify(copy.manifest).includes("voice.wav"), false);
       const health = await db.sql(`
@@ -93,7 +97,7 @@ try {
       set request.headers='{"x-hanami-session":"drill-2"}';
       select public.request_account_deletion('drill issuer');
     `);
-      const latest = await archive(db, temp, recipient, true);
+      const latest = await archive(operator, temp, recipient, true);
       assert.equal(latest.manifest.row_counts.deletion_requests, 1);
       return { copy, latest };
     },

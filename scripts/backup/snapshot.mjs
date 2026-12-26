@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
@@ -73,27 +74,29 @@ export async function withSnapshot(db, ledger, consume) {
     });
     child.stdin.write(`begin isolation level repeatable read read only;
       set local timezone='UTC';
-      set local row_security=off;
+      set local row_security=${db.restricted ? "on" : "off"};
       select jsonb_build_object('snapshot',pg_export_snapshot(),'created_at',transaction_timestamp(),
+        'coverage',${db.restricted ? "hanami_private.backup_coverage()" : "null"},
         'relations',(select jsonb_agg(schemaname||'.'||tablename) from pg_catalog.pg_tables where schemaname in ('public','hanami_private')),
         'inventory',${inventory(ledger)},'objects',${ledger ? "'[]'::jsonb" : mediaInventory},
         'media_complete',${ledger ? "true" : mediaComplete});
       \n`);
     const [line] = await Promise.race([first, ended]);
-    const { snapshot, relations, ...info } = JSON.parse(line);
+    const { snapshot, relations, coverage, ...info } = JSON.parse(line);
+    if (db.restricted) {
+      const ok = ledger
+        ? coverage?.deletion_requests === info.inventory.row_counts.deletion_requests
+        : isDeepStrictEqual(coverage, { ...info.inventory.row_counts, objects: info.objects.length });
+      if (!ok) throw Error("Dữ liệu bị lọc bởi quyền truy cập, hủy sao lưu");
+    }
     if (!info.media_complete) throw Error("Thiếu bucket hoặc tệp Storage của bài đã xuất bản");
     const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer"];
     if (!ledger && (relations.length !== expected.length || relations.some((t) => !expected.includes(t))))
       throw Error("Cần cập nhật danh sách bảng trước khi sao lưu");
     if (!/^[0-9a-f-]+$/i.test(snapshot)) throw Error("Snapshot không hợp lệ");
-    const args = ledger
-      ? ["--table=hanami_private.deletion_requests"]
-      : [
-          "--schema=public",
-          "--schema=hanami_private",
-          "--exclude-table-data=hanami_private.sessions",
-          "--exclude-table-data=hanami_private.session_issuer",
-        ];
+    // Explicit tables also avoid requesting locks on session or issuer data.
+    const args = (ledger ? ["deletion_requests"] : tables).map(t => "--table=" + qualify(t));
+    if (db.restricted) args.push("--enable-row-security");
     await consume(
       db.tool("pg_dump", [
         "-w",

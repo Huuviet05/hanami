@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { destination } from "./archive.mjs";
 import { checkConnection } from "./job.mjs";
+import { validScopedStorage } from "./storage.mjs";
 import { run } from "./process.mjs";
 
 const MIN_NODE_MAJOR = 20;
@@ -339,7 +340,15 @@ export async function runPreflight({ mode = "all", env = process.env, probes = {
   // 7. Supabase Storage secret key file
   if (need(["all", "backup"])) {
     const validUrl = SUPABASE_URL_RE.test(env.SUPABASE_URL ?? "");
-    if (!validUrl || !env.HANAMI_STORAGE_KEY_FILE) {
+    if (env.PGUSER === "hanami_backup_role") {
+      const valid = validScopedStorage(env);
+      checks.push({
+        id: "storage_config", label_vi: "Phiên đọc Storage của tác vụ", scope: "backup",
+        status: valid ? "pass" : "fail",
+        detail_vi: valid ? "Cùng dự án, dùng khóa công khai và phiên đọc có hạn."
+          : "Kiểm tra PGHOST, SUPABASE_URL và SUPABASE_PUBLISHABLE_KEY của cùng dự án.",
+      });
+    } else if (!validUrl || !env.HANAMI_STORAGE_KEY_FILE) {
       checks.push({
         id: "storage_config",
         label_vi: "Cấu hình sao lưu Supabase Storage",
