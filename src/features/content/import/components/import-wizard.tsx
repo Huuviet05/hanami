@@ -25,6 +25,7 @@ import {
 } from "../../shared/types";
 import { ENTITY_FIELD_SPECS, type ColumnSuggestion } from "../mapping/aliases";
 import type { CommitResult, MappingPreset, ValidationSummaryDto } from "./wizard-types";
+import { importPlan } from "../duplicates/plan";
 import { WizardValidationStep } from "./wizard-validation-step";
 
 const STEP_LABELS = [
@@ -99,10 +100,13 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
     [table, sheetName],
   );
   const fieldSpecs = ENTITY_FIELD_SPECS[entityType];
+  const plan = useMemo(() => importPlan(validatedRows, strategy), [validatedRows, strategy]);
   const isLesson = entityType === "lesson";
 
   async function handleFileUpload(file: File) {
     setBusy(true);
+    setLessonPackages([]);
+    setLessonOk(false);
     setError("");
     setNotice("");
     setCommitResult(null);
@@ -223,7 +227,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
           defaults,
           skip_examples: skipExamples,
           rows: isLesson ? [] : (sheet?.rows ?? []),
-          lesson_packages: isLesson ? (tbl.lesson_packages ?? lessonPackages) : undefined,
+          lesson_packages: isLesson ? (tbl.lesson_packages ?? []) : undefined,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -274,7 +278,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
   }
 
   async function handleCommit() {
-    if (busy || !table) return;
+    if (busy || !table || (!isLesson && plan.conflict)) return;
     setBusy(true);
     setError("");
     const started = performance.now();
@@ -355,6 +359,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
   function resetWizard() {
     setStep(1);
+    setStrategy("skip");
     setTable(null);
     setSheetName("");
     setMapping({});
@@ -450,11 +455,11 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
             <div>
               <h2>Tải tệp dữ liệu: {ENTITY_LABELS_VI[entityType]}</h2>
               <p className="mt-1 text-sm text-muted">
-                Hỗ trợ .xlsx (tối đa 10 MB, 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm).
+                {isLesson ? "Dùng Excel nhiều sheet hoặc JSON để giữ đủ các phần của bài học." : "Hỗ trợ .xlsx (tối đa 10 MB, 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm)."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {(["xlsx", "csv", "json"] as const).map((fmt) => (
+              {(isLesson ? ["xlsx", "json"] : ["xlsx", "csv", "json"]).map((fmt) => (
                 <a
                   key={fmt}
                   href={`/api/v1/admin/content/templates/${entityType}?format=${fmt}`}
@@ -492,7 +497,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
             <input
               ref={fileInputRef}
               type="file"
-              accept=".xlsx,.csv,.tsv,.json"
+              accept={isLesson ? ".xlsx,.json" : ".xlsx,.csv,.tsv,.json"}
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -798,6 +803,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                     ? lessonPackages.length
                     : validatedRows.filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped").length}
                 </p>
+                {!isLesson && (
+                  <p aria-live="polite">Dự kiến tạo {plan.create}, cập nhật {plan.update}, bỏ qua {plan.skip} dòng.</p>
+                )}
+                {!isLesson && plan.conflict && <p role="alert" className="text-accent">{plan.conflict}</p>}
                 {summary.error > 0 && (
                   <p className="text-accent">
                     Lưu ý: {summary.error} dòng đang có lỗi sẽ không được gửi nhập.
@@ -826,7 +835,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                 <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(4)}>
                   <ArrowLeft size={16} /> Quay lại kiểm tra
                 </Button>
-                <Button type="button" disabled={busy} onClick={() => void handleCommit()}>
+                <Button type="button" disabled={busy || (!isLesson && !!plan.conflict)} onClick={() => void handleCommit()}>
                   {busy ? "Đang nhập dữ liệu…" : "Xác nhận nhập bản nháp"}
                 </Button>
               </div>

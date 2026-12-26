@@ -13,7 +13,7 @@ export function VocabSection({
 }: {
   lesson: LessonFile;
   onChange: (next: LessonFile) => void;
-  onLinkItems?: (ids: string[]) => void;
+  onLinkItems?: (items: ContentItem[]) => void;
 }) {
   const items = lesson.vocabulary;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -32,7 +32,7 @@ export function VocabSection({
       }));
     if (added.length > 0) {
       onChange({ ...lesson, vocabulary: [...items, ...added] });
-      onLinkItems?.(picked.map((p) => p.id));
+      onLinkItems?.(picked);
     }
   }
 

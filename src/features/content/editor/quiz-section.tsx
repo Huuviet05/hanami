@@ -20,7 +20,7 @@ export function QuizSection({
   audioAssets: CmsAsset[];
   mediaAssets: CmsAsset[];
   onChange: (next: LessonFile) => void;
-  onLinkItems?: (ids: string[]) => void;
+  onLinkItems?: (items: ContentItem[]) => void;
 }) {
   const { quiz } = lesson;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -52,7 +52,7 @@ export function QuizSection({
       });
     if (added.length > 0) {
       patchQuiz({ questions: [...quiz.questions, ...added] });
-      onLinkItems?.(picked.map((p) => p.id));
+      onLinkItems?.(picked);
     }
   }
 

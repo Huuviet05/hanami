@@ -134,5 +134,34 @@ begin
  perform public.withdraw_lesson_revision(jsonb_build_object('revision_id', draft_id, 'mode', 'hide', 'reason', 'Ẩn kiểm thử CMS'));
 end $$;
 
+-- Reopening a draft only sends the newly picked items. Previously linked blocks must survive.
+do $$
+declare
+ doc jsonb := pg_temp.doc() || '{"id":"LINKED-TEST"}'::jsonb;
+ vocab jsonb;
+ gram jsonb;
+ rid uuid;
+begin
+ perform set_config('request.headers','{"x-hanami-session":"cms-key-3"}',true);
+ vocab := public.upsert_content_item('{"item_type":"vocabulary","code":"cms-ohayou","level":"N5","primary_text":"おはよう","meaning_vi":"chào buổi sáng"}');
+ gram := public.upsert_content_item('{"item_type":"grammar","code":"cms-g1","level":"N5","primary_text":"ございます","meaning_vi":"lịch sự"}');
+ rid := (public.create_lesson_draft(doc || jsonb_build_object('_picked_items',jsonb_build_array(
+    jsonb_build_object('item_id',vocab->>'id','version',1))))->>'id')::uuid;
+ assert (select body=doc from public.lesson_revisions where id=rid);
+ perform public.update_lesson_draft(rid,1,doc || jsonb_build_object('_picked_items',jsonb_build_array(
+    jsonb_build_object('item_id',gram->>'id','version',1))));
+ assert (select count(*) from hanami_private.lesson_content_links where lesson_revision_id=rid)=2;
+ begin
+  perform public.update_lesson_draft(rid,2,doc || jsonb_build_object('title_vi','Không được lưu','_picked_items',
+    jsonb_build_array(jsonb_build_object('item_id',gram->>'id','version',99))));
+  raise exception 'stale item accepted';
+ exception when raise_exception then if sqlerrm <> 'LINK_CONFLICT' then raise; end if; end;
+ assert (select edit_version=2 and body=doc from public.lesson_revisions where id=rid);
+ assert (select count(*) from hanami_private.lesson_content_links where lesson_revision_id=rid)=2;
+ perform public.update_lesson_draft(rid,2,doc || '{"grammar":[]}'::jsonb);
+ assert (select count(*) from hanami_private.lesson_content_links where lesson_revision_id=rid)=1;
+ assert exists(select 1 from hanami_private.lesson_content_links where lesson_revision_id=rid and item_id=(vocab->>'id')::uuid);
+end $$;
+
 rollback;
 select 'CMS PASS';

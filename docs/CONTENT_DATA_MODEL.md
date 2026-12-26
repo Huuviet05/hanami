@@ -1,6 +1,6 @@
 # Mô hình dữ liệu Kho học liệu & Nhập hàng loạt (CONTENT_DATA_MODEL.md)
 
-Cập nhật: **26/12/2026** — áp dụng đầy đủ trên Supabase thật **`hanami`** (`xhpdijlcdhuoyyinxwxj`, **14/14 migration**, advisors **0 ERROR / 0 WARN**) và kiểm chứng trong Docker (`backup:sql` **6/6 PASS**).
+Đã đối chiếu **15/15 migration** trên Supabase `hanami` ngày 26/12/2026. Đường nhập được kiểm tra trên PostgreSQL cách ly với hai kết nối ghi đồng thời.
 
 ---
 
@@ -114,7 +114,7 @@ erDiagram
 
 ---
 
-## 3. Migrations & Danh sách 17 RPC
+## 3. Lịch sử migration và RPC
 
 | Migration | Nội dung |
 | --- | --- |
@@ -122,12 +122,21 @@ erDiagram
 | `20261225224446_content_library_rpcs.sql` | RPC 1–7: `content_library_overview`, `list_content_items`, `get_content_item`, `upsert_content_item`, `archive_content_items`, `detect_content_duplicates`, `commit_content_import`. |
 | `20261225224518_content_import_ops_and_grants.sql` | RPC 8–16: `list_import_batches`, `get_import_batch`, `preview_undo_import_batch`, `undo_import_batch`, `sync_lesson_content_links`, `list_mapping_presets`, `save_mapping_preset`, `match_unlinked_assets`, `link_assets_to_content` + `public.*` wrappers & grants. |
 | `20261225224955_content_import_lesson_and_asset_match.sql` | RPC 17: `commit_lesson_import_batch` (atomic với `import_lessons`, ghi nhận `IMP-...`) + nâng cấp `match_unlinked_assets` gợi ý khớp theo `code_stem`. |
+| `20261225235648_content_import_integrity.sql` | Thêm `stop_content_import`, ngừng cấp quyền gọi `sync_lesson_content_links` riêng, đối soát khi lưu bài và bảo vệ ghi theo phiên bản. |
+
+Mỗi đợt có khóa theo người thực hiện. `summary.chunks` lưu dấu kiểm tra theo thứ tự lô để phân biệt gửi lại với thay nội dung. Chỉ nhận lô mới khi đang xử lý. Lô đã hoàn tất có thể trả lại kết quả khi gửi lại nguyên trạng. Đợt đã dừng hay đã hoàn tác không được mở lại. Gói bài học ghi khóa phiên bản đích và số thứ tự trong gói, không dùng số này làm số dòng vật lý của Excel.
+
+Xuất dữ liệu kiểm tra danh sách ID và phiên bản của tập đã lọc ở từng trang. Phạm vi toàn kho gồm cả mục đã lưu trữ. Bản xuất là dữ liệu nghiệp vụ, không thay cho bản sao lưu chứa lịch sử phiên bản và tệp.
 
 Tất cả 6 bảng mới đã được bổ sung vào `REQUIRED_TABLES` trong [scripts/backup-verify.mjs](../scripts/backup-verify.mjs) để quy trình sao lưu/phục hồi `OPS-06` kiểm tra đầy đủ.
 
 ---
 
-## 4. Kết quả đo hiệu năng thực tế (Measured Benchmarks)
+## 4. Theo dõi hiệu năng
+
+Sau migration 15, Supabase ghi nhận trên toàn dự án 12 gợi ý về khóa ngoại thiếu chỉ mục và 27 chỉ mục chưa ghi nhận sử dụng. Các gợi ý đều ở mức thông tin. Kho thật chưa có học liệu. Cần đo lại truy vấn tìm kiếm, xuất nhiều trang, hoàn tác và xóa tài khoản trên bản sao có dữ liệu đại diện trước khi quyết định thêm hoặc bỏ chỉ mục.
+
+### Số đo ở mốc M9 trước migration 15
 
 Đo trực tiếp trên Node.js `v24.15.0` (Windows) bằng `tests/import-perf.test.mjs` và trên PostgreSQL 17 trong Docker cách ly (`scripts/backup/sandbox.mjs`):
 

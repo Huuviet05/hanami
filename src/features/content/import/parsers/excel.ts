@@ -1,3 +1,4 @@
+import { checkLessonRelations } from "./lesson-relations";
 import ExcelJS from "exceljs";
 import { normalizeCode } from "../../shared/text";
 import type { ImportEntityType, ParsedTable } from "../../shared/types";
@@ -88,7 +89,7 @@ export function inspectXlsxZipSafety(buffer: Uint8Array): { entries: string[]; t
 
 function cellValueToString(value: ExcelJS.CellValue): { text: string; isFormula: boolean } {
   if (value === null || value === undefined) return { text: "", isFormula: false };
-  if (typeof value === "string") return { text: value.normalize("NFKC"), isFormula: false };
+  if (typeof value === "string") return { text: value, isFormula: false };
   if (typeof value === "number" || typeof value === "boolean") return { text: String(value), isFormula: false };
   if (value instanceof Date) return { text: value.toISOString().slice(0, 10), isFormula: false };
   if (typeof value === "object") {
@@ -103,12 +104,12 @@ function cellValueToString(value: ExcelJS.CellValue): { text: string; isFormula:
     }
     if ("richText" in value && Array.isArray(value.richText)) {
       return {
-        text: value.richText.map((part) => part.text ?? "").join("").normalize("NFKC"),
+        text: value.richText.map((part) => part.text ?? "").join(""),
         isFormula: false,
       };
     }
     if ("text" in value && typeof value.text === "string") {
-      return { text: value.text.normalize("NFKC"), isFormula: false };
+      return { text: value.text, isFormula: false };
     }
     if ("error" in value) {
       return { text: "", isFormula: false };
@@ -118,6 +119,7 @@ function cellValueToString(value: ExcelJS.CellValue): { text: string; isFormula:
 }
 
 function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
+  const assetFor = checkLessonRelations(sheets);
   const byName = new Map(sheets.map((s) => [s.name.toLowerCase(), s.rows.map((r) => r.cells)]));
   const lessonsRows = byName.get("baihoc") ?? [];
   if (lessonsRows.length === 0) return [];
@@ -128,14 +130,6 @@ function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
   const qRows = byName.get("cauhoi") ?? [];
   const choiceRows = byName.get("luachon") ?? [];
   const linkRows = byName.get("lienket") ?? [];
-  const assetRows = byName.get("tainguyen") ?? [];
-
-  const assetByTarget = new Map<string, string>();
-  for (const a of assetRows) {
-    const key = `${a.lesson_id ?? ""}:${a.target_id ?? ""}:${a.asset_type ?? "audio"}`.toLowerCase();
-    if (a.asset_name?.trim()) assetByTarget.set(key, a.asset_name.trim());
-  }
-
   const isExample = (r: Record<string, string>) =>
     /^EXAMPLE[-_]/i.test(r.lesson_id ?? r.id ?? r.sense_id ?? "");
 
@@ -147,13 +141,13 @@ function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
       for (const ln of linkRows) {
         if ((ln.lesson_id ?? "").trim() !== lid) continue;
         if ((ln.link_type ?? "dialogue_term").trim().toLowerCase() !== "dialogue_term") continue;
-        const arr = termsByLine.get(ln.source_id ?? "") ?? [];
+        const arr = termsByLine.get(ln.source_id?.trim() ?? "") ?? [];
         arr.push({
           surface: (ln.surface ?? "").trim(),
           sense_id: (ln.target_id ?? "").trim(),
           ...(ln.reading?.trim() ? { reading: ln.reading.trim() } : {}),
         });
-        termsByLine.set(ln.source_id ?? "", arr);
+        termsByLine.set(ln.source_id?.trim() ?? "", arr);
       }
 
       const dialogue = dlgRows
@@ -163,7 +157,7 @@ function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
           const lineId = (d.line_id || d.id || "").trim();
           const audio =
             d.audio_asset_id?.trim() ||
-            assetByTarget.get(`${lid}:${lineId}:audio`.toLowerCase()) ||
+            assetFor("hoithoai", lid, lineId, "audio") ||
             null;
           return {
             id: lineId,
@@ -221,11 +215,11 @@ function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
           }
           const img =
             q.image_asset_id?.trim() ||
-            assetByTarget.get(`${lid}:${qid}:image`.toLowerCase()) ||
+            assetFor("cauhoi", lid, qid, "image") ||
             null;
           const aud =
             q.audio_asset_id?.trim() ||
-            assetByTarget.get(`${lid}:${qid}:audio`.toLowerCase()) ||
+            assetFor("cauhoi", lid, qid, "audio") ||
             null;
           const hasParticle =
             q.particle_sentence_ja?.trim() &&
@@ -267,6 +261,7 @@ function assembleLessonsFromSheets(sheets: ParsedTable["sheets"]): unknown[] {
 
       return {
         id: lid,
+        ...(l.recommended_before?.trim() ? { recommended_before: l.recommended_before.split("|").map(x => x.trim()) } : {}),
         revision: Math.max(1, Number(l.revision) || 1),
         title_vi: (l.title_vi ?? "").trim(),
         ...(l.topic?.trim() ? { topic: l.topic.trim() } : {}),
@@ -349,6 +344,8 @@ export async function parseXlsxBuffer(
     const headers = rawHeaders.map((h, idx) => {
       const base = h || `col_${idx + 1}`;
       const seen = headerCounts.get(base) ?? 0;
+      if (entityType === "lesson" && seen > 0)
+        throw new ImportParseError("DUPLICATE_HEADER", `Sheet ${ws.name}, dòng 1, cột ${base} bị trùng.`);
       headerCounts.set(base, seen + 1);
       return seen === 0 ? base : `${base}_${seen + 1}`;
     });

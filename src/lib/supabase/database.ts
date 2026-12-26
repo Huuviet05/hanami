@@ -365,6 +365,7 @@ export type Database = {
         Returns: undefined
       }
       submit_content_report: { Args: { payload: Json }; Returns: Json }
+      stop_content_import: { Args: { p_batch_id: string }; Returns: Json }
       sync_lesson_content_links: {
         Args: { p_links: Json; p_revision_id: string }
         Returns: Json

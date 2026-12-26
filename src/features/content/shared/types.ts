@@ -268,6 +268,8 @@ export const importBatchSchema = z.object({
 export type ImportBatch = z.infer<typeof importBatchSchema>;
 
 export const normalizedImportRowSchema = z.object({
+  expected_item_id: z.uuid().optional(),
+  expected_version: z.number().int().positive().optional(),
   row_number: z.number().int().min(0),
   sheet_name: z.string().optional(),
   code: z.string(),

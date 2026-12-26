@@ -110,6 +110,7 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
         "list_import_batches",
         "get_import_batch",
         "preview_undo_import_batch",
+        "stop_content_import",
         "undo_import_batch",
         "sync_lesson_content_links",
         "list_mapping_presets",
@@ -206,7 +207,7 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
         image_exists: i.image_asset_id ? assets.some((a) => a.bucket === "lesson-media" && a.name === i.image_asset_id) : null,
       }));
       const topics = [...new Set([...items.values()].filter((i) => !f.item_type || i.item_type === f.item_type).map((i) => i.topic))].sort();
-      send({ items: slice, total: filtered.length, page, page_size: size, topics });
+      send({ items: slice, total: filtered.length, page, page_size: size, topics, snapshot: filtered.map(i => i.id + i.version).join('/') || 'empty' });
       return true;
     }
 
@@ -546,6 +547,17 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
       };
       batches.set(batch.id, batch);
       send({ replayed: false, batch_id: batch.id, batch_code: batch.batch_code, status: "completed", total_rows: batch.total_rows, created_count: batch.created_count, updated_count: 0, skipped_count: 0, error_count: 0, duration_ms: 15 });
+      return true;
+    }
+
+    if (rpcName === "stop_content_import") {
+      const batch = batches.get(String(input.p_batch_id));
+      if (!isAdmin || batch?.status !== "processing") send({ message: "BATCH_CLOSED" }, 409);
+      else {
+        batch.status = "partial";
+        batch.completed_at = new Date().toISOString();
+        send({ status: batch.status });
+      }
       return true;
     }
 

@@ -29,6 +29,7 @@ export async function parseImportFile(
     return parseXlsxBuffer(buffer, cleanName, entityType);
   }
   if (ext === "csv" || ext === "tsv") {
+    if (entityType === "lesson") throw new ImportParseError("LESSON_FORMAT", "Gói bài học cần Excel nhiều sheet hoặc JSON.");
     return parseCsvBuffer(buffer, cleanName);
   }
   if (ext === "json") {

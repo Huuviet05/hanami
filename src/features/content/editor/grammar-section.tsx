@@ -13,7 +13,7 @@ export function GrammarSection({
 }: {
   lesson: LessonFile;
   onChange: (next: LessonFile) => void;
-  onLinkItems?: (ids: string[]) => void;
+  onLinkItems?: (items: ContentItem[]) => void;
 }) {
   const items = lesson.grammar;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -33,7 +33,7 @@ export function GrammarSection({
       }));
     if (added.length > 0) {
       onChange({ ...lesson, grammar: [...items, ...added] });
-      onLinkItems?.(picked.map((p) => p.id));
+      onLinkItems?.(picked);
     }
   }
 

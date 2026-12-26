@@ -323,3 +323,29 @@ Ngày 25/12/2026. Hai migration `study_workspace` và `study_review` đã áp d�
   - `TEST_ACCOUNTS=1 pnpm exec playwright test`: **33/33** (`1,6 phút`, thêm `tests/import.account.ts` 3/3).
   - `pnpm backup:preflight -- --mode=drill`: **PASS** · `pnpm backup:sql`: **6/6 PASS** · `pnpm backup:drill`: **PASS** (`4.956 ms`, `storage.verified: true`).
   - `pnpm release:check`: **`PASS=8 · WARNING=1 · BLOCKED=2 · NOT VERIFIED=3`** (chưa xuất bản bài học thật và chưa bật lịch sao lưu `OPS-06`).
+
+## Ổn định luồng học liệu · 26/12/2026
+
+**Đã áp dụng migration `20261225235648_content_import_integrity` trên Supabase `hanami`.** Mã nguồn và dự án thật cùng có 15 migration. Bản sửa giữ nguyên 6 bảng học liệu, không thêm kho dữ liệu thứ hai. P0 vẫn ở mốc 44/45 trên backlog.
+
+| Lỗi trong đợt rà soát | Thay đổi đã kiểm thử |
+| --- | --- |
+| 1. Ghi đè khi hoàn tác đồng thời | Khóa các mục theo thứ tự ID, sau đó đọc lại và kiểm tra toàn bộ điều kiện. Hai phiên PostgreSQL cùng chạy xác nhận bản mới nhất được giữ nguyên. |
+| 2. Nhận lô sau khi đã hoàn tác | Kiểm tra thứ tự, tổng dòng, định danh, trạng thái và dấu kiểm tra nội dung từng lô. Quản trị viên có thể dừng một đợt nhập dở trước khi xem xét hoàn tác. |
+| 3. Cập nhật đè thay đổi mới hơn | Xem trước trả mã mục và phiên bản. Ghi có điều kiện trong SQL, trả HTTP 409 khi xung đột. |
+| 4. Dự báo trùng khác kết quả | Mặc định bỏ qua cả trùng mã lẫn trùng nội dung. Chặn cập nhật hai lần một mục trong cùng đợt. Giữ lựa chọn tạo mã mới. |
+| 5. Mất trường học liệu khi đi qua Excel | So sánh sâu 10 gói N5 với chủ đề, nhóm JLPT, trợ từ, bài nên học trước, hình, âm thanh và ký tự tiếng Nhật. |
+| 6. Ghi đè khóa trùng, bỏ qua dòng mồ côi | Kiểm tra liên kết trước khi ghép sheet. Báo vị trí và từ chối cả gói có lỗi. |
+| 7. Xuất thiếu dòng | Đọc đến đủ tổng, chặn trang sai, dòng lặp, thay đổi giữa các trang. Đã thử 5.001 và 10.000 mục với nguồn phân trang giả lập. CSV nhiều loại giữ cột riêng. |
+| 8. Mất liên kết khi lưu lại | Một giao dịch lưu thân bài và liên kết. Đã thử lưu A, thêm B sau khi mở lại, từ chối phiên bản cũ và xóa B mà vẫn giữ A. Trên trình duyệt đã chọn từ, bổ sung ví dụ, kiểm tra một yêu cầu lưu kèm phiên bản rồi mở lại bản nháp. |
+
+### Đối soát nâng cấp
+
+- Diễn tập trên PostgreSQL 17 cách ly từ 14 migration, có dòng học liệu từ trước. Đã thử nâng cấp, hoàn nguyên và áp dụng lại. Không chỉnh sửa 14 tệp lịch sử.
+- Trên Supabase, dùng một giao dịch có điều kiện kiểm tra phiên bản xuất phát, 7 hàm hiện hành, trạng thái nhập và nội dung 29 bảng ứng dụng trước và sau. Không có khác biệt dữ liệu. Sau triển khai có 1 tài khoản, 1 hồ sơ, 0 nhân sự được cấp quyền, 0 bài, 0 mục thư viện và 0 đợt nhập. Không ghi tệp mẫu lên Storage thật.
+- Đã thử riêng đường API với PostgreSQL cách ly. Hai dòng cùng nội dung khác mã tạo một mục khi chọn bỏ qua. Gói 10 bài JSON tạo 10 bản nháp và giữ đủ 50 câu. Học liệu nằm trong bài không tự sinh mục thư viện độc lập.
+- Diễn tập sao lưu mở rộng kiểm tra số dòng trước và sau trên 6 bảng học liệu, gồm 506 mục, 513 phiên bản, 1 liên kết, 5 đợt, 506 dòng lịch sử và 1 cấu hình ánh xạ. Đây là dữ liệu giả lập.
+- Lint, typecheck, build qua. 66 kiểm thử Node, 12 kiểm thử trình duyệt xem trước, 33 kiểm thử tài khoản bằng Firebase Emulator và PostgREST mô phỏng, 6 bộ SQL và kiểm thử hoàn tác đồng thời qua. `pnpm backup:drill` qua với 2 tệp thử.
+- `pnpm release:check` còn 2 mục bị chặn. Cần cấu hình sao lưu tự động và diễn tập phục hồi từ bản vận hành cho OPS-06. Mười bài N5 đều chờ duyệt quyền, thiếu tổng cộng 52 bản thu. Chưa kiểm thử đăng nhập email thật và chưa triển khai bản web lên máy chủ.
+
+Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệu](./CONTENT_DATA_MODEL.md).

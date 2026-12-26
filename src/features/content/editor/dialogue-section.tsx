@@ -16,7 +16,7 @@ export function DialogueSection({
   lesson: LessonFile;
   audioAssets: CmsAsset[];
   onChange: (next: LessonFile) => void;
-  onLinkItems?: (ids: string[]) => void;
+  onLinkItems?: (items: ContentItem[]) => void;
 }) {
   const lines = lesson.dialogue;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -34,7 +34,7 @@ export function DialogueSection({
       }));
     if (added.length > 0) {
       onChange({ ...lesson, dialogue: [...lines, ...added] });
-      onLinkItems?.(picked.map((p) => p.id));
+      onLinkItems?.(picked);
     }
   }
 

@@ -277,12 +277,16 @@ test("Duplicate classification preserves homographs (生) and homophones (橋/�
   assert.ok(buildSearchText(["水", "みず", "nước uống"]).includes("nuoc uong"));
 });
 
-test("All 6 templates generate cleanly in XLSX/CSV/JSON with zero macros and round-trip cleanly", async () => {
+test("Các mẫu dùng định dạng phù hợp và chặn CSV cho gói bài nhiều bảng", async () => {
   const types = ["vocabulary", "kanji", "grammar", "question", "dialogue", "lesson"];
   for (const t of types) {
     for (const fmt of ["xlsx", "csv", "json"]) {
       const out = await generateTemplateBuffer(t, fmt);
       assert.ok(out.buffer.length > 0, `${t}.${fmt} must be non-empty`);
+      if (t === "lesson" && fmt === "csv") {
+        await assert.rejects(parseImportFile(new Uint8Array(out.buffer), out.fileName, t), /Excel nhiều sheet/);
+        continue;
+      }
       const parsed = await parseImportFile(new Uint8Array(out.buffer), out.fileName, t);
       assert.ok(parsed.sheets.length >= 1, `${t}.${fmt} must parse back`);
       if (fmt === "xlsx") {

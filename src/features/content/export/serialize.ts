@@ -147,7 +147,10 @@ export async function exportContentItems(
   } = {},
 ): Promise<{ buffer: Buffer; fileName: string; contentType: string }> {
   const stem = options.fileStem || "hanami-content-export";
-  const rows = items.map(contentItemToFlatRow);
+  const mixed = new Set(items.map(item => item.item_type)).size > 1;
+  const rows: Record<string, string>[] = items.map(item => mixed
+    ? { item_type: item.item_type, ...contentItemToFlatRow(item) }
+    : contentItemToFlatRow(item));
 
   if (format === "json") {
     const filtered = options.columns?.length
@@ -165,7 +168,7 @@ export async function exportContentItems(
       options.columns?.length
         ? options.columns
         : rows.length > 0
-          ? Object.keys(rows[0])
+          ? [...new Set(rows.flatMap(row => Object.keys(row)))]
           : ["code", "primary_text", "meaning_vi"];
     const header = allCols.map(csvEscape).join(",");
     const bodyLines = rows.map((r) => allCols.map((c) => csvEscape(r[c] ?? "")).join(","));
@@ -182,7 +185,7 @@ export async function exportContentItems(
   wb.created = new Date();
 
   const groups = new Map<LibraryEntityType, Record<string, string>[]>();
-  if (options.multiType) {
+  if (options.multiType || mixed) {
     for (const item of items) {
       const arr = groups.get(item.item_type) ?? [];
       arr.push(contentItemToFlatRow(item));
@@ -262,7 +265,7 @@ export async function exportLessonsPackage(
 
   addSheet(
     "BaiHoc",
-    ["lesson_id", "revision", "title_vi", "topic", "level", "source", "required_steps", "quiz_id", "pass_min_correct"],
+    ["lesson_id", "revision", "title_vi", "topic", "level", "source", "required_steps", "quiz_id", "pass_min_correct", "recommended_before"],
     lessons.map((l) => ({
       lesson_id: l.id,
       revision: String(l.revision),
@@ -271,6 +274,7 @@ export async function exportLessonsPackage(
       level: l.level,
       source: l.source,
       required_steps: l.required_steps.join("|"),
+      recommended_before: l.recommended_before?.join("|") ?? "",
       quiz_id: l.quiz.id,
       pass_min_correct: String(l.quiz.pass_min_correct),
     })),
@@ -325,13 +329,19 @@ export async function exportLessonsPackage(
   );
   addSheet(
     "CauHoi",
-    ["lesson_id", "question_id", "level", "skill", "prompt", "prompt_ja", "correct_option_id", "explanation_vi", "sense_id", "grammar_id"],
+    ["lesson_id", "question_id", "level", "skill", "prompt", "prompt_ja", "correct_option_id", "explanation_vi", "sense_id", "grammar_id",
+      "topic", "jlpt_group", "particle_sentence_ja", "particle_sentence_vi", "particle_role_vi"],
     lessons.flatMap((l) =>
       l.quiz.questions.map((q) => ({
         lesson_id: l.id,
         question_id: q.id,
         level: q.level,
         skill: q.skill,
+        topic: q.topic ?? "",
+        jlpt_group: q.jlpt_group ?? "",
+        particle_sentence_ja: q.particle?.sentence_ja ?? "",
+        particle_sentence_vi: q.particle?.sentence_vi ?? "",
+        particle_role_vi: q.particle?.role_vi ?? "",
         prompt: q.prompt,
         prompt_ja: q.prompt_ja ?? "",
         correct_option_id: q.correct_option_id,
@@ -374,14 +384,17 @@ export async function exportLessonsPackage(
   );
   addSheet(
     "TaiNguyen",
-    ["lesson_id", "target_id", "asset_type", "asset_name"],
+    ["lesson_id", "target_id", "asset_type", "asset_name", "target_sheet"],
     lessons.flatMap((l) => [
       ...l.dialogue
         .filter((d) => d.audio_asset_id)
-        .map((d) => ({ lesson_id: l.id, target_id: d.id, asset_type: "audio", asset_name: d.audio_asset_id ?? "" })),
+        .map((d) => ({ lesson_id: l.id, target_id: d.id, target_sheet: "HoiThoai", asset_type: "audio", asset_name: d.audio_asset_id ?? "" })),
+      ...l.quiz.questions
+        .filter((q) => q.audio_asset_id)
+        .map((q) => ({ lesson_id: l.id, target_id: q.id, target_sheet: "CauHoi", asset_type: "audio", asset_name: q.audio_asset_id ?? "" })),
       ...l.quiz.questions
         .filter((q) => q.image_asset_id)
-        .map((q) => ({ lesson_id: l.id, target_id: q.id, asset_type: "image", asset_name: q.image_asset_id ?? "" })),
+        .map((q) => ({ lesson_id: l.id, target_id: q.id, target_sheet: "CauHoi", asset_type: "image", asset_name: q.image_asset_id ?? "" })),
     ]),
   );
 

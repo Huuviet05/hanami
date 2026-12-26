@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { testConcurrentUndo } from "./import-concurrency.mjs";
 import { sandbox } from "./sandbox.mjs";
 
 await sandbox(
@@ -9,6 +10,8 @@ await sandbox(
       if (!result.endsWith(" PASS")) throw Error("Thiếu xác nhận của " + suite);
       console.log(result.split("\n").at(-1));
     }
+    await testConcurrentUndo(db);
+    console.log("CONCURRENT_UNDO PASS");
   },
   { fixture: true },
 );

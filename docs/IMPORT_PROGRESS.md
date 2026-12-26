@@ -1,6 +1,6 @@
 # Tiến độ Đợt 1 — Kho học liệu & Nhập hàng loạt
 
-Trạng thái cập nhật sau khi hoàn tất toàn bộ **M1–M9**, kiểm thử đầy đủ và đẩy lên `origin/main`.
+**Cập nhật 26/12/2026.** Đã sửa 8 lỗi phát hiện sau M9 và áp dụng migration 15 trên Supabase thật. [Báo cáo kiểm thử và đối soát](./PROGRESS.md#ổn-định-luồng-học-liệu--26122026) ghi nhận các giới hạn còn lại. Bảng dưới đây lưu mốc triển khai ban đầu trước đợt sửa.
 Mốc P0 vẫn giữ nguyên **44/45** (`OPS-06` giữ `[ ]` do chờ hạ tầng sao lưu thực tế). Không đánh dấu hoàn thành `DEK-06`/`DEK-07`.
 
 | Mốc | Phạm vi | Trạng thái | Ghi chú / Commit |
@@ -15,7 +15,7 @@ Mốc P0 vẫn giữ nguyên **44/45** (`OPS-06` giữ `[ ]` do chờ hạ tần
 | M8 | Fixture E2E 17 RPC, Node 24 TS resolver hook, benchmark 100–10.000 dòng & Docker DB 500/1.000 dòng | Hoàn thành | `1f5d707` · 10k XLSX export+parse = 1.24s, DB 500 = 180ms, 1000 = 564ms |
 | M9 | Unit test (`8/8`), Playwright E2E (`3/3`), sửa lỗi ESLint/UI/360px từ ảnh chụp, toàn bộ suite kiểm thử & tài liệu | Hoàn thành | Xem 2 commit `test(import): ...` và `docs(content): ...` ở `git log` |
 
-## Bằng chứng kiểm thử cuối cùng
+## Kết quả tại mốc M9
 
 - `pnpm lint`: 0 lỗi, 0 cảnh báo.
 - `pnpm typecheck`: PASS.

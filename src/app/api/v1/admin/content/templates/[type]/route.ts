@@ -21,6 +21,10 @@ export async function GET(
   const rawFormat = (url.searchParams.get("format") ?? "xlsx").toLowerCase();
   const format = rawFormat === "csv" || rawFormat === "json" ? rawFormat : "xlsx";
 
+  if (type === "lesson" && format === "csv") {
+    return Response.json({ code: "LESSON_FORMAT", message_vi: "Gói bài học cần Excel nhiều sheet hoặc JSON." },
+      { status: 400, headers: headersBase });
+  }
   const { buffer, fileName, contentType } = await generateTemplateBuffer(type as ImportEntityType, format);
   return new Response(new Uint8Array(buffer), {
     status: 200,

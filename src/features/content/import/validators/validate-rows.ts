@@ -231,7 +231,7 @@ export function validateMappedRow(
       reading_text: [k.han_viet, ...ons, ...kuns].filter(Boolean).join(" · ") || null,
       meaning_vi: k.meaning_vi,
       search_text: buildSearchText([k.code, k.character, k.han_viet, k.meaning_vi, ...ons, ...kuns, k.example_word, k.example_meaning_vi]),
-      content_hash: computeContentHash([k.character, k.han_viet, k.on_readings, k.kun_readings, k.meaning_vi]),
+      content_hash: computeContentHash([k.character, [k.han_viet, ...ons, ...kuns].filter(Boolean).join(" · "), String(ons), String(kuns), k.meaning_vi]),
       data: {
         han_viet: k.han_viet,
         on_readings: ons,
@@ -599,7 +599,7 @@ export function summarizeValidatedRows(rows: ValidatedImportRow[]) {
   let dupInDb = 0;
   let skipped = 0;
   let willCreate = 0;
-  let willUpdate = 0;
+  const willUpdate = 0;
 
   for (const r of rows) {
     if (r.status === "skipped") {
@@ -614,7 +614,7 @@ export function summarizeValidatedRows(rows: ValidatedImportRow[]) {
     if (r.duplicate) {
       if (r.duplicate.scope === "file") dupInFile++;
       else dupInDb++;
-      if (r.duplicate.kind === "exact_code") willUpdate++;
+      if (r.duplicate.kind === "exact_code" || r.duplicate.kind === "exact_content" || r.normalized?.expected_item_id) skipped++;
       else if (r.duplicate.kind === "same_surface_diff_reading" || r.duplicate.kind === "same_reading_diff_meaning") {
         willCreate++;
       }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Request } from "@playwright/test";
 import ExcelJS from "exceljs";
 import { fixture } from "./fixtures/auth-server";
 
@@ -198,17 +198,37 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
   await page.goto(`/quan-tri/hoc-lieu/${state.draftId}/sua`);
   await page.getByRole("button", { name: "Từ vựng" }).click();
   await page.getByRole("button", { name: "Chọn từ Kho học liệu" }).click();
-  await page.getByRole("checkbox").first().check();
+  await page.getByRole("checkbox", { name: /VOC-E2E-001/ }).check();
   await page.getByRole("button", { name: "Chèn vào bài học" }).click();
-  await expect(page.locator("#vocab-VOC-E2E-001").or(page.locator("#vocab-VOC-E2E-002"))).toBeVisible();
+  const inserted = page.locator("#vocab-VOC-E2E-001");
+  await expect(inserted).toBeVisible();
+  // Examples are optional in the library but required inside a lesson.
+  await inserted.getByLabel("Ví dụ tiếng Nhật").fill("水をください。");
+  await inserted.getByLabel("Dịch ví dụ tiếng Việt").fill("Cho tôi xin nước.");
 
-  // 6. Editor cannot undo import batch (403); Admin can preview & undo cleanly
+  // A single versioned request owns both the revision and its selected source.
+  const requests: Request[] = [];
+  page.on("request", req => {
+    if (req.method() === "PUT") requests.push(req);
+  });
+  await page.getByRole("button", { name: "Lưu bản nháp" }).click();
+  await expect(page.getByText(/Đã lưu bản nháp \(bản lưu/)).toBeVisible();
+  expect(requests.map(req => new URL(req.url()).pathname)).toEqual(["/api/v1/admin/lessons/" + state.draftId]);
+  const submitted = requests[0]!.postDataJSON();
+  expect(submitted.picked_items).toHaveLength(1);
+  const picked = contentStore.items.get(submitted.picked_items[0].item_id)!;
+  expect(submitted.picked_items[0].version).toBe(picked.version);
+  expect(picked.code).toBe("VOC-E2E-001");
+  await page.reload();
+  await page.getByRole("button", { name: "Từ vựng" }).click();
+  await expect(inserted.getByLabel("Ví dụ tiếng Nhật")).toHaveValue("水をください。");
+
+  // 6. Editor cannot undo import batch (403); Admin can preview the conflict.
   const batchId = [...contentStore.batches.values()][0]!.id;
   state.role = "editor";
   expect((await page.request.post(`/api/v1/admin/content/imports/${batchId}/undo`, { data: { reason: "Thử bằng editor" } })).status()).toBe(403);
 
   state.role = "admin";
-  // Reset link created only in UI (unsaved), so batch undo is allowed
   await page.goto("/quan-tri/hoc-lieu/lich-su-nhap");
   await expect(page.getByText(batchCode)).toBeVisible();
   await shot(page, "imp-history");
@@ -297,6 +317,19 @@ test("IMP · Admin hoàn tác thành công lô chưa bị chỉnh sửa, phát h
     },
   });
   expect(conflictRes.status()).toBe(409);
+
+  // Simulate an interrupted batch in the history view. SQL tests exercise real chunk ordering.
+  contentStore.batches.get(b1.batch_id)!.status = "processing";
+  state.role = "editor";
+  expect((await page.request.post(`/api/v1/admin/content/imports/${b1.batch_id}/stop`)).status()).toBe(403);
+  state.role = "admin";
+  await page.goto("/quan-tri/hoc-lieu/lich-su-nhap");
+  await expect(page.getByRole("button", { name: `Hoàn tác ${b1.batch_code}` })).toHaveCount(0);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: `Dừng nhập ${b1.batch_code}` }).click();
+  await expect(page.getByRole("status")).toContainText("Đã dừng đợt nhập");
+  await expect(page.getByRole("button", { name: `Hoàn tác ${b1.batch_code}` })).toBeVisible();
+  expect(item.status).toBe("draft");
 
   // Undo batch via UI
   await page.goto("/quan-tri/hoc-lieu/lich-su-nhap");

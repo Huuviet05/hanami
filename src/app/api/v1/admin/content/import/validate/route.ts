@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
   // Đối chiếu trùng với database theo lô <= 500 dòng.
   const candidates = withFileDups
-    .filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped" && !r.duplicate)
+    .filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped")
     .map((r) => ({
       row_number: r.row_number,
       code: r.normalized!.code,
@@ -98,14 +98,27 @@ export async function POST(request: Request) {
   const dbMatches: DbDuplicateEntry[] = [];
   for (let i = 0; i < candidates.length; i += 500) {
     const chunk = candidates.slice(i, i + 500);
-    const { data } = await user.db.rpc("detect_content_duplicates", {
+    const { data, error } = await user.db.rpc("detect_content_duplicates", {
       payload: { item_type: entity_type, rows: chunk } as unknown as Json,
     });
     const matches = (data as { matches?: DbDuplicateEntry[] } | null)?.matches;
-    if (Array.isArray(matches)) dbMatches.push(...matches);
+    if (error || !Array.isArray(matches)) {
+      return Response.json({
+        code: "DUPLICATE_CHECK_FAILED",
+        message_vi: "Chưa đối chiếu được với kho học liệu. Vui lòng kiểm tra lại trước khi nhập.",
+      }, { status: 503, headers });
+    }
+    dbMatches.push(...matches);
   }
 
-  const merged = mergeDatabaseDuplicates(withFileDups, dbMatches);
+  const existing = new Map(dbMatches.map(m => [m.row_number, m.existing]));
+  const merged = mergeDatabaseDuplicates(withFileDups, dbMatches).map(r => {
+    const match = existing.get(r.row_number);
+    if (!match || !r.normalized || match.code !== r.normalized.code) return r;
+    return { ...r, normalized: {
+      ...r.normalized, expected_item_id: match.id, expected_version: match.version,
+    } };
+  });
   const summary = summarizeValidatedRows(merged);
 
   return Response.json(

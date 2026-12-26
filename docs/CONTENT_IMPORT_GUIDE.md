@@ -25,7 +25,7 @@ Tải trực tiếp trong Bước 2 của `/quan-tri/hoc-lieu/nhap` (hoặc gọ
 3. **`Hanami_Grammar_Template.{xlsx,csv,json}`** — Ngữ pháp (`code`, `pattern`, `formula`, `explanation_vi`, `usage_vi`, `context_vi`, `note_vi`, `level`, `topic`, `example_ja`, `example_vi`).
 4. **`Hanami_Quiz_Template.{xlsx,csv,json}`** — Câu hỏi (`code`, `question_type`: `single_choice` hoặc `particle`, `choice_a..d`, `correct_option_id`, `explanation_vi`, và các trường trợ từ kèm `distractor_notes_raw` dạng `B: lý do | C: lý do`).
 5. **`Hanami_Dialogue_Template.{xlsx,csv,json}`** — Hội thoại (`dialogue_code`, `line_code`, `sort_order`, `speaker_vi`, `ja`, `reading`, `vi`, `audio_asset_id`, `related_vocab`).
-6. **`Hanami_Lesson_Template.{xlsx,csv,json}`** — Gói bài học đầy đủ gồm **9 sheet Excel**: `HuongDan`, `BaiHoc`, `HoiThoai`, `TuVung`, `NguPhap`, `CauHoi`, `LuaChon`, `LienKet`, `TaiNguyen` (liên kết theo `lesson_id`, tối đa 25 bài mỗi đợt).
+6. **`Hanami_Lesson_Template.{xlsx,json}`** — Gói bài học đầy đủ gồm **9 sheet Excel**: `HuongDan`, `BaiHoc`, `HoiThoai`, `TuVung`, `NguPhap`, `CauHoi`, `LuaChon`, `LienKet`, `TaiNguyen` (liên kết theo `lesson_id`, tối đa 25 bài mỗi đợt).
 
 > [!TIP]
 > - **Màu tiêu đề Excel:** Đỏ hoa anh đào (`#C53D58`) là cột bắt buộc; Xanh chàm (`#53658A`) là cột tùy chọn.
@@ -40,13 +40,18 @@ Tải trực tiếp trong Bước 2 của `/quan-tri/hoc-lieu/nhap` (hoặc gọ
 2. **Bước 2 — Tải tệp lên:** Kéo thả hoặc chọn `.xlsx`, `.csv`, `.tsv`, `.json` (tối đa **10 MB**, **12 sheet**, **10.000 dòng/sheet**, **60 cột**, **4.000 ký tự/ô**). Hệ thống tự chặn tệp macro (`.xlsm`, `vbaProject.bin`), zip bomb (>25 MB giải nén) và đánh dấu ô công thức (không thực thi).
 3. **Bước 3 — Ánh xạ cột:** Tự nhận diện tiêu đề tiếng Việt, tiếng Anh và tiếng Nhật kèm nhãn tin cậy (`Cao`, `Trung bình`, `Chưa ghép`). Cột lạ sẽ để trống thay vì đoán sai. Có thể đặt giá trị mặc định, chọn sheet, xem trước 10 dòng và **lưu cấu hình ánh xạ** để dùng lại.
 4. **Bước 4 — Kiểm tra dữ liệu:** Hiển thị 8 bộ đếm (tổng, hợp lệ, lỗi, cảnh báo, trùng trong tệp, trùng với kho, tạo mới, bỏ qua/cập nhật), 6 bộ lọc, phân trang 50 dòng/trang, **sửa nhanh lỗi trực tiếp và kiểm tra lại**, so sánh **trùng lặp song song**, và **tải báo cáo lỗi** (`.xlsx`/`.csv`).
-5. **Bước 5 — Xác nhận nhập:** Chọn chiến lược xử lý trùng lặp (mặc định **`skip` — Bỏ qua**), xem tóm tắt và xác nhận. Hệ thống chia lô tự động tối đa **500 dòng/lô**, dùng `idempotency_key` để gửi lại khi mất mạng không bao giờ ghi trùng, và trả mã đợt **`IMP-...`**.
+5. **Bước 5 — Xác nhận nhập:** Chọn chiến lược xử lý trùng lặp (mặc định **`skip` — Bỏ qua**), xem tóm tắt và xác nhận. Hệ thống chia lô tự động tối đa **500 dòng/lô**, dùng `idempotency_key` để gửi lại khi mất mạng với cùng nội dung, và trả mã đợt **`IMP-...`**.
 
 ---
+
+**Xử lý khi mạng gián đoạn.** Nếu vẫn ở màn hình xác nhận, giữ nguyên tệp và cấu hình rồi bấm xác nhận lại. Sau khi tải lại trang hoặc đổi tệp, trình nhập tạo khóa mới. Hãy đối chiếu lịch sử trước khi nhập lại để tránh tạo bản sao. Nếu một lô xung đột, chỉ lô đó được hoàn lại. Kiểm tra lịch sử trước khi đổi tệp hay bắt đầu một đợt mới. Quản trị viên có thể bấm **Dừng nhập** để đóng một đợt dở. Các dòng đã ghi được giữ nguyên. Đợt đã dừng không nhận thêm lô và chỉ được hoàn tác sau khi kiểm tra điều kiện.
+
+**Gói bài học.** Dùng Excel nhiều sheet hoặc JSON. CSV và TSV dành cho từng loại riêng. Ghi các mã bài nên học trước trong `recommended_before` phân cách bằng `|`. Nếu mã câu hỏi và mã hội thoại trùng nhau, điền `target_sheet` ở sheet `TaiNguyen`. Ghi chính xác `CauHoi` hoặc `HoiThoai`. Chỉ thêm dòng khi có tên tệp. Khi xuất nhiều loại ra CSV, lọc theo `item_type` và tách từng loại trước khi nhập lại.
 
 ## 4. Quy tắc an toàn & chống nhầm lẫn tiếng Nhật
 
 - **Luôn ép bản nháp:** Dù tệp Excel ghi `status=published` hoặc `rights_status=approved`, máy chủ luôn bỏ qua, phát cảnh báo và lưu ở trạng thái `draft` + `pending_editor_review`.
+- **Bỏ qua mục trùng** là mặc định. Nếu hai dòng có cùng nội dung chính nhưng cần lưu riêng, chọn tạo mã mới. Muốn cập nhật theo mã, giữ một dòng cho mỗi mã. Khi thấy xung đột, kiểm tra lại để lấy phiên bản mới nhất.
 - **Không tự gộp từ đồng hình/đồng âm:**
   - Cùng mặt chữ khác cách đọc (vd: `生` `なま` vs `せい`) → cảnh báo `same_surface_diff_reading`, cho phép giữ cả hai nếu khác mã.
   - Đồng âm khác nghĩa (vd: `橋` vs `箸` cùng `はし`) → cảnh báo `same_reading_diff_meaning`, không tự gộp.
@@ -68,7 +73,8 @@ Vào `/quan-tri/hoc-lieu/lich-su-nhap` → biểu tượng hoàn tác bên cạn
 
 Khi soạn bài tại `/quan-tri/hoc-lieu/[id]/sua`, các mục **Hội thoại**, **Từ vựng**, **Ngữ pháp** và **Câu hỏi kiểm tra** đều có nút **Chọn từ Kho học liệu**:
 - Tìm nhanh bằng Kanji, hiragana, katakana hoặc tiếng Việt không dấu.
-- Chèn bản sao độc lập vào `lesson_revisions.body` và ghi nhận tham chiếu vào `lesson_content_links` khi lưu bản nháp.
+- Chèn bản sao độc lập vào `lesson_revisions.body` và ghi nhận tham chiếu vào `lesson_content_links` khi lưu bản nháp. Hai thao tác nằm trong một giao dịch. Khi mở lại, hệ thống giữ liên kết còn đủ mã và đúng loại trong bài. Nếu mã bị xóa hoặc đổi thì liên kết cũ được gỡ.
+- Từ vựng trong thư viện có thể thiếu ví dụ. Khi chèn vào bài, kiểm tra và điền cả **Ví dụ tiếng Nhật** và **Dịch ví dụ tiếng Việt** trước khi lưu bản nháp.
 - **Chỉnh sửa học liệu trong Thư viện về sau không âm thầm thay đổi nội dung bài học đã xuất bản.**
 
 ---

@@ -106,6 +106,22 @@ export function HistoryView({
     }
   }, [page, entityType, status]);
 
+  async function stopBatch(batch: ImportBatch) {
+    if (!window.confirm(`Dừng đợt ${batch.batch_code}? Các dòng đã ghi sẽ được giữ. Sau khi dừng, bạn có thể xem trước và hoàn tác.`)) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/v1/admin/content/imports/${batch.id}/stop`, { method: "POST" });
+      if (!res.ok) throw new Error();
+      setNotice("Đã dừng đợt nhập. Các dòng đã lưu vẫn được giữ.");
+      await loadList();
+    } catch {
+      setError("Chưa dừng được đợt nhập. Hãy tải lại lịch sử để kiểm tra trạng thái.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function openDetail(batch: ImportBatch) {
     setDetail({ open: true, batch, items: [], loading: true });
     try {
@@ -312,7 +328,13 @@ export function HistoryView({
                           >
                             <Eye size={15} />
                           </Button>
-                          {isAdmin && b.status !== "undone" && b.entity_type !== "lesson" && (
+                          {isAdmin && b.status === "processing" && (
+                            <Button type="button" variant="outline" size="small" disabled={loading}
+                              onClick={() => void stopBatch(b)} aria-label={`Dừng nhập ${b.batch_code}`}>
+                              Dừng nhập
+                            </Button>
+                          )}
+                          {isAdmin && ["completed", "partial"].includes(b.status) && b.entity_type !== "lesson" && (
                             <Button
                               type="button"
                               variant="ghost"

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ContentItem } from "../shared/types";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Eye, Save, ShieldCheck } from "lucide-react";
@@ -53,11 +54,11 @@ export function LessonEditor({
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveStatusKind>("saved");
   const [message, setMessage] = useState("");
-  const [linkedItemIds, setLinkedItemIds] = useState<string[]>([]);
+  const [picked, setPicked] = useState<ContentItem[]>([]);
   const savingRef = useRef(false);
 
-  function addLinkedItems(ids: string[]) {
-    setLinkedItemIds((prev) => [...new Set([...prev, ...ids])]);
+  function addLinkedItems(items: ContentItem[]) {
+    setPicked(prev => [...prev.filter(p => !items.some(i => i.id === p.id)), ...items]);
   }
 
   const audioAssets = useMemo(
@@ -109,6 +110,15 @@ export function LessonEditor({
       return;
     }
 
+    const pickedItems = picked.filter(item => {
+      switch (item.item_type) {
+        case "vocabulary": return lesson.vocabulary.some(v => v.sense_id === item.code);
+        case "dialogue": return lesson.dialogue.some(d => d.id === item.code);
+        case "grammar": return lesson.grammar.some(g => g.id === item.code);
+        case "question": return lesson.quiz.questions.some(q => q.id === item.code);
+        default: return false;
+      }
+    }).map(item => ({ item_id: item.id, version: item.version }));
     savingRef.current = true;
     setSaveState("saving");
     setMessage("");
@@ -117,7 +127,7 @@ export function LessonEditor({
         const res = await fetch("/api/v1/admin/lessons", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(pkg.lessons[0]),
+          body: JSON.stringify({ ...pkg.lessons[0], _picked_items: pickedItems }),
         });
         const data = (await res.json().catch(() => null)) as {
           id?: string;
@@ -128,15 +138,6 @@ export function LessonEditor({
           setMessage(data?.message_vi ?? "Chưa tạo được bản nháp. Kiểm tra lại thông tin.");
           return;
         }
-        if (linkedItemIds.length > 0) {
-          await fetch(`/api/v1/admin/lessons/${data.id}/links`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              links: linkedItemIds.map((item_id, sort_order) => ({ item_id, sort_order })),
-            }),
-          }).catch(() => null);
-        }
         setDirty(false);
         setSaveState("saved");
         router.push(`/quan-tri/hoc-lieu/${data.id}/sua?tao=1`);
@@ -146,7 +147,7 @@ export function LessonEditor({
       const res = await fetch(`/api/v1/admin/lessons/${revisionId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ expected_edit_version: editVersion, body: pkg.lessons[0] }),
+        body: JSON.stringify({ expected_edit_version: editVersion, body: pkg.lessons[0], picked_items: pickedItems }),
       });
       const data = (await res.json().catch(() => null)) as {
         conflict?: boolean;
@@ -168,15 +169,7 @@ export function LessonEditor({
         setMessage(data?.message_vi ?? "Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại.");
         return;
       }
-      if (revisionId && linkedItemIds.length > 0) {
-        await fetch(`/api/v1/admin/lessons/${revisionId}/links`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            links: linkedItemIds.map((item_id, sort_order) => ({ item_id, sort_order })),
-          }),
-        }).catch(() => null);
-      }
+      setPicked([]);
       if (typeof data?.edit_version === "number") setEditVersion(data.edit_version);
       if (Array.isArray(data?.issues)) setServerIssues(data.issues);
       setDirty(false);
@@ -201,6 +194,7 @@ export function LessonEditor({
         issues?: string[];
       };
       setLesson(data.body);
+      setPicked([]);
       setEditVersion(data.edit_version);
       setServerIssues(data.issues ?? []);
       setDirty(false);

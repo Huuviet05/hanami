@@ -2,11 +2,12 @@ import { z } from "zod";
 import { session } from "@/features/account/session";
 import { editorial } from "@/features/account/model";
 import {
-  contentItemSchema,
+  type ContentItem,
   JLPT_LEVELS,
   LIBRARY_ENTITY_TYPES,
 } from "@/features/content/shared/types";
 import { libraryFilterSchema, normalizeSearchQuery } from "@/features/content/library/repository";
+import { readExportPages } from "@/features/content/export/read-pages";
 import { exportContentItems, exportLessonsPackage } from "@/features/content/export/serialize";
 import type { LessonFile } from "@/features/content/schema";
 import type { Json } from "@/lib/supabase/database";
@@ -39,6 +40,10 @@ export async function POST(request: Request) {
   }
   const p = parsed.data;
 
+  if ((p.scope === "selected" && !p.ids?.length) || (p.scope === "type" && !p.item_type) ||
+      (p.scope === "level" && !p.level) || (p.scope === "lesson" && (!p.lesson_revision_id || p.format === "csv"))) {
+    return Response.json({ code: "INVALID_SCOPE", message_vi: "Hãy kiểm tra phạm vi và định dạng xuất." }, { status: 400, headers: headersBase });
+  }
   if (p.scope === "lesson" && p.lesson_revision_id) {
     const { data, error } = await user.db
       .from("lesson_revisions")
@@ -49,7 +54,7 @@ export async function POST(request: Request) {
       return Response.json({ code: "LESSON_NOT_FOUND", message_vi: "Không tìm thấy bài học cần xuất." }, { status: 404, headers: headersBase });
     }
     const lesson = data.body as unknown as LessonFile;
-    const fmt = p.format === "csv" ? "xlsx" : p.format;
+    const fmt = p.format === "json" ? "json" : "xlsx";
     const out = await exportLessonsPackage([lesson], fmt, `hanami-${data.lesson_id}-r${data.revision}`);
     return new Response(new Uint8Array(out.buffer), {
       status: 200,
@@ -61,7 +66,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const allItems: z.infer<typeof contentItemSchema>[] = [];
+  let allItems: ContentItem[];
   const baseFilter =
     p.scope === "selected"
       ? { ids: p.ids ?? [], status: "all" as const }
@@ -70,27 +75,28 @@ export async function POST(request: Request) {
         : p.scope === "level"
           ? { level: p.level }
           : p.scope === "full"
-            ? {}
+            ? { status: "all" }
             : {
                 ...(p.filters ?? {}),
                 ...(p.item_type ? { item_type: p.item_type } : {}),
                 ...(p.filters?.query ? { query: normalizeSearchQuery(p.filters.query) } : {}),
               };
 
-  // Fetch up to 50 pages (5,000 rows cap per export request).
-  for (let page = 1; page <= 50; page++) {
-    const { data, error } = await user.db.rpc("list_content_items", {
-      filters: { ...baseFilter, page, page_size: 100 } as unknown as Json,
-    });
-    if (error) {
-      return Response.json({ code: "EXPORT_READ_FAILED", message_vi: "Không tải được dữ liệu để xuất." }, { status: 503, headers: headersBase });
-    }
-    const parsedPage = z
-      .object({ items: z.array(contentItemSchema), total: z.number() })
-      .safeParse(data);
-    if (!parsedPage.success) break;
-    allItems.push(...parsedPage.data.items);
-    if (allItems.length >= parsedPage.data.total || parsedPage.data.items.length < 100) break;
+  try {
+    allItems = await readExportPages(async (page, page_size) => {
+      const { data, error } = await user.db.rpc("list_content_items", {
+        filters: { ...baseFilter, page, page_size, export: true } as unknown as Json,
+      });
+      if (error) throw error;
+      return data;
+    }, p.scope === "selected" ? p.ids : undefined);
+  } catch (err) {
+    const changed = err instanceof Error && err.message === "EXPORT_CHANGED";
+    return Response.json({
+      code: changed ? "EXPORT_CHANGED" : "EXPORT_READ_FAILED",
+      message_vi: changed ? "Kho đã thay đổi trong khi xuất. Tải lại danh sách rồi thử lại."
+        : "Không đọc được đầy đủ dữ liệu. Hệ thống đã dừng xuất tệp.",
+    }, { status: changed ? 409 : 503, headers: headersBase });
   }
 
   const stem =

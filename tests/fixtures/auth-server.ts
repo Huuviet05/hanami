@@ -860,6 +860,10 @@ export function fixture() {
       if (!isStaff(actor.id)) return send({ code: "42501" }, 403);
       return send(state.assets);
     }
+    if (["/rest/v1/rpc/create_lesson_draft", "/rest/v1/rpc/update_lesson_draft"].includes(path)) {
+      const doc = input.doc as Record<string, unknown>;
+      delete doc._picked_items;
+    }
     if (path === "/rest/v1/rpc/create_lesson_draft") {
       if (!isStaff(actor.id)) return send({ code: "42501" }, 403);
       const doc = input.doc as typeof lesson;

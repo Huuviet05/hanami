@@ -4,11 +4,14 @@ import { editorial } from "@/features/account/model";
 import { parsePackage } from "@/features/content/schema";
 import type { Json } from "@/lib/supabase/database";
 
+const pickedSchema = z.array(z.object({ item_id: z.uuid(), version: z.number().int().positive() })).max(500);
+
 const headers = { "Cache-Control": "private, no-store" };
 
 const updatePayload = z.object({
   expected_edit_version: z.number().int().positive(),
   body: z.unknown(),
+  picked_items: pickedSchema.default([]),
 });
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -63,9 +66,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   const { data, error } = await user.db.rpc("update_lesson_draft", {
     draft_id: id,
     expected_edit_version: raw.data.expected_edit_version,
-    doc: pkg.lessons[0] as unknown as Json,
+    doc: { ...pkg.lessons[0], _picked_items: raw.data.picked_items } as unknown as Json,
   });
   if (error) {
+    if (error.message.includes("LINK_CONFLICT")) {
+      return Response.json({ code: "LINK_CONFLICT", message_vi: "Học liệu vừa thay đổi hoặc đã lưu trữ. Chọn lại mục từ kho trước khi lưu." }, { status: 409, headers });
+    }
     const immutable =
       error.message.includes("PUBLISHED_IMMUTABLE") || error.message.includes("WITHDRAWN_IMMUTABLE");
     const badId = error.message.includes("INVALID_IDENTITY");

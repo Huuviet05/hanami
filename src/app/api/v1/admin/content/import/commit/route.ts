@@ -7,7 +7,8 @@ import {
   normalizedImportRowSchema,
 } from "@/features/content/shared/types";
 import { validateLessonPackages } from "@/features/content/import/validators/validate-rows";
-import { buildSearchText, computeContentHash } from "@/features/content/shared/normalize";
+import { computeContentHashForType } from "@/features/content/library/repository";
+import { buildSearchText } from "@/features/content/shared/normalize";
 import type { Json } from "@/lib/supabase/database";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -79,16 +80,14 @@ export async function POST(request: Request) {
     return Response.json(data, { headers });
   }
 
+  const type = p.entity_type;
   const rows = (p.rows ?? []).map((r) => ({
     ...r,
     // Bảo đảm search_text & content_hash luôn được tính chuẩn phía máy chủ.
     search_text:
       r.search_text ||
       buildSearchText([r.code, r.secondary_code, r.primary_text, r.reading_text, r.meaning_vi, r.topic]),
-    content_hash:
-      /^[a-f0-9]{64}$/.test(r.content_hash)
-        ? r.content_hash
-        : computeContentHash([r.primary_text, r.reading_text, r.meaning_vi]),
+    content_hash: computeContentHashForType(type, r),
   }));
 
   if (rows.length === 0) {
@@ -114,6 +113,13 @@ export async function POST(request: Request) {
   });
 
   if (error) {
+    const conflict = /IMPORT_CONFLICT|INVALID_CHUNK|IDEMPOTENCY_MISMATCH|BATCH_CLOSED/.test(error.message) || error.code === "23505";
+    if (conflict) {
+      return Response.json({
+        code: "IMPORT_CONFLICT",
+        message_vi: "Dữ liệu hoặc đợt nhập đã thay đổi. Kiểm tra lịch sử và đối chiếu lại tệp trước khi nhập tiếp. Các lô đã lưu vẫn được giữ.",
+      }, { status: 409, headers });
+    }
     return Response.json(
       { code: "COMMIT_FAILED", message_vi: "Không thể lưu lô dữ liệu nhập. Giao dịch đã hoàn lại an toàn." },
       { status: 400, headers },
