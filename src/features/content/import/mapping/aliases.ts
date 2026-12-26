@@ -11,6 +11,14 @@ export type FieldSpec = {
 
 export const ENTITY_FIELD_SPECS: Record<ImportEntityType, FieldSpec[]> = {
   vocabulary: [
+    { key: "collection_name", label_vi: "Tên bộ từ vựng", required: false, defaultable: true, aliases: ["collection_name", "series", "bo tu", "bo tu vung", "ten bo", "set_name", "collection", "教材名"] },
+    { key: "edition", label_vi: "Ấn bản", required: false, defaultable: true, aliases: ["edition", "an ban", "phien ban bo", "版"] },
+    { key: "unit_number", label_vi: "Số Unit", required: false, aliases: ["unit_number", "unit", "so unit", "chuong", "ユニット"] },
+    { key: "group_name", label_vi: "Nhóm từ / Tiêu đề Unit", required: false, aliases: ["group_name", "group", "ten nhom", "nhom tu", "nhom", "unit_title", "分類"] },
+    { key: "lesson_number", label_vi: "Số Bài (để trống nếu không chia)", required: false, aliases: ["lesson_number", "lesson", "bai", "so bai", "課"] },
+    { key: "source_order", label_vi: "Số thứ tự gốc", required: false, aliases: ["source_order", "position", "so thu tu", "so thu tu goc", "stt goc", "番号"] },
+    { key: "source_range", label_vi: "Khoảng số (vd 1~100)", required: false, aliases: ["source_range", "khoang so", "word_range", "range"] },
+    { key: "placements", label_vi: "Vị trí trong bộ (JSON)", required: false, aliases: ["placements", "vi tri trong bo (json)"] },
     { key: "word_code", label_vi: "Mã từ gốc", required: false, aliases: ["word_code", "ma tu", "ma tu goc", "word id", "語彙コード"] },
     { key: "sense_id", label_vi: "Mã nghĩa ổn định", required: true, aliases: ["sense_id", "code", "ma", "ma nghia", "ma hoc lieu", "id", "コード", "sense id"] },
     { key: "surface", label_vi: "Từ vựng (Kanji/Kana)", required: true, aliases: ["surface", "tu vung", "tu", "kanji", "word", "term", "vocabulary", "単語", "表記", "語彙"] },

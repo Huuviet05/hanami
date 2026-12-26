@@ -103,6 +103,9 @@ export function Decks({ data }: { data: Library }) {
             <FolderPlus />
             Tạo bộ
           </Button>
+          <Link href="/bo-tu-vung" className={buttonVariants({ variant: "soft", size: "small", className: "mt-2 justify-start" })}>
+            Học từ vựng <ArrowRight size={15} />
+          </Link>
         </aside>
         <section className="surface min-w-0 p-4 sm:p-6" key={deck.id}>
           <div className="flex flex-wrap items-center justify-between gap-3">

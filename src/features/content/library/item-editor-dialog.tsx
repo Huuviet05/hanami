@@ -94,6 +94,7 @@ function buildPayload(type: LibraryEntityType, f: DraftFields, item: ContentItem
   let data: Record<string, unknown> = {};
   if (type === "vocabulary") {
     data = {
+      ...(item?.data.placements ? { placements: item.data.placements } : {}),
       part_of_speech: f.subtype || "noun",
       example_ja: f.example_ja.trim(),
       example_vi: f.example_vi.trim(),

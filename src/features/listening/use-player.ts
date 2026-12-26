@@ -7,7 +7,7 @@ import { frame, plan, type Range, type Settings } from "./timeline";
 type Phase = "loading" | "ready" | "play" | "echo" | "gap" | "paused" | "done" | "failed";
 const idle = { phase: "ready" as Phase, position: 0, turn: 1, remaining: 0 };
 
-export function usePlayer(lines: Line[]) {
+export function usePlayer(lines: Line[], initial = 0) {
   const [retry, reload] = useState(0);
   const [starts, setStarts] = useState<number[]>([]);
   const [view, setView] = useState({ ...idle, phase: "loading" as Phase });
@@ -43,7 +43,8 @@ export function usePlayer(lines: Line[]) {
         if (controller.signal.aborted) return;
         sound.current = { context, buffer: decoded.buffer };
         setStarts(decoded.starts);
-        setView(idle);
+        position.current = decoded.starts[initial] ?? 0;
+        setView({ ...idle, position: position.current });
       } catch {
         if (!controller.signal.aborted) setView({ ...idle, phase: "failed" });
       }
@@ -58,7 +59,7 @@ export function usePlayer(lines: Line[]) {
       sound.current = null;
       void context?.close().catch(() => {});
     };
-  }, [lines, retry, clear, stop]);
+  }, [lines, retry, clear, stop, initial]);
 
   function play(range: Range, settings: Settings, elapsed = 0) {
     const audio = sound.current;

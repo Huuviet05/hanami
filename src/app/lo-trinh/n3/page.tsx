@@ -59,6 +59,8 @@ export default async function Course() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link className={buttonVariants({variant:"soft",size:"small"})}
                   aria-label={"Nghe và nhại · " + l.title} href={"/luyen-nghe/" + l.lesson_id}><Headphones />Nghe và nhại</Link>
+                <Link prefetch={false} className={buttonVariants({ variant: "outline", size: "small" })}
+                  aria-label={"Chép chính tả · " + l.title} href={"/luyen-nghe/" + l.lesson_id + "/chep-chinh-ta"}>Chép chính tả</Link>
                 {l.active ? <Link className={buttonVariants()} href={"/luot-hoc/" + l.active}>Học tiếp</Link>
                   : <Start code={l.lesson_id} label={l.completed ? "Học lại" : "Bắt đầu"} />}
               </div>

@@ -8,7 +8,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 ## 1. Các dự án đang sử dụng
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
-- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 19 migration đã áp dụng)
+- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 22 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (Authentication với Google và Email Link)
 - [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên [Vercel Hobby](https://vercel.com/veito/hanami-nihongo), dự án `veito/hanami-nihongo`. Functions ở Singapore (`sin1`), Node.js 24.x, preset Next.js. Dùng cho thử nghiệm cá nhân, phi thương mại theo [điều kiện Hobby](https://vercel.com/docs/plans/hobby).
 
@@ -21,7 +21,8 @@ pnpm beta:check
 ```
 
 - Nếu đổi máy, đăng nhập Vercel rồi dùng `vercel link --scope veito --project hanami-nihongo`. Tránh ghi đè cấu hình phát triển khi CLI đề nghị tải biến môi trường. Không tải khóa Production về máy.
-- Đối chiếu danh sách tệp của lần chạy thử trước khi gửi. Cần đủ `src/`, kể cả `src/lib/supabase`, `public/` và `seed/LES-N5-001.json`. Loại tệp môi trường, bản sao lưu, SQL, tài liệu, bộ thử và WAV cục bộ. Chỉ phát âm thanh thật sau khi xác thực.
+- Đối chiếu danh sách tệp của lần chạy thử trước khi gửi. Cần đủ `src/`, kể cả `src/lib/supabase`, `public/`, cấu hình build, `seed/LES-N5-001.json` và hai tệp `Tu-vung-N5-N4-N3.json`, `mucluc.json` trong `seed/bo-tu-vung-N5-N4-N3/`. Nếu CLI chọn nhầm tệp, tạo thư mục phát hành sạch chỉ chứa các tệp trên và liên kết đúng dự án. Loại tệp môi trường, bản sao lưu, SQL, tài liệu, bộ thử và WAV cục bộ. Chỉ phát âm thanh thật sau khi xác thực.
+- Mở [Từ vựng Nhật – Việt](https://hanami-nihongo.vercel.app/bo-tu-vung) trong cửa sổ khách. Để đối chiếu 62 bài, đặt `TEST_URL=https://hanami-nihongo.vercel.app` cho lệnh `pnpm exec playwright test tests/vocabulary-course.spec.ts --workers=1` chạy từ thư mục mã nguồn.
 - Cài bằng `npx --yes pnpm@12.30.1 install --frozen-lockfile`, build bằng `npm run build`. Khi nâng pnpm, đồng bộ cấu hình Install Command trên Vercel với `packageManager`.
 - Beta chủ động yêu cầu công cụ tìm kiếm bỏ qua trang. Bất kỳ ai biết địa chỉ đều có thể yêu cầu thư đăng nhập. Vai trò mặc định vẫn là người học. Giữ phạm vi chia sẻ nhỏ.
 - [Vercel Hobby chỉ nhận 4,5 MB mỗi yêu cầu](https://vercel.com/docs/functions/limitations). CMS giới hạn 4 MB/tệp trên Vercel để chừa chỗ cho biểu mẫu. Chia nhỏ bảng tính nếu dữ liệu sau giải nén quá lớn. Có thể dùng CMS cục bộ cho tệp nhập tới 10 MB và âm thanh tới 8 MB.

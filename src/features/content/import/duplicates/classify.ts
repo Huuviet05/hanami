@@ -3,6 +3,8 @@ import type { DuplicateKind, DuplicateMatch, ValidatedImportRow } from "../../sh
 export type DbDuplicateEntry = {
   row_number: number;
   match_kind: DuplicateKind;
+  match_source?: "library" | "lesson";
+  lesson_id?: string | null;
   existing: {
     id: string;
     code: string;
@@ -12,18 +14,32 @@ export type DbDuplicateEntry = {
     level: string;
     status: string;
     version: number;
+    lesson_id?: string | null;
   };
 };
 
-function labelForKind(kind: DuplicateKind, scope: "file" | "database", ref: string): string {
-  const where = scope === "file" ? `trong tệp (${ref})` : `trong Kho học liệu (${ref})`;
+function labelForKind(
+  kind: DuplicateKind,
+  scope: "file" | "database",
+  ref: string,
+  matchSource?: "library" | "lesson",
+  lessonId?: string | null,
+): string {
+  const where =
+    scope === "file"
+      ? `trong tệp (${ref})`
+      : matchSource === "lesson"
+        ? `trong bài học đã xuất bản ${lessonId ? lessonId + " " : ""}(${ref})`
+        : `trong Kho học liệu (${ref})`;
   switch (kind) {
     case "exact_code":
       return `Trùng mã ổn định ${where}.`;
     case "exact_content":
       return `Trùng hoàn toàn nội dung ${where}.`;
+    case "same_surface_reading_diff_meaning":
+      return `Cùng chữ viết và cách đọc nhưng khác nghĩa — cần duyệt lại ${where}.`;
     case "same_surface_diff_reading":
-      return `Cùng mặt chữ nhưng khác cách đọc (không tự gộp, ví dụ 生) ${where}.`;
+      return `Cùng mặt chữ nhưng khác cách đọc (không tự gộp, ví dụ 開く あく/ひらく hoặc 生) ${where}.`;
     case "same_reading_diff_meaning":
       return `Đồng âm nhưng khác nghĩa (không tự gộp, ví dụ 橋/箸) ${where}.`;
     case "partial":
@@ -67,7 +83,14 @@ export function classifyInFileDuplicates(rows: ValidatedImportRow[]): ValidatedI
       };
     } else {
       const surf = bySurface.get(n.primary_text);
-      if (surf && (n.reading_text ?? "") !== surf.reading) {
+      if (surf && (n.reading_text ?? "") === surf.reading) {
+        match = {
+          scope: "file",
+          kind: "same_surface_reading_diff_meaning",
+          matched_row: surf.row,
+          message_vi: labelForKind("same_surface_reading_diff_meaning", "file", `dòng ${surf.row}`),
+        };
+      } else if (surf && (n.reading_text ?? "") !== surf.reading) {
         match = {
           scope: "file",
           kind: "same_surface_diff_reading",
@@ -131,13 +154,15 @@ export function mergeDatabaseDuplicates(
     const m = byRow.get(r.row_number);
     if (!m) return r;
     const isHardDup = m.match_kind === "exact_code" || m.match_kind === "exact_content";
-    const message_vi = labelForKind(m.match_kind, "database", m.existing.code);
+    const message_vi = labelForKind(m.match_kind, "database", m.existing.code, m.match_source, m.lesson_id);
     return {
       ...r,
       status: isHardDup ? "duplicate" : "warning",
       duplicate: {
         scope: "database",
         kind: m.match_kind,
+        match_source: m.match_source ?? "library",
+        lesson_id: m.lesson_id ?? null,
         existing: m.existing,
         message_vi,
       },

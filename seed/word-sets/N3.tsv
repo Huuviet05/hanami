@@ -1,0 +1,41 @@
+id	unit	topic	position	surface	reading	part_of_speech	gloss_vi	example_ja	example_vi
+shin-seki	1	Gia đình và bạn bè	1	親戚	しんせき	noun	họ hàng	お正月に親戚が祖母の家に集まった。	Dịp năm mới, họ hàng tụ họp ở nhà bà.
+fuufu	1	Gia đình và bạn bè	2	夫婦	ふうふ	noun	vợ chồng	あの店は夫婦で経営している。	Hai vợ chồng cùng điều hành cửa hàng đó.
+mago	1	Gia đình và bạn bè	3	孫	まご	noun	cháu nội hoặc cháu ngoại	祖父は初めて孫を抱いた。	Ông lần đầu tiên bế cháu.
+yuujin	1	Gia đình và bạn bè	4	友人	ゆうじん	noun	bạn bè, người bạn	京都に住む友人から手紙が届いた。	Tôi nhận được thư của một người bạn sống ở Kyoto.
+nakama	1	Gia đình và bạn bè	5	仲間	なかま	noun	bạn cùng nhóm, đồng đội	山登りの仲間を探している。	Tôi đang tìm bạn cùng đi leo núi.
+douryou	1	Gia đình và bạn bè	6	同僚	どうりょう	noun	đồng nghiệp	同僚に仕事を手伝ってもらった。	Đồng nghiệp đã giúp tôi một tay trong công việc.
+aisatsu	1	Gia đình và bạn bè	7	挨拶	あいさつ	noun	lời chào, việc chào hỏi	引っ越した日に近所の人に挨拶をした。	Ngày chuyển nhà, tôi đã chào hỏi hàng xóm.
+akushu	1	Gia đình và bạn bè	8	握手	あくしゅ	noun	cái bắt tay	試合の後、選手たちは握手を交わした。	Sau trận đấu, các cầu thủ bắt tay nhau.
+egao	1	Gia đình và bạn bè	9	笑顔	えがお	noun	gương mặt tươi cười	店員が笑顔で迎えてくれた。	Nhân viên đón tôi với nụ cười tươi.
+inshou	1	Gia đình và bạn bè	10	印象	いんしょう	noun	ấn tượng	初めて会ったときの印象を今も覚えている。	Đến giờ tôi vẫn nhớ ấn tượng trong lần đầu gặp nhau.
+shuushoku	2	Công việc văn phòng	1	就職	しゅうしょく	noun	việc vào làm tại một cơ quan, công ty	卒業後、地元の銀行に就職した。	Sau khi tốt nghiệp, tôi vào làm ở một ngân hàng tại quê nhà.
+keiyaku	2	Công việc văn phòng	2	契約	けいやく	noun	hợp đồng	部屋を借りる契約を結んだ。	Tôi đã ký hợp đồng thuê phòng.
+kakunin	2	Công việc văn phòng	3	確認	かくにん	noun	sự xác nhận, kiểm tra lại	送信前に宛先の確認をお願いします。	Vui lòng kiểm tra lại địa chỉ người nhận trước khi gửi.
+shorui	2	Công việc văn phòng	4	書類	しょるい	noun	giấy tờ, hồ sơ	必要な書類を一つの封筒に入れた。	Tôi cho các giấy tờ cần thiết vào cùng một phong bì.
+irai	2	Công việc văn phòng	5	依頼	いらい	noun	lời nhờ làm việc gì đó	出版社から資料の翻訳の依頼が来た。	Một nhà xuất bản đã nhờ tôi dịch tài liệu.
+insatsu	2	Công việc văn phòng	6	印刷	いんさつ	noun	việc in ấn	資料の印刷はもう終わりましたか。	Bạn in xong tài liệu chưa?
+sekinin	2	Công việc văn phòng	7	責任	せきにん	noun	trách nhiệm	この計画の責任は私にあります。	Tôi chịu trách nhiệm về kế hoạch này.
+kyouryoku	2	Công việc văn phòng	8	協力	きょうりょく	noun	sự hợp tác, giúp sức	町の人たちの協力で公園がきれいになった。	Nhờ người dân trong thị trấn chung tay, công viên đã sạch đẹp hơn.
+teian	2	Công việc văn phòng	9	提案	ていあん	noun	đề xuất	会議の時間を短くする提案をした。	Tôi đề xuất rút ngắn thời gian họp.
+kaiketsu	2	Công việc văn phòng	10	解決	かいけつ	noun	việc giải quyết vấn đề	問題の解決には時間がかかりそうだ。	Có lẽ sẽ mất thời gian để giải quyết vấn đề.
+joukyaku	3	Giao thông và thời tiết	1	乗客	じょうきゃく	noun	hành khách	バスの乗客は全員、次の停留所で降りた。	Tất cả hành khách trên xe buýt đều xuống ở trạm tiếp theo.
+shingou	3	Giao thông và thời tiết	2	信号	しんごう	noun	đèn tín hiệu giao thông	信号が青に変わるまで待とう。	Hãy đợi đến khi đèn chuyển xanh.
+oudan	3	Giao thông và thời tiết	3	横断	おうだん	noun	việc băng qua	この道路は歩行者の横断が禁止されている。	Người đi bộ bị cấm băng qua con đường này.
+juutai	3	Giao thông và thời tiết	4	渋滞	じゅうたい	noun	tình trạng ùn tắc giao thông	渋滞を避けるために朝早く家を出た。	Tôi ra khỏi nhà từ sáng sớm để tránh tắc đường.
+idou	3	Giao thông và thời tiết	5	移動	いどう	noun	sự di chuyển	会場までの移動に一時間かかった。	Tôi mất một tiếng để di chuyển tới địa điểm tổ chức.
+touchaku	3	Giao thông và thời tiết	6	到着	とうちゃく	noun	việc đến nơi	飛行機の到着が三十分遅れた。	Máy bay đến muộn ba mươi phút.
+kion	3	Giao thông và thời tiết	7	気温	きおん	noun	nhiệt độ không khí	夕方になると気温が急に下がった。	Đến chiều tối, nhiệt độ không khí giảm đột ngột.
+eikyou	3	Giao thông và thời tiết	8	影響	えいきょう	noun	ảnh hưởng	台風の影響で船が出なかった。	Do ảnh hưởng của bão, tàu đã không ra khơi.
+enki	3	Giao thông và thời tiết	9	延期	えんき	noun	việc hoãn lại	雨で運動会の延期が決まった。	Vì mưa, ban tổ chức quyết định hoãn hội thao.
+fusegu	3	Giao thông và thời tiết	10	防ぐ	ふせぐ	verb	ngăn ngừa, phòng tránh	事故を防ぐために鏡を設置した。	Người ta lắp gương để phòng tránh tai nạn.
+moushikomu	4	Quyết định và hành động	1	申し込む	もうしこむ	verb	đăng ký tham gia	来月の料理教室に申し込むつもりだ。	Tôi định đăng ký lớp nấu ăn tháng tới.
+tashikameru	4	Quyết định và hành động	2	確かめる	たしかめる	verb	kiểm tra cho chắc	出かける前に鍵をかけたか確かめる。	Trước khi ra ngoài, tôi kiểm tra xem đã khóa cửa chưa.
+kotowaru	4	Quyết định và hành động	3	断る	ことわる	verb	từ chối	急な誘いを断るのは難しい。	Thật khó từ chối một lời mời bất ngờ.
+sasaeru	4	Quyết định và hành động	4	支える	ささえる	verb	nâng đỡ, hỗ trợ	家族の一言が私を支えてくれた。	Một lời của gia đình đã giúp tôi vững lòng.
+mitomeru	4	Quyết định và hành động	5	認める	みとめる	verb	thừa nhận	自分の間違いを認めることは大切だ。	Biết thừa nhận sai lầm của mình là điều quan trọng.
+mamoru	4	Quyết định và hành động	6	守る	まもる	verb	tuân thủ, giữ đúng	約束の時間を守るようにしている。	Tôi luôn cố gắng đến đúng giờ hẹn.
+susumeru	4	Quyết định và hành động	7	進める	すすめる	verb	tiến hành, thúc đẩy	相談しながら準備を進める。	Chúng tôi vừa trao đổi vừa tiến hành công việc chuẩn bị.
+akirameru	4	Quyết định và hành động	8	諦める	あきらめる	verb	từ bỏ	一度の失敗で夢を諦める必要はない。	Bạn không cần từ bỏ ước mơ chỉ vì một lần thất bại.
+kizuku	4	Quyết định và hành động	9	気付く	きづく	verb	nhận ra, để ý thấy	駅に着いて財布がないことに気付いた。	Đến ga tôi mới phát hiện ví không còn bên mình.
+sugosu	4	Quyết định và hành động	10	過ごす	すごす	verb	dành thời gian, trải qua	週末は家族と海辺で過ごす。	Tôi dành cuối tuần bên gia đình ở bờ biển.

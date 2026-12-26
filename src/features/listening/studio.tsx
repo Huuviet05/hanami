@@ -4,9 +4,9 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from "lucid
 import { Button } from "@/components/ui/button";
 import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { ReportContentButton } from "@/features/reports/report-dialog";
-import type { Line, Word } from "@/features/study/model";
-import { segments } from "@/features/study/text";
-import { Japanese } from "@/features/study/workspace";
+import Link from "next/link";
+import type { Line, Pattern, Word } from "@/features/study/model";
+import { Subtitle } from "./subtitle";
 import { Controls } from "./controls";
 import { cueAt, stamp, type Settings, type Range } from "./timeline";
 import { Recording } from "./recording";
@@ -20,8 +20,10 @@ const modes = [
 ] as const;
 const defaults: Settings = { mode: "listen", rate: 1, repeat: 1, gap: 0 };
 
-export function Studio({ lines, words, code, version }: { lines: Line[]; words: Word[]; code: string; version: number }) {
-  const audio = usePlayer(lines);
+export function Studio({ lines, words, code, version, patterns, initial }: {
+  lines: Line[]; words: Word[]; code: string; version: number; patterns: (Pattern | null)[]; initial: number;
+}) {
+  const audio = usePlayer(lines, initial);
   const mic = useRecording();
   const [options, setOptions] = useState(defaults);
   const [range, setRange] = useState<Range | null>(null);
@@ -86,14 +88,16 @@ export function Studio({ lines, words, code, version }: { lines: Line[]; words: 
           <span role="status">{playingText}</span>
           {(phase === "echo" || phase === "gap") && <span>{audio.remaining} s</span>}
         </div>
-        {showJa ? <p className="spoken my-4" lang="ja">
-          {segments(line.ja, line.terms).map(({ text, term }, i) => {
-            const word = term && words.find(w => w.sense_id === term.sense_id);
-            return word ? <Japanese key={i} surface={text} reading={term?.reading ?? (text === word.surface ? word.reading : undefined)} /> : text;
-          })}
-        </p> : <p className="my-8 text-muted">Lời Nhật đang ẩn</p>}
+        {showJa ? <Subtitle key={line.id} line={line} code={code} revision={version}
+          start={ready ? starts[index] : undefined} words={words} pattern={patterns[index] ?? undefined}
+          pause={() => { if (audio.playing) audio.toggle(); mic.pause(); }} />
+          : <p className="my-8 text-muted">Lời Nhật đang ẩn</p>}
         {vi && <p className="mb-4 text-base leading-7">{line.vi}</p>}
-        <VoiceCredit asset={line.audio_asset_id} />
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <VoiceCredit asset={line.audio_asset_id} />
+          <Link prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent"
+            href={"/luyen-nghe/" + code + "/chep-chinh-ta?cau=" + encodeURIComponent(line.id)}>Chép câu này</Link>
+        </div>
       </div>
       {failed && <div role="alert" className="my-3 text-sm text-accent">
         Chưa phát được bài nghe. Bạn vẫn có thể đọc lời thoại.

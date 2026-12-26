@@ -23,7 +23,7 @@ function Shortcuts() {
       <h2>Truy cập nhanh</h2>
       <div className="practice-rail">
         {shortcuts.map(({ label, index }, i) => (
-          <Link key={label} href={stepLinks[index]} className="shortcut">
+          <Link key={label} href={index === 1 ? "/bo-tu-vung" : stepLinks[index]} className="shortcut">
             <ShortcutArt index={i} />
             {label}
           </Link>

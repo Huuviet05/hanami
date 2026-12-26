@@ -6,6 +6,9 @@ insert into hanami_private.session_issuer(digest) values(sha256(convert_to('dril
 insert into hanami_private.sessions(token_hash,account_id)
 select sha256(convert_to(firebase_uid,'UTF8')),id from hanami_private.accounts;
 insert into public.profiles(user_id) select id from hanami_private.accounts;
+insert into hanami_private.course_progress(owner_id,term_id,revision,entry)
+select id,'mimi-n3-u01-001',2,'{"level":"N3","unit":1,"stt":1,"schedule":{"due":"2027-01-01T00:00:00Z"}}'
+from hanami_private.accounts;
 insert into public.lesson_revisions(lesson_id,revision,body,author_id)
 select 'DRILL',1,'{}',id from hanami_private.accounts where firebase_uid='drill-2';
 insert into public.attempts(owner_id,mode,score,submitted_at,completed)

@@ -72,6 +72,19 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
         !["presets", "assignments", "cards", "events"].every((k) => /^[a-f0-9]{64}$/.test(manifest.srs?.[k])))
       errors.push("Thiếu đối soát cấu hình hoặc lịch sử FSRS.");
   }
+  if (counts && (Object.hasOwn(counts, "word_set_placements") || Object.hasOwn(counts, "word_set_progress"))) {
+    if (
+      !Number.isSafeInteger(counts.word_set_placements) || counts.word_set_placements < 0 ||
+      !Number.isSafeInteger(counts.word_set_progress) || counts.word_set_progress < 0
+    ) {
+      errors.push("Thiếu hoặc sai số dòng bảng bộ từ vựng dùng chung.");
+    }
+  }
+  if (manifest.course_digest !== undefined || (counts && Object.hasOwn(counts, "course_progress"))) {
+    if (!Number.isSafeInteger(counts?.course_progress) || counts.course_progress < 0 ||
+        !/^[a-f0-9]{64}$/.test(manifest.course_digest))
+      errors.push("Thiếu đối soát tiến độ từ vựng theo tài khoản.");
+  }
   const objects = manifest.storage_manifest?.object_count;
   if (!Number.isSafeInteger(objects) || objects < 0) {
     errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");

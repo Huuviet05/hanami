@@ -9,6 +9,7 @@ import { CardDetails } from "./history";
 import { Editor } from "./editor";
 import { initialFilters, matching, totalCards } from "./collection";
 import { Tools } from "./tools";
+import { ClipLink } from "./clip-link";
 
 export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; notes: Note[] }) {
   const [ids, setIds] = useState<string[]>([]);
@@ -121,6 +122,7 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
                 ))}
               </div>
             )}
+            {n.clips?.map(clip => <ClipLink key={clip.code + ":" + clip.revision + ":" + clip.line} note={n.id} clip={clip} />)}
             {n.source_removed && (
               <p className="removed-notice mt-3">
                 Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.

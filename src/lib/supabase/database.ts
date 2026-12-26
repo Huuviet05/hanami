@@ -273,6 +273,9 @@ export type Database = {
     Functions: {
       archive_content_items: { Args: { payload: Json }; Returns: Json }
       backup_health: { Args: Record<PropertyKey, never>; Returns: Json }
+      card_history: { Args: { payload: Json }; Returns: Json }
+      card_resources: { Args: { payload: Json }; Returns: Json }
+      subtitle_clip: { Args: { payload: Json }; Returns: Json }
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       change_deck: { Args: { payload: Json }; Returns: Json }
       commit_content_import: { Args: { payload: Json }; Returns: Json }
@@ -299,6 +302,7 @@ export type Database = {
       finish_reading: { Args: { attempt_id: string }; Returns: undefined }
       get_content_item: { Args: { p_id: string }; Returns: Json }
       get_import_batch: { Args: { p_batch_id: string }; Returns: Json }
+      get_word_set_cards: { Args: { payload: Json }; Returns: Json }
       grade_attempt: { Args: { payload: Json }; Returns: Json }
       heartbeat: { Args: { seconds: number }; Returns: undefined }
       import_lessons: { Args: { package: Json }; Returns: number }
@@ -314,7 +318,9 @@ export type Database = {
       list_import_batches: { Args: { filters?: Json }; Returns: Json }
       list_mapping_presets: { Args: { p_entity_type: string }; Returns: Json }
       list_mistakes: { Args: { payload: Json }; Returns: Json }
+      list_word_sets: { Args: { filters?: Json }; Returns: Json }
       log_ops_event: { Args: { payload: Json }; Returns: Json }
+      manage_notes: { Args: { payload: Json }; Returns: Json }
       mark_deletion_step: {
         Args: {
           err_code?: string
@@ -324,11 +330,14 @@ export type Database = {
         }
         Returns: Json
       }
+      mark_word_set_progress: { Args: { payload: Json }; Returns: Json }
+      sync_course_progress: { Args: { payload: Json }; Returns: Json }
       match_unlinked_assets: { Args: { p_names?: string[] }; Returns: Json }
       member_role: { Args: Record<PropertyKey, never>; Returns: string }
       ops_health_summary: { Args: { hours?: number }; Returns: Json }
       practice_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       preview_undo_import_batch: { Args: { p_batch_id: string }; Returns: Json }
+      publish_content_items: { Args: { payload: Json }; Returns: Json }
       publish_lesson: { Args: { draft_id: string }; Returns: undefined }
       publish_n3_practice: { Args: { batch: string }; Returns: number }
       question_bank_count: { Args: { payload: Json }; Returns: Json }
@@ -345,13 +354,8 @@ export type Database = {
       request_account_deletion: { Args: { issuer: string }; Returns: Json }
       resolve_content_report: { Args: { payload: Json }; Returns: Json }
       retry_lesson: { Args: { code: string }; Returns: string }
+      review_content_items: { Args: { payload: Json }; Returns: Json }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
-      save_review_preset: { Args: { payload: Json }; Returns: Json }
-      manage_notes: { Args: { payload: Json }; Returns: Json }
-      card_resources: { Args: { payload: Json }; Returns: Json }
-      card_history: { Args: { payload: Json }; Returns: Json }
-      suspend_card: { Args: { payload: Json }; Returns: Json }
-      undo_review: { Args: { payload: Json }; Returns: Json }
       review_queue: { Args: { payload: Json }; Returns: Json }
       review_step: { Args: { payload: Json }; Returns: Json }
       save_attempt_answer: { Args: { payload: Json }; Returns: Json }
@@ -368,14 +372,16 @@ export type Database = {
       }
       save_mapping_preset: { Args: { payload: Json }; Returns: Json }
       save_note: { Args: { payload: Json }; Returns: Json }
+      save_review_preset: { Args: { payload: Json }; Returns: Json }
       skill_analytics: { Args: { payload: Json }; Returns: Json }
       start_lesson: { Args: { code: string }; Returns: string }
+      stop_content_import: { Args: { p_batch_id: string }; Returns: Json }
       submit_attempt: {
         Args: { attempt_id: string; responses: Json }
         Returns: undefined
       }
       submit_content_report: { Args: { payload: Json }; Returns: Json }
-      stop_content_import: { Args: { p_batch_id: string }; Returns: Json }
+      suspend_card: { Args: { payload: Json }; Returns: Json }
       sync_lesson_content_links: {
         Args: { p_links: Json; p_revision_id: string }
         Returns: Json
@@ -386,6 +392,8 @@ export type Database = {
         Args: { p_batch_id: string; p_reason: string }
         Returns: Json
       }
+      undo_review: { Args: { payload: Json }; Returns: Json }
+      unpublish_content_items: { Args: { payload: Json }; Returns: Json }
       update_lesson_draft: {
         Args: { doc: Json; draft_id: string; expected_edit_version: number }
         Returns: Json

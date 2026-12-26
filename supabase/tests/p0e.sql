@@ -79,6 +79,10 @@ begin
   insert into public.cards(owner_id,note_id,direction,state,due_at)
    values(actor,nid,'ja','review',now()-interval '2 hours');
  end loop;
+ -- Keep this deduplication fixture in one local day, even just after midnight in Vietnam.
+ if (now() at time zone 'Asia/Ho_Chi_Minh')::time < time '00:20' then
+   update public.profiles set timezone='Asia/Tokyo' where user_id=actor;
+ end if;
  -- Add 18 minutes of overlapping study intervals (2 tabs both reporting 18m -> union is still 18m!).
  for i in 0..71 loop
   perform hanami_private.record_span(actor,date_trunc('second',now())-make_interval(secs=>i*15),15);
@@ -100,6 +104,7 @@ begin
  assert jsonb_array_length(td#>'{study,week_days}')=7;
 end $pln$;
 reset role;
+update public.profiles set timezone='Asia/Ho_Chi_Minh' where user_id='30000000-0000-4000-8000-000000000001';
 
 -- Clear due cards so next_action falls through to mistakes after we submit quiz errors.
 delete from public.cards where owner_id='30000000-0000-4000-8000-000000000001';

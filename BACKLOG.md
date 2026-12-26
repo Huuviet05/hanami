@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 10 đã đánh dấu 60 mục, gồm 45/45 P0, 15/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 11 đã đánh dấu 64 mục, gồm 45/45 P0, 19/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -165,6 +165,13 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Ôn riêng theo bộ, xem khoảng lặp của cả bốn mức và tự lấy lại thẻ đúng hạn. Kiểm tra bước một phút bằng đồng hồ thực.
 - [x] [Migration 19](./supabase/migrations/20261226120537_deck_tools_and_study_queue.sql), tác vụ sao lưu 03 giờ và thử phục hồi trước, sau nâng cấp. Xem [bằng chứng đợt 10](./docs/PROGRESS.md#wave-10).
 
+## Đợt 11 · Học từ phụ đề và đồng bộ từ vựng
+
+- [x] Chép chính tả 60 câu N3, chấm theo chữ, cách đọc hoặc biến thể khai báo trong khóa biên soạn. Chỉ mở lời gốc khi xin xem hoặc nộp câu.
+- [x] Tra cụm và ngữ pháp trong phụ đề. Lưu từ hoặc cả câu, nghe lại và quay về đúng câu. Kiểm tra T24 trên bản phục hồi.
+- [x] Đối chiếu 2.823 mục N5–N3 và 116 phần học. Kiểm tra lịch khách, chuyển tiến độ vào tài khoản, quyền sở hữu và xung đột giữa các thiết bị.
+- [x] [Migration 22](./supabase/migrations/20261226171751_subtitle_clips.sql) và nâng cấp tác vụ sao lưu từ bản 19 qua 21 đến 22. Xem [kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
+
 ### Lộ trình triển khai
 
 Đây là các nhóm ưu tiên. Danh sách mã phía dưới vẫn giữ những chức năng chưa xếp lịch. Một đợt có thể chia thành nhiều lần bàn giao. Khi đổi thứ tự, kiểm tra trường `depends_on` và các điều kiện dữ liệu. Chỉ tính dòng có mã yêu cầu vào tiến độ sản phẩm.
@@ -173,7 +180,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | --- | --- | --- |
 | 9 · Ôn theo lịch | SRS-09, SRS-05–08, SRS-10–11 | Đổi cấu hình một bộ, chấm, hoàn tác, thử máy thứ hai và kiểm tra số thẻ đến hạn. Đã kiểm tra ở [đợt 9](./docs/PROGRESS.md#wave-9). |
 | 10 · Quản lý bộ thẻ | DEK-04–07 | Nhập, sửa nhiều ghi chú, tạo thẻ nghe và điền khuyết, xuất lại mà không đổi ID hoặc lịch thẻ cũ. Đã kiểm tra ở [đợt 10](./docs/PROGRESS.md#wave-10). |
-| 11 · Học từ phụ đề | MED-09, MED-08, QUI-04, MED-07 | Chạm cụm → lưu thẻ → nghe lại đúng đoạn. Chép chính tả bằng IME và thử thu hồi nguồn. |
+| 11 · Học từ phụ đề | MED-09, MED-08, QUI-04, MED-07 | Chạm cụm → lưu thẻ → nghe lại đúng đoạn. Chép chính tả bằng IME và thử thu hồi nguồn. Đã kiểm tra ở [đợt 11](./docs/PROGRESS.md#wave-11). |
 | 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
@@ -220,7 +227,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] [MED-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-03) Dòng phụ đề đồng bộ — Cần MED-01
 - [ ] [OUT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-01) Hội thoại phân vai — Cần MED-01
 - [ ] [OUT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-05) Nhật ký bằng tiếng Nhật — Cần ACC-06
-- [ ] [QUI-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-04) Nhập đáp án tiếng Nhật — Cần QUI-03
+- [x] [QUI-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-04) Nhập đáp án tiếng Nhật — Cần QUI-03
 - [ ] [QUI-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-05) Chọn nhiều đáp án — Cần QUI-03
 - [ ] [QUI-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-06) Ghép cặp từ và nghĩa — Cần QUI-03
 - [ ] [QUI-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-07) Chế độ luyện có gợi ý — Cần QUI-03
@@ -241,9 +248,9 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [LES-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-06) Đọc và tìm bằng chứng — Cần LES-05, QUI-03
 - [ ] [LES-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-07) Đọc văn bản cá nhân — Cần VOC-05, ACC-06
 - [x] [MED-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-04) Lặp đoạn và đổi tốc độ — Cần MED-03
-- [ ] [MED-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-07) Nghe chép chính tả — Cần MED-03, QUI-04
-- [ ] [MED-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-09) Tra từ và cấu trúc ngay trong phụ đề — Cần MED-03, VOC-02, GRM-01
-- [ ] [MED-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-08) Tạo thẻ từ phụ đề — Cần MED-03, VOC-04, MED-09
+- [x] [MED-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-07) Nghe chép chính tả — Cần MED-03, QUI-04
+- [x] [MED-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-09) Tra từ và cấu trúc ngay trong phụ đề — Cần MED-03, VOC-02, GRM-01
+- [x] [MED-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-08) Tạo thẻ từ phụ đề — Cần MED-03, VOC-04, MED-09
 - [ ] [OUT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-02) Luyện phản xạ — Cần OUT-01
 - [ ] [OUT-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-03) Tự đánh giá bài nói — Cần OUT-01
 - [ ] [OUT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-07) So sánh hai bản viết — Cần OUT-05

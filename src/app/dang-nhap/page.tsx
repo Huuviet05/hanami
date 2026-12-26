@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowRight, MailCheck, Clock3 } from "lucide-react";
+import { ArrowRight, BookOpen, MailCheck, Clock3 } from "lucide-react";
 import { settings } from "@/lib/supabase/client";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -143,6 +143,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
                 </>
               )}
             </>
+          )}
+          {!user && !sent && (
+            <Link href="/bo-tu-vung" className={buttonVariants({ variant: "soft", className: "mt-5" })}>
+              <BookOpen aria-hidden="true" /> Học từ vựng không cần đăng nhập
+            </Link>
           )}
           {user ? (
             <Link href="/" className={buttonVariants({ variant: "ghost", className: "mt-3" })}>

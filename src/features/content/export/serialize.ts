@@ -31,9 +31,30 @@ const CODE_COLUMNS = new Set([
 export function contentItemToFlatRow(item: ContentItem): Record<string, string> {
   const d = item.data ?? {};
   switch (item.item_type) {
-    case "vocabulary":
+    case "vocabulary": {
+      const normalized = Array.isArray(item.placements) && item.placements.length > 0 ? item.placements : null;
+      const single = normalized && normalized.length === 1 ? normalized[0] : null;
+      const rawPlacements = normalized
+        ? normalized.map((p) => ({
+            series: p.collection_name,
+            edition: p.edition,
+            unit: p.unit_number,
+            title: p.group_name,
+            lesson: p.lesson_number,
+            position: p.source_order,
+            ...(p.source_range ? { source_range: p.source_range } : {}),
+          }))
+        : d.placements;
       return {
         word_code: item.secondary_code ?? "",
+        collection_name: single?.collection_name ?? "",
+        edition: single?.edition ?? "",
+        unit_number: single ? String(single.unit_number) : "",
+        group_name: single?.group_name ?? "",
+        lesson_number: single && single.lesson_number !== null ? String(single.lesson_number) : "",
+        source_order: single ? String(single.source_order) : "",
+        source_range: single?.source_range ?? "",
+        placements: single ? "" : rawPlacements ? JSON.stringify(rawPlacements) : "",
         sense_id: item.code,
         surface: item.primary_text,
         reading: item.reading_text ?? "",
@@ -48,6 +69,7 @@ export function contentItemToFlatRow(item: ContentItem): Record<string, string> 
         image_asset_id: item.image_asset_id ?? "",
         source: item.source,
       };
+    }
     case "kanji":
       return {
         code: item.code,

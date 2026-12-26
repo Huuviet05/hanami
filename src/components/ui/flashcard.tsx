@@ -1,12 +1,11 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   AnimatePresence,
   animate,
   motion,
   useIsPresent,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type PanInfo,
 } from "motion/react";
@@ -32,8 +31,16 @@ type FlashcardProps = {
 const SWIPE_DISTANCE = 80;
 const SWIPE_VELOCITY = 450;
 
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)");
+function subscribeMotion(onChange: () => void) {
+  const query = reducedMotion();
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 export function Flashcard(props: FlashcardProps) {
-  const reduce = useReducedMotion();
+  // Dùng cùng cấu trúc HTML với máy chủ cho lần hiển thị đầu tiên.
+  const reduce = useSyncExternalStore(subscribeMotion, () => reducedMotion().matches, () => false);
   if (reduce) {
     return (
       <div className="flash-stage" data-stacked={props.stacked || undefined}>

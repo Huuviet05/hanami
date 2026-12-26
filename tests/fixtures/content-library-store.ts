@@ -74,12 +74,116 @@ function foldVi(str: string): string {
     .toLowerCase();
 }
 
+type PlacementRow = {
+  id: string;
+  item_id: string;
+  collection_name: string;
+  edition: string;
+  level: string;
+  unit_number: number;
+  group_name: string;
+  lesson_number: number | null;
+  source_order: number;
+  source_range: string | null;
+  status: string;
+  import_batch_id: string | null;
+};
+
+const LEVEL_RANK: Record<string, number> = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
+
+function foldKana(str: string): string {
+  return foldVi(str.normalize("NFKC")).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
+}
+
 export function createContentLibraryStore(getAssets: () => { bucket: string; name: string; size: number; mimetype: string }[], getRevisions: () => { id: string; lesson_id: string; revision: number; body: { title_vi?: string }; published_at: string | null; withdrawn_at: string | null }[]) {
   const items = new Map<string, ItemRow>();
   const revisions = new Map<string, { version: number; action: string; reason: string | null; snapshot: ItemRow; created_at: string }[]>();
   const links = new Map<string, { item_id: string; sort_order: number; linked_version: number }[]>();
   const batches = new Map<string, BatchRow>();
   const presets = new Map<string, { id: string; name: string; entity_type: string; mapping: Record<string, string>; defaults: Record<string, string>; updated_at: string }>();
+  const placements: PlacementRow[] = [];
+  const progress = new Map<string, Map<string, { seen_count: number; last_seen_at: string }>>();
+  const savedByOwner = new Map<string, Map<string, { id: string; directions: string[]; due_at: string }>>();
+
+  const itemPlacements = (itemId: string) =>
+    placements.filter((p) => p.item_id === itemId && p.status !== "archived");
+
+  function syncPlacementsForItem(item: ItemRow, rawList: unknown, batchId: string | null, replaceDrafts: boolean) {
+    if (!Array.isArray(rawList)) return 0;
+    let added = 0;
+    const kept = new Set<string>();
+    for (const raw of rawList) {
+      if (!raw || typeof raw !== "object") continue;
+      const e = raw as Record<string, unknown>;
+      const collection_name = String(e.collection_name ?? e.series ?? "").trim();
+      const edition = String(e.edition ?? "1").trim();
+      const unit_number = Number(e.unit_number ?? e.unit ?? 0);
+      const group_name = String(e.group_name ?? e.title ?? "").trim();
+      const lessonVal = e.lesson_number ?? e.lesson;
+      const lesson_number = lessonVal === null || lessonVal === undefined || lessonVal === "" ? null : Number(lessonVal);
+      const source_order = Number(e.source_order ?? e.position ?? 0);
+      const source_range = e.source_range ? String(e.source_range).trim() : null;
+      if (!collection_name || !group_name || unit_number < 1 || source_order < 1) continue;
+      const slotKey = JSON.stringify([collection_name, edition, item.level, unit_number, group_name, lesson_number ?? 0, source_order]);
+      kept.add(slotKey);
+      const hit = placements.find(
+        (p) =>
+          p.status !== "archived" &&
+          JSON.stringify([p.collection_name, p.edition, p.level, p.unit_number, p.group_name, p.lesson_number ?? 0, p.source_order]) === slotKey,
+      );
+      if (hit) {
+        if (hit.item_id !== item.id) throw Error("PLACEMENT_SLOT_CONFLICT");
+      } else {
+        placements.push({
+          id: randomUUID(),
+          item_id: item.id,
+          collection_name,
+          edition,
+          level: item.level,
+          unit_number,
+          group_name,
+          lesson_number,
+          source_order,
+          source_range,
+          status: "draft",
+          import_batch_id: batchId,
+        });
+        added++;
+      }
+    }
+    if (replaceDrafts) {
+      for (let i = placements.length - 1; i >= 0; i--) {
+        const p = placements[i];
+        const slotKey = JSON.stringify([p.collection_name, p.edition, p.level, p.unit_number, p.group_name, p.lesson_number ?? 0, p.source_order]);
+        if (p.item_id === item.id && p.status === "draft" && !kept.has(slotKey)) placements.splice(i, 1);
+      }
+    }
+    return added;
+  }
+
+  function saveSharedNote(ownerId: string, payload: Record<string, unknown>) {
+    const ci = items.get(String(payload.content_item ?? ""));
+    if (!ci || ci.item_type !== "vocabulary" || ci.status !== "published" || ci.rights_status !== "approved") {
+      return { status: 403, body: { code: "42501", message: "forbidden" } };
+    }
+    if (payload.placement) {
+      const wp = placements.find((p) => p.id === String(payload.placement) && p.item_id === ci.id && p.status === "published");
+      if (!wp) return { status: 403, body: { code: "42501", message: "forbidden" } };
+    }
+    const dirs = Array.isArray(payload.directions) ? payload.directions.map(String) : ["ja"];
+    if (!savedByOwner.has(ownerId)) savedByOwner.set(ownerId, new Map());
+    const ownerNotes = savedByOwner.get(ownerId)!;
+    const prev = ownerNotes.get(ci.code);
+    if (prev) {
+      const alreadyHas = dirs.some((d) => prev.directions.includes(d));
+      if (alreadyHas) return { status: 200, body: { id: prev.id, duplicate: true, added: 0 } };
+      prev.directions = [...new Set([...prev.directions, ...dirs])];
+      return { status: 200, body: { id: prev.id, duplicate: false, added: dirs.length } };
+    }
+    const noteId = randomUUID();
+    ownerNotes.set(ci.code, { id: noteId, directions: [...new Set(dirs)], due_at: new Date().toISOString() });
+    return { status: 200, body: { id: noteId, duplicate: false, added: dirs.length } };
+  }
 
   const hasLink = (itemId: string) => {
     for (const arr of links.values()) {
@@ -97,6 +201,208 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
     const isStaff = actor.role === "editor" || actor.role === "admin";
     const isAdmin = actor.role === "admin";
 
+    const learnerRpcs = ["list_word_sets", "get_word_set_cards", "mark_word_set_progress"];
+    if (learnerRpcs.includes(rpcName)) {
+      const assets = getAssets();
+      const ownerProgress = progress.get(actor.id) ?? new Map<string, { seen_count: number; last_seen_at: string }>();
+      const ownerNotes = savedByOwner.get(actor.id) ?? new Map<string, { id: string; directions: string[]; due_at: string }>();
+      const publishedActive = () =>
+        placements
+          .map((wp) => ({ wp, ci: items.get(wp.item_id) }))
+          .filter(
+            (x): x is { wp: PlacementRow; ci: ItemRow } =>
+              x.wp.status === "published" &&
+              Boolean(x.ci) &&
+              x.ci!.item_type === "vocabulary" &&
+              x.ci!.status === "published" &&
+              x.ci!.rights_status === "approved",
+          );
+
+      if (rpcName === "list_word_sets") {
+        const active = publishedActive();
+        const levelOrder = ["N5", "N4", "N3", "N2", "N1"] as const;
+        const levels = levelOrder.map((lvl) => {
+          const rows = active.filter((x) => x.wp.level === lvl);
+          return {
+            level: lvl,
+            set_count: new Set(rows.map((x) => `${x.wp.collection_name}\0${x.wp.edition}`)).size,
+            placement_count: rows.length,
+            unique_sense_count: new Set(rows.map((x) => x.ci.id)).size,
+            seen_count: rows.filter((x) => ownerProgress.has(x.wp.id)).length,
+            saved_count: rows.filter((x) => ownerNotes.has(x.ci.code)).length,
+          };
+        });
+        const setMap = new Map<string, { level: string; collection_name: string; edition: string; rows: { wp: PlacementRow; ci: ItemRow }[] }>();
+        for (const row of active) {
+          const k = `${row.wp.level}\0${row.wp.collection_name}\0${row.wp.edition}`;
+          if (!setMap.has(k)) setMap.set(k, { level: row.wp.level, collection_name: row.wp.collection_name, edition: row.wp.edition, rows: [] });
+          setMap.get(k)!.rows.push(row);
+        }
+        const sets = [...setMap.values()]
+          .sort((a, b) => (LEVEL_RANK[a.level] ?? 9) - (LEVEL_RANK[b.level] ?? 9) || a.collection_name.localeCompare(b.collection_name))
+          .map((s) => {
+            const unitMap = new Map<string, { unit_number: number; group_name: string; rows: { wp: PlacementRow; ci: ItemRow }[] }>();
+            for (const row of s.rows) {
+              const uk = `${row.wp.unit_number}\0${row.wp.group_name}`;
+              if (!unitMap.has(uk)) unitMap.set(uk, { unit_number: row.wp.unit_number, group_name: row.wp.group_name, rows: [] });
+              unitMap.get(uk)!.rows.push(row);
+            }
+            const units = [...unitMap.values()]
+              .sort((a, b) => a.unit_number - b.unit_number || a.group_name.localeCompare(b.group_name))
+              .map((u) => {
+                const lessonMap = new Map<number | null, { wp: PlacementRow; ci: ItemRow }[]>();
+                for (const row of u.rows) {
+                  if (!lessonMap.has(row.wp.lesson_number)) lessonMap.set(row.wp.lesson_number, []);
+                  lessonMap.get(row.wp.lesson_number)!.push(row);
+                }
+                const lessons = [...lessonMap.entries()]
+                  .sort(([a], [b]) => (a ?? 0) - (b ?? 0))
+                  .map(([ln, lr]) => {
+                    const orders = lr.map((x) => x.wp.source_order);
+                    return {
+                      lesson_number: ln,
+                      min_order: Math.min(...orders),
+                      max_order: Math.max(...orders),
+                      total_placements: lr.length,
+                      unique_senses: new Set(lr.map((x) => x.ci.id)).size,
+                      seen_count: lr.filter((x) => ownerProgress.has(x.wp.id)).length,
+                      saved_count: lr.filter((x) => ownerNotes.has(x.ci.code)).length,
+                    };
+                  });
+                const uOrders = u.rows.map((x) => x.wp.source_order);
+                return {
+                  unit_number: u.unit_number,
+                  group_name: u.group_name,
+                  min_order: Math.min(...uOrders),
+                  max_order: Math.max(...uOrders),
+                  source_range: u.rows.find((x) => x.wp.source_range)?.wp.source_range ?? null,
+                  total_placements: u.rows.length,
+                  seen_count: u.rows.filter((x) => ownerProgress.has(x.wp.id)).length,
+                  saved_count: u.rows.filter((x) => ownerNotes.has(x.ci.code)).length,
+                  lessons,
+                };
+              });
+            return {
+              level: s.level,
+              collection_name: s.collection_name,
+              edition: s.edition,
+              total_placements: s.rows.length,
+              unique_senses: new Set(s.rows.map((x) => x.ci.id)).size,
+              seen_count: s.rows.filter((x) => ownerProgress.has(x.wp.id)).length,
+              saved_count: s.rows.filter((x) => ownerNotes.has(x.ci.code)).length,
+              units,
+            };
+          });
+        let resume: Record<string, unknown> | null = null;
+        for (const row of active) {
+          const pr = ownerProgress.get(row.wp.id);
+          if (!pr) continue;
+          if (!resume || pr.last_seen_at > String(resume.last_seen_at)) {
+            resume = {
+              placement_id: row.wp.id,
+              level: row.wp.level,
+              collection_name: row.wp.collection_name,
+              edition: row.wp.edition,
+              unit_number: row.wp.unit_number,
+              group_name: row.wp.group_name,
+              lesson_number: row.wp.lesson_number,
+              source_order: row.wp.source_order,
+              surface: row.ci.primary_text,
+              last_seen_at: pr.last_seen_at,
+            };
+          }
+        }
+        send({
+          levels,
+          sets,
+          resume,
+          counts: {
+            published_lesson_vocab: getRevisions().filter((r) => r.published_at && !r.withdrawn_at).length,
+            published_standalone_vocab: new Set(active.map((x) => x.ci.id)).size,
+            published_placements: active.length,
+          },
+        });
+        return true;
+      }
+
+      if (rpcName === "get_word_set_cards") {
+        const p = (input.payload ?? {}) as Record<string, unknown>;
+        const qRaw = String(p.query ?? "").trim();
+        const qFold = foldKana(qRaw);
+        const hasLesson = Object.hasOwn(p, "lesson_number");
+        const matched = publishedActive()
+          .filter(({ wp, ci }) => {
+            if (p.level && wp.level !== p.level) return false;
+            if (p.collection_name && wp.collection_name !== p.collection_name) return false;
+            if (p.edition && wp.edition !== p.edition) return false;
+            if (p.unit_number && wp.unit_number !== Number(p.unit_number)) return false;
+            if (p.group_name && wp.group_name !== p.group_name) return false;
+            if (hasLesson && wp.lesson_number !== (p.lesson_number === null ? null : Number(p.lesson_number))) return false;
+            if (qRaw) {
+              const hay = foldKana(`${ci.code} ${ci.primary_text} ${ci.reading_text ?? ""} ${ci.meaning_vi} ${ci.search_text}`);
+              if (!hay.includes(qFold)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (LEVEL_RANK[a.wp.level] ?? 9) - (LEVEL_RANK[b.wp.level] ?? 9) || a.wp.unit_number - b.wp.unit_number || (a.wp.lesson_number ?? 0) - (b.wp.lesson_number ?? 0) || a.wp.source_order - b.wp.source_order)
+          .slice(0, Number(p.limit ?? 100))
+          .map(({ wp, ci }) => {
+            const pr = ownerProgress.get(wp.id);
+            const sv = ownerNotes.get(ci.code);
+            const hasAudio = Boolean(ci.audio_asset_id && assets.some((a) => a.bucket === "lesson-audio" && a.name === ci.audio_asset_id && a.size > 0));
+            return {
+              placement_id: wp.id,
+              item_id: ci.id,
+              sense_id: ci.code,
+              word_code: ci.secondary_code,
+              collection_name: wp.collection_name,
+              edition: wp.edition,
+              level: wp.level,
+              unit_number: wp.unit_number,
+              group_name: wp.group_name,
+              lesson_number: wp.lesson_number,
+              source_order: wp.source_order,
+              source_range: wp.source_range,
+              surface: ci.primary_text,
+              reading: ci.reading_text ?? "",
+              part_of_speech: String(ci.subtype ?? ci.data.part_of_speech ?? "noun"),
+              gloss_vi: ci.meaning_vi,
+              topic: ci.topic,
+              example_ja: String(ci.data.example_ja ?? ""),
+              example_vi: String(ci.data.example_vi ?? ""),
+              note_vi: String(ci.data.note_vi ?? ""),
+              source: ci.source,
+              audio_asset_id: hasAudio ? ci.audio_asset_id : null,
+              has_audio: hasAudio,
+              seen: Boolean(pr),
+              seen_count: pr?.seen_count ?? 0,
+              last_seen_at: pr?.last_seen_at ?? null,
+              saved_note_id: sv?.id ?? null,
+              saved_directions: sv?.directions ?? [],
+            };
+          });
+        send({ cards: matched, total: matched.length });
+        return true;
+      }
+
+      if (rpcName === "mark_word_set_progress") {
+        const pid = String((input.payload as Record<string, unknown> | undefined)?.placement_id ?? "");
+        const ok = publishedActive().some((x) => x.wp.id === pid);
+        if (!ok) {
+          send({ code: "42501", message: "forbidden" }, 403);
+          return true;
+        }
+        if (!progress.has(actor.id)) progress.set(actor.id, new Map());
+        const map = progress.get(actor.id)!;
+        const prev = map.get(pid);
+        const now = new Date().toISOString();
+        const next = { seen_count: (prev?.seen_count ?? 0) + 1, last_seen_at: now };
+        map.set(pid, next);
+        send({ placement_id: pid, ...next });
+        return true;
+      }
+    }
+
     if (
       ![
         "content_library_overview",
@@ -104,6 +410,9 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
         "get_content_item",
         "upsert_content_item",
         "archive_content_items",
+        "review_content_items",
+        "publish_content_items",
+        "unpublish_content_items",
         "detect_content_duplicates",
         "commit_content_import",
         "commit_lesson_import_batch",
@@ -203,6 +512,7 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
       const slice = filtered.slice((page - 1) * size, page * size).map((i) => ({
         ...i,
         linked_lessons_count: [...links.values()].filter((arr) => arr.some((l) => l.item_id === i.id)).length,
+        placements: i.item_type === "vocabulary" ? itemPlacements(i.id) : [],
         audio_exists: i.audio_asset_id ? assets.some((a) => a.bucket === "lesson-audio" && a.name === i.audio_asset_id) : null,
         image_exists: i.image_asset_id ? assets.some((a) => a.bucket === "lesson-media" && a.name === i.image_asset_id) : null,
       }));
@@ -232,7 +542,7 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
           };
         });
       send({
-        item,
+        item: { ...item, placements: itemPlacements(item.id) },
         revisions: (revisions.get(item.id) ?? []).map((rv) => ({
           version: rv.version,
           action: rv.action,
@@ -379,7 +689,104 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
       return true;
     }
 
-    if (rpcName === "commit_content_import") {
+      if (rpcName === "review_content_items") {
+        const p = input.payload as { action: string; ids?: string[]; reason?: string };
+        const reason = (p.reason ?? "").trim();
+        if (p.action === "approve_rights" && reason.length < 5) {
+          send({ changed: 0, blocked: [{ code: "RIGHTS", reason_vi: "Cần ghi rõ căn cứ quyền sử dụng (tối thiểu 5 ký tự)." }] });
+          return true;
+        }
+        let changed = 0;
+        const blocked: { id: string; code: string; reason_vi: string }[] = [];
+        for (const id of p.ids ?? []) {
+          const it = items.get(id);
+          if (!it || it.status === "archived" || it.status === "published") continue;
+          if (p.action === "mark_reviewed") {
+            if (!it.primary_text.trim() || !it.meaning_vi.trim()) {
+              blocked.push({ id: it.id, code: it.code, reason_vi: "Thiếu nội dung bắt buộc." });
+              continue;
+            }
+            if (it.status !== "reviewed") {
+              it.status = "reviewed";
+              it.version++;
+              changed++;
+            }
+          } else if (p.action === "approve_rights") {
+            if (it.rights_status !== "approved") {
+              it.rights_status = "approved";
+              it.version++;
+              changed++;
+            }
+          } else if (p.action === "reset_draft" && it.status === "reviewed") {
+            it.status = "draft";
+            it.version++;
+            changed++;
+          }
+        }
+        send({ changed, blocked });
+        return true;
+      }
+
+      if (rpcName === "publish_content_items") {
+        if (!isAdmin) {
+          send({ code: "42501", message: "admin only" }, 403);
+          return true;
+        }
+        const p = input.payload as { ids?: string[] };
+        const assets = getAssets();
+        const targets = (p.ids ?? []).map((id) => items.get(id)).filter((x): x is ItemRow => Boolean(x));
+        const blocked: { id: string; code: string; reason_vi: string }[] = [];
+        for (const it of targets) {
+          if (it.status !== "reviewed" && it.status !== "published") {
+            blocked.push({ id: it.id, code: it.code, reason_vi: "Cần duyệt nội dung trước khi xuất bản." });
+          } else if (it.rights_status !== "approved") {
+            blocked.push({ id: it.id, code: it.code, reason_vi: "Chưa xác nhận quyền sử dụng." });
+          } else if (it.audio_asset_id && !assets.some((a) => a.bucket === "lesson-audio" && a.name === it.audio_asset_id && a.size > 0)) {
+            blocked.push({ id: it.id, code: it.code, reason_vi: `Thiếu tệp âm thanh ${it.audio_asset_id}.` });
+          }
+        }
+        if (blocked.length > 0) {
+          send({ published_count: 0, published_placements: 0, blocked });
+          return true;
+        }
+        let published_count = 0;
+        let published_placements = 0;
+        for (const it of targets) {
+          if (it.status !== "published") {
+            it.status = "published";
+            it.version++;
+            published_count++;
+          }
+          for (const pl of placements) {
+            if (pl.item_id === it.id && pl.status === "draft") {
+              pl.status = "published";
+              published_placements++;
+            }
+          }
+        }
+        send({ published_count, published_placements, blocked: [] });
+        return true;
+      }
+
+      if (rpcName === "unpublish_content_items") {
+        if (!isAdmin) {
+          send({ code: "42501", message: "admin only" }, 403);
+          return true;
+        }
+        const p = input.payload as { ids?: string[] };
+        let changed = 0;
+        for (const id of p.ids ?? []) {
+          const it = items.get(id);
+          if (!it || it.status !== "published") continue;
+          it.status = "archived";
+          for (const pl of placements) if (pl.item_id === it.id) pl.status = "archived";
+          changed++;
+        }
+        send({ changed });
+        return true;
+      }
+
+      if (rpcName === "commit_content_import") {
       const p = input.payload as Record<string, unknown>;
       const key = String(p.idempotency_key ?? "");
       let batch = [...batches.values()].find((b) => b.actor_id === actor.id && b.idempotency_key === key);
@@ -434,6 +841,9 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
         const existing = [...items.values()].find((i) => i.item_type === batch!.entity_type && i.code === code);
         if (existing) {
           if (strategy === "skip") {
+            if (batch.entity_type === "vocabulary" && raw.data && typeof raw.data === "object") {
+              syncPlacementsForItem(existing, (raw.data as Record<string, unknown>).placements, batch.id, false);
+            }
             batch.skipped_count++;
             batch.items.push({ row_number: Number(raw.row_number ?? 0), sheet_name: null, item_code: code, action: "skipped", target_item_id: existing.id, previous_version: existing.version, resulting_version: existing.version, column_name: null, error_message_vi: "Bỏ qua trùng mã", guidance_vi: null });
             continue;
@@ -488,6 +898,9 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
           archived_at: null,
         };
         items.set(created.id, created);
+        if (batch.entity_type === "vocabulary" && created.data.placements) {
+          syncPlacementsForItem(created, created.data.placements, batch.id, true);
+        }
         revisions.set(created.id, [{ version: 1, action: "import_create", reason: null, snapshot: { ...created }, created_at: now }]);
         batch.created_count++;
         batch.items.push({ row_number: Number(raw.row_number ?? 0), sheet_name: null, item_code: created.code, action: "created", target_item_id: created.id, previous_version: null, resulting_version: 1, column_name: null, error_message_vi: null, guidance_vi: null });
@@ -716,5 +1129,16 @@ export function createContentLibraryStore(getAssets: () => { bucket: string; nam
     return false;
   }
 
-  return { handle, items, batches, links };
+  function resetAll() {
+    items.clear();
+    revisions.clear();
+    links.clear();
+    batches.clear();
+    presets.clear();
+    placements.length = 0;
+    progress.clear();
+    savedByOwner.clear();
+  }
+
+  return { handle, saveSharedNote, resetAll, items, batches, links, placements, progress, savedByOwner };
 }

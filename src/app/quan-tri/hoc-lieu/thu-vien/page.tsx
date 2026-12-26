@@ -53,6 +53,7 @@ export default async function LibraryBrowserPage({
       </p>
       <ContentSubnav />
       <LibraryTable
+        role={role}
         initialType={initialType}
         initialLevel={initialLevel}
         initialItems={parsed.success ? parsed.data.items : []}

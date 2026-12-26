@@ -45,6 +45,9 @@ const questionSource = z.object({
 });
 const note = answer.extend({
   ...mediaCue,
+  clips: z.array(z.object({
+    code: z.string(), line: z.string(), revision: z.int(), available: z.boolean(), at_ms: z.int(),
+  })).optional(),
   tags: z.array(z.string()).optional(),
   cues: z.array(z.string()).nullish(),
   manual: z.boolean().optional(),
@@ -128,9 +131,13 @@ export const save = z.union([
       line: z.string().max(80).optional(),
       mistake: z.uuid().optional(),
       question_item: z.uuid().optional(),
+      content_item: z.uuid().optional(),
+      placement: z.uuid().optional(),
     })
     .refine(
-      (x) => [Boolean(x.attempt), Boolean(x.code), Boolean(x.mistake), Boolean(x.question_item)].filter(Boolean).length === 1,
+      (x) =>
+        [Boolean(x.attempt), Boolean(x.code), Boolean(x.mistake), Boolean(x.question_item), Boolean(x.content_item)]
+          .filter(Boolean).length === 1 && (!x.placement || Boolean(x.content_item)),
     ),
   z.strictObject({
     ...fields,

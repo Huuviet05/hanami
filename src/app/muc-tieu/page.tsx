@@ -3,6 +3,7 @@ import { requireAccount, profile } from "@/features/account/session";
 import { timezones, defaultGoal, levels, label } from "@/features/account/model";
 import { saveGoal } from "@/features/account/actions";
 import { ActionForm, Submit } from "@/components/ui/action-form";
+import { GuestCourseImport } from "@/features/word-sets/guest-course-import";
 
 export const metadata = { title: "Mục tiêu của bạn" };
 export default async function Goals() {
@@ -12,6 +13,7 @@ export default async function Goals() {
   return (
     <Frame role={user.role}>
       <section className="mx-auto max-w-2xl">
+        {!current && <GuestCourseImport key={user.id} owner={user.id} />}
         <p className="kicker">Kế hoạch học tập</p>
         <h1>Mục tiêu của bạn</h1>
         <p className="mt-2 mb-7 text-sm text-muted">Bạn có thể thay đổi mục tiêu bất cứ lúc nào.</p>

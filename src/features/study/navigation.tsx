@@ -32,6 +32,7 @@ const primaryDesktop = [
 ] as const;
 
 const secondaryItems = [
+  ["/bo-tu-vung", "Bộ từ vựng", BookOpen],
   ["/lo-trinh/n3", "Lộ trình N3", Headphones],
   ["/bo-the", "Bộ thẻ", Layers],
   ["/jlpt", "JLPT N5 rút gọn", Target],
@@ -50,6 +51,7 @@ function isRouteActive(path: string, href: string) {
   if (href === "/bai-hoc" && path.startsWith("/luot-hoc/")) return true;
   if (href === "/luyen-tap" && path === "/jlpt") return true;
   if (href === "/on-the" && path === "/bo-the") return true;
+  if (href === "/bai-hoc" && path.startsWith("/bo-tu-vung")) return false;
   return path === href || path.startsWith(href + "/");
 }
 

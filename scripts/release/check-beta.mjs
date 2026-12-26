@@ -25,11 +25,23 @@ try {
   await expect(page.getByText("Xem thử Hanami")).toHaveCount(0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log("PASS Trang đăng nhập 360 px, tắt xem thử và lập chỉ mục");
+  await page.getByRole("link", { name: "Học từ vựng không cần đăng nhập" }).click();
+  await expect(page).toHaveURL(betaOrigin + "/bo-tu-vung");
+  await expect(page.getByRole("heading", { name: "Từ vựng Nhật – Việt" })).toBeVisible();
+  await page.goto("/bo-tu-vung?cap=N3&bai=12&tu=880");
+  await expect(page.getByText("つまり", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Xem nghĩa" }).click();
+  await expect(page.getByText("tóm lại, nói cách khác", { exact: true })).toBeVisible();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.goto("/");
+  await expect(page).toHaveURL(betaOrigin + "/bo-tu-vung");
+  console.log("PASS Học từ vựng không cần đăng nhập từ trang chủ và trang đăng nhập");
 
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
-    "/", "/bo-the", "/on-the", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
-    "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat",
+    "/bo-tu-vung/bo-sung", "/bo-the", "/on-the", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
+    "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
+    "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(login);
@@ -43,6 +55,13 @@ try {
     assert.equal(response.status(), 401, path);
   }
   console.log("PASS Bảy API học tập và quản trị yêu cầu đăng nhập");
+  const course = await context.request.post("/api/v1/course-progress", {
+    headers: { origin: betaOrigin },
+    data: { action: "read", owner: "10000000-0000-4000-8000-000000000001", since: 0 },
+  });
+  assert.equal(course.status(), 401);
+  assert.match(course.headers()["cache-control"], /no-store/);
+  console.log("PASS Khách không đọc được lịch ôn của tài khoản");
   for (const path of ["/am-thanh/", "/am-thanh/mau/"]) {
     for (const level of ["n5", "n3"]) {
       const clip = await get(path + "hanami-" + level + "-001-s-01-v1.wav");
@@ -51,6 +70,7 @@ try {
   }
   const image = await get("/api/v1/card-image/00000000-0000-4000-8000-000000000001");
   assert.equal(image.status(), 404);
+  assert.equal((await get("/api/v1/subtitle/00000000-0000-4000-8000-000000000001?code=LES-N3-001&line=s-01&revision=1")).status(), 404);
   console.log("PASS Khách không tải được ảnh riêng của thẻ");
   const callback = await get("/auth/callback");
   assert.equal(callback.status(), 303);

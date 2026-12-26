@@ -16,12 +16,15 @@ export type Source = {
   mistakeId?: string;
   questionItemId?: string;
   questionCode?: string;
+  contentItemId?: string;
+  placementId?: string;
   sourceLabel?: string;
+  onSaved?: (info: { id: string; directions: Direction[] }) => void;
 };
-type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string };
+type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string; className?: string };
 type Example = { ja: string; vi: string };
 
-export function Editor({ source, note, decks, deckId }: Props) {
+export function Editor({ source, note, decks, deckId, className }: Props) {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState(decks);
   const [current, setCurrent] = useState(note);
@@ -76,13 +79,18 @@ export function Editor({ source, note, decks, deckId }: Props) {
       ...(linked
         ? {
             sense: word.sense_id,
-            ...(source?.mistakeId
-              ? { mistake: source.mistakeId }
-              : source?.questionItemId
-                ? { question_item: source.questionItemId }
-                : source?.attempt
-                  ? { attempt: source.attempt, line: source?.line?.id }
-                  : { code: source?.code, line: source?.line?.id }),
+            ...(source?.contentItemId
+              ? {
+                  content_item: source.contentItemId,
+                  ...(source.placementId ? { placement: source.placementId } : {}),
+                }
+              : source?.mistakeId
+                ? { mistake: source.mistakeId }
+                : source?.questionItemId
+                  ? { question_item: source.questionItemId }
+                  : source?.attempt
+                    ? { attempt: source.attempt, line: source?.line?.id }
+                    : { code: source?.code, line: source?.line?.id }),
           }
         : {
             id: current?.id,
@@ -117,6 +125,7 @@ export function Editor({ source, note, decks, deckId }: Props) {
         setOpen(false);
         setMessage(result.added ? "Đã lưu " + result.added + " thẻ" : "Đã cập nhật ghi chú");
         setBookmarked(true);
+        source?.onSaved?.({ id: result.id, directions: selected });
         router.refresh();
       }
     } catch {
@@ -131,7 +140,7 @@ export function Editor({ source, note, decks, deckId }: Props) {
       <Button
         variant={source ? "soft" : note ? "ghost" : "default"}
         size={note ? "small" : "default"}
-        className={source ? "mt-4" : ""}
+        className={className ?? (source ? "mt-4" : "")}
         onClick={start}
       >
         {source ? (
@@ -188,7 +197,9 @@ export function Editor({ source, note, decks, deckId }: Props) {
                 <p className="mt-2 text-sm text-accent">
                   {source?.questionCode
                     ? `Kèm nguồn câu hỏi ${source.questionCode}${source.sourceLabel ? " · " + source.sourceLabel : ""}`
-                    : "Kèm liên kết về bài học"}
+                    : source?.contentItemId
+                      ? source.sourceLabel || "Từ vựng"
+                      : "Kèm liên kết về bài học"}
                 </p>
               </div>
             ) : (

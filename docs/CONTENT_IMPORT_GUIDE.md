@@ -20,7 +20,7 @@ Dành cho **biên tập viên (`editor`)** và **quản trị viên (`admin`)** 
 
 Tải trực tiếp trong Bước 2 của `/quan-tri/hoc-lieu/nhap` (hoặc gọi `GET /api/v1/admin/content/templates/[type]?format=xlsx|csv|json`):
 
-1. **`Hanami_Vocabulary_Template.{xlsx,csv,json}`** — Từ vựng (`sense_id`, `word_code`, `surface`, `reading` kana thuần, `gloss_vi`, `part_of_speech`, `level`, `topic`, ví dụ song ngữ, `audio_asset_id`, `image_asset_id`, `source`).
+1. **`Hanami_Vocabulary_Template.{xlsx,csv,json}`** — Từ vựng (`sense_id`, `word_code`, `surface`, `reading` kana thuần, `gloss_vi`, `part_of_speech`, `level`, `topic`, ví dụ song ngữ, `audio_asset_id`, `image_asset_id`, `source`, và các cột vị trí tùy chọn trong bộ dùng chung: `collection_name`, `edition`, `unit_number`, `group_name`, `lesson_number` để trống nếu không chia Bài, `source_order`, `source_range`, hoặc `placements` JSON khi một nghĩa xuất hiện ở nhiều vị trí).
 2. **`Hanami_Kanji_Template.{xlsx,csv,json}`** — Kanji (`code`, `character`, `han_viet`, `meaning_vi`, `on_readings`/`kun_readings` phân cách bằng `|`, `strokes`, `radical`, `level`, từ ví dụ, gợi ý nhớ).
 3. **`Hanami_Grammar_Template.{xlsx,csv,json}`** — Ngữ pháp (`code`, `pattern`, `formula`, `explanation_vi`, `usage_vi`, `context_vi`, `note_vi`, `level`, `topic`, `example_ja`, `example_vi`).
 4. **`Hanami_Quiz_Template.{xlsx,csv,json}`** — Câu hỏi (`code`, `question_type`: `single_choice` hoặc `particle`, `choice_a..d`, `correct_option_id`, `explanation_vi`, và các trường trợ từ kèm `distractor_notes_raw` dạng `B: lý do | C: lý do`).

@@ -110,7 +110,9 @@ export function parseJsonBuffer(
     const obj = rec as Record<string, unknown>;
     const cells: Record<string, string> = {};
     for (const h of headers) {
-      cells[h] = stringifyCell(obj[h]);
+      cells[h] = entityType === "vocabulary" && h === "placements" && Array.isArray(obj[h])
+        ? JSON.stringify(obj[h])
+        : stringifyCell(obj[h]);
     }
     return { row_number: i + 1, cells };
   });

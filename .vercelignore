@@ -7,6 +7,8 @@
 /supabase/
 /tests/
 /test-results/
+test-results
+test-results/**
 /playwright-report/
 /coverage/
 /out/
@@ -32,3 +34,7 @@ next-env.d.ts
 playwright.config.ts
 seed/*
 !seed/LES-N5-001.json
+!seed/bo-tu-vung-N5-N4-N3
+seed/bo-tu-vung-N5-N4-N3/*
+!seed/bo-tu-vung-N5-N4-N3/Tu-vung-N5-N4-N3.json
+!seed/bo-tu-vung-N5-N4-N3/mucluc.json

@@ -27,6 +27,10 @@ export function cardFixture() {
   const presets: Library["presets"] = [];
   const log: History = [];
   const practiceNotes: Note[] = [];
+  let sharedMode = false;
+  let sharedGraded = false;
+  let sharedNote: Note | null = null;
+  let sharedCardId = "";
   let version = 0;
   const oldDue = () => result && Date.parse(String(result.due_at)) <= Date.now();
   const writes: Record<string, unknown>[] = [];
@@ -38,8 +42,15 @@ export function cardFixture() {
   function rpc(path: string, p: Input) {
     switch (path) {
       case "/rest/v1/rpc/deck_library":
+        if (sharedMode) {
+          return { ...settings, presets, collection: revision(), revision: revision(), as_of: "2026-12-25T12:00:00Z",
+            decks: [{ ...deck, preset_id: presets.at(-1)?.id }], notes: sharedNote ? [sharedNote] : [] };
+        }
         return { ...settings, presets, collection: revision(), revision: revision(), as_of: "2026-12-25T12:00:00Z",
           decks: [{ ...deck, preset_id: presets.at(-1)?.id }], notes: practiceNotes.length ? practiceNotes : directions.size ? [note] : [] };
+      case "/rest/v1/rpc/subtitle_clip":
+        writes.push(p as unknown as Record<string, unknown>);
+        return { id: note.id, added: true };
       case "/rest/v1/rpc/manage_notes": {
         const cmd = p as unknown as Record<string, unknown>;
         writes.push(cmd);
@@ -67,6 +78,12 @@ export function cardFixture() {
         return { id: note.id, duplicate, added: duplicate ? 0 : 1 };
       }
       case "/rest/v1/rpc/review_queue": {
+        if (sharedMode) {
+          const cards = !sharedNote || sharedGraded
+            ? []
+            : [{ id: sharedCardId, version, state: "new", direction: sharedNote.cards[0].direction, due_at: card.due_at, front: sharedNote.surface, deck: deck.name }];
+          return { ...settings, cards, total: cards.length, server_now: new Date().toISOString(), new: cards.length, learning: 0, waiting: cards.length, used: sharedGraded ? 1 : 0, next: result?.due_at ?? null };
+        }
         const cards = result && !oldDue() ? [] : [{ ...card, version, state: result?.state ?? "new", front: note.surface, deck: deck.name }];
         return {
           ...settings,
@@ -81,6 +98,14 @@ export function cardFixture() {
         };
       }
       case "/rest/v1/rpc/review_step": {
+        if (sharedMode && sharedNote) {
+          if (!p.event_id) return { answer: sharedNote, at: new Date().toISOString(), due_at: card.due_at, schedule: null };
+          if (result) return { result };
+          if (!p.change) return { at: new Date().toISOString(), due_at: card.due_at, schedule: null };
+          sharedGraded = true;
+          result = { card_id: sharedCardId, version: ++version, event_id: p.event_id, state: p.change.state, due_at: p.change.after.due };
+          return { result };
+        }
         if (!p.event_id) return { answer: note, at: new Date().toISOString(), due_at: card.due_at, schedule: null };
         if (result) return { result };
         const preset = presets.at(-1);
@@ -107,5 +132,32 @@ export function cardFixture() {
       cards: [{ ...card, id: randomUUID() }],
     });
   }
-  return { events, directions, rpc, seedPractice, writes };
+  function enableSharedMode() {
+    sharedMode = true;
+    sharedNote = null;
+    sharedGraded = false;
+    result = undefined;
+    version = 0;
+  }
+  function addShared(id: string, entry: { surface: string; reading: string; gloss: string; examples: { ja: string; vi: string }[]; directions: string[] }) {
+    sharedCardId = randomUUID();
+    sharedNote = {
+      id,
+      deck: deck.id,
+      source: "Hanami kiểm thử",
+      question_sources: [],
+      surface: entry.surface,
+      reading: entry.reading,
+      gloss: entry.gloss,
+      examples: entry.examples,
+      cards: entry.directions.map((d, idx) => ({
+        id: idx === 0 ? sharedCardId : randomUUID(),
+        direction: d === "vi" ? "vi" : "ja",
+        state: "new" as const,
+        version,
+        due_at: card.due_at,
+      })),
+    };
+  }
+  return { events, directions, rpc, seedPractice, writes, enableSharedMode, addShared };
 }

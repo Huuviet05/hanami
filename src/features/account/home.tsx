@@ -17,6 +17,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
 import { begin } from "@/features/content/study";
 import { ShortcutArt } from "@/features/dashboard/shortcut-art";
+import { GuestCourseImport } from "@/features/word-sets/guest-course-import";
 import { todayDashboardSchema } from "@/features/dashboard/today-model";
 import { TodayActivityChart, TodayGoalCard } from "@/features/dashboard/today-widgets";
 import { formatDateTime, modeLabels } from "@/features/quiz/model";
@@ -32,6 +33,7 @@ const quickLinks = [
 ];
 
 const toolLinks = [
+  { href: "/bo-tu-vung", label: "Bộ từ vựng", Icon: BookOpen },
   { href: "/so-loi", label: "Sổ lỗi", Icon: NotebookPen },
   { href: "/bang-chu?tab=luyen", label: "Bảng chữ", Icon: Grid2X2 },
   { href: "/tra-tu", label: "Tra từ", Icon: Search },
@@ -60,6 +62,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
   if (error || !parsed.success) {
     return (
       <Frame role={user.role}>
+        <GuestCourseImport key={user.id} owner={user.id} />
         <section className="surface grid gap-4 p-6">
           <p className="kicker">Mục tiêu hôm nay</p>
           <h1>
@@ -94,6 +97,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
   return (
     <Frame role={user.role}>
+      <GuestCourseImport key={user.id} owner={user.id} />
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="kicker today-greeting">
@@ -157,7 +161,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                 </Link>
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
               {toolLinks.map(({ href, label: name, Icon }) => (
                 <Link key={href} href={href} className="tool-chip">
                   <Icon size={17} className="text-accent" />

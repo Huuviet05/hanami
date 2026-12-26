@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Archive,
   ArchiveRestore,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -15,11 +16,14 @@ import {
   Pencil,
   RefreshCw,
   Search,
+  Send,
+  ShieldCheck,
   VolumeX,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { formatDateTime } from "@/features/quiz/model";
+import { formatPlacementLabel, formatShortPlacement } from "../shared/placements";
 import {
   CONTENT_STATUS_LABELS_VI,
   ENTITY_LABELS_VI,
@@ -57,12 +61,14 @@ function statusTone(status: ContentItem["status"]): "correct" | "consolidating" 
 }
 
 export function LibraryTable({
+  role = "editor",
   initialType = "vocabulary",
   initialLevel = "",
   initialItems = [],
   initialTotal = 0,
   initialTopics = [],
 }: {
+  role?: string;
   initialType?: LibraryEntityType;
   initialLevel?: string;
   initialItems?: ContentItem[];
@@ -93,6 +99,12 @@ export function LibraryTable({
   });
   const [exportOpen, setExportOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [workflowBusy, setWorkflowBusy] = useState(false);
+  const [rightsDialog, setRightsDialog] = useState<{ open: boolean; ids: string[]; reason: string }>({
+    open: false,
+    ids: [],
+    reason: "",
+  });
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -203,6 +215,62 @@ export function LibraryTable({
       `${action === "archive" ? "Đã lưu trữ" : "Đã khôi phục"} ${json.changed ?? 0} mục.${blockedMsg}`,
     );
     await fetchItems();
+  }
+
+  async function runWorkflow(
+    action: "mark_reviewed" | "approve_rights" | "publish" | "unpublish",
+    ids: string[],
+    reason?: string,
+  ) {
+    if (ids.length === 0 || workflowBusy) return;
+    setWorkflowBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      const res = await fetch("/api/v1/admin/content/workflow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ids, ...(reason ? { reason } : {}) }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        changed?: number;
+        published_count?: number;
+        published_placements?: number;
+        blocked?: { code: string; reason_vi: string }[];
+        message_vi?: string;
+      };
+      if (!res.ok) {
+        setError(json.message_vi || "Không thể cập nhật trạng thái duyệt hoặc xuất bản.");
+        return;
+      }
+      if (json.blocked?.length) {
+        setError(
+          `Chưa thể hoàn tất (${json.blocked.length} mục bị chặn): ${json.blocked[0].code} — ${json.blocked[0].reason_vi}`,
+        );
+      }
+      if (action === "publish") {
+        if ((json.published_count ?? 0) > 0 || (json.published_placements ?? 0) > 0) {
+          setNotice(
+            `Đã xuất bản ${json.published_count ?? 0} mục (${json.published_placements ?? 0} vị trí bộ từ vựng).`,
+          );
+        }
+      } else if ((json.changed ?? 0) > 0 || !json.blocked?.length) {
+        const label =
+          action === "mark_reviewed"
+            ? "Đã đánh dấu đã duyệt nội dung"
+            : action === "approve_rights"
+              ? "Đã xác nhận quyền sử dụng"
+              : "Đã ẩn khỏi kho chung";
+        setNotice(`${label} cho ${json.changed ?? 0} mục.`);
+      }
+      setRightsDialog({ open: false, ids: [], reason: "" });
+      setDetail({ open: false, loading: false, data: null });
+      await fetchItems();
+    } catch {
+      setError("Không thể kết nối máy chủ để cập nhật trạng thái.");
+    } finally {
+      setWorkflowBusy(false);
+    }
   }
 
   async function handleExport(format: "xlsx" | "csv" | "json", scope: "selected" | "filtered" | "type") {
@@ -397,6 +465,34 @@ export function LibraryTable({
           <div className="lib-bulk-bar" role="region" aria-label="Thao tác hàng loạt">
             <span className="font-semibold tabular">Đã chọn {selected.size} mục</span>
             <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="small"
+                variant="outline"
+                disabled={workflowBusy}
+                onClick={() => void runWorkflow("mark_reviewed", [...selected])}
+              >
+                <CheckCircle2 size={14} /> Duyệt nội dung
+              </Button>
+              <Button
+                type="button"
+                size="small"
+                variant="outline"
+                disabled={workflowBusy}
+                onClick={() => setRightsDialog({ open: true, ids: [...selected], reason: "" })}
+              >
+                <ShieldCheck size={14} /> Xác nhận quyền
+              </Button>
+              {role === "admin" && (
+                <Button
+                  type="button"
+                  size="small"
+                  disabled={workflowBusy}
+                  onClick={() => void runWorkflow("publish", [...selected])}
+                >
+                  <Send size={14} /> Xuất bản
+                </Button>
+              )}
               <Button type="button" size="small" variant="outline" onClick={() => void handleExport("xlsx", "selected")}>
                 <Download size={14} /> Xuất đã chọn
               </Button>
@@ -478,6 +574,12 @@ export function LibraryTable({
                     <td className="whitespace-nowrap">
                       {row.level}
                       <span className="block text-xs text-muted">{row.topic}</span>
+                      {row.placements && row.placements.length > 0 && (
+                        <span className="mt-0.5 block text-xs text-muted tabular">
+                          {formatShortPlacement(row.placements[0])}
+                          {row.placements.length > 1 ? ` (+${row.placements.length - 1})` : ""}
+                        </span>
+                      )}
                     </td>
                     <td>
                       <span className="status-badge" data-tone={statusTone(row.status)}>
@@ -597,7 +699,61 @@ export function LibraryTable({
               <p className="text-xs text-muted tabular">
                 {detail.data.item.level} · {detail.data.item.topic} · Bản v{detail.data.item.version} · Nguồn: {detail.data.item.source} · Quyền: {detail.data.item.rights_status === "approved" ? "Đã xác nhận" : "Chờ duyệt"}
               </p>
+              {detail.data.item.status !== "archived" && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {detail.data.item.status === "draft" && (
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="outline"
+                      disabled={workflowBusy}
+                      onClick={() => void runWorkflow("mark_reviewed", [detail.data!.item.id])}
+                    >
+                      <CheckCircle2 size={14} /> Đánh dấu đã duyệt nội dung
+                    </Button>
+                  )}
+                  {detail.data.item.rights_status !== "approved" && detail.data.item.status !== "published" && (
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="outline"
+                      disabled={workflowBusy}
+                      onClick={() =>
+                        setRightsDialog({ open: true, ids: [detail.data!.item.id], reason: "" })
+                      }
+                    >
+                      <ShieldCheck size={14} /> Xác nhận quyền sử dụng
+                    </Button>
+                  )}
+                  {role === "admin" && detail.data.item.status === "reviewed" && (
+                    <Button
+                      type="button"
+                      size="small"
+                      disabled={workflowBusy}
+                      onClick={() => void runWorkflow("publish", [detail.data!.item.id])}
+                    >
+                      <Send size={14} /> Xuất bản lên kho chung
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
+
+            {detail.data.item.placements && detail.data.item.placements.length > 0 && (
+              <div className="grid gap-2">
+                <h3 className="font-semibold">Vị trí trong bộ từ vựng ({detail.data.item.placements.length})</h3>
+                <ul className="divide-y rounded-xl border border-line">
+                  {detail.data.item.placements.map((pl, idx) => (
+                    <li key={pl.id ?? idx} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                      <span className="tabular">{formatPlacementLabel(pl)}</span>
+                      <span className="text-muted">
+                        {pl.status === "published" ? "Đã xuất bản" : "Bản nháp"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {detail.data.linked_lessons.length > 0 && (
               <div className="grid gap-2">
@@ -635,6 +791,49 @@ export function LibraryTable({
             </div>
           </div>
         )}
+      </Dialog>
+
+      <Dialog
+        open={rightsDialog.open}
+        title="Xác nhận quyền sử dụng"
+        description={`Ghi rõ căn cứ bản quyền hoặc biên soạn cho ${rightsDialog.ids.length} mục học liệu đã chọn.`}
+        onClose={() => {
+          if (!workflowBusy) setRightsDialog({ open: false, ids: [], reason: "" });
+        }}
+      >
+        <form
+          className="grid gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runWorkflow("approve_rights", rightsDialog.ids, rightsDialog.reason);
+          }}
+        >
+          <label className="grid gap-1 text-sm font-medium">
+            Căn cứ quyền sử dụng
+            <textarea
+              className="ops-input min-h-24"
+              required
+              minLength={5}
+              maxLength={1000}
+              placeholder="Ví dụ: Nội dung và ví dụ tự biên soạn cho Hanami, đã đối chiếu JMdict."
+              value={rightsDialog.reason}
+              onChange={(e) => setRightsDialog((prev) => ({ ...prev, reason: e.target.value }))}
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={workflowBusy}
+              onClick={() => setRightsDialog({ open: false, ids: [], reason: "" })}
+            >
+              Hủy
+            </Button>
+            <Button type="submit" disabled={workflowBusy || rightsDialog.reason.trim().length < 5}>
+              {workflowBusy ? "Đang lưu…" : "Xác nhận quyền"}
+            </Button>
+          </div>
+        </form>
       </Dialog>
 
       <Dialog

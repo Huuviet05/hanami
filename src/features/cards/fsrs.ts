@@ -8,7 +8,7 @@ const preset = z.object({
   retention: z.int().min(70).max(97),
   bury_siblings: z.boolean(),
 });
-const schedule = z.object({
+export const schedule = z.object({
   due: z.string(),
   last_review: z.string().optional(),
   state: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),

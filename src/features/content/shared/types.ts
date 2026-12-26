@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { placementRecordSchema, placements } from "./placements";
 
 export const ENTITY_TYPES = ["vocabulary", "kanji", "grammar", "question", "dialogue", "lesson"] as const;
 export type ImportEntityType = (typeof ENTITY_TYPES)[number];
@@ -84,6 +85,7 @@ export const JLPT_GROUPS = ["vocab", "grammar", "reading", "listening"] as const
 // --- Per-entity validated data schemas (unified across Library, Import, Export, Templates) ---
 
 export const vocabularyRowSchema = z.object({
+  placements: placements.optional(),
   word_code: codeSchema.optional().or(z.literal("")),
   sense_id: codeSchema,
   surface: z.string().trim().min(1, "Thiếu từ vựng tiếng Nhật.").max(240),
@@ -99,6 +101,13 @@ export const vocabularyRowSchema = z.object({
   image_asset_id: imageNameSchema.nullable().optional(),
   source: z.string().trim().max(500).optional().default("Tự biên soạn cho Hanami"),
   rights_status: z.string().trim().optional(),
+}).superRefine((value, ctx) => {
+  if (!value.placements) return;
+  for (const field of ["source", "example_ja", "example_vi"] as const) {
+    if (!value[field]) ctx.addIssue({ code: "custom", path: [field], message: "Bộ từ vựng cần nguồn và ví dụ song ngữ." });
+  }
+  if (!(PART_OF_SPEECH_OPTIONS as readonly string[]).includes(value.part_of_speech))
+    ctx.addIssue({ code: "custom", path: ["part_of_speech"], message: "Chọn loại từ trong mẫu." });
 });
 
 export const kanjiRowSchema = z.object({
@@ -206,6 +215,7 @@ export const contentItemSchema = z.object({
   updated_at: z.string(),
   archived_at: z.string().nullable().optional(),
   linked_lessons_count: z.number().int().optional(),
+  placements: z.array(placementRecordSchema).optional(),
   audio_exists: z.boolean().nullable().optional(),
   image_exists: z.boolean().nullable().optional(),
 });
@@ -304,6 +314,7 @@ export type DuplicateKind =
   | "none"
   | "exact_code"
   | "exact_content"
+  | "same_surface_reading_diff_meaning"
   | "same_surface_diff_reading"
   | "same_reading_diff_meaning"
   | "partial";
@@ -311,6 +322,8 @@ export type DuplicateKind =
 export type DuplicateMatch = {
   scope: "file" | "database";
   kind: DuplicateKind;
+  match_source?: "library" | "lesson";
+  lesson_id?: string | null;
   matched_row?: number;
   existing?: {
     id: string;
@@ -321,6 +334,7 @@ export type DuplicateMatch = {
     level: string;
     status: string;
     version: number;
+    lesson_id?: string | null;
   };
   message_vi: string;
 };

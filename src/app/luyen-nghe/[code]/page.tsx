@@ -7,10 +7,11 @@ import { Workspace } from "@/features/study/workspace";
 import { resources } from "@/features/study/repository";
 import { courseFor, isCourse } from "@/features/listening/course";
 import { Studio } from "@/features/listening/studio";
+import { keyFor } from "@/features/listening/n3-keys";
 import "@/features/listening/listening.css";
 
 export const metadata = { title: "Luyện nghe và shadowing" };
-export default async function Listening({ params }: { params: Promise<{ code: string }> }) {
+export default async function Listening({ params, searchParams }: PageProps<"/luyen-nghe/[code]">) {
   const { code } = await params;
   const { db, role, prefs, books } = await resources();
   if (!isCourse(code)) notFound();
@@ -25,12 +26,19 @@ export default async function Listening({ params }: { params: Promise<{ code: st
   const index = lessons.findIndex(l => l.lesson_id === code);
   if (!book || index < 0) notFound();
   const next = lessons[index + 1];
+  const { cau, ban } = await searchParams;
+  const initial = book.lines.findIndex(l => l.id === cau);
+  const revision = lessons[index].revision;
+  const unavailable = cau !== undefined && (initial < 0 || (ban !== undefined && ban !== String(revision)));
+  const patterns = book.lines.map(line => book.grammar.find(g => g.id === keyFor(line.ja).grammar) ?? null);
   return <Frame role={role}>
     <Link href={"/lo-trinh/n3#" + code} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted">
       <ChevronLeft size={16} /> Lộ trình N3
     </Link>
     <Workspace initial={prefs} eyebrow="Luyện nghe và shadowing" title={book.title}>
-      <Studio key={code} code={code} version={lessons[index].revision} lines={book.lines} words={book.words} />
+      {unavailable ? <p role="alert">Đoạn nghe đã lưu không còn khả dụng ở phiên bản này.</p> :
+        <Studio key={code + revision + initial} code={code} version={revision} lines={book.lines}
+          words={book.words} patterns={patterns} initial={Math.max(0, initial)} />}
     </Workspace>
     <div className="mt-5 flex flex-wrap items-center justify-between gap-2 font-medium text-accent">
       <Link className="inline-flex min-h-11 items-center" href={"/luyen-tap?level=N3&topic=" + encodeURIComponent(lessons[index].topic)}>Luyện câu hỏi chủ đề này</Link>

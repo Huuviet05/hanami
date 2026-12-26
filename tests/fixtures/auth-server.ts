@@ -8,14 +8,17 @@ import { book } from "./study";
 import { cardFixture } from "./cards";
 import { quizFixture } from "./quiz";
 import { createContentLibraryStore } from "./content-library-store";
+import { courseStore } from "./course-progress";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
 export function fixture() {
+  let courseProgress = courseStore();
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const otherUser = { id: randomUUID(), email: "other@example.invalid" };
   const state = {
     course: [] as (typeof lesson)[],
     cards: cardFixture(),
+    cardsOther: cardFixture(),
     quiz: quizFixture(),
     active: false,
     lastFirebaseUid: "",
@@ -39,6 +42,7 @@ export function fixture() {
     reports: 0,
     pulses: 0,
     savedSenseIds: new Set<string>(),
+    wordSetIsolation: false,
     useUnifiedLessonQuiz: false,
     // P0/E fixture state
     dueReviewCount: 0,
@@ -212,6 +216,7 @@ export function fixture() {
           ? otherUser
           : null;
     if (!actor) return send(null);
+    if (path === "/rest/v1/rpc/sync_course_progress") return send(courseProgress(actor.id, input.payload));
     const activeProfile = actor.id === user.id ? state.profile : state.otherProfile;
     const tz = String(activeProfile?.timezone ?? "Asia/Ho_Chi_Minh");
 
@@ -625,10 +630,26 @@ export function fixture() {
     });
     if (quizRes) return send(quizRes.body, quizRes.status);
 
+    if (path === "/rest/v1/rpc/save_note" && input.payload?.content_item) {
+      const savedRes = contentStore.saveSharedNote(actor.id, input.payload as Record<string, unknown>);
+      if (state.wordSetIsolation && savedRes.status === 200 && !savedRes.body.duplicate) {
+        const ci = contentStore.items.get(String(input.payload.content_item));
+        const target = actor.id === user.id ? state.cards : state.cardsOther;
+        if (ci && savedRes.body.id) target.addShared?.(savedRes.body.id, {
+          surface: ci.primary_text,
+          reading: ci.reading_text ?? "",
+          gloss: ci.meaning_vi,
+          examples: ci.data.example_ja ? [{ ja: String(ci.data.example_ja), vi: String(ci.data.example_vi ?? "") }] : [],
+          directions: Array.isArray(input.payload.directions) ? input.payload.directions.map(String) : ["ja"],
+        });
+      }
+      return send(savedRes.body, savedRes.status);
+    }
     if (path === "/rest/v1/rpc/save_note" && input.payload?.sense) {
       state.savedSenseIds.add(String(input.payload.sense));
     }
-    const cards = state.cards.rpc(path, input.payload);
+    const actorCards = actor.id === user.id ? state.cards : state.cardsOther;
+    const cards = actorCards.rpc(path, input.payload);
     if (cards) return send(cards);
     if (path === "/rest/v1/rpc/current_account")
       return send({ ...actor, role: actor.id === user.id ? state.role : "learner" });
@@ -966,5 +987,5 @@ export function fixture() {
     if (path === "/rest/v1/rpc/report_summary") return send([]);
     return send({ message: "unknown request" }, 404);
   });
-  return { server, state, contentStore };
+  return { server, state, contentStore, accountId: user.id, resetCourse: () => { courseProgress = courseStore(); } };
 }

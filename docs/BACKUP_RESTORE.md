@@ -1,6 +1,6 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đợt 10 ngày 26/12/2026.** Tác vụ hiện chạy từ `ops-06\runtime-wave10` với migration 19. Giữ lại `runtime-srs9` cho bản cũ. Khi phục hồi, đối chiếu `notes_digest` trên toàn bộ ghi chú, gồm nhãn, nội dung điền khuyết, mã âm thanh và ảnh WebP. Vẫn đọc được bản đợt 9 trước khi có các trường này. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Đối chiếu 28 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
+**Đợt 11 ngày 27/12/2026.** Tác vụ hiện chạy từ `ops-06\runtime-wave11` với migration 22. Giữ lại `runtime-wave10` và `runtime-course21` cho bản trước. Đối soát thêm vị trí từ, tiến độ bộ từ, lịch học theo tài khoản (`course_digest`) và liên kết phụ đề trong ghi chú. Với ghi chú chưa có đoạn nghe, bỏ trường rỗng khi tính dấu kiểm tra để đọc được bản sao trước migration 22. Khi phục hồi, đối chiếu `notes_digest` trên toàn bộ ghi chú, gồm nhãn, nội dung điền khuyết, mã âm thanh và ảnh WebP. Vẫn đọc được bản đợt 9 trước khi có các trường này. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Đối chiếu 31 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
 
 Khi phục hồi bản trước đợt 9, công cụ nhận biết danh mục cũ, kiểm tra số dòng và dấu vân tay gốc, yêu cầu bảng cấu hình trống và áp dụng giá trị mặc định cho cột mới. Bản mới bắt buộc có thông tin đối soát FSRS nếu có bảng cấu hình. Khi triển khai máy mới, chạy `pnpm backup:sql`, `pnpm backup:drill` và thử phục hồi bản cũ vào Docker rồi mới chuyển tác vụ. Sau khi đổi, chạy lại lịch và `verify-latest`.
 
@@ -29,14 +29,14 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-wave10\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-wave11\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }
 pnpm backup:status
 ```
 
-Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime-wave10` tương ứng ở các lệnh trên.
+Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime-wave11` tương ứng ở các lệnh trên.
 
 ## Chạy thử bằng dữ liệu mẫu
 

@@ -9,6 +9,9 @@ const exposed = new Set(["profiles", "lesson_revisions", "cards", "attempts", "a
 export const tables = [
   ...REQUIRED_TABLES,
   "review_presets",
+  "word_set_placements",
+  "word_set_progress",
+  "course_progress",
   "accounts",
   "staff",
   "audio_reports",
@@ -18,8 +21,15 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy) {
-  const list = ledger ? ["deletion_requests"] : tables.filter((t) => !legacy || t !== "review_presets");
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy) {
+  const list = ledger
+    ? ["deletion_requests"]
+    : tables.filter(
+        (t) =>
+          (!legacy || t !== "review_presets") &&
+          (includeCourse || t !== "course_progress") &&
+          (includeWordSets || (t !== "word_set_placements" && t !== "word_set_progress")),
+      );
   const counts = list.map((t) => `'${t}',(select count(*) from ${qualify(t)})`).join(",");
   // Per-row hashes keep the score check sensitive to swaps even when totals match.
   const fingerprint = (table, cols, order, filter = "true") =>
@@ -46,12 +56,15 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
       )`,
     );
   if (!ledger && includeNotes)
-    fields.push(`'notes_digest',${fingerprint("notes", "to_jsonb(notes)", "id")}`);
+    // Empty clip lists must keep the digest of archives from migrations 19–21.
+    fields.push(`'notes_digest',${fingerprint("notes", "case when clips='[]' then to_jsonb(notes)-'clips' else to_jsonb(notes) end", "id")}`);
+  if (!ledger && includeCourse)
+    fields.push(`'course_digest',${fingerprint("course_progress", "to_jsonb(course_progress)", "owner_id,term_id")}`);
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse)};`));
 }
 
 const mediaInventory = `(
@@ -71,6 +84,12 @@ const mediaComplete = `(
     ) item
     cross join lateral (values ('lesson-audio',item->>'audio_asset_id'),('lesson-media',item->>'image_asset_id')) ref(bucket,asset)
     where r.published_at is not null and r.withdrawn_at is null and ref.asset is not null
+    and not exists(select 1 from storage.objects o where o.bucket_id=ref.bucket and o.name=ref.asset)
+  )
+  and not exists (
+    select 1 from hanami_private.content_items ci
+    cross join lateral (values ('lesson-audio',ci.audio_asset_id),('lesson-media',ci.image_asset_id)) ref(bucket,asset)
+    where ci.status = 'published' and ref.asset is not null
     and not exists(select 1 from storage.objects o where o.bucket_id=ref.bucket and o.name=ref.asset)
   )
 )`;

@@ -38,14 +38,22 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     await db.sql("alter table public.profiles disable trigger initial_deck;");
     await load(dbCopy.file);
     await db.sql("alter table public.profiles enable trigger initial_deck;");
-    // P0 archives predate presets. COPY applies safe defaults to the new columns.
+    // P0 archives predate presets & shared word sets. COPY applies safe defaults to new tables/columns.
     const legacy = !Object.hasOwn(dbCopy.manifest.row_counts, "review_presets");
     const includesNotes = Object.hasOwn(dbCopy.manifest, "notes_digest");
-    if (!includesNotes && (await db.sql("select count(*) from hanami_private.notes where kind<>'basic' or cardinality(tags)>0")) !== "0")
+    const includesWordSets =
+      Object.hasOwn(dbCopy.manifest.row_counts, "word_set_placements") &&
+      Object.hasOwn(dbCopy.manifest.row_counts, "word_set_progress");
+    if (!includesNotes && (await db.sql("select count(*) from hanami_private.notes where kind<>'basic' or cardinality(tags)>0 or clips<>'[]'")) !== "0")
       throw Error("Thiếu đối soát nhãn hoặc mẫu thẻ");
-    const before = await inspect(db, false, legacy, includesNotes);
+    const includesCourse = Object.hasOwn(dbCopy.manifest.row_counts, "course_progress");
+    if (!includesCourse && (await db.sql("select count(*) from hanami_private.course_progress")) !== "0")
+      throw Error("Thiếu đối soát tiến độ từ vựng theo tài khoản");
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
+    if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")
+      throw Error("Thiếu đối soát vị trí hoặc tiến độ bộ từ vựng");
     verifyCounts(before, dbCopy.manifest);
 
     await db.sql(`

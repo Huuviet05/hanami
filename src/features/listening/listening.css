@@ -68,6 +68,31 @@
   border-block: 1px solid var(--line);
 }
 .listening-focus .spoken { min-height: 4.7em; line-break: strict; }
+.subtitle-term {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--accent);
+  text-decoration: underline dotted;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+  font: inherit;
+  line-height: 2;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.subtitle-term:hover, .subtitle-term:focus-visible { background: var(--tint); }
+.account textarea.dictation-paper {
+  display: block;
+  width: 100%;
+  padding: 0 .6rem;
+  min-height: 9.2rem;
+  resize: vertical;
+  font-size: var(--ja-size, 1.25rem);
+  line-height: 3rem;
+  background: repeating-linear-gradient(transparent 0 calc(3rem - 1px), var(--line) calc(3rem - 1px) 3rem);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
 .account .listening-transport input[type=range] {
   height: 44px;
   border: none;

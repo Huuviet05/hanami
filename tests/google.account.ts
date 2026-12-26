@@ -25,6 +25,20 @@ async function chooseGoogle(page: Page) {
   return callback;
 }
 
+test("Google lần đầu tự chuyển vị trí khách trước khi đặt mục tiêu", async ({ page }) => {
+  await page.goto("/bo-tu-vung?cap=N3&bai=2&tu=221");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("hanami:vocab:v1:guest"))).toBe("N3/2/221");
+  const callback = await chooseGoogle(page);
+  await page.goto(callback.href);
+  await expect(page).toHaveURL(/muc-tieu$/);
+  await expect(page.getByText(/Đã đồng bộ tiến độ từ vựng/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Đồng bộ ngay|Để sau/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Lưu mục tiêu" }).click();
+  await page.waitForURL("/");
+  await page.goto("/bo-tu-vung");
+  await expect(page.getByText(/Học tiếp N3 .*#221/)).toBeVisible();
+});
+
 test("Google dùng đúng UID Email Link, giữ tiến độ, thu hồi phiên và chặn dùng lại", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/dang-nhap");

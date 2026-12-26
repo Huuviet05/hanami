@@ -38,6 +38,10 @@ export function segments(text: string, terms: { surface: string; sense_id: strin
     }
     if (match.index > 0) parts.push({ text: rest.slice(0, match.index) });
     parts.push({ text: match.term.surface, term: match.term });
+    // Multiple links for the same spelling are listed in occurrence order.
+    // A single remaining link can still describe repeated uses of the same sense.
+    if (sorted.some(t => t !== match.term && t.surface === match.term.surface))
+      sorted.splice(sorted.indexOf(match.term), 1);
     rest = rest.slice(match.index + match.term.surface.length);
   }
   return parts;

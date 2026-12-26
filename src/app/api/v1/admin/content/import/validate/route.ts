@@ -111,12 +111,13 @@ export async function POST(request: Request) {
     dbMatches.push(...matches);
   }
 
-  const existing = new Map(dbMatches.map(m => [m.row_number, m.existing]));
+  const existing = new Map(dbMatches.map(m => [m.row_number, m]));
   const merged = mergeDatabaseDuplicates(withFileDups, dbMatches).map(r => {
     const match = existing.get(r.row_number);
-    if (!match || !r.normalized || match.code !== r.normalized.code) return r;
+    // Không gán expected_item_id cho kết quả đối chiếu từ bảng bài học (chỉ gắn với kho độc lập).
+    if (!match || match.match_source === "lesson" || !r.normalized || match.existing.code !== r.normalized.code) return r;
     return { ...r, normalized: {
-      ...r.normalized, expected_item_id: match.id, expected_version: match.version,
+      ...r.normalized, expected_item_id: match.existing.id, expected_version: match.existing.version,
     } };
   });
   const summary = summarizeValidatedRows(merged);

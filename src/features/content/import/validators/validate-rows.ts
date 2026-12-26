@@ -18,6 +18,7 @@ import {
 } from "../../shared/types";
 import { parsePackage } from "../../schema";
 import type { MappedRow } from "../mapping/apply-mapping";
+import { buildPlacementFromFlatColumns, hasFlatPlacementFields, parsePlacements } from "../../shared/placements";
 
 function parseDistractorNotes(raw: string): Record<string, string> {
   const notes: Record<string, string> = {};
@@ -112,7 +113,15 @@ export function validateMappedRow(
   if (entityType === "vocabulary") {
     const senseId = normalizeCode(m.sense_id || m.word_code || "");
     issues.push(...checkForcedDraftWarnings(m, row.row_number, row.sheet_name, senseId));
+    const hasJsonPlacements = Boolean((m.placements ?? "").trim());
+    const hasFlatPlacements = hasFlatPlacementFields(m);
+    const resolvedPlacements = hasJsonPlacements && hasFlatPlacements
+      ? null
+      : hasJsonPlacements
+        ? parsePlacements(m.placements)
+        : buildPlacementFromFlatColumns(m);
     const parsed = vocabularyRowSchema.safeParse({
+      placements: resolvedPlacements,
       word_code: normalizeCode(m.word_code),
       sense_id: senseId,
       surface: m.surface ?? "",
@@ -126,7 +135,7 @@ export function validateMappedRow(
       note_vi: m.note_vi ?? "",
       audio_asset_id: normalizeAsset(m.audio_asset_id),
       image_asset_id: normalizeAsset(m.image_asset_id),
-      source: m.source || "Tự biên soạn cho Hanami",
+      source: resolvedPlacements !== undefined ? m.source || "" : m.source || "Tự biên soạn cho Hanami",
     });
     if (!parsed.success) {
       for (const zErr of parsed.error.issues) {
@@ -138,8 +147,14 @@ export function validateMappedRow(
           code: senseId,
           value: m[col],
           severity: "error",
-          reason_vi: `Dòng ${row.row_number} · ${col}: ${zErr.message}`,
-          guidance_vi: guidanceForField(col, zErr.message),
+          reason_vi: col === "placements"
+            ? hasJsonPlacements && hasFlatPlacements
+              ? "Dòng " + row.row_number + " · Chỉ điền cột vị trí phẳng hoặc cột placements JSON, không điền cả hai."
+              : "Dòng " + row.row_number + " · Vị trí trong bộ không hợp lệ, thiếu trường hoặc bị lặp. Kiểm tra tên bộ, Unit, nhóm, Bài và số thứ tự."
+            : `Dòng ${row.row_number} · ${col}: ${zErr.message}`,
+          guidance_vi: col === "placements"
+            ? "Điền đủ collection_name, unit_number, group_name, source_order (số nguyên dương); lesson_number có thể để trống."
+            : guidanceForField(col, zErr.message),
         });
       }
       return { row_number: row.row_number, sheet_name: row.sheet_name, raw: row.raw, normalized: null, status: "error", issues, duplicate: null };
@@ -159,6 +174,7 @@ export function validateMappedRow(
       search_text: buildSearchText([v.sense_id, v.word_code, v.surface, v.reading, v.gloss_vi, v.topic, v.example_ja, v.example_vi]),
       content_hash: computeContentHash([v.surface, v.reading, v.gloss_vi, v.part_of_speech]),
       data: {
+        ...(v.placements ? { placements: v.placements } : {}),
         part_of_speech: v.part_of_speech,
         example_ja: v.example_ja,
         example_vi: v.example_vi,

@@ -1,6 +1,6 @@
 # Mô hình dữ liệu Kho học liệu & Nhập hàng loạt (CONTENT_DATA_MODEL.md)
 
-Đã đối chiếu **16/16 migration** trên Supabase `hanami` ngày 26/12/2026. Migration 16 bổ sung quyền đọc cho tác vụ sao lưu, giữ nguyên cấu trúc 6 bảng học liệu. Đường nhập được kiểm tra trên PostgreSQL cách ly với hai kết nối ghi đồng thời.
+Đã đối chiếu **20/20 migration** trên Supabase `hanami` ngày 26/12/2026 (cập nhật Migration #20 `20261226140000_shared_vocabulary_sets.sql` bổ sung `word_set_placements`, `word_set_progress`, duyệt/xuất bản CMS và đường đọc `/bo-tu-vung` phía người học). Migration 16 bổ sung quyền đọc cho tác vụ sao lưu, giữ nguyên cấu trúc 6 bảng học liệu cốt lõi. Đường nhập được kiểm tra trên PostgreSQL cách ly với hai kết nối ghi đồng thời.
 
 ---
 
@@ -123,6 +123,7 @@ erDiagram
 | `20261225224518_content_import_ops_and_grants.sql` | RPC 8–16: `list_import_batches`, `get_import_batch`, `preview_undo_import_batch`, `undo_import_batch`, `sync_lesson_content_links`, `list_mapping_presets`, `save_mapping_preset`, `match_unlinked_assets`, `link_assets_to_content` + `public.*` wrappers & grants. |
 | `20261225224955_content_import_lesson_and_asset_match.sql` | RPC 17: `commit_lesson_import_batch` (atomic với `import_lessons`, ghi nhận `IMP-...`) + nâng cấp `match_unlinked_assets` gợi ý khớp theo `code_stem`. |
 | `20261225235648_content_import_integrity.sql` | Thêm `stop_content_import`, ngừng cấp quyền gọi `sync_lesson_content_links` riêng, đối soát khi lưu bài và bảo vệ ghi theo phiên bản. |
+| `20261226140000_shared_vocabulary_sets.sql` | Thêm `word_set_placements` (cấu trúc Bộ/Ấn bản/Cấp/Unit/Nhóm/Bài tùy chọn/Số thứ tự gốc + unique slot index), `word_set_progress` (tiến độ xem riêng từng người), cập nhật `backup_coverage()`, `audio_visible()`, `detect_content_duplicates()` (đối chiếu cả bài học đã xuất bản), mở rộng `save_note` cho `content_item`, thêm RPC duyệt/xuất bản CMS (`review_content_items`, `publish_content_items`, `unpublish_content_items`) và RPC đọc phía người học (`list_word_sets`, `get_word_set_cards`, `mark_word_set_progress`). |
 
 Mỗi đợt có khóa theo người thực hiện. `summary.chunks` lưu dấu kiểm tra theo thứ tự lô để phân biệt gửi lại với thay nội dung. Chỉ nhận lô mới khi đang xử lý. Lô đã hoàn tất có thể trả lại kết quả khi gửi lại nguyên trạng. Đợt đã dừng hay đã hoàn tác không được mở lại. Gói bài học ghi khóa phiên bản đích và số thứ tự trong gói, không dùng số này làm số dòng vật lý của Excel.
 

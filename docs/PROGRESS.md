@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 10](#wave-10) đã triển khai DEK-04–07, kiểm tra hẹn lại thẻ theo phút, nâng cấp Supabase và đối chiếu hai bản phục hồi. Đạt 60/164 mục của [đặc tả 2.0](#wave-8), gồm 15/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 11](#wave-11) đã triển khai MED-07–09 và QUI-04, kiểm tra đồng bộ từ vựng và phục hồi hai bản sao. Đạt 64/164 mục của [đặc tả 2.0](#wave-8), gồm 19/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -574,3 +574,40 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 
 - [Mã ứng dụng aa7c902](https://github.com/Huuviet05/hanami/commit/aa7c902cf970bf513372bebb0c69dc46e2075a22) đã lên main. Đã đối chiếu 285 tệp với Git. [Vercel báo READY](https://vercel.com/veito/hanami-nihongo/5U7LfnQyw1p7SAfJyKpqh7wCEmYT) và gán tên miền [Hanami Beta](https://hanami-nihongo.vercel.app/bo-the).
 - `pnpm beta:check` đạt trên tên miền chính. Chrome kiểm tra trang đăng nhập 360 px, 13 đường dẫn cần phiên, 7 API, bảo vệ ảnh thẻ và âm thanh, callback Google và Email Link thiếu thông tin. Trên Beta chỉ kiểm tra với khách. Các lượt chấm có đăng nhập đã thử ở môi trường cách ly. Sau phát hành, Supabase giữ nguyên số bản ghi đã đối chiếu, 112 đoạn thoại đủ điều kiện tạo thẻ nghe, 28 chính sách đọc sao lưu và bản mới nhất ở trạng thái `verified`.
+
+<a id="word-sets"></a>
+
+## Hạ tầng bộ từ vựng dùng chung ngày 26/12/2026
+
+- Áp dụng **Migration #20** (`20261226140000_shared_vocabulary_sets.sql`) trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, **20/20** migration, 0 `ERROR` / 0 `WARN` Advisors): thêm `word_set_placements`, `word_set_progress`, đối soát trùng với bài học đã xuất bản, RPC duyệt/xác nhận quyền/xuất bản CMS (`/api/v1/admin/content/workflow`), mở rộng `save_note` cho FSRS dùng chung, RPC người học (`/api/v1/word-sets*`) và cập nhật phạm vi sao lưu `OPS-06` tương thích ngược.
+- Mở rộng mẫu `Hanami_Vocabulary_Template` (XLSX/CSV/JSON) với cột vị trí phẳng hoặc JSON `placements`; thêm trang [`/bo-tu-vung`](../src/app/bo-tu-vung/page.tsx) (cấp `N5→N4→N3→N2→N1`, tìm Kanji/kana/VN không dấu, chỉ phát `<audio>` khi có tệp thật, `Lưu từ` vào FSRS không làm ảnh hưởng lịch cũ hay tiến độ tài khoản khác).
+- Không tự nhập hay tự xuất bản nội dung chưa có quyền. Trên Supabase thật giữ nguyên **20** bài học (`N5: 90`, `N3: 80` = 170 từ trong bài), **0** từ độc lập nháp/xuất bản, **40** từ tự soạn đã lưu trữ (`IMP-854D670892`), **0** vị trí hoạt động. Chi tiết đối soát dry-run, báo cáo lỗi và nguồn Mimi Kara còn thiếu xem [WORD_SETS_IMPORT.md](./WORD_SETS_IMPORT.md).
+- Kiểm chứng: `pnpm lint` (0 lỗi), `pnpm typecheck` (0 lỗi), `pnpm build` (**62/62** route), `pnpm test` (**101/101** Node + `check.mjs`), `TEST_PRODUCTION=1 pnpm test:e2e` (**15/15** Chrome), `pnpm test:accounts` (**46/46** Chrome gồm `word-sets.account.ts` 2 tài khoản A/B cách ly, IME, `>= 44×44 px`, `360×780` & `640×400`). Trong cùng phiên đã đạt `pnpm backup:sql` (10/10), `pnpm words:drill N3` và `pnpm backup:drill` (`4.696 ms`).
+
+<a id="wave-11"></a>
+
+## Đợt 11 · Từ vựng, phụ đề và nghe chép chính tả ngày 27/12/2026
+
+### Đối chiếu đầu đợt
+
+Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ vựng và đồng bộ chưa commit. Supabase đã áp dụng cả migration 20 và 21, tác vụ Windows còn ở 19. Đã kiểm tra lại bằng mã hiện tại trước khi phát hành.
+
+- [Kho từ vựng](./WORD_SETS_IMPORT.md) cho phép khách tra và học 2.823 mục, gồm 1.059 N5, 884 N4 và 880 N3. Máy chủ đọc hai tệp JSON, giao diện chia 62 bài nguồn thành 116 phần. Phần này tách khỏi các gói CMS cần duyệt. Người dùng đã xác nhận đưa gói hiện tại lên GitHub và Beta. Kiểm thử đối chiếu dữ liệu hiển thị với tệp, chưa thẩm định lại từng nghĩa với sách.
+- Lịch khách nằm trong trình duyệt. Khi đăng nhập, nhập các thẻ chưa có trên tài khoản, không thay lịch đã có. API kiểm tra chủ, mã từ, phiên bản và trạng thái FSRS. Trên máy dùng chung, nên dùng hồ sơ trình duyệt riêng. Không nhập lại 40 mục CMS đã lưu trữ.
+- Đã cập nhật [tác vụ Windows](./BACKUP_RESTORE.md) lên 21. Chụp bản thật lúc 00 giờ 07, phục hồi và ghi nhận xác minh lúc 00 giờ 08 giờ Việt Nam. Xác minh quyền đọc bổ sung và diễn tập với tiến độ mẫu của hai tài khoản, gồm cả phát lại yêu cầu xóa.
+
+### Trải nghiệm học N3
+
+- [Lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3) có lối vào riêng cho chép chính tả. Chọn Nghe và nhại để mở phụ đề, hoặc Chép chính tả để bắt đầu mà chưa thấy lời. Đã đối chiếu mã bài, mã câu, bản thu và lời Nhật của đủ 60 câu đang xuất bản với dữ liệu kiểm thử.
+- QUI-04, MED-07. Người soạn đặt cách chấm trong [khóa N3](../src/features/listening/n3-keys.ts). Hỗ trợ đúng chữ, cách đọc kana hoặc danh sách biến thể. Chấm ở máy chủ, giữ っ, âm dài và hệ chữ theo yêu cầu. Khi có dữ liệu cách đọc và đầu vào toàn kana, phân biệt sai cách viết với khác âm. Không tự suy diễn âm của chuỗi kanji chưa biết. Enter xác nhận IME, Ctrl hoặc Cmd cùng Enter nộp bài. Chỉ trả lời gốc khi nộp hoặc chủ động xin xem. Kết quả tính theo lần đầu của từng câu trong phiên, chưa ghi vào điểm bài học hay đề thi. Khóa soạn trong mã, chưa có trình biên tập đáp án tự nhập trong CMS.
+- MED-09. Tra cụm theo vị trí, dạng gốc, cách đọc, nghĩa, bản dịch câu và 20 liên kết ngữ pháp. Có tra thủ công trong từ vựng của bài. Khi mở bảng, tạm dừng phát. Khi đóng, trả tiêu điểm về cụm cũ và giữ vòng lặp, tốc độ, vị trí để người học chủ động tiếp tục.
+- MED-08. Lưu từ hoặc cả câu vào bộ đã chọn. Ghi mã bài, phiên bản, mã câu, thời điểm và tham chiếu bản thu. Từ đã có giữ bộ và lịch hiện tại. Vào Bộ thẻ để nghe từng câu hoặc về đúng đoạn trong bài. Mỗi lần tải kiểm tra chủ, phiên bản và tệp. Lượt tải mới bị từ chối khi nguồn không còn hợp lệ.
+
+### Kiểm tra dữ liệu và vận hành
+
+- [Migration 22](../supabase/migrations/20261226171751_subtitle_clips.sql) đã áp dụng trên Supabase. Kiểm tra 60 liên kết nghe còn hiệu lực, vai trò anon không có quyền đọc trực tiếp ghi chú hay gọi hàm nội bộ lấy tệp. Không có cảnh báo bảo mật mới từ Advisors. Vẫn còn cảnh báo RLS không có policy ở bảng nội bộ.
+- Sao lưu lại lúc 00 giờ 18 và xác minh lúc 00 giờ 19. Phục hồi bản trước và sau bằng mã mới trong Docker, đối chiếu 14 bảng khớp, đủ 20 bài và 112 tệp âm thanh (19.861.936 byte). Supabase có 2 hồ sơ, 1 lượt học, chưa có lịch thẻ riêng hoặc tiến độ giáo trình. Chỉ tạo dữ liệu thử trong môi trường cách ly. Tác vụ 03 giờ dùng `runtime-wave11`, máy cần bật, có phiên đăng nhập. Bản sao và khóa còn trên cùng máy.
+- Đã sửa ca kiểm thử P0/E bị phụ thuộc thời điểm chạy gần nửa đêm. Giữ nguyên cách tính thời lượng của ứng dụng. Cả 12 bộ SQL, thử nâng cấp và thao tác đồng thời, diễn tập nhập N3 và phục hồi dữ liệu đều đạt.
+- T24 trên bản phục hồi có học liệu thật. Tạo tài khoản tạm trong Docker, lưu từ đã chia ở câu 1 bài LES-N3-002 hai lần, thay phiên đăng nhập, xác minh RPC trả đúng mã tệp. Thu hồi bài trên bản phục hồi, RPC trả rỗng, liên kết không khả dụng và hàng đợi vẫn có đúng một thẻ chữ. Không thu hồi bài trên Beta.
+- [Backlog](../BACKLOG.md#waves-v2) đạt 64/164 yêu cầu, P0 45/45, P1 19/84, P2 0/35. Dự kiến tiếp theo là thư viện cá nhân.
+- Lint, typecheck, build (64/64), 110 kiểm thử Node, 53 ca Chrome có tài khoản với Firebase Emulator và RPC mô phỏng, 19 ca khách đều đạt. Lần chạy hai worker có một ca biểu đồ hết thời gian chờ. Khi chạy lại một worker, cả 19 đạt mà không sửa kỳ vọng. Kiểm tra giao diện 360 px, desktop, tối, phóng to 200%, IME và điều hướng bàn phím. Nội dung ban đầu của trang chép chính tả không chứa lời Nhật, kana hay nghĩa Việt của câu đầu.

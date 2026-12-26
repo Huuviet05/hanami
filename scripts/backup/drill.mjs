@@ -32,6 +32,9 @@ try {
     async (db, operator) => {
       await db.sql("alter role hanami_backup_role login;");
       await db.sql(await readFile(new URL("./fixture.sql", import.meta.url), "utf8"));
+      await db.sql("drop policy backup_read on hanami_private.course_progress;");
+      await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
+      await db.sql("create policy backup_read on hanami_private.course_progress for select to hanami_backup_role using (true);");
       await db.sql("drop policy backup_read on public.profiles;");
       await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
       await db.sql("create policy backup_read on public.profiles for select to hanami_backup_role using (true);");
@@ -116,6 +119,10 @@ try {
       assert.equal(after.submitted, 1);
       assert.equal(after.row_counts.review_log, 2);
       assert.equal(after.row_counts.review_presets, 1);
+      assert.equal(before.row_counts.course_progress, 2);
+      assert.match(before.course_digest, /^[a-f0-9]{64}$/);
+      assert.equal(after.row_counts.course_progress, 1);
+      assert.equal(await db.sql("select entry#>>'{schedule,due}' from hanami_private.course_progress"), "2027-01-01T00:00:00Z");
       assert.match(before.notes_digest, /^[a-f0-9]{64}$/);
       assert.equal(await db.sql("select count(*) from hanami_private.notes where kind='cloze' and tags @> array['đồ_uống'] and cues[1]='［…］です。'"), "1");
       assert.equal(await db.sql("select retention from hanami_private.review_presets p join hanami_private.decks d on p.id=d.preset_id"), "92");

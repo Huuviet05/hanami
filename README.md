@@ -31,6 +31,18 @@ Mở [Đăng nhập](http://localhost:3000/dang-nhap) bằng trình duyệt sẽ
 
 Khi cho phép xem trước, khách có thể dùng [Gọi món](http://localhost:3000/bai-hoc/goi-mon) và [Ôn thẻ](http://localhost:3000/on-the). Tiến độ mẫu nằm ở trình duyệt. Xem [kiến trúc](./docs/ARCHITECTURE.md), [giao diện](./docs/DESIGN_SYSTEM.md) và [tiến độ, kiểm thử](./docs/PROGRESS.md).
 
+## Học từ vựng không cần đăng nhập
+
+Mở [Từ vựng Nhật – Việt](http://localhost:3000/bo-tu-vung) và chọn cấp trong **Mục lục**. Với N3, mở Unit rồi chọn bài nhỏ hoặc phần tổng hợp. Tìm theo từ tiếng Nhật, cách đọc, nghĩa Việt không dấu hoặc số thứ tự như `#221`.
+
+Chọn **Học bằng thẻ** để ôn thẻ đến hạn trước khi học từ mới. Nhấn phím cách để xem nghĩa rồi dùng 1–4 để chọn Quên, Khó, Nhớ hoặc Dễ. Có thể hoàn tác lần chấm cuối. **Luyện tự do** cho phép dùng mũi tên trái và phải để chuyển từ và giữ nguyên lịch ôn.
+
+Khách lưu lịch ôn và vị trí học trên trình duyệt. Khi đăng nhập trên trình duyệt đã học, Hanami tự đồng bộ tiến độ từ vựng vào tài khoản. Thẻ còn thiếu được thêm với ngày hẹn ôn gốc. Thẻ đã có trong tài khoản giữ nguyên lịch cũ. Bản khách vẫn còn trên máy.
+
+Khi có xác nhận đồng bộ, mở **Học tiếp** trên thiết bị khác bằng cùng tài khoản. Nếu mất mạng trong lúc chuyển tiến độ khách, Hanami tự thử lại khi có kết nối. Trên máy dùng chung, nên dùng hồ sơ trình duyệt khác nhau vì tiến độ khách mới sẽ được chuyển cho tài khoản đăng nhập tiếp theo.
+
+Xem [cấu trúc dữ liệu và cách kiểm tra bản phát hành](./docs/WORD_SETS_IMPORT.md).
+
 ## Học bằng tài khoản
 
 Mở [Bài học](http://localhost:3000/bai-hoc), [Tra từ](http://localhost:3000/tra-tu), [Ngữ pháp](http://localhost:3000/ngu-phap) hoặc [Bảng chữ](http://localhost:3000/bang-chu) sau khi đăng nhập và chọn mục tiêu. Có thể luyện kana ngay khi kho bài còn trống. Từ điển, ví dụ và bài nghe lấy từ bản đã xuất bản. Nút **Chữ Nhật** điều chỉnh furigana, rōmaji và kích thước chữ theo tài khoản. Giao diện áp dụng hệ thống màu/chuyển động Hanami (Sakura Progress theo tiến độ ngày thật, thẻ ôn 3D lật/vuốt chỉ lật không tự chấm, CompletionSeal khi đạt bài và hỗ trợ giảm chuyển động) — xem [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md).
@@ -141,3 +153,11 @@ Dự án đổi tên skill `animate` của Motion thành `motion-react` để d�
 - Ôn riêng một bộ hoặc vào [Ôn thẻ](https://hanami-nihongo.vercel.app/on-the) để ôn chung. Lật thẻ để xem bốn khoảng hẹn do FSRS tính. Khi chọn Quên với hẹn 1 phút, hãy giữ trang mở. Thẻ sẽ trở lại khi đủ 60 giây. Nếu bạn đang trả lời thẻ khác, hãy hoàn tất thẻ đó trước. **Luyện tự do** không ghi lịch.
 
 Xem [kết quả kiểm thử và sao lưu đợt 10](./docs/PROGRESS.md#wave-10).
+
+## Nghe chép chính tả và lưu câu N3
+
+Trong [lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3), chọn **Chép chính tả** để nghe mà chưa thấy lời. Viết câu bằng tiếng Nhật, dùng nút **Kiểm tra** hoặc Ctrl + Enter. Enter khi chuyển đổi kanji không nộp câu. Mỗi câu cho biết cần đúng chữ, có thể dùng kana hay được phép dùng biến thể. Kết quả lần đầu chỉ được tính trong phiên.
+
+Trong **Nghe và nhại**, chọn cụm gạch chân hoặc **Tra từ và lưu câu**. Khi đóng bảng, nhấn **Tiếp tục** để giữ tốc độ và đoạn lặp. Chọn bộ, lưu từ hoặc cả câu. Trong **Bộ thẻ**, phát đúng câu đã lưu hoặc chọn **Về câu thoại** để mở lại đoạn đó. Nếu phiên bản hoặc quyền phát thay đổi, liên kết sẽ ngừng phát.
+
+Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
