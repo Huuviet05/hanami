@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. Ứng dụng được kiểm tra trên localhost. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Beta đợt 4](#beta-wave-4) đã chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Firebase Auth và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -410,3 +410,31 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 
 - Lint, typecheck, build, 77 kiểm thử Node, 14 ca xem trước, 33 ca tài khoản mô phỏng, 7 bộ SQL, hoàn tác đồng thời và `pnpm content:drill` đều đạt.
 - `pnpm release:check -- --live-backup` ghi nhận `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`. Cảnh báo do cấu hình phát triển. Cần kiểm tra lại HTTPS, tên miền và mẫu thư Firebase trước khi mời người dùng bên ngoài. Chưa thử trên điện thoại vật lý hay có giáo viên bản ngữ thẩm định độc lập. Xem [điều kiện mở thử](./BETA_READINESS.md).
+
+<a id="beta-wave-4"></a>
+
+## Đợt 4 · Beta trực tuyến ngày 26/12/2026
+
+### Vercel và Firebase
+
+- [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên Vercel Hobby, Node.js 24, Functions tại Singapore. Đã đặt 8 biến Production, gồm 4 khóa Sensitive và `ENABLE_PREVIEW=0`. Khóa ký yêu cầu đăng nhập riêng cho Production. Dùng Supabase hiện tại, giữ nguyên schema, tài khoản và phân quyền.
+- Đã sửa quy tắc loại thư mục SQL để giữ `src/lib/supabase` trong bản dựng. Đối chiếu danh sách tệp bằng `vercel deploy --dry`. Loại cấu hình cục bộ, dữ liệu sao lưu và âm thanh mẫu. Cờ xem thử bị khóa trên Vercel kể cả khi thiếu cấu hình. Yêu cầu công cụ tìm kiếm bỏ qua Beta.
+- Thêm đúng tên miền cố định vào Firebase, giữ ba tên miền trước đó và đặt tiếng Việt làm mặc định. Lúc 11:01 giờ Việt Nam, đối chiếu callback HTTPS, sự kiện `sign_in` thành công và một phiên thật mới trên Supabase. Không lưu email, liên kết đăng nhập hoặc cookie vào báo cáo.
+- Vercel Hobby nhận tối đa 4,5 MB mỗi yêu cầu. CMS báo trước khi chọn tệp quá 4 MB trên Beta và hướng dẫn chia nhỏ dữ liệu khi gặp HTTP 413. Môi trường cục bộ giữ giới hạn 8 MB cho âm thanh, 4 MB cho ảnh và 10 MB cho dữ liệu nhập.
+
+### Kiểm tra trực tuyến
+
+- `pnpm beta:check` dùng Chrome với cửa sổ 360 và 1366 px. Kiểm tra form đăng nhập, 7 trang yêu cầu phiên, 6 API trả 401 cho khách, âm thanh riêng và mẫu trả 404, callback thiếu dữ liệu chuyển về đúng tên miền. Không gửi email trong bộ thử.
+- Học viên kỹ thuật tạm có phiên riêng 15 phút để kiểm tra Vercel và Supabase. Chrome chọn mục tiêu, chặn CMS, học Gọi món, phát lại câu, lưu từ và tiếp tục sau tải lại, nộp 4/5, ôn thẻ, sửa lỗi, luyện nhanh, trợ từ và JLPT rút gọn. Kiểm tra 8 trang, tra từ, thống kê và giao diện tối. Đối chiếu SHA-256 của 52 WAV tải qua HTTPS có phiên.
+- Hoàn thành các bài còn lại qua RPC, thử 3/5 rồi 4/5, kiểm tra nộp lặp và đối chiếu 10/10 bài trên giao diện. Đã đóng phiên và dọn đúng học viên tạm, 15 lượt làm, thẻ và lượt ôn thử. Còn 2 tài khoản thật, 2 hồ sơ, 1 quyền quản trị, 50 câu hỏi và 52 WAV.
+- Supabase có 16 migration. Advisors về bảo mật, hiệu năng và sức khỏe ghi nhận 3 mục thông tin, không có lỗi hoặc cảnh báo. Chưa ghi nhận sự cố mức lỗi sau triển khai hay yêu cầu xóa thất bại tại thời điểm kiểm tra.
+
+### Kiểm thử hồi quy
+
+- Lint, typecheck và build đều đạt. Đã chạy 80 kiểm thử Node, 14 kịch bản xem thử, 33 kịch bản tài khoản với Firebase Emulator và API mô phỏng. Chạy thêm 6 kịch bản CMS với bản dựng `VERCEL=1`. Kiểm tra tệp quá cỡ bị chặn trước khi gửi và có thể tiếp tục bằng tệp hợp lệ.
+- `pnpm backup:sql` đạt 7 bộ SQL và kiểm tra hoàn tác đồng thời. `pnpm content:review` và `pnpm content:drill` xác nhận 10 bài, 50 câu hỏi, 52 WAV, phục hồi và hủy toàn bộ giao dịch khi lỗi ở bài cuối trong môi trường cách ly.
+
+### Vận hành
+
+- `pnpm release:check -- --live-backup` báo `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`. Cảnh báo thuộc cấu hình phát triển. Đối chiếu riêng Firebase, Supabase và kết quả thực thi. Lịch Windows và bản phục hồi đã được xác minh. Cần duy trì bản sao ngoài máy.
+- Triển khai bằng CLI, chưa tự phát hành theo mỗi lần push. Xem [quy trình](./DEPLOYMENT.md). Gói Spark giới hạn 5 thư đăng nhập/ngày trên toàn dự án. Chưa kiểm tra trực tiếp nội dung thư, iOS Safari, Android Chrome hoặc màn hình quản trị bằng phiên thật. Trang Beta công khai cho người có đường dẫn, chưa giới hạn đăng ký theo danh sách mời.

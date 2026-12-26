@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { fileSizeError, importTooLarge, uploadMB } from "../../upload-limits";
 import {
   DUPLICATE_STRATEGIES,
   DUPLICATE_STRATEGY_LABELS_VI,
@@ -104,12 +105,19 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
   const isLesson = entityType === "lesson";
 
   async function handleFileUpload(file: File) {
-    setBusy(true);
+    if (busy) return;
+    setTable(null);
     setLessonPackages([]);
     setLessonOk(false);
-    setError("");
     setNotice("");
     setCommitResult(null);
+    const sizeError = fileSizeError(file.size, uploadMB.data);
+    if (sizeError) {
+      setError(sizeError);
+      return;
+    }
+    setBusy(true);
+    setError("");
     idempotencyKeyRef.current = makeIdempotencyKey();
     try {
       const form = new FormData();
@@ -127,7 +135,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok || !json.table) {
-        setError(json.message_vi || "Không đọc được tệp đã chọn.");
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không đọc được tệp đã chọn."));
         return;
       }
       setTable(json.table);
@@ -239,7 +247,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok) {
-        setError(json.message_vi || "Không kiểm tra được dữ liệu.");
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không kiểm tra được dữ liệu."));
         return;
       }
       setSummary(json.summary ?? EMPTY_SUMMARY);
@@ -299,7 +307,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         });
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
-          setError(json.message_vi || "Không nhập được gói bài học.");
+          setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không nhập được gói bài học."));
           return;
         }
         setProgress({ done: lessonPackages.length, total: lessonPackages.length });
@@ -342,7 +350,8 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         });
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
-          setError(json.message_vi || `Lỗi ở lô ${i + 1}/${totalChunks}. Nhấn Xác nhận nhập để thử lại an toàn.`);
+          setError(json.message_vi || (res.status === 413 ? importTooLarge :
+            `Lỗi ở lô ${i + 1}/${totalChunks}. Nhấn Xác nhận nhập để thử lại an toàn.`));
           return;
         }
         batchId = json.batch_id;
@@ -455,7 +464,8 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
             <div>
               <h2>Tải tệp dữ liệu: {ENTITY_LABELS_VI[entityType]}</h2>
               <p className="mt-1 text-sm text-muted">
-                {isLesson ? "Dùng Excel nhiều sheet hoặc JSON để giữ đủ các phần của bài học." : "Hỗ trợ .xlsx (tối đa 10 MB, 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm)."}
+                Tối đa {uploadMB.data} MB mỗi tệp.{" "}
+                {isLesson ? "Dùng Excel nhiều sheet hoặc JSON để giữ đủ các phần của bài học." : "Hỗ trợ .xlsx (tối đa 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm)."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

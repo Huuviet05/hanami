@@ -116,7 +116,14 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Xác nhận tài khoản mới qua phiên Hanami đã xác minh Firebase, cấp một quyền quản trị và giữ nguyên vai trò tài khoản cũ.
 - [x] Xuất bản 10 bài trong một giao dịch, kiểm tra 50 câu hỏi và nhật ký. Đã sao lưu, phục hồi trước và sau phát hành.
 - [x] Kiểm thử trên dữ liệu thật, sửa lỗi đọc Sổ lỗi và bài luyện khi `removed` bằng `null`, dọn dữ liệu thử. Xem [kết quả](./docs/PROGRESS.md#n5-wave-3).
-- [ ] Kiểm tra bản triển khai HTTPS, cấu hình Firebase trên tên miền đó và thiết bị di động thật trước khi mời người dùng Beta.
+- [x] Chuyển phần triển khai HTTPS và kiểm tra tên miền sang đợt 4.
+
+## Đợt 4 · Hanami Beta trên Vercel Hobby
+
+- [x] Triển khai [Beta](https://hanami-nihongo.vercel.app/dang-nhap) qua HTTPS tại Singapore, tắt xem thử và tách biến Production. Đã kiểm tra truy cập của khách bằng `pnpm beta:check`.
+- [x] Cấu hình Firebase Email Link cho tên miền cố định và tiếng Việt. Đã xác nhận phát sinh phiên sau một lần đăng nhập thật.
+- [x] Kiểm thử với học viên tạm qua Vercel và Supabase, đối chiếu 10 bài và 52 WAV, dọn dữ liệu thử. Xem [kết quả](./docs/PROGRESS.md#beta-wave-4).
+- [ ] Thử trực tiếp trên iOS Safari và Android Chrome, rà lại nội dung thư và theo dõi hạn mức trước khi mở rộng nhóm.
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 

@@ -29,9 +29,10 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Đã gắn 52 WAV giọng tổng hợp VOICEVOX Nemo cho 10 bài trong Git, kiểm tra Chrome và diễn tập phục hồi cục bộ.
 - [x] Rà nội dung, nghe và xác nhận quyền, tải WAV vào `lesson-audio` riêng tư, đọc lại 52 tệp, nhập và duyệt quyền trên 10 bản nháp. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md).
 - [x] Xuất bản 10 bài qua quyền quản trị. Đã kiểm tra bằng học viên kỹ thuật tạm với dữ liệu thật và dọn dữ liệu phát sinh. Xem [đợt 3](./PROGRESS.md#n5-wave-3).
-- [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
+- [x] Firebase đã cho phép tên miền Beta và dùng ngôn ngữ mặc định `vi`. Đã ghi nhận phiên đăng nhập thật qua Email Link. Spark giới hạn 5 thư đăng nhập/ngày cho cả dự án.
+- [ ] Đọc lại thư thực nhận trên điện thoại và thử mở trong cùng trình duyệt trên iOS Safari, Android Chrome.
 
 ## 4. Vận hành
-- [ ] Thiết lập biến môi trường production (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DB_SESSION_KEY`, `LOGIN_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `APP_ORIGIN`).
+- [x] Đã thiết lập 8 biến Production trên Vercel theo [hướng dẫn triển khai](./DEPLOYMENT.md), gồm `ENABLE_PREVIEW=0`. Chạy `pnpm beta:check` sau khi phát hành.
 - [ ] Kiểm tra `/quan-tri/he-thong` sau khi deploy để chắc chắn không có cảnh báo vượt ngưỡng.
 - [ ] Theo dõi `deletion_requests` còn bước `failed` để chạy lại dọn Firebase/Supabase khi có lỗi tạm thời.

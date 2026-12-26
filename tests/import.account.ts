@@ -111,6 +111,16 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
   // 2. 5-step Import Wizard with real XLSX (1 example skipped, 1 valid, 1 invalid N6 fixed inline)
   await page.goto("/quan-tri/hoc-lieu/nhap");
   await page.getByRole("button", { name: "Tiếp tục tải tệp" }).click();
+  const limit = process.env.VERCEL === "1" ? 4 : 10;
+  let sent = false;
+  page.on("request", request => {
+    if (request.url().endsWith("/admin/content/import/parse")) sent = true;
+  });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "too-large.csv", mimeType: "text/csv", buffer: Buffer.alloc(limit * 1024 * 1024 + 1),
+  });
+  await expect(page.getByRole("alert").filter({ hasText: `Tệp vượt giới hạn ${limit} MB` })).toBeVisible();
+  expect(sent).toBe(false);
   const xlsxBuf = await buildSampleVocabXlsx();
   await page.locator('input[type="file"]').setInputFiles({
     name: "hanami-e2e-vocab.xlsx",

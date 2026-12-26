@@ -2,9 +2,9 @@
 
 ## Môi trường đang dùng
 
-- [Firebase Hanami](https://console.firebase.google.com/project/hanami-nihongo-xhpdij/authentication/providers) xác minh email. Ứng dụng web là Hanami Web. Email Link đã bật, `localhost` đã được cho phép. Gói miễn phí có [hạn mức gửi thư đăng nhập](https://firebase.google.com/docs/auth/limits). Khi kiểm thử lặp lại, dùng Emulator.
+- [Firebase Hanami](https://console.firebase.google.com/project/hanami-nihongo-xhpdij/authentication/providers) xác minh email. Ứng dụng web là Hanami Web. Email Link đã bật, cho phép `hanami-nihongo.vercel.app` và `localhost`. Ngôn ngữ mặc định là `vi`. Gói Spark có [hạn mức 5 thư đăng nhập mỗi ngày](https://firebase.google.com/docs/auth/limits) cho cả dự án. Khi kiểm thử lặp lại, dùng Emulator.
 - [Supabase hanami](https://supabase.com/dashboard/project/xhpdijlcdhuoyyinxwxj) tại Singapore giữ PostgreSQL cùng hai bucket riêng `lesson-audio` và `lesson-media`. Không cần khóa service role. Dự án cũ `nihongo-studio` độc lập.
-- Mở [Đăng nhập](http://localhost:3000/dang-nhap) và mở thư trong cùng trình duyệt. Liên kết hết hiệu lực ở Hanami sau 15 phút. Yêu cầu mới thay thế yêu cầu trước trong trình duyệt này. Phiên học hết hạn sau 24 giờ hoặc khi đăng xuất.
+- Mở [Beta](https://hanami-nihongo.vercel.app/dang-nhap) hoặc [bản cục bộ](http://localhost:3000/dang-nhap) và mở thư trong cùng trình duyệt. Liên kết hết hiệu lực ở Hanami sau 15 phút. Yêu cầu mới thay thế yêu cầu trước trong trình duyệt này. Phiên học hết hạn sau 24 giờ hoặc khi đăng xuất.
 - Tài khoản đầu tiên cũng là người học. Chọn cấp độ, 1–240 phút và múi giờ. Bỏ qua dùng N5, 15 phút, Asia/Ho_Chi_Minh. Người mới học thấy danh mục N5. Không trộn tiến độ mẫu vào tài khoản.
 
 ## Thiết lập máy khác

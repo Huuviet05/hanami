@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatAssetSize, type CmsAsset } from "../cms-types";
+import { fileSizeError, uploadMB } from "../upload-limits";
 import { ENTITY_LABELS_VI, type LibraryEntityType } from "../shared/types";
 
 type QueueStatus = "pending" | "uploading" | "done" | "duplicate" | "error" | "cancelled";
@@ -132,6 +133,11 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
   }
 
   async function uploadSingle(entry: QueueEntry): Promise<boolean> {
+    const sizeError = fileSizeError(entry.file.size, entry.bucket === "lesson-audio" ? uploadMB.audio : uploadMB.image);
+    if (sizeError) {
+      setQueue(prev => prev.map(q => q.id === entry.id ? { ...q, status: "error", message: sizeError } : q));
+      return false;
+    }
     setQueue((prev) =>
       prev.map((q) => (q.id === entry.id ? { ...q, status: "uploading", message: "" } : q)),
     );
@@ -279,7 +285,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         >
           <Upload size={26} className="text-accent" />
           <p className="font-semibold">Kéo thả nhiều tệp MP3/WAV/PNG/JPEG/WebP hoặc nhấn để chọn</p>
-          <p className="text-xs text-muted">Âm thanh tối đa 8 MB · Hình ảnh tối đa 4 MB · Kiểm tra magic bytes</p>
+          <p className="text-xs text-muted">Âm thanh tối đa {uploadMB.audio} MB · Hình ảnh tối đa {uploadMB.image} MB · Kiểm tra định dạng từng tệp</p>
           <input
             ref={inputRef}
             type="file"

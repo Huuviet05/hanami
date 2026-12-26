@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { chromium, expect as baseExpect } from "@playwright/test";
+import { betaOrigin } from "./beta.mjs";
+
+// Public, read-only checks. Never submit the sign-in form or reuse a browser profile.
+const expect = baseExpect.configure({ timeout: 20000 });
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  const context = await browser.newContext({
+    baseURL: betaOrigin, locale: "vi-VN", viewport: { width: 360, height: 800 },
+  });
+  const page = await context.newPage();
+  const login = betaOrigin + "/dang-nhap";
+  const response = await page.goto(login);
+  assert.equal(response.status(), 200);
+  const headers = response.headers();
+  assert.match(headers["x-robots-tag"], /noindex/);
+  assert.equal(headers["x-content-type-options"], "nosniff");
+  assert.match(headers["cache-control"], /no-store/);
+  await expect(page.getByRole("button", { name: "Gửi liên kết đăng nhập" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Email" })).toBeEditable();
+  await expect(page.getByText("Xem thử Hanami")).toHaveCount(0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  console.log("PASS Trang đăng nhập 360 px, tắt xem thử và lập chỉ mục");
+
+  await page.setViewportSize({ width: 1366, height: 850 });
+  for (const path of [
+    "/", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong", "/thong-ke", "/cai-dat",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(login);
+    await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
+    console.log("PASS Khách được chuyển đến đăng nhập từ", path);
+  }
+
+  const get = path => context.request.get(path, { maxRedirects: 0 });
+  for (const path of ["today", "analytics/skills", "reports", "admin/health", "admin/lessons", "admin/assets"]) {
+    const response = await get("/api/v1/" + path);
+    assert.equal(response.status(), 401, path);
+  }
+  console.log("PASS Sáu API học tập và quản trị yêu cầu đăng nhập");
+  for (const path of ["/am-thanh/", "/am-thanh/mau/"]) {
+    const clip = await get(path + "hanami-n5-001-s-01-v1.wav");
+    assert.equal(clip.status(), 404, path);
+  }
+  const callback = await get("/auth/callback");
+  assert.equal(callback.status(), 303);
+  assert.equal(callback.headers().location, login + "?loi=lien-ket");
+  assert.match(callback.headers()["cache-control"], /private.*no-store/);
+  assert.equal(callback.headers()["referrer-policy"], "no-referrer");
+  assert.equal((await context.cookies()).some(c => c.name === "hanami-session"), false);
+  console.log("PASS Chặn âm thanh riêng, bản mẫu và callback thiếu thông tin");
+} finally {
+  await browser.close();
+}

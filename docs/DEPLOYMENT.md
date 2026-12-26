@@ -10,14 +10,30 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
 - **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 16 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (chỉ dùng cho Authentication Email Link)
+- [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên [Vercel Hobby](https://vercel.com/veito/hanami-nihongo), dự án `veito/hanami-nihongo`. Functions ở Singapore (`sin1`), Node.js 24.x, preset Next.js. Dùng cho thử nghiệm cá nhân, phi thương mại theo [điều kiện Hobby](https://vercel.com/docs/plans/hobby).
+
+Đã triển khai trực tiếp bằng Vercel CLI. Dự án chưa liên kết Git tự động. Sau khi kiểm thử một commit, dùng thư mục đã liên kết với đúng dự án và chạy các lệnh sau.
+
+```sh
+npx --yes vercel@69.10.0 deploy --dry --prod --scope veito
+npx --yes vercel@69.10.0 deploy --prod --scope veito
+pnpm beta:check
+```
+
+- Nếu đổi máy, đăng nhập Vercel rồi dùng `vercel link --scope veito --project hanami-nihongo`. Tránh ghi đè cấu hình phát triển khi CLI đề nghị tải biến môi trường. Không tải khóa Production về máy.
+- Đối chiếu danh sách tệp của lần chạy thử trước khi gửi. Cần đủ `src/`, kể cả `src/lib/supabase`, `public/` và `seed/LES-N5-001.json`. Loại tệp môi trường, bản sao lưu, SQL, tài liệu, bộ thử và WAV cục bộ. Chỉ phát âm thanh thật sau khi xác thực.
+- Cài bằng `npx --yes pnpm@12.30.1 install --frozen-lockfile`, build bằng `npm run build`. Khi nâng pnpm, đồng bộ cấu hình Install Command trên Vercel với `packageManager`.
+- Beta chủ động yêu cầu công cụ tìm kiếm bỏ qua trang. Bất kỳ ai biết địa chỉ đều có thể yêu cầu thư đăng nhập. Vai trò mặc định vẫn là người học. Giữ phạm vi chia sẻ nhỏ.
+- [Vercel Hobby chỉ nhận 4,5 MB mỗi yêu cầu](https://vercel.com/docs/functions/limitations). CMS giới hạn 4 MB/tệp trên Vercel để chừa chỗ cho biểu mẫu. Chia nhỏ bảng tính nếu dữ liệu sau giải nén quá lớn. Có thể dùng CMS cục bộ cho tệp nhập tới 10 MB và âm thanh tới 8 MB.
+- Nếu phát hành lỗi, vào Deployments của đúng dự án, chọn bản Production tốt gần nhất và dùng Instant Rollback khi khả dụng. Kiểm tra lại `pnpm beta:check`. Thao tác này chỉ đổi bản chạy web, dữ liệu Supabase và cấu hình Firebase vẫn giữ nguyên.
 
 ## 2. Biến môi trường cần khai báo trên nền tảng deploy
 
-Khi deploy Next.js (ví dụ Vercel Hobby/Pro hoặc VPS Node.js 24), cấu hình đúng 7 biến phía máy chủ (không thêm tiền tố `NEXT_PUBLIC_`):
+Đặt 7 biến máy chủ và 1 cờ xem thử trong môi trường Production. Đánh dấu 4 khóa là Sensitive. Giữ các khóa ở máy chủ, tránh dùng tiền tố `NEXT_PUBLIC_`. Cờ công khai `NEXT_PUBLIC_HANAMI_VERCEL` do Next.js tự tạo khi build chỉ cho biết giới hạn tải tệp.
 
 | Biến | Giá trị / lưu ý |
 | --- | --- |
-| `APP_ORIGIN` | Địa chỉ chính xác có `https://`, ví dụ `https://hanami.example.com` (không dấu `/` cuối) |
+| `APP_ORIGIN` | `https://hanami-nihongo.vercel.app` (không dấu `/` cuối) |
 | `FIREBASE_PROJECT_ID` | `hanami-nihongo-xhpdij` |
 | `FIREBASE_WEB_API_KEY` | Lấy trong Firebase Console → Project settings → General → Web API Key |
 | `SUPABASE_URL` | `https://xhpdijlcdhuoyyinxwxj.supabase.co` |
@@ -35,9 +51,9 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ## 3. Cấu hình Firebase Authentication cho production
 
 1. Mở Firebase Console → dự án `hanami-nihongo-xhpdij` → **Authentication → Settings → Authorized domains**.
-2. Thêm tên miền production (ví dụ `hanami.example.com`), giữ `localhost` cho môi trường phát triển.
-3. Vào **Authentication → Templates → Email address sign-in**: tùy chỉnh tiêu đề/nội dung tiếng Việt ngắn gọn, rõ thương hiệu Hanami.
-4. Kiểm tra **Usage / Quotas** của gói miễn phí: giới hạn số email gửi mỗi ngày — chỉ mở thử cho nhóm nhỏ trước khi nâng gói nếu cần.
+2. Đã thêm `hanami-nihongo.vercel.app`, giữ `localhost` và hai tên miền mặc định. Không thêm URL tạm của từng lần build. Khi thay tên miền, cập nhật `APP_ORIGIN` và danh sách Firebase đồng thời.
+3. Đã đặt `notification.defaultLocale=vi`. Máy chủ gửi `X-Firebase-Locale: vi`. Mở liên kết từ hộp thư trên cùng trình duyệt đã gửi yêu cầu trong vòng 15 phút. Kiểm tra bản dịch của thư thực nhận khi đổi mẫu.
+4. [Firebase Spark giới hạn 5 thư đăng nhập mỗi ngày](https://firebase.google.com/docs/auth/limits) trên toàn dự án. Kể cả gửi lại hoặc xác thực để xóa tài khoản cũng dùng hạn mức. Chạy `pnpm test:accounts` với Emulator để kiểm thử lặp lại.
 5. Vào **Supabase → Settings → API**: bảo đảm header `x-hanami-session` được cho phép (mặc định PostgREST đã cho phép khi cấu hình hiện tại chạy ổn).
 
 ## 4. So sánh phương án sao lưu tự động (OPS-06)
@@ -64,7 +80,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ## 6. Kiểm tra nhanh sau mỗi lần triển khai
 
-1. Mở `/dang-nhap`: đăng nhập bằng email thử được phép, xác nhận nhận phiên và vào `/`.
+1. Chạy `pnpm beta:check` với Chrome và Node.js 24. Lệnh chỉ đọc, không gửi thư. Khi thay đổi đăng nhập, thử Email Link bằng địa chỉ của người đã đồng ý rồi xác nhận vào được `/`.
 2. Xác nhận khách chưa đăng nhập không truy cập được `/thong-ke`, `/cai-dat`, `/quan-tri/he-thong` và các API `/api/v1/*` trả HTTP `401`.
 3. Mở `/quan-tri/he-thong` bằng tài khoản quản trị: kiểm tra **0 cảnh báo vượt ngưỡng lỗi** và theo dõi thẻ **Tình trạng sao lưu (OPS-06)**.
 4. Kiểm tra định kỳ bảng `hanami_private.deletion_requests` không có yêu cầu xóa bị treo ở bước `failed`.

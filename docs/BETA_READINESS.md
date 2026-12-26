@@ -15,7 +15,7 @@
 
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
-**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. Trước khi mời người dùng bên ngoài, cần triển khai web qua HTTPS và kiểm tra lại Firebase trên tên miền chính thức.
+**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Nên thử với nhóm rất nhỏ và chia lịch theo hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
 
 Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một quản trị viên và một người học. Đã dọn tài khoản kiểm thử tạm.
 
@@ -26,8 +26,8 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 | Content | Phiếu duyệt và âm thanh | **PASS** | `pnpm content:review` xác minh 10 bài và 52 WAV. Trên CMS cả 10 bài đều đã duyệt quyền. |
 | Content | Xuất bản cho học viên | **PASS** | 10 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
-| Application | Cờ production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **WARNING** | Đang cấu hình cho máy dev cục bộ |
-| Application | Firebase Production Email Link (`Authorized domains`, template tiếng Việt) | **NOT VERIFIED** | Cần kiểm tra tay trong Firebase Console |
+| Application | Cờ Production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **PASS trên Beta** | `pnpm beta:check` kiểm tra trực tiếp. `release:check` đọc `.env.local` nên vẫn cảnh báo ở máy phát triển. |
+| Application | Firebase Email Link | **PASS trên Beta** | Đã cho phép tên miền, đặt ngôn ngữ `vi` và ghi nhận một lần đăng nhập thành công. Chưa đọc bản thư thực nhận. |
 | Database | Trạng thái live Supabase & Advisors | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã xác minh riêng qua MCP: **16/16 migration**, **0 ERROR / 0 WARN** |
 | Quality | Chạy lại bộ test trước khi release | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã chạy thực tế ở phiên kiểm thử — xem [PROGRESS.md](./PROGRESS.md) |
 
@@ -35,12 +35,12 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 
 1. Kiểm tra trải nghiệm trên điện thoại thật và rà thêm ngữ điệu với người có chuyên môn.
 2. Giữ phân quyền theo [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép). Dùng bản đính chính cho học liệu đã phát hành.
-3. **Cấu hình tên miền HTTPS & Firebase Auth:** thêm tên miền vào `Authorized domains`, sửa mẫu email tiếng Việt, đặt `ENABLE_PREVIEW=0` trên nền tảng deploy.
+3. Thử mở thư tiếng Việt trên điện thoại trong cùng trình duyệt, tránh gửi lại nhiều lần. Theo dõi hạn mức Spark.
 4. **Kiểm tra sao lưu** bằng `pnpm backup:status` trên máy chạy lịch và duy trì bản sao ngoài máy.
 
 ## 5. Hướng dẫn nhanh từng bước cho người mới
 
-- Chạy `pnpm dev`, mở `http://localhost:3000/dang-nhap`, đăng nhập bằng email của bạn.
+- Mở [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) rồi đăng nhập bằng email của bạn. Dùng `pnpm beta:check` khi chỉ cần kiểm tra hệ thống mà không gửi thư.
 - Với tài khoản có quyền duyệt, mở `/quan-tri/hoc-lieu`, kiểm tra 10 phiên bản đã xuất bản của lô `IMP-01460858`.
 - Đăng nhập bằng tài khoản người học để kiểm tra bản đã mở. Chạy `pnpm release:check -- --live-backup` và đối chiếu thủ công các mục chưa xác minh trước khi mời người dùng.
 
@@ -49,7 +49,7 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 | Giai đoạn | Chi phí | Hạ tầng |
 | --- | --- | --- |
 | **Phát triển & tự dùng thử (hiện tại)** | **0đ/tháng** | Supabase Free + Firebase Spark (Email Link) + chạy cục bộ hoặc Vercel Hobby |
-| **Beta kín (5–20 người học)** | **0đ – ~\$5/tháng** | Vercel Hobby + Supabase Free + Firebase Spark (lưu ý quota email miễn phí) + backup tự động miễn phí qua Windows Task Scheduler (hoặc VPS nhỏ ~\$5/tháng chạy `systemd`) |
+| **Beta dùng thử theo nhóm nhỏ** | **0đ – ~\$5/tháng** | Vercel Hobby + Supabase Free + Firebase Spark (lưu ý quota email miễn phí) + backup tự động miễn phí qua Windows Task Scheduler (hoặc VPS nhỏ ~\$5/tháng chạy `systemd`) |
 | **Mở rộng chính thức (không muốn tự quản backup)** | **~\$25–\$45/tháng** | Supabase Pro (sao lưu quản lý sẵn) + Vercel Pro / VPS + Firebase Blaze theo mức email thực dùng |
 
 ## 7. Điều kiện để bắt đầu giai đoạn P1

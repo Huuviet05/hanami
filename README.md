@@ -1,10 +1,14 @@
-# Bộ khởi động web học tiếng Nhật
+# Hanami · Học tiếng Nhật cho người Việt
+
+**[Mở Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap)** · Nhập email và mở liên kết trong cùng trình duyệt trong 15 phút. Beta dùng dữ liệu thật. Firebase Spark giới hạn 5 thư đăng nhập mỗi ngày cho cả dự án.
+
+Xem [hướng dẫn triển khai](./docs/DEPLOYMENT.md) và [kết quả kiểm thử Beta](./docs/PROGRESS.md#beta-wave-4). Chạy `pnpm beta:check` để kiểm tra trang công khai bằng Chrome mà không gửi thư hoặc tạo tài khoản.
 
 **Hanami** dùng Firebase Authentication cho liên kết đăng nhập, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
 
 ## Nghe thử 10 bài N5
 
-Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã xuất bản 10 bài N5 cùng 52 WAV trong kho riêng trên Supabase. Sau khi đăng nhập, chọn [Bài học](http://localhost:3000/bai-hoc) để học và lưu tiến độ. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
+Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã xuất bản 10 bài N5 cùng 52 WAV trong kho riêng trên Supabase. Sau khi đăng nhập, chọn [Bài học](https://hanami-nihongo.vercel.app/bai-hoc) để học và lưu tiến độ. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
 
 ## Chạy Hanami
 

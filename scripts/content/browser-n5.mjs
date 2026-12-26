@@ -4,9 +4,9 @@ import { chromium, expect as baseExpect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { reviewedN5 } from "./review-n5.mjs";
 import { checkLearner, exerciseLessons, noKeys } from "./learner-n5.mjs";
+import { learningOrigin } from "../release/beta.mjs";
 
 const expect = baseExpect.configure({ timeout: 20000 });
-const origin = "http://localhost:3000";
 const button = (page, name) => page.getByRole("button", { name, exact: typeof name === "string" });
 
 async function audio(context, clips) {
@@ -128,8 +128,8 @@ async function progress(page) {
 export async function browserN5(token, phases = [
   "setup", "lesson", "review", "mistakes", "practice", "kana", "audio", "pages", "lessons", "progress",
 ]) {
-  if (!/^[a-f0-9]{64}$/.test(token) || process.env.APP_ORIGIN !== origin)
-    throw Error("Cần phiên thử nghiệm và máy chủ Hanami cục bộ.");
+  const origin = learningOrigin(process.env.APP_ORIGIN, process.env.SUPABASE_URL);
+  if (!/^[a-f0-9]{64}$/.test(token)) throw Error("Cần phiên thử nghiệm hợp lệ.");
   const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { "x-hanami-session": token } },
@@ -142,7 +142,10 @@ export async function browserN5(token, phases = [
     const context = await browser.newContext({ baseURL: origin, viewport: { width: 360, height: 800 }, locale: "vi-VN" });
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
-    await context.addCookies([{ name: "hanami-session", value: token, url: origin, httpOnly: true, sameSite: "Lax" }]);
+    await context.addCookies([{
+      name: "hanami-session", value: token, url: origin,
+      httpOnly: true, secure: origin.startsWith("https:"), sameSite: "Lax",
+    }]);
     if (phases.includes("setup")) {
       await page.goto("/muc-tieu");
       await button(page, "Lưu mục tiêu").click();

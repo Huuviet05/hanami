@@ -25,6 +25,7 @@
     "content:validate:all": "node scripts/content/validate.mjs validate-all seed",
     "content:report:all": "node scripts/content/validate.mjs report-all seed",
     "release:check": "node scripts/release/check.mjs",
+    "beta:check": "node scripts/release/check-beta.mjs",
     "lint": "eslint src tests scripts/backup scripts/content scripts/release scripts/backup-verify.mjs scripts/rehearse-restore.mjs next.config.ts playwright.config.ts postcss.config.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node check.mjs && node --import ./tests/fixtures/ts-resolve.mjs --test tests/*.test.mjs",

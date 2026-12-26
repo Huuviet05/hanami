@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatAssetSize, type CmsAsset } from "./cms-types";
+import { fileSizeError, uploadMB } from "./upload-limits";
 
 type UploadState = "idle" | "uploading" | "ok" | "duplicate" | "error";
 
@@ -83,6 +84,12 @@ export function AssetManager({
 
   async function handleUpload() {
     if (!file || uploadState === "uploading") return;
+    const sizeError = fileSizeError(file.size, targetBucket === "lesson-audio" ? uploadMB.audio : uploadMB.image);
+    if (sizeError) {
+      setUploadState("error");
+      setUploadMsg(sizeError);
+      return;
+    }
     if (duplicateLocal) {
       setUploadState("duplicate");
       setUploadMsg(`Tệp ${file.name} đã tồn tại trong ${targetBucket}. Đổi tên tệp để không ghi đè.`);
@@ -158,7 +165,7 @@ export function AssetManager({
               Kéo thả hoặc chọn tệp {pickerBucket === "lesson-audio" ? "âm thanh" : pickerBucket === "lesson-media" ? "hình ảnh" : "âm thanh / hình ảnh"}
             </p>
             <p className="text-xs text-muted">
-              MP3/WAV tối đa 8 MB · PNG/JPEG/WebP tối đa 4 MB · Không ghi đè tệp đã tồn tại.
+              MP3/WAV tối đa {uploadMB.audio} MB · PNG/JPEG/WebP tối đa {uploadMB.image} MB · Không ghi đè tệp đã tồn tại.
             </p>
           </div>
           {!pickerBucket && (
