@@ -27,7 +27,9 @@ export default defineConfig({
               ]
             : []),
           {
-            command: `pnpm ${production || accounts ? "start" : "dev"} --hostname 127.0.0.1 --port ${port}`,
+            command: accounts
+              ? `node --import ./tests/fixtures/google-provider.mjs node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${port}`
+              : `pnpm ${production ? "start" : "dev"} --hostname 127.0.0.1 --port ${port}`,
             env: accounts
               ? {
                   SUPABASE_URL: "http://127.0.0.1:3211",
@@ -35,6 +37,7 @@ export default defineConfig({
                   APP_ORIGIN: baseURL,
                   LOGIN_SECRET: "a".repeat(64),
                   ENABLE_PREVIEW: "0",
+                  ENABLE_GOOGLE_SIGN_IN: "1",
                   FIREBASE_PROJECT_ID: "demo-hanami",
                   FIREBASE_WEB_API_KEY: "demo-key",
                   FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",

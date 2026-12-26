@@ -125,6 +125,13 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Kiểm thử với học viên tạm qua Vercel và Supabase, đối chiếu 10 bài và 52 WAV, dọn dữ liệu thử. Xem [kết quả](./docs/PROGRESS.md#beta-wave-4).
 - [ ] Thử trực tiếp trên iOS Safari và Android Chrome, rà lại nội dung thư và theo dõi hạn mức trước khi mở rộng nhóm.
 
+## Đợt 5 · Đăng nhập Google và trải nghiệm Beta
+
+- [x] Bật Google trên Firebase, cho phép đúng URI của Beta và máy phát triển, giữ Email Link làm phương án thứ hai.
+- [x] Dùng chung cơ chế cấp phiên theo UID. Kiểm thử bằng Firebase Emulator việc giữ hồ sơ khi chuyển phương thức, hủy, từ chối mã lỗi, hết hạn và đăng xuất.
+- [x] Cập nhật trang đăng nhập, thử giao diện sáng, tối và bàn phím từ 360 đến 1440 px. Kiểm tra Beta mở đúng trang đăng nhập Google. Xem [kết quả đợt 5](./docs/PROGRESS.md#beta-wave-5).
+- [ ] Xác nhận phiên sau khi người dùng đồng ý trên Google thật và đối chiếu hồ sơ cũ trên Beta.
+
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
 Ưu tiên các nhóm người học thực sự dùng. Chỉ mở từng cấp khi có đủ dữ liệu.

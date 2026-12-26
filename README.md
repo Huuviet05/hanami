@@ -1,10 +1,10 @@
 # Hanami · Học tiếng Nhật cho người Việt
 
-**[Mở Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap)** · Nhập email và mở liên kết trong cùng trình duyệt trong 15 phút. Beta dùng dữ liệu thật. Firebase Spark giới hạn 5 thư đăng nhập mỗi ngày cho cả dự án.
+**[Mở Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap)** · Chọn **Tiếp tục với Google** hoặc nhập email để nhận liên kết dùng một lần trong 15 phút. Đã có tài khoản thì dùng lại đúng địa chỉ email. Beta dùng dữ liệu thật. Google không dùng hạn mức 5 thư đăng nhập mỗi ngày của Firebase Spark.
 
-Xem [hướng dẫn triển khai](./docs/DEPLOYMENT.md) và [kết quả kiểm thử Beta](./docs/PROGRESS.md#beta-wave-4). Chạy `pnpm beta:check` để kiểm tra trang công khai bằng Chrome mà không gửi thư hoặc tạo tài khoản.
+Xem [hướng dẫn triển khai](./docs/DEPLOYMENT.md) và [kết quả kiểm thử Beta](./docs/PROGRESS.md#beta-wave-5). Chạy `pnpm beta:check` để kiểm tra trang công khai bằng Chrome mà không gửi thư hoặc tạo tài khoản.
 
-**Hanami** dùng Firebase Authentication cho liên kết đăng nhập, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
+**Hanami** dùng Firebase Authentication cho Google và Email Link, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
 
 ## Nghe thử 10 bài N5
 

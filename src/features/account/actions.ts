@@ -4,12 +4,27 @@ import { headers, cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { serverDb, settings, cookieOptions, loginName, sessionName } from "@/lib/supabase/client";
-import { sendEmail } from "./firebase";
+import { googleAuthorization, sendEmail } from "./firebase";
+import { googleCallback, googleChallenge, googleCookie, googleEnabled } from "./google";
 import { linkTTL, seal } from "./expiry";
 import { deleteLinkCookieName, reauthCookieName } from "./reauth";
 import { requireAccount } from "./session";
 import { goalSchema, defaultGoal } from "./model";
 import { recordOpsEvent } from "@/features/monitoring/logger";
+
+export async function startGoogle() {
+  const config = settings();
+  if (!config || !googleEnabled() || (await headers()).get("origin") !== config.origin)
+    redirect("/dang-nhap?loi=google");
+  const payload = await googleAuthorization(config, config.origin + googleCallback);
+  const attempt = googleChallenge(payload, config.origin, config.secret);
+  if (!attempt) {
+    await recordOpsEvent("auth", "google_start", { ok: false, severity: "error", errorCode: "GOOGLE_START_FAILED" });
+    redirect("/dang-nhap?loi=google");
+  }
+  (await cookies()).set(googleCookie, attempt.challenge, cookieOptions(config, linkTTL));
+  redirect(attempt.url);
+}
 
 export async function sendLink(_: string, form: FormData) {
   const email = z
@@ -52,6 +67,7 @@ export async function logout() {
   const jar = await cookies();
   jar.delete(sessionName);
   jar.delete(loginName);
+  jar.delete(googleCookie);
   jar.delete(deleteLinkCookieName);
   jar.delete(reauthCookieName);
   redirect("/dang-nhap?da-thoat=1");

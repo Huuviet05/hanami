@@ -18,6 +18,9 @@ try {
   assert.equal(headers["x-content-type-options"], "nosniff");
   assert.match(headers["cache-control"], /no-store/);
   await expect(page.getByRole("button", { name: "Gửi liên kết đăng nhập" })).toBeVisible();
+  const google = page.getByRole("button", { name: "Tiếp tục với Google" });
+  await expect(google).toBeVisible();
+  assert.ok((await google.boundingBox())?.height >= 44);
   await expect(page.getByRole("textbox", { name: "Email" })).toBeEditable();
   await expect(page.getByText("Xem thử Hanami")).toHaveCount(0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -48,8 +51,13 @@ try {
   assert.equal(callback.headers().location, login + "?loi=lien-ket");
   assert.match(callback.headers()["cache-control"], /private.*no-store/);
   assert.equal(callback.headers()["referrer-policy"], "no-referrer");
+  const googleCallback = await get("/auth/google/callback");
+  assert.equal(googleCallback.status(), 303);
+  assert.equal(googleCallback.headers().location, login + "?loi=google-het-han");
+  assert.match(googleCallback.headers()["cache-control"], /private.*no-store/);
+  assert.equal(googleCallback.headers()["referrer-policy"], "no-referrer");
   assert.equal((await context.cookies()).some(c => c.name === "hanami-session"), false);
-  console.log("PASS Chặn âm thanh riêng, bản mẫu và callback thiếu thông tin");
+  console.log("PASS Chặn âm thanh riêng, bản mẫu và callback Google/Email Link thiếu thông tin");
 } finally {
   await browser.close();
 }

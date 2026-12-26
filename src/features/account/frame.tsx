@@ -17,7 +17,8 @@ export function Frame({ children, role }: { children: React.ReactNode; role?: Ro
       <header className="flex min-h-20 flex-wrap items-center gap-0.5 border-b sm:gap-2">
         <Link href="/" className="brand mr-auto min-h-11 gap-1.5 sm:gap-2.5" aria-label="Hanami · Trang chủ">
           <Image src={mark} alt="" width={34} height={34} className="shrink-0" />
-          <span className="max-[440px]:hidden">Hanami</span>
+          <span className={role ? "max-[440px]:hidden" : undefined}>Hanami</span>
+          {!role && <span className="text-xs font-medium tracking-normal text-muted">Beta</span>}
         </Link>
         {role && editorial(role) && (
           <>

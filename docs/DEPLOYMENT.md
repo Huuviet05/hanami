@@ -9,7 +9,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
 - **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 16 migration đã áp dụng)
-- **Firebase:** **`hanami-nihongo-xhpdij`** (chỉ dùng cho Authentication Email Link)
+- **Firebase:** **`hanami-nihongo-xhpdij`** (Authentication với Google và Email Link)
 - [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên [Vercel Hobby](https://vercel.com/veito/hanami-nihongo), dự án `veito/hanami-nihongo`. Functions ở Singapore (`sin1`), Node.js 24.x, preset Next.js. Dùng cho thử nghiệm cá nhân, phi thương mại theo [điều kiện Hobby](https://vercel.com/docs/plans/hobby).
 
 Đã triển khai trực tiếp bằng Vercel CLI. Dự án chưa liên kết Git tự động. Sau khi kiểm thử một commit, dùng thư mục đã liên kết với đúng dự án và chạy các lệnh sau.
@@ -29,7 +29,7 @@ pnpm beta:check
 
 ## 2. Biến môi trường cần khai báo trên nền tảng deploy
 
-Đặt 7 biến máy chủ và 1 cờ xem thử trong môi trường Production. Đánh dấu 4 khóa là Sensitive. Giữ các khóa ở máy chủ, tránh dùng tiền tố `NEXT_PUBLIC_`. Cờ công khai `NEXT_PUBLIC_HANAMI_VERCEL` do Next.js tự tạo khi build chỉ cho biết giới hạn tải tệp.
+Đặt 7 biến máy chủ và 2 cờ tính năng trong môi trường Production. Đánh dấu 4 khóa là Sensitive. Giữ các khóa ở máy chủ, tránh dùng tiền tố `NEXT_PUBLIC_`. Cờ công khai `NEXT_PUBLIC_HANAMI_VERCEL` do Next.js tự tạo khi build chỉ cho biết giới hạn tải tệp.
 
 | Biến | Giá trị / lưu ý |
 | --- | --- |
@@ -41,6 +41,7 @@ pnpm beta:check
 | `LOGIN_SECRET` | Chuỗi ngẫu nhiên 64 ký tự hex (giữ nguyên giữa các lần deploy) |
 | `DB_SESSION_KEY` | Chuỗi ngẫu nhiên 64 ký tự hex (khớp bản băm SHA-256 trong `hanami_private.session_issuer`) |
 | `ENABLE_PREVIEW` | **`0`** trên môi trường thật để tắt bản xem trước dữ liệu mẫu |
+| `ENABLE_GOOGLE_SIGN_IN` | **`1`** sau khi xác nhận nhà cung cấp Google và hai URI chuyển hướng |
 
 Tạo khóa mới (chỉ dùng khi dựng dự án Supabase trống hoàn toàn):
 
@@ -55,6 +56,17 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 3. Đã đặt `notification.defaultLocale=vi`. Máy chủ gửi `X-Firebase-Locale: vi`. Mở liên kết từ hộp thư trên cùng trình duyệt đã gửi yêu cầu trong vòng 15 phút. Kiểm tra bản dịch của thư thực nhận khi đổi mẫu.
 4. [Firebase Spark giới hạn 5 thư đăng nhập mỗi ngày](https://firebase.google.com/docs/auth/limits) trên toàn dự án. Kể cả gửi lại hoặc xác thực để xóa tài khoản cũng dùng hạn mức. Chạy `pnpm test:accounts` với Emulator để kiểm thử lặp lại.
 5. Vào **Supabase → Settings → API**: bảo đảm header `x-hanami-session` được cho phép (mặc định PostgREST đã cho phép khi cấu hình hiện tại chạy ổn).
+
+<a id="google-sign-in"></a>
+
+### Google Sign-In
+
+- Đã bật Google trên ứng dụng web Hanami Web bằng trình cấp cấu hình của Firebase CLI. Giữ chế độ một tài khoản cho mỗi email. Tên hiển thị là Hanami. Chỉ nhập email hỗ trợ do chủ dự án phê duyệt trong công cụ quản trị vì người dùng có thể thấy địa chỉ đó.
+- Giữ các miền đã cho phép trong Firebase. Trên OAuth client web của Google, kiểm tra **Authorized redirect URIs** có chính xác `https://hanami-nihongo.vercel.app/auth/google/callback` và `http://localhost:3000/auth/google/callback`. Giữ handler mặc định của Firebase. Khi đổi miền, thêm URI mới trước khi đổi `APP_ORIGIN`.
+- Hanami dùng Firebase REST trên máy chủ. Không đưa OAuth client secret vào ứng dụng, không cần thêm khóa Google. Tệp `firebase.json` trong Git chỉ chứa cấu hình khởi tạo email. Tham số Google và địa chỉ hỗ trợ được quản lý ngoài Git.
+- Sau khi thiết lập, bật `ENABLE_GOOGLE_SIGN_IN=1` và triển khai lại. Nếu cần tạm ngưng Google, đặt cờ về `0`, triển khai lại và xác nhận Email Link còn hoạt động. Các phiên hiện có tiếp tục theo thời hạn cũ.
+- Dùng cửa sổ riêng để kiểm tra Google. Đối chiếu mục tiêu, quyền và hồ sơ gốc. Nếu gặp `redirect_uri_mismatch`, kiểm tra từng ký tự của URI, kể cả giao thức và cổng. Không sao chép URL callback, email, mã hoặc cookie vào báo cáo.
+- `pnpm test:accounts` chạy Firebase Emulator. Bộ thử chỉ mô phỏng đoạn chọn tài khoản Google và đổi mã mà Emulator chưa hỗ trợ. Firebase Emulator thực hiện đăng nhập bằng thông tin nhà cung cấp thử và đối chiếu người dùng. `pnpm beta:check` chỉ kiểm tra bề mặt công khai, không xác nhận quyền thay người dùng.
 
 ## 4. So sánh phương án sao lưu tự động (OPS-06)
 
@@ -80,7 +92,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ## 6. Kiểm tra nhanh sau mỗi lần triển khai
 
-1. Chạy `pnpm beta:check` với Chrome và Node.js 24. Lệnh chỉ đọc, không gửi thư. Khi thay đổi đăng nhập, thử Email Link bằng địa chỉ của người đã đồng ý rồi xác nhận vào được `/`.
+1. Chạy `pnpm beta:check` với Chrome và Node.js 24. Lệnh chỉ đọc, không gửi thư. Khi thay đổi đăng nhập, kiểm tra Google và Email Link bằng tài khoản của người đã đồng ý rồi xác nhận vào được `/`.
 2. Xác nhận khách chưa đăng nhập không truy cập được `/thong-ke`, `/cai-dat`, `/quan-tri/he-thong` và các API `/api/v1/*` trả HTTP `401`.
 3. Mở `/quan-tri/he-thong` bằng tài khoản quản trị: kiểm tra **0 cảnh báo vượt ngưỡng lỗi** và theo dõi thẻ **Tình trạng sao lưu (OPS-06)**.
 4. Kiểm tra định kỳ bảng `hanami_private.deletion_requests` không có yêu cầu xóa bị treo ở bước `failed`.

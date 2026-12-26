@@ -5,7 +5,7 @@ import type { Settings } from "@/lib/supabase/client";
 // Use only Google Auth REST responses from server-initiated requests. No browser-supplied UID or token.
 async function auth(
   config: Settings,
-  method: "sendOobCode" | "signInWithEmailLink" | "lookup" | "delete",
+  method: "sendOobCode" | "signInWithEmailLink" | "lookup" | "delete" | "createAuthUri" | "signInWithIdp",
   body: Record<string, unknown>,
 ) {
   const base =
@@ -49,7 +49,9 @@ export async function sendEmail(
   if (result.ok) return null;
   const reason = String(result.body?.error?.message ?? "");
   if (/TOO_MANY_ATTEMPTS|QUOTA_EXCEEDED/.test(reason))
-    return "Đã đạt giới hạn gửi thư. Vui lòng thử lại sau.";
+    return process.env.ENABLE_GOOGLE_SIGN_IN === "1"
+      ? "Đã đạt giới hạn gửi thư. Bạn có thể tiếp tục với Google bằng cùng địa chỉ email."
+      : "Đã đạt giới hạn gửi thư. Vui lòng thử lại sau.";
   if (/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN|INVALID_CONTINUE_URI/.test(reason))
     return "Firebase chưa bật đăng nhập bằng liên kết cho địa chỉ trang này.";
   if (/EMAIL_NOT_FOUND|USER_DISABLED/.test(reason)) return null;
@@ -63,19 +65,53 @@ const user = z.object({
   disabled: z.literal(false).optional(),
 });
 
-export async function verifyEmailWithToken(config: Settings, email: string, oobCode: string) {
-  const result = await auth(config, "signInWithEmailLink", { email, oobCode });
-  if (!result.ok || typeof result.body?.idToken !== "string") return null;
-  const lookup = await auth(config, "lookup", { idToken: result.body.idToken });
+const signedIn = z.object({ idToken: z.string().min(1), localId: z.string().min(1) });
+
+async function confirmedIdentity(config: Settings, response: unknown, email: string) {
+  const result = signedIn.safeParse(response);
+  if (!result.success) return null;
+  const lookup = await auth(config, "lookup", { idToken: result.data.idToken });
   if (!lookup.ok) return null;
   const account = user.safeParse(lookup.body?.users?.[0]);
   if (
     !account.success ||
-    account.data.localId !== result.body.localId ||
+    account.data.localId !== result.data.localId ||
     account.data.email.toLowerCase() !== email.toLowerCase()
   )
     return null;
-  return { uid: account.data.localId, email: account.data.email, idToken: result.body.idToken as string };
+  return { uid: account.data.localId, email: account.data.email, idToken: result.data.idToken };
+}
+
+export async function verifyEmailWithToken(config: Settings, email: string, oobCode: string) {
+  const result = await auth(config, "signInWithEmailLink", { email, oobCode });
+  return result.ok ? confirmedIdentity(config, result.body, email) : null;
+}
+
+export async function googleAuthorization(config: Settings, continueUri: string): Promise<unknown> {
+  const result = await auth(config, "createAuthUri", {
+    providerId: "google.com",
+    authFlowType: "CODE_FLOW",
+    continueUri,
+    customParameter: { prompt: "select_account", hl: "vi" },
+  });
+  return result.ok ? result.body : null;
+}
+
+const googleIdentity = signedIn.extend({
+  providerId: z.literal("google.com"),
+  email: z.email(),
+  needConfirmation: z.literal(false).optional(),
+  mfaPendingCredential: z.never().optional(),
+});
+
+export async function verifyGoogle(config: Settings, requestUri: string, sessionId: string) {
+  const result = await auth(config, "signInWithIdp", {
+    requestUri, sessionId, returnSecureToken: true, returnIdpCredential: false,
+  });
+  if (!result.ok) return null;
+  const identity = googleIdentity.safeParse(result.body);
+  if (!identity.success) return null;
+  return confirmedIdentity(config, identity.data, identity.data.email);
 }
 
 export async function verifyEmail(config: Settings, email: string, oobCode: string) {

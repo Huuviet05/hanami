@@ -1,0 +1,44 @@
+import { randomUUID } from "node:crypto";
+
+// Auth Emulator doesn't implement createAuthUri for federated providers. Only emulate
+// the OAuth handoff in the Playwright server. Firebase still handles signInWithIdp and lookup.
+if (process.env.FIREBASE_PROJECT_ID !== "demo-hanami" ||
+    process.env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099" ||
+    process.env.APP_ORIGIN !== "http://127.0.0.1:3210") throw Error("Expected isolated Auth Emulator");
+
+const direct = globalThis.fetch;
+const prefix = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:";
+const attempts = new Map();
+globalThis.fetch = async (input, options) => {
+  const url = input instanceof Request ? input.url : String(input);
+  if (!url.startsWith(prefix)) return direct(input, options);
+  const method = url.slice(prefix.length).split("?")[0];
+  if (!["createAuthUri", "signInWithIdp"].includes(method)) return direct(input, options);
+  const body = await new Request(input, options).json();
+  const invalid = () => Response.json({ error: { message: "INVALID_IDP_RESPONSE" } }, { status: 400 });
+  if (method === "createAuthUri") {
+    if (body.providerId !== "google.com" || body.authFlowType !== "CODE_FLOW" ||
+        body.continueUri !== process.env.APP_ORIGIN + "/auth/google/callback") return invalid();
+    const state = randomUUID();
+    const sessionId = randomUUID();
+    attempts.set(state, sessionId);
+    const login = new URL("https://accounts.google.com/o/oauth2/auth");
+    login.search = new URLSearchParams({ redirect_uri: body.continueUri, state, response_type: "code" });
+    return Response.json({ providerId: "google.com", authUri: login.href, sessionId });
+  }
+  const callback = new URL(body.requestUri);
+  const state = callback.searchParams.get("state");
+  const code = callback.searchParams.get("code");
+  if (!state || !attempts.has(state) || attempts.get(state) !== body.sessionId) return invalid();
+  attempts.delete(state);
+  if (code !== "approved" && code !== "unverified") return invalid();
+  const claims = JSON.stringify({
+    sub: "hanami-test-" + code, email: code === "approved" ? "test@example.invalid" : "unverified@example.invalid",
+    email_verified: code === "approved",
+  });
+  const postBody = new URLSearchParams({ providerId: "google.com", id_token: claims }).toString();
+  return direct(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestUri: body.requestUri, postBody, returnSecureToken: true }),
+  });
+};

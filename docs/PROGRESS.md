@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Beta đợt 4](#beta-wave-4) đã chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Firebase Auth và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Beta đợt 5](#beta-wave-5) chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -438,3 +438,21 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 
 - `pnpm release:check -- --live-backup` báo `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`. Cảnh báo thuộc cấu hình phát triển. Đối chiếu riêng Firebase, Supabase và kết quả thực thi. Lịch Windows và bản phục hồi đã được xác minh. Cần duy trì bản sao ngoài máy.
 - Triển khai bằng CLI, chưa tự phát hành theo mỗi lần push. Xem [quy trình](./DEPLOYMENT.md). Gói Spark giới hạn 5 thư đăng nhập/ngày trên toàn dự án. Chưa kiểm tra trực tiếp nội dung thư, iOS Safari, Android Chrome hoặc màn hình quản trị bằng phiên thật. Trang Beta công khai cho người có đường dẫn, chưa giới hạn đăng ký theo danh sách mời.
+
+<a id="beta-wave-5"></a>
+
+## Đợt 5 · Google và trải nghiệm đăng nhập ngày 26/12/2026
+
+### Tài khoản
+
+- Bật Google cho đúng Hanami Web trong Firebase. Giữ Email Link, ngôn ngữ tiếng Việt và một tài khoản cho mỗi email. Đã cấu hình địa chỉ hỗ trợ được chủ dự án đồng ý, không đưa địa chỉ hoặc khóa OAuth vào Git.
+- Chuyển hướng trong cùng tab, xác minh mã qua Firebase và đối chiếu UID, email đã xác minh trước khi gọi RPC cấp phiên hiện có. Mã chờ có hạn 15 phút, ràng buộc với trình duyệt. Giữ nguyên RLS và vai trò. Không thay đổi schema, học liệu hay dữ liệu học viên trên Supabase.
+- Thêm cờ `ENABLE_GOOGLE_SIGN_IN` trên máy phát triển và Vercel Production. Xem [hướng dẫn cấu hình và tạm ngưng Google](./DEPLOYMENT.md#google-sign-in). Google không gửi thư đăng nhập. Xác thực lại khi xóa tài khoản vẫn dùng Email Link.
+
+### Trải nghiệm và kiểm thử
+
+- Trang đăng nhập hiển thị câu mẫu từ bài Gọi món với furigana và nghĩa. Có thể chọn Google ngay cả khi đang chờ thư. Hiển thị hướng dẫn khi hủy, hết hạn, đã dùng mã, gửi quá hạn mức hoặc chưa kết nối được.
+- Chrome trên [Beta](https://hanami-nihongo.vercel.app/dang-nhap) đã mở đúng trang đăng nhập Google qua HTTPS. Kiểm tra cookie Secure, HttpOnly và SameSite Lax, thứ tự Tab, Enter, giảm chuyển động, chế độ sáng và tối. Sáu chiều rộng 360, 390, 640, 768, 844 và 1440 px đều không cuộn ngang. Ba nút chính có vùng chạm tối thiểu 44 px.
+- Đạt lint, typecheck, build, 83 kiểm thử Node, 36 kịch bản tài khoản, 14 kịch bản xem thử, 7 bộ SQL, hoàn tác đồng thời, kiểm tra 10 bài và 52 WAV. Kiểm thử bàn phím ở 200% chờ Dashboard hiển thị trước khi nhấn Tab, chạy lặp thêm 3 lần đều đạt.
+- Bộ thử mô phỏng bước Google chuyển mã vì Emulator chưa hỗ trợ tạo URL OAuth. Firebase Emulator thực hiện đăng nhập và đối chiếu tài khoản. Email Link rồi Google với cùng email giữ UID và mục tiêu N3. Đã thử hủy, mở sai trình duyệt, email chưa xác minh, mã sai, dùng lại sau đăng xuất và phiên quá hạn.
+- `pnpm beta:check` kiểm tra hiển thị Google, Email Link, trang và API cần phiên, âm thanh và callback không hợp lệ. Chưa xác nhận bước chấp thuận Google bằng tài khoản thật, hồ sơ sau bước đó hoặc thiết bị iOS và Android vật lý.

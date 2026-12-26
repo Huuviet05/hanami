@@ -5,7 +5,7 @@
 ## 1. Hanami hiện có thể sử dụng được đến đâu?
 
 - **Hoàn chỉnh về mặt phần mềm (45/45 yêu cầu P0 + bộ công cụ CMS & Beta):**
-  - Đăng nhập Email Link qua Firebase Auth, chọn mục tiêu, tùy chọn chữ Nhật (`furigana`, `rōmaji`, cỡ chữ), phân quyền `learner`/`teacher`/`editor`/`admin`.
+  - Đăng nhập Google và Email Link qua Firebase Auth, chọn mục tiêu, tùy chọn chữ Nhật (`furigana`, `rōmaji`, cỡ chữ), phân quyền `learner`/`teacher`/`editor`/`admin`.
   - Trang **Hôm nay** dữ liệu thật (đề xuất việc tiếp theo thông minh, tiến độ phút học thực tế vượt mục tiêu, biểu đồ 7 ngày), **Thống kê** kỹ năng có trọng số.
   - Học bài theo bước, tra từ điển Nhật–Việt, ngữ pháp, bảng chữ Hiragana/Katakana (dùng được ngay khi kho trống), nghe câu, đo thời gian học chủ động.
   - **Bộ thẻ & Flashcard FSRS 6.0.1**, phát hiện trùng giữ lịch, đồng bộ xung đột 409 xuyên thiết bị.
@@ -15,7 +15,7 @@
 
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
-**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Nên thử với nhóm rất nhỏ và chia lịch theo hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
+**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Ưu tiên Google khi thử với nhóm nhỏ. Email Link dùng hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
 
 Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một quản trị viên và một người học. Đã dọn tài khoản kiểm thử tạm.
 
@@ -28,6 +28,7 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
 | Application | Cờ Production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **PASS trên Beta** | `pnpm beta:check` kiểm tra trực tiếp. `release:check` đọc `.env.local` nên vẫn cảnh báo ở máy phát triển. |
 | Application | Firebase Email Link | **PASS trên Beta** | Đã cho phép tên miền, đặt ngôn ngữ `vi` và ghi nhận một lần đăng nhập thành công. Chưa đọc bản thư thực nhận. |
+| Application | Firebase Google | **Đã bật, chờ xác nhận tài khoản thật** | Google nhận đúng URI của Beta. Đã kiểm tra cấp phiên và giữ UID với Emulator. Xem [đợt 5](./PROGRESS.md#beta-wave-5). |
 | Database | Trạng thái live Supabase & Advisors | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã xác minh riêng qua MCP: **16/16 migration**, **0 ERROR / 0 WARN** |
 | Quality | Chạy lại bộ test trước khi release | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã chạy thực tế ở phiên kiểm thử — xem [PROGRESS.md](./PROGRESS.md) |
 
@@ -40,7 +41,7 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 
 ## 5. Hướng dẫn nhanh từng bước cho người mới
 
-- Mở [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) rồi đăng nhập bằng email của bạn. Dùng `pnpm beta:check` khi chỉ cần kiểm tra hệ thống mà không gửi thư.
+- Mở [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) rồi chọn Google hoặc Email Link. Dùng `pnpm beta:check` khi chỉ cần kiểm tra hệ thống mà không gửi thư.
 - Với tài khoản có quyền duyệt, mở `/quan-tri/hoc-lieu`, kiểm tra 10 phiên bản đã xuất bản của lô `IMP-01460858`.
 - Đăng nhập bằng tài khoản người học để kiểm tra bản đã mở. Chạy `pnpm release:check -- --live-backup` và đối chiếu thủ công các mục chưa xác minh trước khi mời người dùng.
 

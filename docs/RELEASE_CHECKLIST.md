@@ -30,9 +30,11 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Rà nội dung, nghe và xác nhận quyền, tải WAV vào `lesson-audio` riêng tư, đọc lại 52 tệp, nhập và duyệt quyền trên 10 bản nháp. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md).
 - [x] Xuất bản 10 bài qua quyền quản trị. Đã kiểm tra bằng học viên kỹ thuật tạm với dữ liệu thật và dọn dữ liệu phát sinh. Xem [đợt 3](./PROGRESS.md#n5-wave-3).
 - [x] Firebase đã cho phép tên miền Beta và dùng ngôn ngữ mặc định `vi`. Đã ghi nhận phiên đăng nhập thật qua Email Link. Spark giới hạn 5 thư đăng nhập/ngày cho cả dự án.
+- [x] Bật Google, giữ Email Link và kiểm tra chuyển hướng HTTPS, ràng buộc cookie với trình duyệt, hủy và dùng lại mã trong bộ thử.
+- [ ] Xác nhận Google đăng nhập được bằng tài khoản thật đã dùng Email Link và giữ đúng hồ sơ, vai trò.
 - [ ] Đọc lại thư thực nhận trên điện thoại và thử mở trong cùng trình duyệt trên iOS Safari, Android Chrome.
 
 ## 4. Vận hành
-- [x] Đã thiết lập 8 biến Production trên Vercel theo [hướng dẫn triển khai](./DEPLOYMENT.md), gồm `ENABLE_PREVIEW=0`. Chạy `pnpm beta:check` sau khi phát hành.
+- [x] Đã thiết lập 9 biến Production trên Vercel theo [hướng dẫn triển khai](./DEPLOYMENT.md), gồm `ENABLE_PREVIEW=0` và `ENABLE_GOOGLE_SIGN_IN=1`. Chạy `pnpm beta:check` sau khi phát hành.
 - [ ] Kiểm tra `/quan-tri/he-thong` sau khi deploy để chắc chắn không có cảnh báo vượt ngưỡng.
 - [ ] Theo dõi `deletion_requests` còn bước `failed` để chạy lại dọn Firebase/Supabase khi có lỗi tạm thời.

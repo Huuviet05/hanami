@@ -2,14 +2,14 @@
 
 ## Phạm vi
 
-Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh email, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
+Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh đăng nhập Google hoặc Email Link, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
 
 ## Ranh giới mã nguồn
 
 | Vị trí | Trách nhiệm |
 | --- | --- |
 | `src/app` | Định tuyến, metadata, tạo shell, ghép dữ liệu ban đầu và nạp CSS |
-| `src/features/account` | Gọi Firebase Auth REST ở máy chủ, xác minh liên kết và phiên, chọn mục tiêu, điều hướng theo quyền |
+| `src/features/account` | Gọi Firebase Auth REST ở máy chủ, xác minh Google, Email Link và phiên, chọn mục tiêu, điều hướng theo quyền |
 | `src/lib/supabase` | Kiểu dữ liệu sinh từ PostgreSQL và client theo yêu cầu, dùng publishable key |
 | `src/features/content` | Kiểm tra tệp, gửi bản nháp, duyệt, lưu âm thanh, mở và nộp lượt học |
 | `src/features/cards` | Ghi chú, bộ thẻ, phiên ôn, kiểm tra dữ liệu và lập lịch FSRS |
@@ -35,7 +35,10 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 
 ## Tài khoản và học liệu
 
-1. Server Action gửi yêu cầu EMAIL_SIGNIN đến Firebase. Cookie HttpOnly gắn địa chỉ, thời điểm và mã ngẫu nhiên với chữ ký HMAC. Callback từ chối sau 900 giây, xác minh mã một lần, rồi đối chiếu UID và email đã xác minh qua Firebase. Máy chủ bỏ token Firebase sau bước này.
+1. Máy chủ bắt đầu đăng nhập bằng một trong hai cách.
+   - Email Link dùng `EMAIL_SIGNIN`. Cookie HttpOnly gắn địa chỉ, thời điểm và mã ngẫu nhiên với chữ ký HMAC. Callback từ chối sau 900 giây.
+   - Google dùng `accounts:createAuthUri` với `CODE_FLOW`. Chỉ chuyển hướng tới Google với callback cố định. Cookie HttpOnly `hanami-google` ký mã phiên Firebase theo `state` riêng trong 15 phút. Callback chỉ gửi `state`, mã dùng một lần và mã phiên tương ứng cho `accounts:signInWithIdp`. Hủy, sai trình duyệt hoặc tham số lặp không tạo phiên.
+   - Cả hai cách đều đối chiếu UID và email đã xác minh qua `accounts:lookup`. Firebase dùng một tài khoản cho mỗi email. Hanami nhận diện theo UID do Firebase trả về, không tự gộp hồ sơ hay cấp quyền theo email. Token Firebase chỉ được xử lý phía máy chủ.
 2. Máy chủ gọi `issue_session` với khóa phát hành riêng. PostgreSQL chỉ giữ bản băm của khóa và của từng mã phiên. Mỗi UID gắn một UUID nội bộ. Cookie phiên có hạn 24 giờ và được bảo vệ bằng HttpOnly, SameSite Lax cùng Secure khi chạy HTTPS. Đăng xuất xóa đúng phiên khỏi cơ sở dữ liệu trước khi xóa cookie.
 3. Máy chủ truyền mã phiên qua `x-hanami-session` riêng từng yêu cầu tới PostgREST và Storage. Vai trò API PostgreSQL là `anon` do dùng publishable key. RLS kiểm tra phiên trong cơ sở dữ liệu và đối chiếu chủ sở hữu, kể cả khi tài khoản quản trị biết đúng UUID. Khách không có phiên sẽ không khớp bất kỳ chủ sở hữu nào. Các bảng riêng trong `hanami_private` không cấp quyền trực tiếp cho client. Các hàm đặc quyền đặt search_path rỗng, các RPC public dùng quyền người gọi.
 4. Tệp được kiểm tra ở Next và trong giao dịch nhập SQL. Mỗi cặp mã bài và số phiên bản là duy nhất. Bản nhập bất biến, thay đổi bằng số phiên bản mới. Quản trị viên xem toàn bộ tài liệu để duyệt. Xuất bản khóa theo mã bài, kiểm tra lại quyền sử dụng, cấu trúc, tệp trong bucket và số phiên bản. Mã và thời gian người duyệt được lưu cùng bản ghi.

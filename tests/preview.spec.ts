@@ -126,6 +126,8 @@ test("360 px, thu phóng, chuyển động giảm và nhập Nhật bằng IME",
 test("Bàn phím và bố cục tương đương 200% trên màn hình 1280", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 });
   await page.goto("/");
+  // Next can emit the load event before the streamed dashboard is mounted.
+  await expect(link(page, "Tiếp tục học")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(link(page, "Đến nội dung")).toBeFocused();
   await page.keyboard.press("Enter");

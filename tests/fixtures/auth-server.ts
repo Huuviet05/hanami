@@ -17,6 +17,7 @@ export function fixture() {
     cards: cardFixture(),
     quiz: quizFixture(),
     active: false,
+    lastFirebaseUid: "",
     activeOther: false,
     role: "learner",
     profile: null as null | Record<string, unknown>,
@@ -188,6 +189,7 @@ export function fixture() {
     }
 
     if (path === "/rest/v1/rpc/issue_session" && input.subject && input.issuer === "b".repeat(64)) {
+      state.lastFirebaseUid = String(input.subject);
       const addr = String(input.address ?? "").toLowerCase();
       if (state.deletedEmails.has(addr)) {
         return send({ message: "ACCOUNT_DELETED" }, 400);
