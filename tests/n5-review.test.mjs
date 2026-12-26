@@ -3,11 +3,25 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { applyReview, reviewedN5 } from "../scripts/content/review-n5.mjs";
 import { matchDrafts, syncWaves } from "../scripts/content/sync-n5.mjs";
+import { checkLearner, noKeys } from "../scripts/content/learner-n5.mjs";
 
 const pack = reviewedN5();
 const review = JSON.parse(readFileSync("seed/review/n5-v1.json", "utf8"));
 const index = JSON.parse(readFileSync("seed/media/index.json", "utf8"));
 const folder = "seed/media/lesson-audio";
+
+test("N5 · chặn tài khoản thật, phân biệt giải thích ngữ pháp với lời giải trước khi nộp", () => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const temp = { id, email: "n5-run-" + id + "@example.invalid", role: "learner" };
+  checkLearner(temp);
+  assert.throws(() => checkLearner({ ...temp, role: "admin" }));
+  assert.throws(() => checkLearner({ ...temp, email: "student@example.invalid" }));
+  assert.throws(() => checkLearner({ ...temp, id: id.slice(0, -1) + "2" }));
+  const lesson = pack.approved[0];
+  noKeys(lesson.grammar, [lesson]);
+  assert.throws(() => noKeys({ note: lesson.quiz.questions[0].explanation_vi }, [lesson]));
+  assert.throws(() => noKeys({ correct_option_id: "B" }, [lesson]));
+});
 
 test("N5 · phiếu duyệt gắn với đúng đề, bản dịch và danh mục WAV, không tự xuất bản", () => {
   for (const [i, doc] of pack.approved.entries()) {

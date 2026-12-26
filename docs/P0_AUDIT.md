@@ -15,28 +15,28 @@
 
 | Mã chức năng | Yêu cầu | Trạng thái triển khai | Bằng chứng kiểm thử | Vấn đề còn tồn tại | Việc cần làm tiếp theo |
 | --- | --- | --- | --- | --- | --- |
-| ACC-02 | Đăng nhập bằng email | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `login.account.ts` (T01), `p0a.sql`, đã kiểm tra tạo liên kết Firebase thật | Chưa gửi thử email vào hộp thư cá nhân production (tránh tốn quota) | Kiểm tra template tiếng Việt và Authorized domains trước khi mở thử |
+| ACC-02 | Đăng nhập bằng email | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `login.account.ts` (T01), `p0a.sql`, đã kiểm tra tạo liên kết Firebase thật | Đã có phiên Firebase thật cho tài khoản mới trên localhost | Kiểm tra template tiếng Việt và Authorized domains trước khi mở thử |
 | ACC-03 | Chọn mục tiêu ban đầu | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `login.account.ts` (lưu N3, bỏ qua N5/15 phút), `p0a.sql` | Không có | Giữ nguyên |
-| ACC-06 | Phân quyền dữ liệu | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `access.spec.ts`, `p0a.sql` (T09), `quiz.account.ts` (T09) | Chưa cấp quyền `editor`/`admin` cho tài khoản thật nào | Chủ dự án cấp quyền theo `ACCOUNT_SETUP.md` khi cần duyệt bài |
+| ACC-06 | Phân quyền dữ liệu | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `access.spec.ts`, `p0a.sql` (T09), `quiz.account.ts` (T09) | Đã có 1 quản trị viên và 1 người học | Chỉ cấp thêm quyền khi được chủ dự án cho phép |
 | CMS-01 | Nhập học liệu có cấu trúc | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `tests/content.test.mjs`, `content:validate`, `p0a.sql`, tải ảnh `lesson-media` mới trong `/quan-tri/hoc-lieu` | Lô `IMP-01460858` đã liên kết đủ 52 WAV | Dùng `pnpm content:validate` trước khi nhập gói bài chính thức |
-| CMS-02 | Kiểm tra và xuất bản | Đã triển khai nhưng chưa xác minh thực tế (trên bài thật) | `tests/p0a.test.mjs` (đồng bộ Zod & JSON Schema PG), `p0a.sql` (T02), `login.account.ts` | 10 bài đã duyệt quyền, chưa có bài xuất bản | Quản trị viên kiểm tra và xuất bản bài đầu tiên |
+| CMS-02 | Kiểm tra và xuất bản | Đã xuất bản và kiểm tra trên Supabase | `tests/p0a.test.mjs` (đồng bộ Zod & JSON Schema PG), `p0a.sql` (T02), `login.account.ts` | Đã xuất bản 10 bài và đối chiếu 10 nhật ký | Tạo bản đính chính nếu cần sửa |
 
 ## P0 / B · Học một bài (12)
 
 | Mã chức năng | Yêu cầu | Trạng thái triển khai | Bằng chứng kiểm thử | Vấn đề còn tồn tại | Việc cần làm tiếp theo |
 | --- | --- | --- | --- | --- | --- |
 | ACC-05 | Tùy chọn chữ Nhật | Đã triển khai và kiểm thử | `login.account.ts`, `preview.spec.ts`, `p0a.sql` | Chưa thử trên điện thoại vật lý/Safari | Kiểm tra tay trên thiết bị thật khi mở thử |
-| PLN-02 | Danh sách bài theo cấp | Đã triển khai và kiểm thử | `login.account.ts` (T03), `p0a.sql`, empty state khi kho rỗng | 10 bản nháp, 0 bài đã xuất bản | Xuất bản bài đầu tiên để người học thấy nội dung |
+| PLN-02 | Danh sách bài theo cấp | Đã triển khai và kiểm thử | `login.account.ts` (T03), `p0a.sql`, empty state khi kho rỗng | Đã lọc 10 bài N5 theo trạng thái hoàn thành | Giữ nguyên |
 | VOC-01 | Tìm bằng tiếng Nhật hoặc Việt | Đã triển khai và kiểm thử | `tests/study.test.mjs`, `login.account.ts` | Tìm kiếm phía ứng dụng (đủ cho kho nhỏ) | Chuyển tìm kiếm xuống PostgreSQL/phân trang khi kho lớn hơn |
-| GRM-01 | Trang mẫu ngữ pháp | Đã triển khai và kiểm thử | `login.account.ts`, `p0a.sql` (kiểm tra chặn thiếu 5 trường bắt buộc), `tests/content.test.mjs` | 10 bản nháp, 0 bài đã xuất bản | Xuất bản `LES-N5-001` |
+| GRM-01 | Trang mẫu ngữ pháp | Đã triển khai và kiểm thử | `login.account.ts`, `p0a.sql` (kiểm tra chặn thiếu 5 trường bắt buộc), `tests/content.test.mjs` | Đã mở trang ngữ pháp và mẫu trong Gọi món | Giữ nguyên |
 | OPS-01 | Đo thời gian hoạt động | Đã triển khai và kiểm thử | `tests/study.test.mjs`, `login.account.ts`, `p0a.sql` (T10 — 2 thiết bị 5 phút = 300s) | Lẻ dưới 15 giây cuối khi đóng tab có thể chưa gửi | Giữ theo thiết kế đặc tả |
 | KAN-01 | Bảng chữ tương tác | Đã triển khai và kiểm thử | `login.account.ts`, hoạt động khi kho bài trống | Chưa thẩm định phát âm giọng thiết bị trên mobile thật | Nghe kiểm tra trên iOS/Android thật |
-| VOC-02 | Xem nghĩa trong ngữ cảnh | Đã triển khai và kiểm thử | `login.account.ts` (phân biệt `橋`/`箸`) | 10 bản nháp, 0 bài đã xuất bản | Bổ sung học liệu chính thức |
+| VOC-02 | Xem nghĩa trong ngữ cảnh | Đã triển khai và kiểm thử | `login.account.ts` (phân biệt `橋`/`箸`) | Đã mở nghĩa trong hội thoại thật | Giữ nguyên |
 | LES-01 | Bài học theo từng bước | Đã triển khai và kiểm thử | `login.account.ts`, `preview.spec.ts`, `p0a.sql` | Không có | Giữ nguyên |
 | VOC-03 | Tra ngay trong câu | Đã triển khai và kiểm thử | `login.account.ts` (`飲みます` → `飲む`), `preview.spec.ts` | Không có | Giữ nguyên |
 | LES-02 | Lưu chỗ học dở | Đã triển khai và kiểm thử | `login.account.ts` (T03), `p0a.sql` | Không có | Giữ nguyên |
 | LES-03 | Ẩn và hiện bản dịch | Đã triển khai và kiểm thử | `login.account.ts`, `preview.spec.ts` | Không có | Giữ nguyên |
-| MED-01 | Nghe theo câu có sẵn | Đã kiểm tra WAV trên Chrome và đối chiếu byte từ Storage thật | `n5-audio.spec.ts`, `login.account.ts`, `p0a.sql` | 52 WAV trên bucket riêng, chưa mở cho học viên | Sau khi duyệt, thử trên tài khoản học viên và thiết bị thật |
+| MED-01 | Nghe theo câu có sẵn | Đã kiểm tra WAV trên Chrome và đối chiếu byte từ Storage thật | `n5-audio.spec.ts`, `login.account.ts`, `p0a.sql` | Đã so 52 WAV qua phiên học viên | Thử thêm trên điện thoại thật |
 
 ## P0 / C · Ghi nhớ (8)
 
@@ -46,7 +46,7 @@
 | DEK-02 | Tạo và sửa ghi chú | Đã triển khai và kiểm thử | `tests/cards.test.mjs`, `p0c.sql`, bổ sung `Cache-Control: private, no-store` cho `/api/v1/notes` | Không có | Giữ nguyên |
 | DEK-03 | Phát hiện trùng | Đã triển khai và kiểm thử | `login.account.ts` (T04), `p0c.sql` | Không có | Giữ nguyên |
 | SRS-01 | Hàng đợi ôn tập | Đã triển khai và kiểm thử | `tests/cards.test.mjs`, `p0c.sql` (T05) | Không có | Giữ nguyên |
-| VOC-04 | Lưu từ kèm câu gốc | Đã triển khai và kiểm thử | `login.account.ts` (T04), `p0c.sql` | Cần bài xuất bản thật để lưu trực tiếp từ hội thoại | Xuất bản `LES-N5-001` |
+| VOC-04 | Lưu từ kèm câu gốc | Đã triển khai và kiểm thử | `login.account.ts` (T04), `p0c.sql` | Đã lưu 水 và ôn thẻ từ bài Gọi món | Giữ nguyên |
 | SRS-02 | Lật và tự đánh giá | Đã triển khai và kiểm thử | `login.account.ts` (T06), `preview.spec.ts`, sửa `reveal()` dùng `safeParse` | Không có | Giữ nguyên |
 | SRS-03 | Ghi lịch mới bằng FSRS | Đã triển khai và kiểm thử | `tests/cards.test.mjs`, `login.account.ts` (T06), `p0c.sql`, bổ sung `Cache-Control: private, no-store` cho `/api/v1/reviews` | Không có | Giữ nguyên |
 | SRS-04 | Giới hạn thẻ mới | Đã triển khai và kiểm thử | `p0c.sql` (T05 — hạn mức 0 và Quên học lại chỉ tính 1) | Không có | Giữ nguyên |
@@ -55,13 +55,13 @@
 
 | Mã chức năng | Yêu cầu | Trạng thái triển khai | Bằng chứng kiểm thử | Vấn đề còn tồn tại | Việc cần làm tiếp theo |
 | --- | --- | --- | --- | --- | --- |
-| QUI-01 | Tạo bài luyện nhanh | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts` (7/10 không lặp), `p0d.sql` | Kho thật chưa có câu hỏi duyệt | Bổ sung ngân hàng câu hỏi chính thức |
+| QUI-01 | Tạo bài luyện nhanh | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts` (7/10 không lặp), `p0d.sql` | Ngân hàng N5 có 50 câu | Bổ sung câu hỏi khi mở rộng nội dung |
 | QUI-02 | Câu hỏi một đáp án | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts`, `p0d.sql`, thêm `recordOpsEvent` khi tải ảnh `/hinh-anh/[asset]` lỗi | Không có | Giữ nguyên |
 | KAN-02 | Luyện nhận mặt chữ | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts` (Hiragana/Katakana hàng K, đủ >= 4 lựa chọn) | Chưa thử trên điện thoại vật lý | Giữ nguyên |
-| GRM-02 | Bài tập trợ từ | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts`, `seed/LES-N5-001.json` (đã làm giàu `particle`) | 10 bản nháp, 0 bài đã xuất bản | Xuất bản câu hỏi trợ từ |
+| GRM-02 | Bài tập trợ từ | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `quiz.account.ts`, `seed/LES-N5-001.json` (đã làm giàu `particle`) | Có 10 câu trợ từ đã xuất bản | Giữ nguyên |
 | QUI-03 | Nộp và xem lời giải | Đã triển khai và kiểm thử | `tests/quiz.test.mjs`, `tests/grade.test.mjs`, `quiz.account.ts` (3/1/1 = 60%), `p0d.sql` | Không có | Giữ nguyên |
-| LES-04 | Kiểm tra cuối bài | Đã triển khai và kiểm thử | `quiz.account.ts` (T07 — 4/5 = 80%, retry giữ hoàn thành cũ), `p0d.sql` | Chưa có bài xuất bản thật | Xuất bản `LES-N5-001` |
-| JLT-01 | Bài luyện N5 rút gọn | Đã triển khai và kiểm thử | `quiz.account.ts` (nhãn rút gọn, không quy đổi điểm thi), `p0d.sql` | 10 bản nháp, 0 bài đã xuất bản | Bổ sung câu hỏi N5 |
+| LES-04 | Kiểm tra cuối bài | Đã triển khai và kiểm thử | `quiz.account.ts` (T07 — 4/5 = 80%, retry giữ hoàn thành cũ), `p0d.sql` | Đã kiểm tra 3/5 rồi làm lại đạt 4/5 | Giữ nguyên |
+| JLT-01 | Bài luyện N5 rút gọn | Đã triển khai và kiểm thử | `quiz.account.ts` (nhãn rút gọn, không quy đổi điểm thi), `p0d.sql` | Đã chạy lượt luyện N5 rút gọn trên dữ liệu thật | Bổ sung câu hỏi nghe riêng |
 | ERR-01 | Ghi lỗi tự động | Đã triển khai và kiểm thử | `quiz.account.ts`, `p0d.sql` (gộp lỗi, gửi lại không tăng số lần sai) | Không có | Giữ nguyên |
 | ERR-02 | Mở lại lời giải | Đã triển khai và kiểm thử | `quiz.account.ts` (nhãn Bỏ trống, lưu từ trùng giữ FSRS), `p0d.sql` | Không có | Giữ nguyên |
 | ERR-03 | Luyện lại câu sai | Đã triển khai và kiểm thử | `tests/quiz.test.mjs` (T08 đủ 6 quy tắc), `quiz.account.ts`, `p0d.sql` | Không có | Giữ nguyên |

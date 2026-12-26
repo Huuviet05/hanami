@@ -4,7 +4,7 @@
 
 ## Nghe thử 10 bài N5
 
-Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã nhập 10 bản nháp đã duyệt quyền cùng 52 WAV lên Supabase. Chưa xuất bản cho học viên. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
+Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã xuất bản 10 bài N5 cùng 52 WAV trong kho riêng trên Supabase. Sau khi đăng nhập, chọn [Bài học](http://localhost:3000/bai-hoc) để học và lưu tiến độ. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
 
 ## Chạy Hanami
 
@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở [Đăng nhập](http://localhost:3000/dang-nhap) bằng trình duyệt sẽ dùng để mở thư. Sau khi chọn mục tiêu, [Hôm nay](http://localhost:3000) chỉ hiển thị bài đã duyệt. [Kho học liệu](http://localhost:3000/quan-tri/hoc-lieu) dành cho biên tập viên và quản trị viên. Chưa cấp quyền đặc biệt cho ai.
+Mở [Đăng nhập](http://localhost:3000/dang-nhap) bằng trình duyệt sẽ dùng để mở thư. Sau khi chọn mục tiêu, [Hôm nay](http://localhost:3000) chỉ hiển thị bài đã duyệt. [Kho học liệu](http://localhost:3000/quan-tri/hoc-lieu) dành cho biên tập viên và quản trị viên. Đã cấp quyền cho một quản trị viên. Tài khoản mới mặc định là người học.
 
 Khi cho phép xem trước, khách có thể dùng [Gọi món](http://localhost:3000/bai-hoc/goi-mon) và [Ôn thẻ](http://localhost:3000/on-the). Tiến độ mẫu nằm ở trình duyệt. Xem [kiến trúc](./docs/ARCHITECTURE.md), [giao diện](./docs/DESIGN_SYSTEM.md) và [tiến độ, kiểm thử](./docs/PROGRESS.md).
 
@@ -41,7 +41,7 @@ Các câu sai hoặc bỏ trống khi nộp bài tự động vào [Sổ lỗi](
 
 Trang [Hôm nay](http://localhost:3000/) lấy toàn bộ dữ liệu thật từ Supabase và tự động đề xuất việc tiếp theo (thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ), hiển thị số phút thực tế kể cả khi vượt mục tiêu ngày. Trang [Thống kê](http://localhost:3000/thong-ke) tính tỷ lệ đúng có trọng số và tách riêng lượt luyện lại, câu có gợi ý, lỗi kỹ thuật và câu đã hủy. Người học có thể gửi báo lỗi học liệu ngay trong bài, quản lý mục tiêu/xóa tài khoản an toàn tại [Cài đặt](http://localhost:3000/cai-dat). Biên tập viên và quản trị viên quản lý báo lỗi tại `/quan-tri/bao-loi`, đính chính/thu hồi phiên bản và tải âm thanh/hình minh họa tại `/quan-tri/hoc-lieu`, và theo dõi sức khỏe hệ thống kèm cảnh báo sao lưu tại `/quan-tri/he-thong`. Đã chạy `OPS-06` trên máy Windows và phục hồi bản thật trong Docker. Dùng `pnpm backup:status` trên máy chạy lịch để đối soát. Xem [P0_AUDIT.md](./docs/P0_AUDIT.md), [DEPLOYMENT.md](./docs/DEPLOYMENT.md), [BACKUP_RESTORE.md](./docs/BACKUP_RESTORE.md), [MONITORING.md](./docs/MONITORING.md) và [RELEASE_CHECKLIST.md](./docs/RELEASE_CHECKLIST.md).
 
-Lệnh kiểm tra mới: `pnpm backup:preflight -- --mode=drill`, `pnpm backup:retention -- --days=30` (dry-run mặc định, bảo vệ cặp phục hồi đầy đủ), `pnpm content:validate`, `pnpm content:report`, `pnpm content:validate:all`, `pnpm content:report:all` và `pnpm release:check`. Xem thêm [CONTENT_STATUS.md](./docs/CONTENT_STATUS.md) (10 bản nháp N5 nguyên bản) và [BETA_READINESS.md](./docs/BETA_READINESS.md).
+Lệnh kiểm tra mới: `pnpm backup:preflight -- --mode=drill`, `pnpm backup:retention -- --days=30` (dry-run mặc định, bảo vệ cặp phục hồi đầy đủ), `pnpm content:validate`, `pnpm content:report`, `pnpm content:validate:all`, `pnpm content:report:all` và `pnpm release:check`. Xem thêm [CONTENT_STATUS.md](./docs/CONTENT_STATUS.md) (10 bài N5 đã xuất bản) và [BETA_READINESS.md](./docs/BETA_READINESS.md).
 
 ### Kho học liệu và nhập hàng loạt (Đợt 1)
 
@@ -72,7 +72,7 @@ Kết quả mong đợi gồm 144 yêu cầu, 20 ca nghiệm thu được liên 
 
 ## Đưa vào ứng dụng
 
-Bản mẫu ở trạng thái nháp. Chỉ nạp tệp có đáp án ở phía máy chủ hoặc trong kiểm thử. API lấy câu hỏi trước khi nộp cần bỏ các trường `correct_option_id` và `explanation_vi`. Mã lựa chọn trong bài này cố định theo từng câu, kể cả khi giao diện thay thứ tự. Chuẩn bị âm thanh, kiểm tra tiếng Nhật và phê duyệt nguồn trước khi xuất bản.
+JSON nguồn dùng để nhập bản nháp. Trên Supabase, bản 1 của cả 10 bài đã xuất bản. Chỉ nạp tệp có đáp án ở phía máy chủ hoặc trong kiểm thử. API lấy câu hỏi trước khi nộp cần bỏ các trường `correct_option_id` và `explanation_vi`. Mã lựa chọn trong bài này cố định theo từng câu, kể cả khi giao diện thay thứ tự. Chuẩn bị âm thanh, kiểm tra tiếng Nhật và phê duyệt nguồn trước khi xuất bản.
 
 ## Yêu cầu có thể gửi cho Codex để bắt đầu
 

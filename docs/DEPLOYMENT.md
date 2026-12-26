@@ -54,13 +54,13 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 > [!WARNING]
 > Script [windows-register-backup-task.ps1](../ops/windows-register-backup-task.ps1) **mặc định chỉ xem trước (dry-run)** và yêu cầu truyền `-EnvFile` nằm **ngoài** repo cùng `-Apply` sau khi `pnpm backup:preflight -- --mode=backup` đạt toàn bộ.
 
-## 5. Quy trình phát hành bài học đầu tiên (`LES-N5-001`)
+## 5. Kiểm tra bài học đã phát hành (`LES-N5-001`)
 
 1. Kiểm tra bản nháp bằng `pnpm content:validate:all` và `pnpm content:report:all`.
 2. Nghe hai tệp `hanami-n5-001-s-01-v1.wav` và `hanami-n5-001-s-02-v1.wav` trong [gói âm thanh N5](../seed/media/README.md).
 3. Đăng nhập tài khoản đã được chủ dự án cấp quyền biên tập viên (`editor`) hoặc quản trị (`admin`) — xem [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép).
-4. Trên `hanami`, mở bản nháp `LES-N5-001` đã có trong `/quan-tri/hoc-lieu`. 10 bài và 52 tệp đã nhập theo [lô N5](./CONTENT_STATUS.md). Tránh tải hoặc nhập lại phiên bản này.
-5. Kiểm tra bản xem trước và chạy `pnpm content:review` để đối chiếu gói trong Git. Chỉ quản trị viên được duyệt xuất bản. Sau khi mở, thử nghe và làm bài bằng tài khoản người học.
+4. Trên `hanami`, mở phiên bản đã xuất bản `LES-N5-001` trong `/quan-tri/hoc-lieu`. 10 bài và 52 tệp đã nhập theo [lô N5](./CONTENT_STATUS.md). Tránh tải hoặc nhập lại phiên bản này.
+5. Chạy `pnpm content:review` để đối chiếu gói trong Git. Chọn `/bai-hoc` bằng tài khoản người học, thử nghe và làm bài. Khi cần sửa, dùng bản đính chính và để quản trị viên duyệt phiên bản mới.
 
 ## 6. Kiểm tra nhanh sau mỗi lần triển khai
 

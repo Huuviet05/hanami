@@ -28,7 +28,7 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Chuẩn bị 10 bản nháp N5 nguyên bản trong `seed/LES-N5-001..010.json` (52 câu thoại, 90 từ vựng, 19 ngữ pháp đủ 5 trường, 50 câu hỏi) và hoàn thiện trình biên tập CMS + công cụ `pnpm content:validate:all` (kiểm tra magic bytes/dung lượng, không trả `publish_ready=true` khi chưa xác minh media) + `pnpm release:check`.
 - [x] Đã gắn 52 WAV giọng tổng hợp VOICEVOX Nemo cho 10 bài trong Git, kiểm tra Chrome và diễn tập phục hồi cục bộ.
 - [x] Rà nội dung, nghe và xác nhận quyền, tải WAV vào `lesson-audio` riêng tư, đọc lại 52 tệp, nhập và duyệt quyền trên 10 bản nháp. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md).
-- [ ] Quản trị viên duyệt xuất bản. Kiểm tra lại với tài khoản người học thật sau khi mở bài.
+- [x] Xuất bản 10 bài qua quyền quản trị. Đã kiểm tra bằng học viên kỹ thuật tạm với dữ liệu thật và dọn dữ liệu phát sinh. Xem [đợt 3](./PROGRESS.md#n5-wave-3).
 - [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
 
 ## 4. Vận hành

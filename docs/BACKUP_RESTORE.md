@@ -1,6 +1,6 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Sau khi nhập [lô N5](./CONTENT_STATUS.md), đã phục hồi đầy đủ 10 bản nháp và 52 WAV thật trong `lesson-audio` (8.741.736 byte). Bucket `lesson-media` trống.
+**Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Sau khi nhập [lô N5](./CONTENT_STATUS.md), đã phục hồi đầy đủ 10 bản nháp và 52 WAV thật trong `lesson-audio` (8.741.736 byte). Bucket `lesson-media` trống. Sau xuất bản, bản lúc 10:41:47 đã được xác minh lúc 10:42:40 giờ Việt Nam. Đã so khớp 10 phiên bản đã xuất bản, 50 câu hỏi, 10 nhật ký duyệt, 2 tài khoản, 1 quyền quản trị và 52 WAV khi phục hồi trong Docker.
 
 ## Kiểm tra trên máy chạy lịch
 

@@ -8,6 +8,7 @@ import { restoreCheck } from "../backup/restore.mjs";
 import { sandbox } from "../backup/sandbox.mjs";
 import { reviewedN5 } from "./review-n5.mjs";
 import { matchDrafts } from "./sync-n5.mjs";
+import { rehearsePublication } from "./rehearse-n5.mjs";
 
 // Run against disposable databases only. The local WAVs stand in for Storage downloads.
 const mediaDir = "seed/media";
@@ -73,6 +74,7 @@ try {
         join jsonb_array_elements(${json(pack.approved)}) l on r.body=l
         where r.published_at is null and r.approved_by is null and r.edit_version=2;`), "10");
       assert.equal(await db.sql("select count(*) from hanami_private.import_batch_items;"), "10");
+      await rehearsePublication(db, assets);
     },
   });
   assert.equal(result.storage.objects, 52);
@@ -80,7 +82,7 @@ try {
     const restored = await readFile(join(root, result.storage.directory, "lesson-audio", name));
     assert.ok(restored.equals(bytes), name);
   }
-  console.log("N5 PASS · 10 bản nháp đã duyệt quyền, không trùng, đã thu hồi phiên, 52 WAV khớp sau phục hồi.");
+  console.log("N5 PASS · 52 WAV khớp sau phục hồi. Xuất bản cách ly 10 bài, 50 câu hỏi, 10 nhật ký. Đã thử hoàn tác khi lỗi ở bài cuối.");
 } finally {
   await rm(root, { recursive: true, force: true });
 }

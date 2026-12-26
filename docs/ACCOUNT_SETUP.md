@@ -41,7 +41,7 @@ values (decode('<SHA256_HEX>', 'hex'));
 
 ## Cấp quyền khi đã được cho phép
 
-Hiện chưa chỉ định quản trị viên. Người được cấp quyền phải đăng nhập thành công trước. Chủ dự án kiểm tra UID trong Firebase Authentication và đối chiếu đúng email. Ví dụ dưới đây chỉ thực hiện khi có quyết định cấp quyền cụ thể. Có thể thay `admin` bằng `editor` hoặc `teacher`. Không dùng siêu dữ liệu người dùng để quyết định vai trò.
+Đợt 3 đã cấp quyền quản trị cho đúng một tài khoản đã đăng nhập qua Firebase. Tài khoản người học ban đầu giữ nguyên vai trò. Không lưu email hay UID thật trong Git. Người được cấp quyền phải đăng nhập thành công trước. Chủ dự án kiểm tra UID trong Firebase Authentication và đối chiếu đúng email. Ví dụ dưới đây chỉ thực hiện khi có quyết định cấp quyền cụ thể. Có thể thay `admin` bằng `editor` hoặc `teacher`. Không dùng siêu dữ liệu người dùng để quyết định vai trò.
 
 ```sql
 insert into hanami_private.staff(user_id, role)
@@ -58,7 +58,7 @@ returning user_id, role;
 1. Biên tập viên mở [kho học liệu](http://localhost:3000/quan-tri/hoc-lieu). Chọn một tệp JSON chứa một bài theo [mẫu](../seed/LES-N5-001.json) hoặc mảng tối đa 25 bài, giới hạn 512 KB. Mỗi mã bài chỉ xuất hiện một lần trong gói. Người nhập chịu trách nhiệm và được ghi nhận tự động.
 2. Khi sửa, giữ mã bài, tăng `revision`, giữ `status` là `draft`. Không ghi đè dữ liệu cũ. Mã câu, mục từ, lời thoại, ngữ pháp phải duy nhất trong từng nhóm. Câu một lựa chọn có tối thiểu hai phương án, một `correct_option_id` trỏ tới khóa chữ A–Z và lời giải tiếng Việt.
 3. Tải từng MP3 hoặc WAV tối đa 8 MB, tên duy nhất chỉ gồm chữ Latin, số, gạch ngang và gạch dưới trước phần mở rộng. Ghi đúng tên gồm phần mở rộng vào `audio_asset_id`. Tệp âm thanh là tài nguyên độc lập, chỉ nhập gói JSON trong một giao dịch.
-4. Chỉ dùng `rights_status: "approved"` sau khi kiểm tra quyền sử dụng. Bản mẫu Gọi món còn thiếu quyền và bản thu. Chức năng nhập mẫu giữ nguyên trạng thái đó.
+4. Chỉ dùng `rights_status: "approved"` sau khi kiểm tra quyền sử dụng. Gói nguồn Gọi món bắt đầu ở trạng thái chờ duyệt. Bản 1 trên Supabase đã duyệt quyền, có đủ WAV và đã xuất bản. Không nhập lại cùng phiên bản.
 5. Quản trị viên đọc nội dung, nghe bản thu và kiểm tra lời giải trước khi xác nhận xuất bản. Hệ thống kiểm tra tệp tồn tại, dung lượng và định dạng. Chất lượng tiếng Nhật và quyền sử dụng thực tế cần người duyệt. Khi có bản mới, người đang học tiếp tục bản cũ cho đến lúc nộp bài.
 
 ## Trường học liệu cho P0/B

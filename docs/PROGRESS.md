@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [nhập và duyệt quyền 10 bài N5 cùng 52 WAV trên Supabase](#n5-wave-2). Cả 10 bài còn ở chế độ nháp, chờ quản trị viên duyệt xuất bản. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. Ứng dụng được kiểm tra trên localhost. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -389,3 +389,24 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Lint, typecheck, build, 75 kiểm thử Node, 14 ca Chrome xem trước, 33 ca tài khoản với Firebase Emulator và PostgREST mô phỏng, 7 bộ SQL và ca hoàn tác đồng thời đều đạt. `pnpm content:drill` kiểm tra nhập lại, xung đột phiên bản, thu hồi quyền và phục hồi cách ly.
 - Trên hệ thống thật, khách không đọc được bản nháp và không tải được WAV qua đường dẫn công khai hoặc xác thực thiếu phiên. Tài khoản người học thử trong bản phục hồi không thấy nội dung chưa mở. Chưa kiểm thử bài đã xuất bản bằng tài khoản thật.
 - `pnpm release:check -- --live-backup` ghi nhận `PASS=10 · WARNING=1 · BLOCKED=1 · NOT VERIFIED=3`. Phiếu duyệt đạt. Mục bị chặn là chưa xuất bản bài N5. Chỉ quản trị viên duyệt xuất bản theo [quy trình](./CONTENT_STATUS.md).
+
+<a id="n5-wave-3"></a>
+## Đợt 3 · Xuất bản và kiểm thử N5 ngày 26/12/2026
+
+### Quản trị và dữ liệu thật
+
+- Xác nhận tài khoản mới do chủ dự án chỉ định qua phiên Hanami sau đăng nhập Firebase. Callback chỉ tạo phiên sau khi đối chiếu UID, email và `emailVerified=true`. Đối chiếu lại bằng dấu băm UID và email, kiểm tra phiên còn hiệu lực và trạng thái tài khoản. Tài khoản cũ vẫn là người học. Không lưu định danh thật hay thông tin xác thực vào Git.
+- Đã phục hồi bản trước phát hành lúc 10:28:58 giờ Việt Nam, gồm hai hồ sơ và 52 WAV. Trong PostgreSQL cách ly, thiếu WAV hoặc thay nội dung ở bài cuối đều khiến cả lô bị hủy. Người học không thể xuất bản. Chạy lại sau khi đã xuất bản không tạo bản trùng.
+- Lúc 10:31:27, cấp vai trò quản trị cho đúng tài khoản mới và chạy [kiểm tra xuất bản](../scripts/content/publication-n5.mjs) trong cùng giao dịch trên Supabase. Dùng ngữ cảnh phiên riêng chỉ tồn tại trong giao dịch để gọi `publish_lesson` theo ủy quyền của chủ dự án. Không tạo quản trị viên kỹ thuật. Đối chiếu 10 dòng `approved_by` và 10 nhật ký duyệt đúng tài khoản. Có 10 bài, 50 câu hỏi, gồm 10 câu trợ từ. Giữ nguyên 52 WAV riêng tư.
+
+### Trải nghiệm học viên
+
+- Dùng danh tính kỹ thuật tạm chỉ có quyền người học trong Hanami, không tạo người dùng Firebase thử. Kiểm tra trên Chrome với web localhost kết nối Supabase thật. Đã chọn N5 và 15 phút, kiểm tra chặn truy cập CMS. Học Gọi món ở 360 px, mở bản dịch, phát và phát lại, xem nghĩa, lưu 水, tải lại trang để tiếp tục, xem ngữ pháp và nộp bài đạt 4/5. Đã ôn thẻ, luyện lại lỗi, làm bài nhanh, trợ từ, Katakana và JLPT rút gọn. Đã đối chiếu SHA-256 của cả 52 WAV qua đường phát có phiên.
+- Kiểm thử phát hiện PostgreSQL trả `removed=null` khi câu hỏi chưa bị gỡ. Sổ lỗi từ chối dữ liệu do schema chỉ nhận boolean. Đã chuẩn hóa giá trị này thành `false` cho Sổ lỗi và bài luyện. Câu bị gỡ vẫn giữ `true`, đáp án bị gỡ có thể vắng mặt. Đã thử lại đúng câu sai trên Supabase và bổ sung kiểm thử hồi quy.
+- Hoàn thành 9 bài còn lại qua RPC, kiểm tra lưu bước, ẩn đáp án, nộp lại cùng yêu cầu, đạt 3/5 rồi làm lại 4/5 và giữ điểm cũ. Chrome hiển thị 10/10 trên Dashboard và bộ lọc, kiểm tra tra từ, thống kê và giao diện tối trên máy tính. [Bộ kiểm tra Chrome](../scripts/content/browser-n5.mjs) và [kiểm tra RPC](../scripts/content/learner-n5.mjs) chỉ dùng với phiên học viên kỹ thuật riêng trên máy kiểm thử. Đã chạy theo từng nhóm. Không chạy tự động với tài khoản cá nhân.
+- Đã đóng phiên, xóa riêng học viên tạm cùng 16 lượt làm, thẻ, lượt ôn, sổ lỗi và 5 câu Katakana do lượt thử tạo, không còn tham chiếu. Còn hai tài khoản thật và hai hồ sơ. Bản sau phát hành lúc 10:41:47 được xác minh lúc 10:42:40. Phục hồi cách ly khớp nội dung 10 bài, 50 câu hỏi, quyền quản trị, nhật ký và 52 WAV. Cần thêm bản sao ngoài máy.
+
+### Kiểm tra trước khi bàn giao
+
+- Lint, typecheck, build, 77 kiểm thử Node, 14 ca xem trước, 33 ca tài khoản mô phỏng, 7 bộ SQL, hoàn tác đồng thời và `pnpm content:drill` đều đạt.
+- `pnpm release:check -- --live-backup` ghi nhận `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`. Cảnh báo do cấu hình phát triển. Cần kiểm tra lại HTTPS, tên miền và mẫu thư Firebase trước khi mời người dùng bên ngoài. Chưa thử trên điện thoại vật lý hay có giáo viên bản ngữ thẩm định độc lập. Xem [điều kiện mở thử](./BETA_READINESS.md).

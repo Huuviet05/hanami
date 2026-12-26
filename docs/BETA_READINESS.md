@@ -1,6 +1,6 @@
 # Đánh giá sẵn sàng phát hành Beta Hanami (BETA_READINESS.md)
 
-**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=10 · WARNING=1 · BLOCKED=1 · NOT VERIFIED=3`.
+**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`.
 
 ## 1. Hanami hiện có thể sử dụng được đến đâu?
 
@@ -15,17 +15,16 @@
 
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
-**Còn một mục bị chặn trong kiểm tra phát hành.**
-**Kho chính thức chưa có bài xuất bản.** Supabase đã có 10 bản nháp được duyệt quyền cùng 52 tệp WAV trong bucket riêng. Bản sao lưu sau nhập đã phục hồi đủ dữ liệu. Cần quản trị viên duyệt phiên bản trước khi mở cho học viên.
+**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. Trước khi mời người dùng bên ngoài, cần triển khai web qua HTTPS và kiểm tra lại Firebase trên tên miền chính thức.
 
-Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Tài khoản hiện có vẫn là người học. Phiên biên tập tạm thời đã bị thu hồi và danh tính kỹ thuật đã được xóa.
+Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một quản trị viên và một người học. Đã dọn tài khoản kiểm thử tạm.
 
-## 3. Những phần đang bị chặn (BLOCKED) & chưa xác minh (NOT VERIFIED)
+## 3. Kết quả kiểm tra phát hành
 
 | Nhóm | Mục | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
 | Content | Phiếu duyệt và âm thanh | **PASS** | `pnpm content:review` xác minh 10 bài và 52 WAV. Trên CMS cả 10 bài đều đã duyệt quyền. |
-| Content | Xuất bản cho học viên | **BLOCKED** | 0 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
+| Content | Xuất bản cho học viên | **PASS** | 10 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
 | Application | Cờ production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **WARNING** | Đang cấu hình cho máy dev cục bộ |
 | Application | Firebase Production Email Link (`Authorized domains`, template tiếng Việt) | **NOT VERIFIED** | Cần kiểm tra tay trong Firebase Console |
@@ -34,15 +33,15 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Tài khoản hiện
 
 ## 4. Những việc chủ dự án cần thao tác thủ công
 
-1. Chọn người duyệt xuất bản và cấp quyền khi được chủ dự án cho phép theo [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép).
-2. **Đưa 1–3 bài N5 đầu tiên lên web** theo [hướng dẫn kiểm duyệt](./CONTENT_STATUS.md).
+1. Kiểm tra trải nghiệm trên điện thoại thật và rà thêm ngữ điệu với người có chuyên môn.
+2. Giữ phân quyền theo [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép). Dùng bản đính chính cho học liệu đã phát hành.
 3. **Cấu hình tên miền HTTPS & Firebase Auth:** thêm tên miền vào `Authorized domains`, sửa mẫu email tiếng Việt, đặt `ENABLE_PREVIEW=0` trên nền tảng deploy.
 4. **Kiểm tra sao lưu** bằng `pnpm backup:status` trên máy chạy lịch và duy trì bản sao ngoài máy.
 
 ## 5. Hướng dẫn nhanh từng bước cho người mới
 
 - Chạy `pnpm dev`, mở `http://localhost:3000/dang-nhap`, đăng nhập bằng email của bạn.
-- Với tài khoản có quyền duyệt, mở `/quan-tri/hoc-lieu`, chọn bản nháp trong lô `IMP-01460858` và bấm **Xem trước**. Kiểm tra nội dung, nguồn, âm thanh và câu hỏi trước khi duyệt xuất bản.
+- Với tài khoản có quyền duyệt, mở `/quan-tri/hoc-lieu`, kiểm tra 10 phiên bản đã xuất bản của lô `IMP-01460858`.
 - Đăng nhập bằng tài khoản người học để kiểm tra bản đã mở. Chạy `pnpm release:check -- --live-backup` và đối chiếu thủ công các mục chưa xác minh trước khi mời người dùng.
 
 ## 6. Chi phí dự kiến

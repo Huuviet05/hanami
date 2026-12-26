@@ -36,6 +36,9 @@ export const senseSnapshot = z.object({
 });
 export type SenseSnapshot = z.infer<typeof senseSnapshot>;
 
+// PostgreSQL returns null for withdrawal_mode = 'purge' on active questions.
+const removalFlag = z.preprocess((value) => value === null ? false : value, z.boolean().optional());
+
 /**
  * Public item schema while an attempt is STILL OPEN.
  * Never includes correct_option_id, explanation_vi, particle, outcome, or sense_snapshot.
@@ -63,7 +66,7 @@ export const quizItemOpen = z.object({
   question_revision_id: z.string().nullish(),
   content_version: z.int().positive().optional(),
   withdrawn: z.boolean().optional(),
-  removed: z.boolean().optional(),
+  removed: removalFlag,
   removed_notice_vi: z.string().nullish(),
 });
 
@@ -71,7 +74,7 @@ export const quizItemOpen = z.object({
  * Reviewed item schema returned ONLY after submission.
  */
 export const quizItemReviewed = quizItemOpen.extend({
-  correct_option_id: z.string().optional(),
+  correct_option_id: z.string().nullish().transform((value) => value ?? undefined),
   explanation_vi: z.string().optional(),
   outcome: questionOutcome.optional(),
   is_correct: z.boolean().optional(),
@@ -265,7 +268,7 @@ export const mistakeItem = z.object({
   question_revision_id: z.string().nullish(),
   content_version: z.int().positive().optional(),
   withdrawn: z.boolean().optional(),
-  removed: z.boolean().optional(),
+  removed: removalFlag,
   removed_notice_vi: z.string().nullish(),
 });
 export type MistakeItem = z.infer<typeof mistakeItem>;

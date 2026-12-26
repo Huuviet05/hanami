@@ -1,39 +1,39 @@
 # Trạng thái bộ học liệu N5 Hanami (CONTENT_STATUS.md)
 
-**Đợt 2 · 26/12/2026.** Lô `IMP-01460858` đã nhập đủ 10 bài vào Supabase `hanami`. Cả 10 bản nháp đã được rà soát và xác nhận quyền sử dụng. Chưa xuất bản bài nào cho người học.
+**Đợt 3 · 26/12/2026.** Đã xuất bản cả 10 bài của lô `IMP-01460858` trên Supabase `hanami`. Tài khoản đã đăng nhập có thể học và lưu tiến độ. Xem [kiểm thử thực tế](./PROGRESS.md#n5-wave-3).
 
 ## Đối chiếu Git và Supabase
 
 | Chỉ số | Số lượng |
 | --- | --- |
-| Tổng số bài học (`draft`) | **10 bài** (`LES-N5-001` – `LES-N5-010`) |
+| Tổng số bài học | **10 bài** (`LES-N5-001` – `LES-N5-010`) |
 | Tổng số câu hội thoại | **52 câu** |
 | Tổng số từ vựng (mã `sense_id` không trùng giữa các bài) | **90 mục** |
 | Tổng số điểm ngữ pháp (đủ 5 trường bắt buộc xuất bản) | **19 mẫu** |
 | Tổng số câu hỏi kiểm tra (có bài tập trợ từ `particle` có cấu trúc mỗi bài) | **50 câu** |
 | Âm thanh gắn sẵn | **52/52 WAV** · 181,912 giây · 8.741.736 byte |
 | Còn thiếu tệp cục bộ | **0** |
-| Số bài đã xuất bản trên Supabase thật | **0/10** |
+| Số bài đã xuất bản trên Supabase thật | **10/10** |
 | Số bài qua kiểm tra kỹ thuật trong CMS | **10/10** |
 | Tệp ở bucket riêng `lesson-audio` khớp SHA-256 | **52/52** |
 
 > [!IMPORTANT]
-> Tệp `seed/` là đầu vào nhập liệu và luôn bắt đầu ở `draft` và `pending_editor_review`. Trên CMS, cả 10 bài ở `revision=1`, `edit_version=2`, `rights_status=approved`. Trường `approved_by` và `published_at` còn trống, dành cho quyết định xuất bản của quản trị viên.
+> Tệp `seed/` là đầu vào nhập liệu và luôn bắt đầu ở `draft` và `pending_editor_review`. Trên CMS, 10 bài đều có `revision=1`, `edit_version=2`, `rights_status=approved`, `approved_by` và `published_at`. Quyết định xuất bản được ghi vào `lesson_revisions` và nhật ký. Trạng thái nháp trong JSON nguồn chỉ dùng khi nhập.
 
 ## Chi tiết từng bài học
 
 | Mã bài | Tên bài | Chủ đề | Mục tiêu học tập chính | Học trước (khuyến nghị) | Thoại | Từ vựng | Ngữ pháp | Câu hỏi | Số WAV | Trạng thái kiểm duyệt |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `LES-N5-001` | Gọi món | Ăn uống | Gọi nước/trà lịch sự với `N + をください` | — | 2 | 5 | 1 | 5 | 2 | `draft` · Đã duyệt quyền |
-| `LES-N5-002` | Chào hỏi | Giao tiếp | Chào hỏi, hỏi thăm sức khỏe, xin phép về trước | — | 6 | 9 | 2 | 5 | 6 | `draft` · Đã duyệt quyền |
-| `LES-N5-003` | Giới thiệu bản thân | Giao tiếp | Nói quê quán, ngành học, sở thích bằng `～から来ました` & `N1 の N2` | `LES-N5-002` | 5 | 9 | 2 | 5 | 5 | `draft` · Đã duyệt quyền |
-| `LES-N5-004` | Hỏi đường | Di chuyển | Hỏi đường, chỉ hướng rẽ với `Vて + ください` & `角を曲がる` | `LES-N5-002` | 5 | 11 | 2 | 5 | 5 | `draft` · Đã duyệt quyền |
-| `LES-N5-005` | Mua sắm | Mua sắm | Hỏi giá, so sánh giá và màu sắc, trả tiền bằng thẻ (`この/その/あの`, `N で`) | `LES-N5-001` | 6 | 9 | 2 | 5 | 6 | `draft` · Đã duyệt quyền |
-| `LES-N5-006` | Hỏi giờ | Thời gian | Hỏi giờ, nói khoảng giờ (`～から～まで`) và rủ cùng làm (`Vましょう`) | `LES-N5-002` | 5 | 8 | 2 | 5 | 5 | `draft` · Đã duyệt quyền |
-| `LES-N5-007` | Đi tàu điện | Di chuyển | Phân biệt tàu thường/nhanh, hỏi sân ga (`N に乗る`, `ぐらいで`) | `LES-N5-004`, `LES-N5-006` | 6 | 9 | 2 | 5 | 6 | `draft` · Đã duyệt quyền |
-| `LES-N5-008` | Sinh hoạt hằng ngày | Đời sống | Kể giờ thức dậy, học bài, đi ngủ (`Thời gian に`, `N で`) | `LES-N5-006` | 6 | 11 | 2 | 5 | 6 | `draft` · Đã duyệt quyền |
-| `LES-N5-009` | Sở thích | Đời sống | Nói sở thích bằng `V (thể từ điển) + ことです` và bổ sung ý với `も` | `LES-N5-003` | 5 | 10 | 2 | 5 | 5 | `draft` · Đã duyệt quyền |
-| `LES-N5-010` | Hẹn gặp bạn bè | Giao tiếp | Rủ đi xem phim (`Vませんか`) và chốt điểm hẹn (`N で会う`) | `LES-N5-006`, `LES-N5-009` | 6 | 9 | 2 | 5 | 6 | `draft` · Đã duyệt quyền |
+| `LES-N5-001` | Gọi món | Ăn uống | Gọi nước/trà lịch sự với `N + をください` | — | 2 | 5 | 1 | 5 | 2 | Đã xuất bản · v1 |
+| `LES-N5-002` | Chào hỏi | Giao tiếp | Chào hỏi, hỏi thăm sức khỏe, xin phép về trước | — | 6 | 9 | 2 | 5 | 6 | Đã xuất bản · v1 |
+| `LES-N5-003` | Giới thiệu bản thân | Giao tiếp | Nói quê quán, ngành học, sở thích bằng `～から来ました` & `N1 の N2` | `LES-N5-002` | 5 | 9 | 2 | 5 | 5 | Đã xuất bản · v1 |
+| `LES-N5-004` | Hỏi đường | Di chuyển | Hỏi đường, chỉ hướng rẽ với `Vて + ください` & `角を曲がる` | `LES-N5-002` | 5 | 11 | 2 | 5 | 5 | Đã xuất bản · v1 |
+| `LES-N5-005` | Mua sắm | Mua sắm | Hỏi giá, so sánh giá và màu sắc, trả tiền bằng thẻ (`この/その/あの`, `N で`) | `LES-N5-001` | 6 | 9 | 2 | 5 | 6 | Đã xuất bản · v1 |
+| `LES-N5-006` | Hỏi giờ | Thời gian | Hỏi giờ, nói khoảng giờ (`～から～まで`) và rủ cùng làm (`Vましょう`) | `LES-N5-002` | 5 | 8 | 2 | 5 | 5 | Đã xuất bản · v1 |
+| `LES-N5-007` | Đi tàu điện | Di chuyển | Phân biệt tàu thường/nhanh, hỏi sân ga (`N に乗る`, `ぐらいで`) | `LES-N5-004`, `LES-N5-006` | 6 | 9 | 2 | 5 | 6 | Đã xuất bản · v1 |
+| `LES-N5-008` | Sinh hoạt hằng ngày | Đời sống | Kể giờ thức dậy, học bài, đi ngủ (`Thời gian に`, `N で`) | `LES-N5-006` | 6 | 11 | 2 | 5 | 6 | Đã xuất bản · v1 |
+| `LES-N5-009` | Sở thích | Đời sống | Nói sở thích bằng `V (thể từ điển) + ことです` và bổ sung ý với `も` | `LES-N5-003` | 5 | 10 | 2 | 5 | 5 | Đã xuất bản · v1 |
+| `LES-N5-010` | Hẹn gặp bạn bè | Giao tiếp | Rủ đi xem phim (`Vませんか`) và chốt điểm hẹn (`N で会う`) | `LES-N5-006`, `LES-N5-009` | 6 | 9 | 2 | 5 | 6 | Đã xuất bản · v1 |
 
 ## Nghe thử và phạm vi duyệt
 
@@ -46,6 +46,8 @@ Chạy `pnpm content:listen` và mở `out/nghe-n5.html` để nghe theo từng 
 3. [Đồng bộ N5](../scripts/content/sync-n5.mjs) dùng phiên biên tập ở máy chủ. Tải tệp ở chế độ không ghi đè và đọc lại để so SHA-256. Sau đó nhập 10 bản nháp trong một giao dịch qua `commit_lesson_import_batch`. Mỗi lần xác nhận quyền bằng `update_lesson_draft` kiểm tra nội dung và phiên bản. Storage, lô nhập và các lần duyệt là các thao tác riêng. Nếu gián đoạn, đối chiếu các bài đã có trước khi chạy lại. Không tự xóa tệp hay sửa bài có khác biệt.
 4. Đã [sao lưu và phục hồi](./BACKUP_RESTORE.md) trước và sau khi nhập. Bản sau khớp 10 nội dung đã duyệt, 10 liên kết lịch sử và 52 WAV. Tài khoản kỹ thuật đã được xóa. Chứng cứ vận hành nằm trong [tiến độ đợt 2](./PROGRESS.md#n5-wave-2).
 
-## Trước khi mở cho học viên
+## Sau khi xuất bản
 
-Dùng tài khoản được chủ dự án cấp quyền để xem trước các bản nháp **đã có** trong `/quan-tri/hoc-lieu`. Chỉ quản trị viên xuất bản phiên bản được chọn. Sau đó kiểm tra học, nghe, làm bài và lưu tiến độ bằng tài khoản người học. `pnpm release:check -- --live-backup` trên máy vận hành đọc số bài N5 đã xuất bản và chưa thu hồi.
+- Mười bản đã được khóa và xuất bản trong cùng giao dịch. [Khối kiểm tra](../scripts/content/publication-n5.mjs) yêu cầu vai trò quản trị, so nội dung JSONB với phiếu duyệt, gọi `publish_lesson` rồi kiểm tra số câu hỏi và nhật ký của từng bài. Không đưa nội dung đề hoặc khóa phiên vào nhật ký vận hành. Khi cần sửa, tạo phiên bản mới theo quy trình đính chính.
+- `pnpm content:drill` diễn tập trong PostgreSQL cách ly, gồm lỗi ở bài cuối và tái xuất bản. `pnpm release:check -- --live-backup` trên máy vận hành đọc số bài N5 đã xuất bản và chưa thu hồi. Hai lệnh không xuất bản thêm bài.
+- Đã kiểm tra học, nghe, ôn thẻ, luyện lại lỗi và tiến độ trên Supabase thật. Dữ liệu thử đã được dọn. Các câu hỏi JLPT rút gọn hiện lấy từ bài học, không phải một đề thi chính thức.

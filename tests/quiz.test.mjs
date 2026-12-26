@@ -14,10 +14,24 @@ import {
 import { generateKanaQuestions } from "../src/features/study/kana-data.ts";
 import {
   formatPercent,
+  mistakeItem,
   quizItemOpen,
+  quizItemReviewed,
   saveAnswerInput,
   submitAttemptInput,
 } from "../src/features/quiz/model.ts";
+
+test("Sổ lỗi và bài luyện · câu đang dùng có removed=null, câu bị gỡ không còn đáp án", () => {
+  for (const schema of [mistakeItem, quizItemOpen, quizItemReviewed]) {
+    const flag = schema.shape.removed;
+    assert.equal(flag.parse(null), false);
+    assert.equal(flag.parse(false), false);
+    assert.equal(flag.parse(true), true);
+    assert.equal(flag.safeParse("false").success, false);
+  }
+  assert.equal(quizItemReviewed.shape.correct_option_id.parse(null), undefined);
+  assert.equal(quizItemReviewed.shape.correct_option_id.parse("A"), "A");
+});
 
 function deterministicRng(seedNum = 42) {
   let s = seedNum;

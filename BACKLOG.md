@@ -109,7 +109,14 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Rà bài, nghe 52 câu, duyệt quyền theo [phiếu N5](./seed/review/n5-v1.json) và đối chiếu bằng `pnpm content:review`.
 - [x] Nhập 10 bản nháp qua CMS, đọc lại 52 WAV từ Storage, thu hồi phiên và xóa danh tính biên tập tạm.
 - [x] [Sao lưu và phục hồi trước và sau khi nhập](./docs/PROGRESS.md#n5-wave-2). Đã so nội dung, lịch sử và từng tệp.
-- [ ] Quản trị viên duyệt xuất bản, kiểm tra học và phát âm thanh bằng tài khoản người học thật.
+- [x] Đã xuất bản và kiểm tra qua tài khoản học viên kỹ thuật trên Supabase thật trong đợt 3.
+
+## Đợt 3 · Phát hành N5 và kiểm thử trên Supabase
+
+- [x] Xác nhận tài khoản mới qua phiên Hanami đã xác minh Firebase, cấp một quyền quản trị và giữ nguyên vai trò tài khoản cũ.
+- [x] Xuất bản 10 bài trong một giao dịch, kiểm tra 50 câu hỏi và nhật ký. Đã sao lưu, phục hồi trước và sau phát hành.
+- [x] Kiểm thử trên dữ liệu thật, sửa lỗi đọc Sổ lỗi và bài luyện khi `removed` bằng `null`, dọn dữ liệu thử. Xem [kết quả](./docs/PROGRESS.md#n5-wave-3).
+- [ ] Kiểm tra bản triển khai HTTPS, cấu hình Firebase trên tên miền đó và thiết bị di động thật trước khi mời người dùng Beta.
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
