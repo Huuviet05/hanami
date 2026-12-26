@@ -182,7 +182,7 @@
       "id": "st-g2",
       "pattern": "N + も + V",
       "explanation_vi": "Trợ từ も mang nghĩa “cũng”, thay cho は/が/を khi muốn bổ sung thông tin tương đồng.",
-      "formula": "Danh từ + も + Câu",
+      "formula": "Danh từ + も + Động từ",
       "context_vi": "Chia sẻ thêm một sở thích hoặc khả năng khác.",
       "note_vi": "Khi thêm も, không giữ lại trợ từ は, が hoặc を đi trước.",
       "example_ja": "料理も少しできます。",

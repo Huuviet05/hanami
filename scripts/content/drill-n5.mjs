@@ -6,14 +6,13 @@ import { daily } from "../backup/job.mjs";
 import { run } from "../backup/process.mjs";
 import { restoreCheck } from "../backup/restore.mjs";
 import { sandbox } from "../backup/sandbox.mjs";
-import { analyzeContentDirectory } from "./validate.mjs";
+import { reviewedN5 } from "./review-n5.mjs";
+import { matchDrafts } from "./sync-n5.mjs";
 
 // Run against disposable databases only. The local WAVs stand in for Storage downloads.
 const mediaDir = "seed/media";
-const report = analyzeContentDirectory("seed", { mediaDir, checkN5: true });
-assert.ok(report.ok && report.summary.lessons === 10 && report.summary.audio_refs === 52);
-const lessons = await Promise.all(report.lessons.map(async ({ id }) =>
-  JSON.parse(await readFile(join("seed", id + ".json"), "utf8"))));
+const pack = reviewedN5();
+const lessons = pack.drafts;
 const wav = new Map();
 for (const lesson of lessons) {
   for (const { audio_asset_id: name } of lesson.dialogue) {
@@ -49,13 +48,31 @@ try {
     assert.equal((await send()).replayed, true);
     assert.equal(await db.sql(`select count(*) from public.lesson_revisions
       where published_at is null and hanami_private.blockers(body)=array['Chưa xác nhận quyền sử dụng.'];`), "10");
+    const editor = `set role anon; set request.headers='{"x-hanami-session":"n5-test"}';`;
+    const rows = async () => JSON.parse(await db.sql(editor +
+      "select jsonb_agg(r) from public.lesson_revisions r;"));
+    const changes = matchDrafts(await rows(), pack);
+    assert.equal(changes.length, 10);
+    const update = x => `select public.update_lesson_draft('${x.draft_id}',1,${json(x.doc)});`;
+    const results = await db.sql(editor + changes.map(update).join("\n") + update(changes[0]));
+    const saved = results.split("\n").map(line => JSON.parse(line));
+    assert.equal(saved.pop().conflict, true);
+    assert.equal(saved.filter(x => x.edit_version === 2 && !x.issues.length).length, 10);
+    assert.deepEqual(matchDrafts(await rows(), pack), []);
+    assert.equal(await db.sql(editor + "select jsonb_array_length(public.list_cms_revisions());"), "10");
+    await db.sql(editor + "select public.end_session();");
+    await db.sql("delete from hanami_private.accounts where firebase_uid='n5-test';");
+    assert.equal(await db.sql(editor + "select count(*) from public.lesson_revisions;"), "0");
+    assert.equal(await db.sql("select count(*) from hanami_private.staff;"), "0");
     return daily(operator, root, recipient, item => wav.get(item.name));
   });
   const result = await restoreCheck(copy.folder, latest.folder, key, {
     exportRoot: root,
     check: async (db) => {
       assert.equal(await db.sql(`select count(*) from public.lesson_revisions r
-        join jsonb_array_elements(${json(lessons)}) l on r.body=l where r.published_at is null;`), "10");
+        join jsonb_array_elements(${json(pack.approved)}) l on r.body=l
+        where r.published_at is null and r.approved_by is null and r.edit_version=2;`), "10");
+      assert.equal(await db.sql("select count(*) from hanami_private.import_batch_items;"), "10");
     },
   });
   assert.equal(result.storage.objects, 52);
@@ -63,7 +80,7 @@ try {
     const restored = await readFile(join(root, result.storage.directory, "lesson-audio", name));
     assert.ok(restored.equals(bytes), name);
   }
-  console.log("N5 PASS · 10 bản nháp, nhập lại không trùng, 52 WAV khớp từng byte sau phục hồi.");
+  console.log("N5 PASS · 10 bản nháp đã duyệt quyền, không trùng, đã thu hồi phiên, 52 WAV khớp sau phục hồi.");
 } finally {
   await rm(root, { recursive: true, force: true });
 }

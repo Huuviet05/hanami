@@ -102,7 +102,14 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 
 ## Đợt 1 · Dữ liệu N5
 
-Đã chuẩn hóa [10 bản nháp N5](./docs/CONTENT_STATUS.md), gắn 52 tệp WAV giọng VOICEVOX Nemo và kiểm thử nhập, phát, phục hồi. Phần thẩm định chất lượng tiếng Nhật, duyệt quyền, đưa tệp lên Storage và xuất bản qua CMS còn mở. Phạm vi này nằm ngoài 45 yêu cầu P0.
+Đã chuẩn hóa [10 bản nháp N5](./docs/CONTENT_STATUS.md), gắn 52 tệp WAV giọng VOICEVOX Nemo và kiểm thử nhập, phát, phục hồi. Phạm vi này nằm ngoài 45 yêu cầu P0.
+
+## Đợt 2 · Duyệt và nhập N5 trên Supabase
+
+- [x] Rà bài, nghe 52 câu, duyệt quyền theo [phiếu N5](./seed/review/n5-v1.json) và đối chiếu bằng `pnpm content:review`.
+- [x] Nhập 10 bản nháp qua CMS, đọc lại 52 WAV từ Storage, thu hồi phiên và xóa danh tính biên tập tạm.
+- [x] [Sao lưu và phục hồi trước và sau khi nhập](./docs/PROGRESS.md#n5-wave-2). Đã so nội dung, lịch sử và từng tệp.
+- [ ] Quản trị viên duyệt xuất bản, kiểm tra học và phát âm thanh bằng tài khoản người học thật.
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 

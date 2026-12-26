@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { analyzeContentDirectory } from "../content/validate.mjs";
+import { reviewedN5 } from "../content/review-n5.mjs";
 import { backupStatus } from "./backup-status.mjs";
 import { runPreflight } from "../backup/preflight.mjs";
 
@@ -165,15 +166,19 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
       ? `${contentReport.summary.lessons} bài hợp lệ schema (${contentReport.summary.dialogue_lines} câu thoại, ${contentReport.summary.vocabulary} từ, ${contentReport.summary.grammar} ngữ pháp, ${contentReport.summary.questions} câu hỏi).`
       : `Có lỗi học liệu: ${contentReport.errors[0] ?? "Không rõ"}.`,
   });
+  let reviewed;
+  try {
+    reviewed = reviewedN5(seedDir);
+  } catch {
+    // Missing review or changed sources must not count as an approved release.
+  }
   groups.content.push({
-    id: "content_published",
-    label_vi: "Học liệu sẵn sàng xuất bản (quyền + tệp âm thanh đã xác minh)",
-    status: contentReport.publish_ready ? "PASS" : "BLOCKED",
-    detail_vi: contentReport.publish_ready
-      ? "Toàn bộ bài đã xác minh tệp và quyền sử dụng."
-      : !contentReport.ok || contentReport.summary.missing_audio
-        ? "Cần kiểm tra lại dữ liệu và các tệp âm thanh đã gắn."
-        : `Đã kiểm tra ${contentReport.summary.audio_refs} tệp âm thanh. Còn ${contentReport.lessons.filter(l => !l.rights_approved).length} bài chờ duyệt quyền sử dụng.`,
+    id: "content_reviewed",
+    label_vi: "Phiếu duyệt N5 đợt 2 và tệp âm thanh cục bộ",
+    status: reviewed ? "PASS" : "BLOCKED",
+    detail_vi: reviewed
+      ? `${reviewed.approved.length} bài và ${reviewed.clips.length} WAV khớp phiếu duyệt quyền.`
+      : "Chạy pnpm content:review để kiểm tra gói đã duyệt.",
   });
 
   // 4. Operations
@@ -186,6 +191,17 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   const backupCheck = probes.backupPreflight ? await probes.backupPreflight()
     : windowsJob ? await backupStatus({ live: liveBackup, projectUrl })
     : await runPreflight({ mode: "backup", env });
+  const published = backupCheck.ok && Number.isSafeInteger(backupCheck.published_n5)
+    ? backupCheck.published_n5 : null;
+  groups.content.push({
+    id: "content_published",
+    label_vi: "Bài N5 đã xuất bản trên Supabase",
+    status: published === null ? "NOT VERIFIED" : published > 0 ? "PASS" : "BLOCKED",
+    detail_vi: published === null
+      ? "Đối chiếu CMS hoặc chạy pnpm release:check -- --live-backup trên máy sao lưu."
+      : published > 0 ? `Có ${published} bài N5 đã xuất bản và chưa thu hồi.`
+        : "Chưa xuất bản bài N5 nào. Quản trị viên cần duyệt phiên bản trong CMS.",
+  });
   groups.operations.push({
     id: "backup_drill_env",
     label_vi: "Điều kiện diễn tập phục hồi cách ly (Docker + age)",
@@ -241,7 +257,7 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   };
 
   return {
-    beta_ready: counts.BLOCKED === 0,
+    beta_ready: counts.BLOCKED === 0 && published !== null,
     checked_at: new Date().toISOString(),
     summary: counts,
     groups,
@@ -257,7 +273,7 @@ function formatReport(result) {
     quality: "5. Chất lượng (Quality)",
   };
   const lines = [
-    `Kiểm tra sẵn sàng Beta Hanami — ${result.beta_ready ? "KHÔNG CÒN BLOCKER CỤC BỘ" : "CÒN MỤC BỊ CHẶN (BLOCKED)"}`,
+    `Kiểm tra sẵn sàng Beta Hanami — ${result.summary.BLOCKED ? "CÒN MỤC BỊ CHẶN (BLOCKED)" : result.beta_ready ? "KHÔNG CÒN BLOCKER CỤC BỘ" : "CHƯA XÁC MINH XUẤT BẢN"}`,
     `Tổng hợp: PASS=${result.summary.PASS} · WARNING=${result.summary.WARNING} · BLOCKED=${result.summary.BLOCKED} · NOT VERIFIED=${result.summary["NOT VERIFIED"]}`,
   ];
   for (const [key, items] of Object.entries(result.groups)) {

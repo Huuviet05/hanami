@@ -1,6 +1,6 @@
 # Đánh giá sẵn sàng phát hành Beta Hanami (BETA_READINESS.md)
 
-**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=9 · WARNING=1 · BLOCKED=1 · NOT VERIFIED=3`.
+**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=10 · WARNING=1 · BLOCKED=1 · NOT VERIFIED=3`.
 
 ## 1. Hanami hiện có thể sử dụng được đến đâu?
 
@@ -16,15 +16,16 @@
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
 **Còn một mục bị chặn trong kiểm tra phát hành.**
-**Kho chính thức chưa có bài xuất bản.** Đã có 52 tệp WAV trong Git. Cần thẩm định giọng tổng hợp, duyệt quyền, tải các tệp lên Storage và xuất bản bài qua CMS.
+**Kho chính thức chưa có bài xuất bản.** Supabase đã có 10 bản nháp được duyệt quyền cùng 52 tệp WAV trong bucket riêng. Bản sao lưu sau nhập đã phục hồi đủ dữ liệu. Cần quản trị viên duyệt phiên bản trước khi mở cho học viên.
 
-*Ghi chú thực tế:* Để **bạn tự dùng thử hoặc test nội bộ** thì có thể chạy và sử dụng ngay hôm nay — chỉ cần cấp quyền `admin` cho chính tài khoản của bạn để nhập/duyệt bài học.
+Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Tài khoản hiện có vẫn là người học. Phiên biên tập tạm thời đã bị thu hồi và danh tính kỹ thuật đã được xóa.
 
 ## 3. Những phần đang bị chặn (BLOCKED) & chưa xác minh (NOT VERIFIED)
 
 | Nhóm | Mục | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| Content | Quyền sử dụng và xuất bản | **BLOCKED** | 10 bản nháp hợp lệ, 52 WAV đã xác minh cục bộ, 10 bài chờ duyệt quyền |
+| Content | Phiếu duyệt và âm thanh | **PASS** | `pnpm content:review` xác minh 10 bài và 52 WAV. Trên CMS cả 10 bài đều đã duyệt quyền. |
+| Content | Xuất bản cho học viên | **BLOCKED** | 0 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
 | Application | Cờ production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **WARNING** | Đang cấu hình cho máy dev cục bộ |
 | Application | Firebase Production Email Link (`Authorized domains`, template tiếng Việt) | **NOT VERIFIED** | Cần kiểm tra tay trong Firebase Console |
@@ -33,18 +34,16 @@
 
 ## 4. Những việc chủ dự án cần thao tác thủ công
 
-1. **Tự cấp quyền `admin` cho tài khoản của bạn** sau khi đăng nhập 1 lần (câu lệnh SQL có sẵn tại [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép)).
+1. Chọn người duyệt xuất bản và cấp quyền khi được chủ dự án cho phép theo [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép).
 2. **Đưa 1–3 bài N5 đầu tiên lên web** theo [hướng dẫn kiểm duyệt](./CONTENT_STATUS.md).
 3. **Cấu hình tên miền HTTPS & Firebase Auth:** thêm tên miền vào `Authorized domains`, sửa mẫu email tiếng Việt, đặt `ENABLE_PREVIEW=0` trên nền tảng deploy.
-4. **Kiểm tra sao lưu** bằng `pnpm backup:status` trên máy chạy lịch và phục hồi lại sau khi tải tệp thật.
+4. **Kiểm tra sao lưu** bằng `pnpm backup:status` trên máy chạy lịch và duy trì bản sao ngoài máy.
 
 ## 5. Hướng dẫn nhanh từng bước cho người mới
 
-- **Bước 1 (5 phút):** Chạy `pnpm dev`, mở `http://localhost:3000/dang-nhap`, đăng nhập bằng email của bạn.
-- **Bước 2 (2 phút):** Vào Supabase Dashboard → **SQL Editor**, chạy câu lệnh cấp quyền `admin` (thay đúng UID từ Firebase Console).
-- **Bước 3 (10 phút):** Mở `http://localhost:3000/quan-tri/hoc-lieu`, bấm **Tạo bài nháp mới** hoặc **Nhập tệp JSON** → chọn `seed/LES-N5-002.json` (hoặc bài bạn muốn) → vào **Xem trước** để trải nghiệm ngay giao diện học.
-- **Bước 4**. Tải WAV tương ứng lên kho tài nguyên, kiểm tra bản xem trước và chỉ phê duyệt sau khi xác nhận nội dung, âm thanh và quyền.
-- **Bước 5:** Trước khi gửi link cho bạn bè, chạy `pnpm release:check` để chắc chắn không còn mục `BLOCKED`.
+- Chạy `pnpm dev`, mở `http://localhost:3000/dang-nhap`, đăng nhập bằng email của bạn.
+- Với tài khoản có quyền duyệt, mở `/quan-tri/hoc-lieu`, chọn bản nháp trong lô `IMP-01460858` và bấm **Xem trước**. Kiểm tra nội dung, nguồn, âm thanh và câu hỏi trước khi duyệt xuất bản.
+- Đăng nhập bằng tài khoản người học để kiểm tra bản đã mở. Chạy `pnpm release:check -- --live-backup` và đối chiếu thủ công các mục chưa xác minh trước khi mời người dùng.
 
 ## 6. Chi phí dự kiến
 

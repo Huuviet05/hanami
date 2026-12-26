@@ -182,7 +182,7 @@
       "explanation_vi": "Biểu thị khoảng thời gian cần thiết để hoàn thành một việc (tới nơi, đi bộ).",
       "formula": "Khoảng thời gian + ぐらい + で + Động từ",
       "context_vi": "Ước lượng thời gian di chuyển bằng tàu điện.",
-      "note_vi": "で ở đây biểu thị giới hạn thời gian hoàn thành hành động.",
+      "note_vi": "二十分ぐらい là khoảng hai mươi phút. Thêm で trước 着きます để nói hành trình mất chừng đó thời gian.",
       "example_ja": "二十分ぐらいで着きます。",
       "example_vi": "Khoảng hai mươi phút nữa là tới."
     }
@@ -207,13 +207,13 @@
           "role_vi": "に đánh dấu phương tiện mà người nói bước lên với động từ 乗る.",
           "distractor_notes_vi": {
             "A": "を đi với động từ 降りる (xuống xe), không dùng với 乗る (lên xe).",
-            "C": "は chỉ chủ đề, không dùng đánh dấu phương tiện bước lên trong mẫu này."
+            "C": "で chỉ phương tiện dùng để đi, như 電車で行く. Với 乗る, phương tiện mình lên đi với に."
           }
         },
         "choices": {
           "A": "を",
           "B": "に",
-          "C": "は"
+          "C": "で"
         },
         "correct_option_id": "B",
         "explanation_vi": "Động từ 乗る (lên tàu/xe) đi với trợ từ に."

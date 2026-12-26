@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã có [52 tệp nghe cho 10 bản nháp N5](#n5-wave-1), còn chờ thẩm định và duyệt quyền. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [nhập và duyệt quyền 10 bài N5 cùng 52 WAV trên Supabase](#n5-wave-2). Cả 10 bài còn ở chế độ nháp, chờ quản trị viên duyệt xuất bản. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -368,3 +368,24 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - `pnpm content:drill` nhập 10 bản nháp vào PostgreSQL cách ly qua RPC, gửi lại không trùng. Sau mã hóa và phục hồi, dữ liệu 10 bài giữ nguyên và 52 tệp trùng từng byte. Storage trong diễn tập dùng tệp cục bộ. Đã kiểm tra vòng xuất và nhập Excel.
 - Lint, typecheck, build, 71 kiểm thử Node, 14 ca Chrome xem trước, 33 ca tài khoản mô phỏng, 7 bộ SQL, hoàn tác đồng thời và diễn tập sao lưu đều qua. `pnpm release:check -- --live-backup` còn một mục bị chặn vì 10 bài vẫn chờ duyệt quyền.
 - Chưa thẩm định bởi giáo viên bản ngữ. Chưa nhập dữ liệu, tải tệp, cấp quyền hoặc xuất bản trên Supabase thật trong đợt này. Xem [quy trình phát hành](./CONTENT_STATUS.md).
+
+<a id="n5-wave-2"></a>
+## Đợt 2 · Duyệt và nhập học liệu N5 ngày 26/12/2026
+
+### Rà soát
+
+- Nghe đối chiếu đủ 52 câu, kiểm tra 90 mục từ, 19 mẫu ngữ pháp, 50 câu hỏi và lời giải. Làm rõ câu hỏi ở Gọi món, cách dùng `でいいですか` khi thanh toán, cách phân biệt `に乗る` với `で行く` và công thức dùng `も`. Không đổi mã, đáp án đúng hay tệp WAV.
+- Đã xem nguồn trên từng bài, điều khoản và ghi công [VOICEVOX Nemo](../seed/media/README.md). [Phiếu duyệt](../seed/review/n5-v1.json) lưu mã SHA-256 của các JSON và danh mục âm thanh. `pnpm content:review` đối chiếu trước khi áp dụng quyền. Đợt này dùng AI rà soát, chưa có thẩm định riêng của giáo viên bản ngữ.
+
+### Supabase thật
+
+- Trước khi nhập, `hanami` có 1 tài khoản, 1 hồ sơ, 0 nhân sự, 0 bài và 0 tệp. Bản mã hóa lúc 09:50:24 giờ Việt Nam đã phục hồi cách ly và được xác minh lúc 09:50:46.
+- Dùng danh tính kỹ thuật tạm với quyền `editor` và phiên tối đa 15 phút theo xác nhận của chủ dự án. Đã tải 52 WAV vào `lesson-audio` riêng tư, cấm ghi đè, tải lại so SHA-256. Lô `IMP-01460858` tạo 10 bản nháp trong một giao dịch, 0 lỗi. Chỉ xác nhận quyền từng bài khi nội dung trên CMS khớp phiếu và phiên bản chưa bị sửa. Cả 10 bài ở `revision=1`, `edit_version=2`, `rights_status=approved` và không còn lỗi kiểm tra trong CMS.
+- Đã đóng phiên và xóa danh tính tạm. Khóa ngoại của người nhập trở về `null`, giữ nguyên lịch sử lô và liên kết 10 bài. Đối chiếu sau nhập có 1 tài khoản người học, 1 hồ sơ, 0 nhân sự, 0 phiên bản đã xuất bản, 52 liên kết âm thanh khác nhau. Không đổi lược đồ, chính sách RLS hay dữ liệu Firebase. Supabase Advisors ghi nhận 0 lỗi, 0 cảnh báo và 3 thông tin.
+- Bản lúc 09:59:40 được xác minh lúc 10:00:21. Đã phục hồi trong Docker và so khớp nội dung 10 bài, 10 liên kết lịch sử và từng tệp WAV (8.741.736 byte). Khóa và bản sao vẫn ở cùng máy. Cần lưu thêm ở thiết bị độc lập.
+
+### Kiểm thử và phát hành
+
+- Lint, typecheck, build, 75 kiểm thử Node, 14 ca Chrome xem trước, 33 ca tài khoản với Firebase Emulator và PostgREST mô phỏng, 7 bộ SQL và ca hoàn tác đồng thời đều đạt. `pnpm content:drill` kiểm tra nhập lại, xung đột phiên bản, thu hồi quyền và phục hồi cách ly.
+- Trên hệ thống thật, khách không đọc được bản nháp và không tải được WAV qua đường dẫn công khai hoặc xác thực thiếu phiên. Tài khoản người học thử trong bản phục hồi không thấy nội dung chưa mở. Chưa kiểm thử bài đã xuất bản bằng tài khoản thật.
+- `pnpm release:check -- --live-backup` ghi nhận `PASS=10 · WARNING=1 · BLOCKED=1 · NOT VERIFIED=3`. Phiếu duyệt đạt. Mục bị chặn là chưa xuất bản bài N5. Chỉ quản trị viên duyệt xuất bản theo [quy trình](./CONTENT_STATUS.md).

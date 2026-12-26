@@ -8,7 +8,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 ## 1. Các dự án đang sử dụng
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
-- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 10/10 migration đã áp dụng)
+- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 16 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (chỉ dùng cho Authentication Email Link)
 
 ## 2. Biến môi trường cần khai báo trên nền tảng deploy
@@ -59,9 +59,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 1. Kiểm tra bản nháp bằng `pnpm content:validate:all` và `pnpm content:report:all`.
 2. Nghe hai tệp `hanami-n5-001-s-01-v1.wav` và `hanami-n5-001-s-02-v1.wav` trong [gói âm thanh N5](../seed/media/README.md).
 3. Đăng nhập tài khoản đã được chủ dự án cấp quyền biên tập viên (`editor`) hoặc quản trị (`admin`) — xem [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép).
-4. Tải tệp âm thanh lên `/quan-tri/hoc-lieu` (mục **Bản thu**) và ảnh minh họa nếu có (mục **Hình minh họa**).
-5. Nhập bản nháp `seed/LES-N5-001.json` đã gắn tên từng tệp. Xác nhận tệp có trên Storage và nghe thử trong bản xem trước.
-6. Sau khi duyệt chất lượng và quyền, cập nhật quyền trong CMS và để quản trị viên duyệt xuất bản.
+4. Trên `hanami`, mở bản nháp `LES-N5-001` đã có trong `/quan-tri/hoc-lieu`. 10 bài và 52 tệp đã nhập theo [lô N5](./CONTENT_STATUS.md). Tránh tải hoặc nhập lại phiên bản này.
+5. Kiểm tra bản xem trước và chạy `pnpm content:review` để đối chiếu gói trong Git. Chỉ quản trị viên được duyệt xuất bản. Sau khi mở, thử nghe và làm bài bằng tài khoản người học.
 
 ## 6. Kiểm tra nhanh sau mỗi lần triển khai
 

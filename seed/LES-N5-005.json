@@ -126,7 +126,7 @@
       "gloss_vi": "rẻ",
       "part_of_speech": "i-adjective",
       "example_ja": "この店は安いです。",
-      "example_vi": "Cửa hàng này rẻ."
+      "example_vi": "Cửa hàng này bán đồ rẻ."
     },
     {
       "sense_id": "ms-kuroi",
@@ -182,7 +182,7 @@
       "explanation_vi": "Trợ từ で chỉ phương tiện hoặc cách thức thanh toán.",
       "formula": "Danh từ (カード / げんきん) + で",
       "context_vi": "Hỏi và chọn cách trả tiền khi thanh toán.",
-      "note_vi": "Trong カードで払います, で chỉ cách trả tiền. Khi ngữ cảnh đã rõ, có thể hỏi ngắn gọn カードでいいですか。",
+      "note_vi": "Trong カードで払います, で chỉ cách trả tiền. Mẫu Nでいいですか dùng để hỏi xem lựa chọn N có được chấp nhận không.",
       "example_ja": "カードでいいですか。",
       "example_vi": "Trả bằng thẻ được không ạ?"
     }
@@ -221,7 +221,7 @@
         "particle": {
           "sentence_ja": "カードでいいですか。",
           "sentence_vi": "Trả bằng thẻ được không ạ?",
-          "role_vi": "で biểu thị phương thức/công cụ thanh toán (bằng thẻ).",
+          "role_vi": "で nêu lựa chọn muốn xác nhận. Ở quầy tính tiền, カードでいいですか là hỏi xem trả bằng thẻ có được không.",
           "distractor_notes_vi": {
             "A": "を dùng cho tân ngữ của hành động, không diễn tả phương tiện thanh toán.",
             "C": "の nối hai danh từ với nhau, không đi trước いいですか để hỏi phương thức."
@@ -233,7 +233,7 @@
           "C": "の"
         },
         "correct_option_id": "B",
-        "explanation_vi": "Trợ từ で chỉ công cụ hoặc cách thức thanh toán."
+        "explanation_vi": "Dùng カードでいいですか để hỏi xem cửa hàng có chấp nhận thanh toán bằng thẻ không."
       },
       {
         "id": "ms-q3",

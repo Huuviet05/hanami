@@ -52,6 +52,8 @@ export async function backupStatus({ live = false, projectUrl } = {}) {
     // Only this opt-in path reads server status. No credentials enter command arguments.
     stage = "database";
     const query = `select json_build_object(
+      'published_n5',(select count(distinct lesson_id) from public.lesson_revisions
+        where published_at is not null and withdrawn_at is null and body->>'level'='N5'),
       'latest',(select checksum_sha256 from hanami_private.backup_runs
         where kind='full' and created_by='hanami-backup'
         order by started_at desc,id desc limit 1),
@@ -67,7 +69,8 @@ export async function backupStatus({ live = false, projectUrl } = {}) {
     });
     const server = JSON.parse(stdout);
     if (server.latest !== manifest.checksum_sha256) throw Error();
-    return { ok: true, verified: !!server.verified_at, verified_at: server.verified_at, ...summary };
+    return { ok: true, verified: !!server.verified_at, verified_at: server.verified_at,
+      published_n5: server.published_n5, ...summary };
   } catch {
     return { ok: false, stage };
   }

@@ -11,8 +11,8 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] Không commit `.env.local`, khóa bí mật hoặc dump dữ liệu lên GitHub.
 
 ## 2. Dữ liệu & Nghiệp vụ P0
-- [x] Migration 1–14 áp dụng khớp 1-1 trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
-- [x] 6 bộ SQL kiểm thử (`p0a`, `p0c`, `p0d`, `p0e`, `cms`, `content_import`) đều đạt trong transaction `ROLLBACK`.
+- [x] Đã ghi nhận 16 migration trên Supabase `hanami` (`xhpdijlcdhuoyyinxwxj`, PostgreSQL 17.12).
+- [x] 7 bộ SQL (`p0a`, `p0c`, `p0d`, `p0e`, `cms`, `content_import`, `backup_operator`) và kiểm thử hoàn tác đồng thời đều đạt trong PostgreSQL cách ly.
 - [x] Dashboard `/`: đề xuất ưu tiên thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ; không có dữ liệu giả khi kho trống.
 - [x] `PLN-05`: hiển thị chính xác `X / Y phút` kể cả khi vượt mục tiêu (`18/15`), thanh tiến độ giới hạn `100%`.
 - [x] `ERR-05`: tỷ lệ đúng tính có trọng số (`1/2 + 8/8 = 9/10 = 90%`), không hiện `0%` khi không có dữ liệu.
@@ -21,14 +21,14 @@ Tài liệu đối chiếu trước khi mời nhóm người dùng thử đầu 
 - [x] `ACC-08`: xác thực lại qua Firebase Email Link + xác nhận cụm `XÓA TÀI KHOẢN` + tombstone `ACCOUNT_DELETED`.
 - [x] **OPS-06 · Diễn tập cục bộ & công cụ vận hành**. Đã chạy `pnpm backup:preflight -- --mode=drill`, `pnpm backup:sql` và `pnpm backup:drill` với PostgreSQL 17.12 cách ly, tệp Storage mô phỏng, dữ liệu mã hóa và yêu cầu xóa phát sinh sau snapshot. Đã bổ sung `backup:preflight`, `backup:retention` (dry-run mặc định 30 ngày), đối soát Firebase Auth export (`firebase-audit.mjs`), mẫu Windows Task Scheduler và cảnh báo chẩn đoán trên `/quan-tri/he-thong`.
 - [x] **Đợt 1 · Kho học liệu & Nhập hàng loạt** (ngoài đếm P0): 6 bảng riêng + 17 RPC, 6 bộ template, Import Wizard 5 bước, lịch sử & hoàn tác `admin`, xuất dữ liệu chống CWE-1236, tải media hàng loạt & picker trong `LessonEditor`. Xem [CONTENT_IMPORT_GUIDE.md](./CONTENT_IMPORT_GUIDE.md).
-- [x] **OPS-06 · Vận hành**. Đã kiểm tra lịch Windows, bản mã hóa 27 bảng cùng hai bucket trống và phục hồi cách ly có đối soát yêu cầu xóa. Xem [hướng dẫn](./BACKUP_RESTORE.md).
-- [ ] Trước khi mở rộng, cất bản sao khóa ở nơi an toàn tách khỏi máy, diễn tập lại khi có tệp thật và đối soát Firebase Auth riêng.
+- [x] **OPS-06 · Vận hành**. Đã kiểm tra lịch Windows, bản mã hóa 27 bảng cùng hai bucket và phục hồi cách ly có đối soát yêu cầu xóa. Sau khi nhập, so khớp đủ 10 bài và 52 WAV. Xem [hướng dẫn](./BACKUP_RESTORE.md).
+- [ ] Trước khi mở rộng, cất bản sao khóa ở nơi an toàn tách khỏi máy, lưu bản mã hóa ngoài máy và đối soát Firebase Auth riêng.
 
 ## 3. Học liệu trước khi mở cho người dùng thật
 - [x] Chuẩn bị 10 bản nháp N5 nguyên bản trong `seed/LES-N5-001..010.json` (52 câu thoại, 90 từ vựng, 19 ngữ pháp đủ 5 trường, 50 câu hỏi) và hoàn thiện trình biên tập CMS + công cụ `pnpm content:validate:all` (kiểm tra magic bytes/dung lượng, không trả `publish_ready=true` khi chưa xác minh media) + `pnpm release:check`.
 - [x] Đã gắn 52 WAV giọng tổng hợp VOICEVOX Nemo cho 10 bài trong Git, kiểm tra Chrome và diễn tập phục hồi cục bộ.
-- [ ] Biên tập viên và quản trị viên nghe duyệt, xác nhận quyền, tải WAV lên Storage và xuất bản bài học. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md).
-- [ ] Kiểm tra bản quyền và nghe thử toàn bộ tệp âm thanh trong bucket `lesson-audio`.
+- [x] Rà nội dung, nghe và xác nhận quyền, tải WAV vào `lesson-audio` riêng tư, đọc lại 52 tệp, nhập và duyệt quyền trên 10 bản nháp. Xem [CONTENT_STATUS.md](./CONTENT_STATUS.md).
+- [ ] Quản trị viên duyệt xuất bản. Kiểm tra lại với tài khoản người học thật sau khi mở bài.
 - [ ] Xác nhận cấu hình Firebase Production Email Link (`Authorized domains`, template tiếng Việt, hạn mức quota email).
 
 ## 4. Vận hành

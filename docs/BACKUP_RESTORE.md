@@ -1,6 +1,6 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Cả hai bucket thật đều trống. Đã thử phục hồi nội dung từng byte với hai tệp giả lập.
+**Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Sau khi nhập [lô N5](./CONTENT_STATUS.md), đã phục hồi đầy đủ 10 bản nháp và 52 WAV thật trong `lesson-audio` (8.741.736 byte). Bucket `lesson-media` trống.
 
 ## Kiểm tra trên máy chạy lịch
 
@@ -57,7 +57,7 @@ Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restor
 | --- | --- | --- |
 | PostgreSQL | Dữ liệu 27 bảng thuộc `public` và `hanami_private` (gồm 6 bảng Kho học liệu & Nhập hàng loạt từ migration 11–14). Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
 | Yêu cầu xóa | Một tệp mã hóa độc lập, xuất sau bản dữ liệu. Có lệnh xuất lại riêng. | Duy trì bản mới nhất ngoài miền sự cố của database. Kiểm tra không mất yêu cầu giữa hai lần xuất. |
-| Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`. | Kiểm tra với tệp thật, hạn mức tải xuống, dung lượng và quyền đọc. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
+| Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`. | Theo dõi hạn mức tải xuống, dung lượng và quyền đọc khi kho tăng. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
 | Firebase Auth | Bảng tài khoản lưu liên kết UID. | Xác minh danh tính, trạng thái xóa và quy trình phục hồi tài khoản Firebase độc lập. |
 
 Manifest chứa số dòng, thời điểm, checksum và số liệu đối soát. Bảo vệ manifest cùng bản mã hóa trong kho riêng có kiểm soát quyền ghi. Chỉ dùng bản từ nguồn tin cậy. Checksum phát hiện thay đổi của tệp so với manifest, không xác thực người gửi. Không đưa bản sao, tệp mật khẩu hay khóa riêng vào Git hoặc artifact CI.

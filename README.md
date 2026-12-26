@@ -4,7 +4,7 @@
 
 ## Nghe thử 10 bài N5
 
-Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra và `pnpm content:drill` để thử nhập và phục hồi cách ly. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
+Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã nhập 10 bản nháp đã duyệt quyền cùng 52 WAV lên Supabase. Chưa xuất bản cho học viên. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
 
 ## Chạy Hanami
 
