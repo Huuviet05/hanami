@@ -87,9 +87,11 @@ Kết quả mong đợi gồm 164 yêu cầu, 40 ca nghiệm thu được liên 
 
 JSON nguồn dùng để nhập bản nháp. Trên Supabase, bản 1 của cả 10 bài đã xuất bản. Chỉ nạp tệp có đáp án ở phía máy chủ hoặc trong kiểm thử. API lấy câu hỏi trước khi nộp cần bỏ các trường `correct_option_id` và `explanation_vi`. Mã lựa chọn trong bài này cố định theo từng câu, kể cả khi giao diện thay thứ tự. Chuẩn bị âm thanh, kiểm tra tiếng Nhật và phê duyệt nguồn trước khi xuất bản.
 
-## Tiếp tục sau đợt 8
+## Flashcard đợt 9
 
-Xem [kế hoạch đợt 9–19](./BACKLOG.md#waves-v2) và [tiến độ](./docs/PROGRESS.md#wave-8). Bước đầu đề xuất là cấu hình FSRS theo bộ, hoàn tác và kiểm tra lịch sau đồng bộ.
+Mở **Bộ thẻ → Cấu hình FSRS** để đặt mức ghi nhớ 70–97%, sao chép hoặc áp dụng cho nhiều bộ. Mặc định 90%. Hạn đã hẹn chỉ thay đổi khi chấm. Trong **Ôn thẻ**, dùng **Hoàn tác lần chấm** để khôi phục lịch. Trong **Bộ thẻ**, mở **Lịch sử** theo từng chiều, **Lịch sắp tới** hoặc **Luyện tự do**.
+
+Xem [tiến độ đợt 9](./docs/PROGRESS.md#wave-9), [quy trình sao lưu](./docs/BACKUP_RESTORE.md) và [kế hoạch các đợt tiếp theo](./BACKLOG.md#waves-v2).
 
 ## Khi cập nhật
 

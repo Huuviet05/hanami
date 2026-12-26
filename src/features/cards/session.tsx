@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2 } from "lucide-react";
+import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2, Undo2, Pause } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Flashcard } from "@/components/ui/flashcard";
 import { Japanese, useActivity } from "@/features/study/workspace";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
 import { reveal } from "./actions";
-import { directions, due, phases, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
+import { suspendCard, undoGrade } from "./scheduling";
+import { directions, due, phases, ratings as labels, type Grade, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
 import { gradeKey } from "./shortcuts";
 
-const labels = ["Quên", "Khó", "Nhớ", "Dễ"] as const;
 type Rating = ReviewEvent["rating"];
 type Problem = "stale" | "retry" | "load" | "flip";
 export function StudyCards({ initial }: { initial: Queue }) {
@@ -21,6 +21,9 @@ export function StudyCards({ initial }: { initial: Queue }) {
   const [incidentCode, setIncidentCode] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [last, setLast] = useState("");
+  const [recent, setRecent] = useState<Grade | null>(null);
+  const [undoProblem, setUndoProblem] = useState("");
+  const requestId = useRef<string | null>(null);
   const pending = useRef<ReviewEvent | null>(null);
   const lock = useRef(false);
   const focus = useRef<HTMLButtonElement>(null);
@@ -68,7 +71,7 @@ export function StudyCards({ initial }: { initial: Queue }) {
     });
   }
   async function grade(rating: Rating) {
-    if (!back || problem) return;
+    if (!back || problem || lock.current || undoProblem) return;
     pending.current ??= { event_id: crypto.randomUUID(), card_id: card.id, version: card.version, rating };
     await send();
   }
@@ -93,6 +96,9 @@ export function StudyCards({ initial }: { initial: Queue }) {
         const result = receipt.parse(await res.json());
         pending.current = null;
         setIncidentCode(null);
+        setRecent(result);
+        requestId.current = null;
+        setUndoProblem("");
         setLast("Đã lưu · Ôn lại lúc " + due(result.due_at, batch.timezone));
         await reload();
       } catch {
@@ -100,9 +106,37 @@ export function StudyCards({ initial }: { initial: Queue }) {
       }
     });
   }
+  async function correct(suspend = false) {
+    if (!recent || problem === "retry") return;
+    await run(async () => {
+      const { card_id, version, event_id } = recent;
+      try {
+        if (suspend) {
+          if (!await suspendCard({ card_id, version, suspended: true })) throw Error();
+        } else {
+          requestId.current ??= crypto.randomUUID();
+          const status = await undoGrade({ card_id, version, event_id, request_id: requestId.current });
+          if (status === "retry") throw Error();
+          if (status === "stale") {
+            setRecent(null);
+            setLast("");
+            setUndoProblem("");
+            setProblem("stale");
+            return;
+          }
+        }
+        setLast(suspend ? "Đã tạm ngưng thẻ. Bật lại trong Bộ thẻ." : "Đã hoàn tác và khôi phục lịch ôn.");
+        setRecent(null);
+        setUndoProblem("");
+        await reload();
+      } catch {
+        setUndoProblem("Chưa xác nhận thay đổi. Hãy thử lại hoặc tải lại trang để kiểm tra.");
+      }
+    });
+  }
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
-      if (!back || problem || lock.current) return;
+      if (!back || problem || lock.current || undoProblem) return;
       const rating = gradeKey(e);
       if (rating) {
         e.preventDefault();
@@ -218,7 +252,7 @@ export function StudyCards({ initial }: { initial: Queue }) {
                 key={name}
                 variant="outline"
                 className={"grade grade-" + i}
-                disabled={!back || working || !!problem}
+                disabled={!back || working || !!problem || !!undoProblem}
                 aria-keyshortcuts={String(i + 1)}
                 onClick={() => grade((i + 1) as Rating)}
               >
@@ -254,6 +288,24 @@ export function StudyCards({ initial }: { initial: Queue }) {
       <p className="mt-4 text-center text-sm text-success" role="status">
         {working ? "Đang cập nhật…" : last}
       </p>
+      {recent && problem !== "retry" && problem !== "stale" && (
+        <div className="mt-2 text-center text-sm">
+          {recent.leech && (
+            <div className="mb-2 rounded-xl bg-soft p-3">
+              <p>Bạn vừa chọn Quên 4 lần liên tiếp cho thẻ này. Thử đổi ví dụ, tách nghĩa hoặc tạm ngưng thẻ.</p>
+              <Button variant="ghost" disabled={working || !!undoProblem} onClick={() => correct(true)}>
+                <Pause /> Tạm ngưng thẻ vừa chấm
+              </Button>
+              <Button variant="ghost" disabled={working} onClick={() => setRecent({ ...recent, leech: false })}>Bỏ qua</Button>
+            </div>
+          )}
+          <Button variant="outline" disabled={working} onClick={() => correct()}>
+            <Undo2 /> Hoàn tác lần chấm
+          </Button>
+          {undoProblem && <p role="alert">{undoProblem} <button className="min-h-11 underline"
+            onClick={() => window.location.reload()}>Tải lại</button></p>}
+        </div>
+      )}
       {problem && (
         <div role="alert" className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
           <SaveStatusBadge

@@ -1,5 +1,9 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
+**Đợt 9 ngày 26/12/2026.** Tác vụ hiện chạy từ `ops-06\runtime-srs9` với migration 18. Bản `runtime` cũ được giữ để tra cứu, không dùng cho schema mới. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Đối chiếu 28 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
+
+Khi phục hồi bản trước đợt 9, công cụ nhận biết danh mục cũ, kiểm tra số dòng và dấu vân tay gốc, yêu cầu bảng cấu hình trống và áp dụng giá trị mặc định cho cột mới. Bản mới bắt buộc có thông tin đối soát FSRS nếu có bảng cấu hình. Khi triển khai máy mới, chạy `pnpm backup:sql`, `pnpm backup:drill` và thử phục hồi bản cũ vào Docker rồi mới chuyển tác vụ. Sau khi đổi, chạy lại lịch và `verify-latest`.
+
 **Đã bật lịch Windows trên máy vận hành ngày 26/12/2026.** Tác vụ `HanamiDailyBackup` chạy lúc 03:00 giờ Việt Nam, dùng phiên Windows của chủ máy, không cần quyền quản trị. Đã chạy qua Task Scheduler và phục hồi bản thật vào PostgreSQL cách ly. Sau khi nhập [lô N5](./CONTENT_STATUS.md), đã phục hồi đầy đủ 10 bản nháp và 52 WAV thật trong `lesson-audio` (8.741.736 byte). Bucket `lesson-media` trống. Sau xuất bản, bản lúc 10:41:47 đã được xác minh lúc 10:42:40 giờ Việt Nam. Đã so khớp 10 phiên bản đã xuất bản, 50 câu hỏi, 10 nhật ký duyệt, 2 tài khoản, 1 quyền quản trị và 52 WAV khi phục hồi trong Docker.
 
 ## Kiểm tra trên máy chạy lịch
@@ -25,14 +29,14 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-srs9\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }
 pnpm backup:status
 ```
 
-Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime` tương ứng ở các lệnh trên.
+Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime-srs9` tương ứng ở các lệnh trên.
 
 ## Chạy thử bằng dữ liệu mẫu
 
@@ -55,7 +59,7 @@ Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restor
 
 | Thành phần | Tác vụ hiện có | Phần cần triển khai khi vận hành |
 | --- | --- | --- |
-| PostgreSQL | Dữ liệu 27 bảng thuộc `public` và `hanami_private` (gồm 6 bảng Kho học liệu & Nhập hàng loạt từ migration 11–14). Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
+| PostgreSQL | Dữ liệu 28 bảng thuộc `public` và `hanami_private` (gồm 6 bảng Kho học liệu & Nhập hàng loạt từ migration 11–14). Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
 | Yêu cầu xóa | Một tệp mã hóa độc lập, xuất sau bản dữ liệu. Có lệnh xuất lại riêng. | Duy trì bản mới nhất ngoài miền sự cố của database. Kiểm tra không mất yêu cầu giữa hai lần xuất. |
 | Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`. | Theo dõi hạn mức tải xuống, dung lượng và quyền đọc khi kho tăng. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
 | Firebase Auth | Bảng tài khoản lưu liên kết UID. | Xác minh danh tính, trạng thái xóa và quy trình phục hồi tài khoản Firebase độc lập. |

@@ -10,7 +10,22 @@ const card = z.object({
   version: z.int().nonnegative(),
   due_at: z.string(),
 });
-const deck = z.object({ id: z.uuid(), name: z.string(), archived: z.boolean(), is_default: z.boolean() });
+const deck = z.object({
+  id: z.uuid(), name: z.string(), archived: z.boolean(), is_default: z.boolean(), preset_id: z.uuid().nullish(),
+});
+const options = z.object({
+  name: z.string().trim().min(1).max(60),
+  retention: z.int().min(70).max(97),
+  bury_siblings: z.boolean(),
+});
+export const preset = options.extend({ id: z.uuid(), version: z.int().positive() });
+const scope = { revision: z.string().regex(/^[0-9a-f]{64}$/), decks: z.array(z.uuid()).min(1) };
+export const presetCommand = z.discriminatedUnion("action", [
+  options.extend({ ...scope, action: z.literal("create") }).strict(),
+  preset.extend({ ...scope, action: z.literal("edit") }).strict(),
+  z.strictObject({ ...scope, action: z.literal("assign"), id: z.uuid().nullable(), version: z.int().nonnegative() }),
+]);
+export type PresetCommand = z.infer<typeof presetCommand>;
 const example = z.object({ ja: z.string(), vi: z.string() });
 export const answer = z.object({
   surface: z.string(),
@@ -29,10 +44,16 @@ const note = answer.extend({
   source: z.string().nullable(),
   source_removed: z.boolean().optional(),
   question_sources: z.array(questionSource).default([]),
-  cards: z.array(card),
+  cards: z.array(card.extend({
+    id: z.uuid().optional(), suspended: z.boolean().optional(), buried: z.boolean().optional(),
+    forgotten: z.boolean().optional(),
+  })),
 });
 export const library = z.object({
   decks: z.array(deck),
+  revision: scope.revision.optional(),
+  presets: z.array(preset).default([]),
+  as_of: z.string().optional(),
   notes: z.array(note),
   limit: z.int(),
   timezone: z.string(),
@@ -60,7 +81,19 @@ export const event = identity
   })
   .strict();
 export type ReviewEvent = z.infer<typeof event>;
-export const receipt = identity.extend({ event_id: z.string(), due_at: z.string(), state: card.shape.state });
+export const receipt = identity.extend({
+  event_id: z.string(), due_at: z.string(), state: card.shape.state, leech: z.boolean().optional(),
+});
+export const undo = identity.extend({ event_id: event.shape.event_id, request_id: z.uuid() }).strict();
+export const suspension = identity.extend({ suspended: z.boolean() }).strict();
+export const history = z.array(z.object({
+  event_id: z.string(), version: z.int(), rating: event.shape.rating, at: z.string(),
+  before_due: z.string().nullable(), due: z.string().nullable(),
+  preset_version: z.int().nullable(), retention: z.number(), undone: z.boolean(), can_undo: z.boolean(),
+}));
+export type History = z.infer<typeof history>;
+export type Grade = z.infer<typeof receipt>;
+export const ratings = ["Quên", "Khó", "Nhớ", "Dễ"] as const;
 export const limit = z.int().min(0).max(50);
 const name = z.string().trim().min(1).max(80);
 export const command = z.discriminatedUnion("action", [

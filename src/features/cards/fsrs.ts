@@ -1,7 +1,13 @@
 import { createEmptyCard, fsrs, FSRSVersion } from "ts-fsrs";
 import { z } from "zod";
 
-const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: false });
+const preset = z.object({
+  id: z.uuid().nullable(),
+  deck_id: z.uuid(),
+  version: z.int().nonnegative(),
+  retention: z.int().min(70).max(97),
+  bury_siblings: z.boolean(),
+});
 const schedule = z.object({
   due: z.string(),
   last_review: z.string().optional(),
@@ -13,17 +19,19 @@ const schedule = z.object({
   reps: z.int(),
   lapses: z.int(),
 });
-const snapshot = z.object({ at: z.string(), due_at: z.string(), schedule: schedule.nullable() });
+const snapshot = z.object({ preset: preset.optional(), at: z.string(), due_at: z.string(), schedule: schedule.nullable() });
 const states = ["new", "learning", "review", "relearning"] as const;
 
 // Both the review instant and the previous schedule come from Postgres.
 export function advance(raw: unknown, rating: 1 | 2 | 3 | 4) {
-  const { at, due_at, schedule } = snapshot.parse(raw);
+  const { at, due_at, schedule, preset } = snapshot.parse(raw);
+  const scheduler = fsrs({ request_retention: (preset?.retention ?? 90) / 100, enable_fuzz: false });
   const before = schedule ?? createEmptyCard(new Date(due_at));
   const { card: after } = scheduler.next(before, new Date(at), rating);
   return {
     at,
     before,
+    preset,
     after,
     state: states[after.state],
     library: "ts-fsrs " + FSRSVersion,

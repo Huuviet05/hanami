@@ -34,3 +34,14 @@ export async function reveal(card_id: string, version: number) {
   if (error || !data || typeof data !== "object" || !("answer" in data)) return null;
   return answer.safeParse(data.answer).data ?? null;
 }
+
+export async function revealPractice(card_id: string, version: number) {
+  const parsed = identity.safeParse({ card_id, version });
+  const user = await session();
+  if (!user || !parsed.success) return null;
+  const data = await getLibrary(user);
+  const note = data?.notes.find((n) => n.cards.some((c) =>
+    c.id === parsed.data.card_id && c.version === parsed.data.version && !c.suspended));
+  if (!note || !data?.decks.some((d) => d.id === note.deck && !d.archived)) return null;
+  return answer.parse(note);
+}

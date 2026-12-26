@@ -8,6 +8,7 @@ import { REQUIRED_TABLES } from "../backup-verify.mjs";
 const exposed = new Set(["profiles", "lesson_revisions", "cards", "attempts", "audio_reports"]);
 export const tables = [
   ...REQUIRED_TABLES,
+  "review_presets",
   "accounts",
   "staff",
   "audio_reports",
@@ -17,8 +18,8 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false) {
-  const list = ledger ? ["deletion_requests"] : tables;
+export function inventory(ledger = false, legacy = false) {
+  const list = ledger ? ["deletion_requests"] : tables.filter((t) => !legacy || t !== "review_presets");
   const counts = list.map((t) => `'${t}',(select count(*) from ${qualify(t)})`).join(",");
   // Per-row hashes keep the score check sensitive to swaps even when totals match.
   const fingerprint = (table, cols, order, filter = "true") =>
@@ -35,11 +36,20 @@ export function inventory(ledger = false) {
       `'reviews',${fingerprint("review_log", "owner_id,event_id,card_id,rating,version,after_state", "owner_id,event_id")}`,
       `'schedules',${fingerprint("cards", "id,owner_id,version,state,due_at,schedule", "id")}`,
     );
+  if (!ledger && !legacy)
+    fields.push(
+      `'srs',jsonb_build_object(
+        'presets',${fingerprint("review_presets", "to_jsonb(review_presets)", "id")},
+        'assignments',${fingerprint("decks", "id,owner_id,preset_id", "id")},
+        'cards',${fingerprint("cards", "id,note_id,direction,suspended", "id")},
+        'events',${fingerprint("review_log", "to_jsonb(review_log)", "owner_id,event_id")}
+      )`,
+    );
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger)};`));
+export async function inspect(db, ledger = false, legacy = false) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy)};`));
 }
 
 const mediaInventory = `(

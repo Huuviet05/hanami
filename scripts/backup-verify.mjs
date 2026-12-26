@@ -66,6 +66,12 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
       }
     }
   }
+  // P0 archives remain readable. New archives require both the table count and all SRS hashes.
+  if (manifest.srs !== undefined || (counts && Object.hasOwn(counts, "review_presets"))) {
+    if (!Number.isSafeInteger(counts?.review_presets) || counts.review_presets < 0 ||
+        !["presets", "assignments", "cards", "events"].every((k) => /^[a-f0-9]{64}$/.test(manifest.srs?.[k])))
+      errors.push("Thiếu đối soát cấu hình hoặc lịch sử FSRS.");
+  }
   const objects = manifest.storage_manifest?.object_count;
   if (!Number.isSafeInteger(objects) || objects < 0) {
     errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");

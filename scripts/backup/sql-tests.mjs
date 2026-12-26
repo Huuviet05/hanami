@@ -1,10 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { testConcurrentUndo } from "./import-concurrency.mjs";
+import { fsrsUpgrade } from "./fsrs-upgrade.mjs";
 import { sandbox } from "./sandbox.mjs";
 
+const upgrade = fsrsUpgrade();
 await sandbox(
   async (db) => {
-    for (const suite of ["p0a", "p0c", "p0d", "p0e", "cms", "content_import", "backup_operator"]) {
+    await upgrade.check(db);
+    console.log("FSRS_UPGRADE_AND_CONCURRENT_EDIT PASS");
+    for (const suite of ["p0a", "p0c", "p0d", "p0e", "fsrs", "cms", "content_import", "backup_operator"]) {
       const sql = await readFile(new URL("../../supabase/tests/" + suite + ".sql", import.meta.url), "utf8");
       const result = await db.sql(sql);
       if (!result.endsWith(" PASS")) throw Error("Thiếu xác nhận của " + suite);
@@ -13,5 +17,5 @@ await sandbox(
     await testConcurrentUndo(db);
     console.log("CONCURRENT_UNDO PASS");
   },
-  { fixture: true },
+  { fixture: true, beforeMigration: upgrade.beforeMigration },
 );

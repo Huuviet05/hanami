@@ -38,7 +38,11 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     await db.sql("alter table public.profiles disable trigger initial_deck;");
     await load(dbCopy.file);
     await db.sql("alter table public.profiles enable trigger initial_deck;");
-    const before = await inspect(db);
+    // P0 archives predate presets. COPY applies safe defaults to the new columns.
+    const legacy = !Object.hasOwn(dbCopy.manifest.row_counts, "review_presets");
+    const before = await inspect(db, false, legacy);
+    if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
+      throw Error("Thiếu đối soát cấu hình FSRS");
     verifyCounts(before, dbCopy.manifest);
 
     await db.sql(`

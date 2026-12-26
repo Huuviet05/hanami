@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 8](#wave-8) đã nâng đặc tả lên 2.0 và rà soát database. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 9](#wave-9) đã triển khai SRS-05–11, nâng cấp Supabase và kiểm tra hai bản phục hồi. Đạt 56/164 mục của [đặc tả 2.0](#wave-8), gồm 11/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -525,3 +525,22 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 ### Bước kế tiếp
 
 Ưu tiên cấu hình FSRS theo bộ và hoàn tác (SRS-09, SRS-05). Trước migration thêm bảng, cập nhật danh mục sao lưu, quyền tối thiểu, bộ đối soát và runtime của tác vụ Windows. Thử phục hồi trước và sau nâng cấp trên môi trường riêng.
+
+<a id="wave-9"></a>
+
+## Đợt 9 · Flashcard và bảo toàn lịch học ngày 26/12/2026
+
+### Kết quả
+
+- SRS-09 và T21. Mở **Bộ thẻ → Cấu hình FSRS** để tạo, sao chép, sửa và gán cho nhiều bộ. Mức nhớ 70–97%, mặc định 90%. Xem các bộ bị ảnh hưởng trước khi lưu. Cấu hình chỉ áp dụng ở lần chấm tiếp theo. Hai phiên cùng sửa một phiên bản chỉ có một lần thành công.
+- SRS-05, SRS-10 và T22. **Ôn thẻ → Hoàn tác lần chấm** dùng được sau thẻ cuối. **Bộ thẻ → Lịch sử** xem riêng từng hướng, hạn trước/sau, mức chấm, phiên bản cấu hình và lượt đã hủy. Hoàn tác phục hồi lịch cùng suất mới, tăng phiên bản và giữ nhật ký. Xung đột khi phiên hết hiệu lực, thẻ đã đổi hoặc phiên đã chấm tiếp. Đồng bộ số liệu Hôm nay và thống kê.
+- SRS-06 và SRS-07. Hoãn chiều còn lại đến ngày kế tiếp nếu chọn, giữ bước ngắn trong ngày. Quên 4 lần liên tiếp có gợi ý sửa ví dụ, tách nghĩa, tạm ngưng hoặc bỏ qua. Bật lại trong lịch sử, giữ hạn và trạng thái ghi nhớ.
+- SRS-08 và SRS-11. Luyện riêng tối đa 10 thẻ theo bộ hoặc lọc thẻ vừa quên, có kết quả riêng trong phiên, không gửi lượt chấm FSRS. Lọc theo nhãn chờ DEK-04. Dự báo 7/30 ngày theo múi giờ hồ sơ, tách phần đã đến hạn, mở ngày để xem đúng danh sách. Kiểm tra T23 ở 23 giờ 59 và 0 giờ 01.
+- [Backlog](../BACKLOG.md#waves-v2) có 56/164 mục hoàn thành, gồm P0 45/45, P1 11/84, P2 0/35. Tiếp theo là quản lý bộ thẻ và nhập, xuất thẻ cá nhân.
+
+### Database và kiểm thử
+
+- [Migration 18](../supabase/migrations/20261226113208_fsrs_presets_and_undo.sql) trên Supabase `hanami` bổ sung bảng riêng, khóa ngoại cùng chủ, chính sách đọc cho tác vụ sao lưu và nhật ký có thể hoàn tác. Cả 30 bảng bật RLS. Quyền đọc trực tiếp bảng cấu hình của khách bị chặn. Xem [kiến trúc](./ARCHITECTURE.md) và [quy trình phục hồi](./BACKUP_RESTORE.md).
+- Trước nâng cấp, tác vụ chụp lúc 18 giờ 18 phút 40 giây. Sau nâng cấp, tác vụ `HanamiDailyBackup` chạy bộ mã mới, chụp lúc 18 giờ 32 phút 38 giây, xác minh lúc 18 giờ 33 phút 45 giây giờ Việt Nam. Giữ lịch 03 giờ hằng ngày. Mỗi bản phục hồi đủ 20 bài và 112 tệp (19.861.936 byte). Đối chiếu dữ liệu của 11 bảng trước và sau khớp, gồm hồ sơ, quyền, lượt học, bộ thẻ, ghi chú, câu hỏi và lịch ôn. Máy Windows vẫn cần bật và có phiên đăng nhập. Bản sao và khóa còn trên cùng máy.
+- Lúc nâng cấp, hệ thống thật có 2 tài khoản, 2 bộ, 1 lượt học, chưa có thẻ hay nhật ký ôn. Dùng thẻ có lịch cũ trong PostgreSQL cách ly để xác minh không đổi trạng thái khi nâng cấp. Trên bản phục hồi, chạy `ts-fsrs` với cấu hình 92%, chấm và hoàn tác bằng tài khoản thử chỉ tồn tại trong Docker. Không thêm dữ liệu học thử vào Supabase thật.
+- Lint, typecheck, build, 92 kiểm thử Node, 8 bộ SQL, thử nâng cấp và sửa đồng thời, hoàn tác nhập đồng thời, diễn tập phục hồi gồm 4 nhật ký và 1 yêu cầu xóa đều đạt. Chrome qua 43 ca tài khoản với Firebase Emulator và RPC mô phỏng, 15 ca xem trước, gồm 360 px, chế độ tối, 200%, IME và giảm chuyển động. Đã thử đủ 10 thẻ luyện tự do, chấm khi mất phản hồi, hoàn tác và kiểm tra nhật ký.

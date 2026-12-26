@@ -61,3 +61,59 @@ test("DEK · phân biệt nguồn bài học và ghi chú tự nhập, DTO hàng
   });
   assert.ok(!("back" in front || "reading" in front || "examples" in front));
 });
+
+test("T21 · FSRS lấy mục tiêu từ snapshot, không thay đổi lịch trước hoặc làm nhiễu bộ khác", () => {
+  const preset = { id: card_id, deck_id: card_id, retention: 92, version: 2, bury_siblings: true };
+  const stored = JSON.parse(JSON.stringify(advance({ at, due_at: at, schedule: null }, 4).after));
+  const snapshot = { at: stored.due, due_at: stored.due, schedule: stored };
+  const original = structuredClone(snapshot);
+  for (const retention of [70, 92, 97, 90]) {
+    const input = { ...snapshot, preset: { ...preset, retention } };
+    const change = advance(input, 4);
+    const expected = fsrs({ request_retention: retention / 100, enable_fuzz: false });
+    assert.deepEqual(change.after, expected.next(stored, new Date(snapshot.at), 4).card);
+    assert.deepEqual(change.preset, input.preset);
+    assert.deepEqual(snapshot, original);
+  }
+  assert.equal(advance(snapshot, 4).parameters.request_retention, 0.9);
+  for (const retention of [69, 98, 88.9]) assert.throws(() => advance({ ...snapshot, preset: { ...preset, retention } }, 1));
+});
+
+test("T22 · không nhận lịch giả, cấu hình ngoài giới hạn hay mã hoàn tác thiếu phiên bản", async () => {
+  const { presetCommand, undo } = await import("../src/features/cards/model.ts");
+  const input = { action: "create", name: "Học", decks: [card_id], revision: "b".repeat(64), retention: 90, bury_siblings: true };
+  assert.ok(presetCommand.safeParse(input).success);
+  for (const patch of [{ retention: 98 }, { decks: [] }, { version: 4 }, { name: " " }, { owner_id: card_id }])
+    assert.equal(presetCommand.safeParse({ ...input, ...patch }).success, false);
+  const u = { request_id: card_id, card_id, event_id: "one", version: 1 };
+  assert.ok(undo.safeParse(u).success);
+  for (const patch of [{ version: undefined }, { request_id: "1" }, { schedule: {} }, { issuer: "client" }])
+    assert.equal(undo.safeParse({ ...u, ...patch }).success, false);
+});
+
+test("T23 · ngày hồ sơ, quá hạn, 23:59, 00:01, loại thẻ mới, ngưng và bộ lưu trữ", async () => {
+  const { deckFronts, forecast, practiceSet } = await import("../src/features/cards/plan.ts");
+  const cards = Array.from({ length: 14 }, (_, i) => ({
+    id: String(i), state: i === 3 ? "new" : "review", suspended: i === 4,
+    due_at: new Date(Date.parse("2026-12-25T16:57:00Z") + 120000 * i).toISOString(),
+    direction: "ja", version: i, forgotten: i === 2,
+  }));
+  const data = { decks: [{ id: card_id }], notes: [{ deck: card_id, surface: "水", gloss: "nước", cards }] };
+  const original = structuredClone(data);
+  const list = deckFronts(data, card_id);
+  const { days, overdue } = forecast(list, "2026-12-25T16:58:00Z", "Asia/Ho_Chi_Minh", 7);
+  assert.equal(days.length, 7);
+  assert.equal(overdue.length, 1);
+  assert.equal(days[0].date, "2026-12-25");
+  assert.equal(days[0].cards.length, 1);
+  assert.equal(days[1].cards.length, 10);
+  assert.equal(days[1].cards[0].id, "2");
+  assert.equal(forecast(list, at, "Asia/Tokyo", 30).days.length, 30);
+  const practice = practiceSet(data, card_id, false);
+  assert.equal(practice.length, 10);
+  assert.equal(JSON.stringify(practice).includes("nước"), false);
+  assert.equal(practiceSet(data, card_id, true).length, 1);
+  assert.deepEqual(data, original);
+  data.decks[0].archived = true;
+  assert.deepEqual(deckFronts(data, card_id), []);
+});

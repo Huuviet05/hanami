@@ -7,7 +7,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { Start } from "@/features/study/catalog";
 import { Editor } from "./editor";
 import { editDeck } from "./actions";
-import { directions, due, phases, type Library, type Command } from "./model";
+import { CardDetails } from "./history";
+import { Planner } from "./planner";
+import { Presets } from "./presets";
+import { type Library, type Command } from "./model";
 
 const labels = {
   create: "Tạo bộ",
@@ -110,6 +113,8 @@ export function Decks({ data }: { data: Library }) {
           {deck.archived && (
             <p className="mt-3 text-sm text-muted">Đã lưu trữ · Khôi phục để tiếp tục ôn theo lịch cũ.</p>
           )}
+          {!deck.archived && <Presets data={data} deck={deck} />}
+          {!deck.archived && data.as_of && <Planner data={data} deck={deck} />}
           {!deck.is_default && (
             <div className="mt-2 flex flex-wrap">
               <Button variant="ghost" size="small" onClick={() => show("rename")}>
@@ -171,10 +176,7 @@ export function Decks({ data }: { data: Library }) {
                   </div>
                 ))}
                 {n.cards.map((c) => (
-                  <p key={c.direction} className="mt-2 text-sm text-muted">
-                    {directions[c.direction]} · {phases[c.state]}
-                    {c.state !== "new" && " · " + due(c.due_at, data.timezone)}
-                  </p>
+                  <CardDetails key={c.direction} card={c} timezone={data.timezone} />
                 ))}
                 {n.question_sources.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-2">

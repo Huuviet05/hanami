@@ -70,11 +70,11 @@ Từ Anki [1–2], lấy cơ chế tự nhớ và hẹn ngày ôn. Từ Miraa [3
 
 ### Đọc bản 2.0 theo nhu cầu người học
 
-Mốc đối chiếu là [Beta đợt 7](./PROGRESS.md#n3-wave-7). Giữ 144 mã và 20 ca cũ, bổ sung 20 mã cùng T21–T40. Các mã mới đều **chưa triển khai**. [BACKLOG](../BACKLOG.md) ghi tình trạng từng mã. [Bản rà soát PostgreSQL](./DATABASE_REVIEW_V2.md) phân biệt các bảng đã có với thiết kế cần kiểm chứng.
+Mốc đối chiếu là [Beta đợt 7](./PROGRESS.md#n3-wave-7). Giữ 144 mã và 20 ca cũ, bổ sung 20 mã cùng T21–T40. [Đợt 9](./PROGRESS.md#wave-9) đã triển khai SRS-05–11. [BACKLOG](../BACKLOG.md) ghi tình trạng từng mã. [Bản rà soát PostgreSQL](./DATABASE_REVIEW_V2.md) phân biệt các bảng đã có với thiết kế cần kiểm chứng.
 
 | Cơ chế đã đối chiếu | Hanami hiện làm được | Đích của bản 2.0 và cách kiểm tra |
 | --- | --- | --- |
-| Anki có [tự chấm](#ref1), [cấu hình dùng chung và hoãn thẻ liên quan](#ref2), [lịch sử, dự báo](#ref8). | Hai hướng thẻ, bốn mức, FSRS mục tiêu 90% cố định, giới hạn thẻ mới chung. | [Cấu hình](#srs-09), [lịch sử](#srs-10), [dự báo](#srs-11) cùng SRS-05–08. Thử hai thiết bị, hoàn tác và đổi ngày ở T21–T23. |
+| Anki có [tự chấm](#ref1), [cấu hình dùng chung và hoãn thẻ liên quan](#ref2), [lịch sử, dự báo](#ref8). | Hai hướng thẻ, bốn mức, FSRS mặc định 90%, cấu hình theo bộ, hoãn, hoàn tác và giới hạn thẻ mới chung. | [Cấu hình](#srs-09), [lịch sử](#srs-10), [dự báo](#srs-11) cùng SRS-05–08. Thử hai thiết bị, hoàn tác và đổi ngày ở T21–T23. |
 | [Miraa](#ref3) có phụ đề song ngữ, nhại theo câu, chuyển giọng nói thành chữ, dịch và giải thích bằng AI. | Nghe 10 bài N3, lời Nhật và bản dịch có sẵn, lặp, nhại, nói đuổi, thu tạm. Tra từ nằm ở màn hình bài học. | [Tra tại chỗ](#med-09), [lưu thẻ theo đoạn](#med-08), [thư viện cá nhân](#med-10), chép chính tả, trợ lý tùy chọn. Kiểm tra quyền nguồn và quyền AI ở T17, T24–T25, T36. |
 | Quizizz/Wayground có [hai cách điều phối](#ref9) và [báo cáo](#ref4) cho phiên trực tiếp, bài giao. | Luyện cá nhân, chấm tại máy chủ, bài đã nộp, sổ lỗi. Chưa đo thời gian từng câu. | [Thời gian](#qui-09), [phân tích cá nhân](#qui-10), [phòng](#liv-09), [báo cáo trận](#liv-10) và [báo cáo lớp](#cls-09). T26–T27, T37–T39 kiểm tra cả mẫu số và quyền xem. |
 | Duolingo kết hợp [lộ trình](#ref10), [luyện theo kỹ năng và lỗi](#ref11), [chuỗi hoạt động](#ref12), [thành tích](#ref13), [nhiệm vụ cùng bạn](#ref14). | Có mục tiêu phút, chuỗi ngày, bài nên học tiếp và 5 chặng N3. Huy hiệu PLN-08 còn mở. | [XP](#pln-09), [nhiệm vụ](#pln-10), [khu luyện](#pln-11), [mục tiêu chung](#liv-11). Chống nhận thưởng trùng và giữ riêng tư ở T31–T33, T40. |

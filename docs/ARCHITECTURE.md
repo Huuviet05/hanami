@@ -6,7 +6,7 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 
 ## Hướng mở rộng theo đặc tả 2.0
 
-Đọc [bản rà soát PostgreSQL và Storage](./DATABASE_REVIEW_V2.md) trước khi lập migration đợt 9. Bản rà soát phân biệt hiện trạng của 29 bảng với mô hình đề xuất cho thẻ, phụ đề, đề thi, báo cáo, phòng học và AI. Giữ dữ liệu cũ có thể đọc được. Mỗi bảng mới cần được xem xét trong danh mục sao lưu, quyền truy cập và quy trình xóa tài khoản. Đợt 8 chưa thay đổi schema hoặc ứng dụng Beta.
+Đọc [bản rà soát PostgreSQL và Storage](./DATABASE_REVIEW_V2.md) để xem mốc trước migration đợt 9. Bản rà soát phân biệt hiện trạng của 29 bảng với mô hình đề xuất cho thẻ, phụ đề, đề thi, báo cáo, phòng học và AI. Giữ dữ liệu cũ có thể đọc được. Mỗi bảng mới cần được xem xét trong danh mục sao lưu, quyền truy cập và quy trình xóa tài khoản. Đợt 8 chưa thay đổi schema hoặc ứng dụng Beta.
 
 ## Ranh giới mã nguồn
 
@@ -63,7 +63,17 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - `POST /api/v1/notes` dùng `save_note`. Với từ trong bài, PostgreSQL đọc đúng nghĩa, câu và bản dịch từ phiên bản của lượt học hoặc bài đang phát hành. Với từ tự nhập, khóa so trùng gồm mặt chữ, cách đọc và nghĩa sau NFKC, chuyển chữ thường và chuẩn hóa khoảng trắng. Mỗi chiều chỉ có một thẻ trên ghi chú. Sửa nội dung tăng phiên bản thẻ để từ chối đánh giá từ giao diện cũ, giữ nguyên lịch.
 - Bảng riêng `hanami_private.decks`, `notes`, `review_log` chặn truy cập trực tiếp. RLS trên `public.cards` giữ giao diện dữ liệu P0/A cho thẻ cá nhân cũ có `note_id` rỗng. Thẻ do bộ lập lịch quản lý chỉ truy cập qua RPC kiểm tra phiên. Khóa máy chủ xác thực bên được phép ghi lịch.
 - `GET /api/v1/reviews/queue` nhận `deck_id` tùy chọn và `limit` từ 1 đến 100. Giao diện lấy một mặt trước mỗi lần và gọi Server Action khi lật. Hạn mức đếm các nhật ký chấm lần đầu theo ngày địa phương và toàn tài khoản. Bảng ghi giữ nguyên ngày đã chốt khi thay đổi múi giờ.
-- `POST /api/v1/reviews` nhận `event_id`, `card_id`, `version`, `rating`. Lượt đọc của `review_step` kiểm tra chủ sở hữu, mã đã dùng, phiên bản và điều kiện đến hạn. Next.js dùng [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) với mục tiêu 0,90, tắt nhiễu ngẫu nhiên và lấy thời gian từ PostgreSQL. Lượt ghi khóa hàng hồ sơ, kiểm tra lại và cập nhật thẻ cùng nhật ký trong một giao dịch. Mã cũ cùng nội dung nhận lại kết quả đã lưu. Mã trùng khác nội dung, thẻ cũ hoặc hết suất trả 409. Mã gửi lại nằm trong bộ nhớ của trang đang mở.
+- `POST /api/v1/reviews` nhận `event_id`, `card_id`, `version`, `rating`. Lượt đọc của `review_step` kiểm tra chủ sở hữu, mã đã dùng, phiên bản và điều kiện đến hạn. Next.js dùng [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) với mục tiêu lấy từ cấu hình của bộ (mặc định 0,90), tắt nhiễu ngẫu nhiên và lấy thời gian từ PostgreSQL. Lượt ghi khóa hàng hồ sơ, kiểm tra lại và cập nhật thẻ cùng nhật ký trong một giao dịch. Mã cũ cùng nội dung nhận lại kết quả đã lưu. Mã trùng khác nội dung, thẻ cũ hoặc hết suất trả 409. Mã gửi lại nằm trong bộ nhớ của trang đang mở.
+
+### Flashcard đợt 9
+
+[Migration 18](../supabase/migrations/20261226113208_fsrs_presets_and_undo.sql) mở rộng theo hướng bổ sung. Không tính lại lịch cũ. Bốn Server Action gọi RPC cùng tên nghiệp vụ với phiên Hanami đã xác thực qua Firebase. Các hàm public dùng quyền bên gọi, hàm riêng xác định chủ từ phiên, cố định `search_path` và khóa hàng hồ sơ trước khi ghi.
+
+- `save_review_preset` dùng khóa ngoại ghép theo chủ sở hữu. Thao tác sửa kiểm tra cả phiên bản cấu hình và dấu vân tay của danh sách bộ, phép gán và cấu hình người dùng đã xem. Bộ chưa gán dùng 90% và không hoãn chiều còn lại để giữ hành vi P0. Khi tạo cấu hình mới, giao diện gợi ý bật hoãn. Chấm thẻ kiểm tra lại bộ, phiên bản và tham số ở lượt ghi. Nhật ký lưu bản chụp cấu hình cùng tham số thực dùng. Thẻ chưa chấm không đổi hạn.
+- `undo_review` chấp nhận duy nhất sự kiện cuối của phiên đăng nhập còn hiệu lực, đúng thẻ và đúng phiên bản. Máy chủ tự xác định phiên, không nhận mã phiên từ trình duyệt trong nội dung yêu cầu. Khóa phiên ôn trong nhật ký là giá trị dẫn xuất riêng, không dùng để đăng nhập. Mã yêu cầu cho phép gửi lại sau mất phản hồi. Khôi phục chính xác `schedule` (kể cả NULL), hạn và trạng thái, tăng phiên bản hiện tại và đánh dấu hủy trong cùng giao dịch. Gửi lại lần chấm đã hủy gặp xung đột. Hạn mức, Hôm nay và thống kê chỉ đếm sự kiện còn hiệu lực.
+- `card_history` tách hai hướng. Lượt trước nâng cấp vẫn đọc được nhưng không thể hoàn tác khi thiếu bản chụp hoặc phiên. Mỗi lần hoãn gắn với sự kiện đã tạo ra nó và hết hạn lúc nửa đêm theo múi giờ khi chấm. Bước học ngắn trong ngày không bị hoãn. `suspend_card` tăng phiên bản, giữ lịch, tách khỏi trạng thái lưu trữ bộ và hoãn.
+- [Dự báo](../src/features/cards/plan.ts) phân ngày từ một lần đọc có giờ máy chủ và múi giờ hồ sơ. Danh sách chi tiết và số lượng dùng chung dữ liệu. Luyện tự do tại `/on-the?practice=<deck_id>` lấy tối đa 10 mặt trước, có thể lọc lần chấm Quên. Khi lật, máy chủ kiểm tra lại chủ, phiên bản và bộ. Kết quả tạm chỉ nằm trong trang luyện, không gọi RPC chấm hoặc thay đổi hạn.
+- [Quy trình sao lưu](./BACKUP_RESTORE.md) đối chiếu thêm cấu hình, liên kết bộ, trạng thái ngưng và toàn bộ nhật ký. Kiểm tra nâng cấp ở [fsrs-upgrade.mjs](../scripts/backup/fsrs-upgrade.mjs) và quy tắc nghiệp vụ ở [fsrs.sql](../supabase/tests/fsrs.sql).
 
 ## Làm bài và sửa sai P0/D
 

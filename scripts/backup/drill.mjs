@@ -35,6 +35,9 @@ try {
       await db.sql("drop policy backup_read on public.profiles;");
       await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
       await db.sql("create policy backup_read on public.profiles for select to hanami_backup_role using (true);");
+      await db.sql("drop policy backup_read on hanami_private.review_presets;");
+      await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
+      await db.sql("create policy backup_read on hanami_private.review_presets for select to hanami_backup_role using (true);");
       const empty = await archive(db, temp, recipient);
       assert.deepEqual(await unpackMedia(empty.folder, empty.manifest, key), {
         verified: true,
@@ -107,11 +110,15 @@ try {
     exportRoot: temp,
     async check(db, before, after, replay) {
       assert.equal(before.submitted, 2);
-      assert.equal(before.row_counts.review_log, 2);
+      assert.equal(before.row_counts.review_log, 4);
       assert.equal(before.row_counts.deletion_requests, 0);
       assert.equal(replay.purged_count, 1);
       assert.equal(after.submitted, 1);
-      assert.equal(after.row_counts.review_log, 1);
+      assert.equal(after.row_counts.review_log, 2);
+      assert.equal(after.row_counts.review_presets, 1);
+      assert.equal(await db.sql("select retention from hanami_private.review_presets p join hanami_private.decks d on p.id=d.preset_id"), "92");
+      assert.equal(await db.sql("select count(*) from hanami_private.review_log where undone_at is not null and prior_card is not null"), "1");
+      assert.equal(await db.sql("select count(*) from public.cards where suspended and version=3"), "1");
       assert.equal(after.row_counts.cards, 1);
       assert.equal(after.row_counts.lesson_revisions, 1);
       assert.equal(await db.sql("select score from public.attempts;"), "4");

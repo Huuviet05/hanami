@@ -387,3 +387,77 @@ test("T06 · lật thẻ, khóa phím khi nhập, gửi lại cùng sự kiện 
   await page.setViewportSize({ width: 640, height: 400 });
   await fit(page);
 });
+
+test("T21–T23 · cấu hình, luyện riêng, hoàn tác sau thẻ cuối và xem nhật ký", async ({ page }, info) => {
+  state.cards.directions.add("ja");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/bo-the");
+  await page.getByRole("button", { name: /Cấu hình FSRS/ }).click();
+  const dialog = page.getByRole("dialog");
+  const slider = dialog.getByRole("slider");
+  await slider.press("ArrowRight");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("92");
+  await expect(dialog.getByText(/Bộ bị ảnh hưởng/)).toBeVisible();
+  await fit(page);
+  await page.screenshot({ path: info.outputPath("fsrs.png"), animations: "disabled" });
+  await dialog.getByRole("button", { name: "Lưu cấu hình" }).click();
+  await expect(page.getByText(/Cấu hình FSRS · 92%/)).toBeVisible();
+  await page.getByRole("button", { name: "Lịch sắp tới" }).click();
+  await dialog.getByRole("button", { name: "30 ngày" }).click();
+  await expect(dialog.getByRole("status")).toContainText("0 thẻ");
+  await fit(page);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Luyện tự do" }).click();
+  await dialog.getByRole("link", { name: "Luyện 1 thẻ" }).click();
+  await expect(page.locator("h1")).toHaveText("Luyện tự do");
+  await page.getByRole("button", { name: "Xem đáp án" }).click();
+  await page.getByRole("button", { name: "Nhớ", exact: true }).click();
+  await expect(page.getByText("Đã luyện 1 thẻ")).toBeVisible();
+  expect(state.cards.events).toHaveLength(0);
+  await page.goto("/on-the");
+  await page.getByRole("button", { name: "Xem đáp án" }).click();
+  await page.getByRole("button", { name: "Dễ", exact: true }).click();
+  const undo = page.getByRole("button", { name: "Hoàn tác lần chấm" });
+  await expect(undo).toBeEnabled();
+  await page.screenshot({ path: info.outputPath("undo.png"), fullPage: true });
+  await undo.click();
+  await expect(page.getByText(/Đã hoàn tác và/)).toBeVisible();
+  await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Xem đáp án" })).toBeEnabled();
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/bo-the");
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Lịch sử", exact: true }).click();
+  await expect(dialog.getByText("Dễ · Đã hoàn tác")).toBeVisible();
+  await expect(dialog.getByText(/FSRS 92%/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Hoàn tác/ })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("history.png"), animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+  await fit(page);
+});
+
+test("SRS-08 · hoàn tất 10 thẻ tự do không gửi thao tác chấm FSRS", async ({ page }) => {
+  state.cards.seedPractice();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page);
+  await page.goto("/bo-the");
+  await page.getByRole("button", { name: "Luyện tự do" }).click();
+  await page.getByRole("link", { name: "Luyện 10 thẻ" }).click();
+  await expect(page.locator("h1")).toHaveText("Luyện tự do");
+  await expect(page.getByText("みず", { exact: true })).toHaveCount(0);
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole("button", { name: "Xem đáp án" }).click();
+    await page.getByRole("button", { name: i < 6 ? "Nhớ" : "Quên", exact: true }).click();
+  }
+  await expect(page.getByText("Đã luyện 10 thẻ")).toBeVisible();
+  await expect(page.getByText("Nhớ · 6")).toBeVisible();
+  await expect(page.getByText("Quên · 4")).toBeVisible();
+  expect(state.cards.events).toHaveLength(0);
+  await page.goto("/on-the");
+  await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
+});

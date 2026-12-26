@@ -28,7 +28,7 @@ try {
 
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
-    "/", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
+    "/", "/bo-the", "/on-the", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
     "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat",
   ]) {
     await page.goto(path);
@@ -38,11 +38,11 @@ try {
   }
 
   const get = path => context.request.get(path, { maxRedirects: 0 });
-  for (const path of ["today", "analytics/skills", "reports", "admin/health", "admin/lessons", "admin/assets"]) {
+  for (const path of ["today", "reviews/queue", "analytics/skills", "reports", "admin/health", "admin/lessons", "admin/assets"]) {
     const response = await get("/api/v1/" + path);
     assert.equal(response.status(), 401, path);
   }
-  console.log("PASS Sáu API học tập và quản trị yêu cầu đăng nhập");
+  console.log("PASS Bảy API học tập và quản trị yêu cầu đăng nhập");
   for (const path of ["/am-thanh/", "/am-thanh/mau/"]) {
     for (const level of ["n5", "n3"]) {
       const clip = await get(path + "hanami-" + level + "-001-s-01-v1.wav");

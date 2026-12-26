@@ -1,0 +1,65 @@
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Flashcard } from "@/components/ui/flashcard";
+import { Japanese } from "@/features/study/workspace";
+import { directions, ratings, type Answer } from "./model";
+import type { Front } from "./plan";
+import { revealPractice } from "./actions";
+
+export function Practice({ cards }: { cards: Front[] }) {
+  const [results, setResults] = useState<number[]>([]);
+  const [back, setBack] = useState<Answer | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const lock = useRef(false);
+  const current = cards[results.length];
+  async function flip() {
+    if (back || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    const data = await revealPractice(current.id, current.version).catch(() => null);
+    setFailed(!data);
+    setBack(data);
+    setBusy(false);
+    lock.current = false;
+  }
+  return (
+    <div className="mx-auto max-w-3xl">
+      <h1>Luyện tự do</h1>
+      <p className="my-4 text-sm text-muted">Phiên riêng · Giữ nguyên lịch FSRS và số thẻ mới hôm nay.</p>
+      {current ? <>
+        <Flashcard cardKey={current.id} stacked={results.length + 1 < cards.length} flipped={!!back}
+          canFlip={!busy} onFlip={() => void flip()} front={<>
+            <div className="flash-meta">{directions[current.direction]} · {results.length + 1}/{cards.length}</div>
+            <div className="flash-main">
+              <h2 className="mb-5 text-3xl" lang={current.direction}>{current.front}</h2>
+              <Button disabled={busy} onClick={flip}>Xem đáp án</Button>
+            </div>
+          </>} back={back && <div className="flash-scroll">
+            <div className="card-answer">
+              <p className="mb-3 text-3xl" lang="ja"><Japanese surface={back.surface} reading={back.reading} /></p>
+              <p className="text-xl">{back.gloss}</p>
+              {back.examples.map((ex, i) => <div key={i} className="mt-3"><p lang="ja">{ex.ja}</p><p>{ex.vi}</p></div>)}
+            </div>
+          </div>} />
+        {failed && <p role="alert">Chưa mở được thẻ. Thử lại hoặc chọn lại bộ thẻ.</p>}
+        <div className="grade-strip">
+          {ratings.map((label, i) => <Button key={label} variant="outline" className={"grade grade-" + i}
+            disabled={!back || busy} onClick={() => {
+              if (!back) return;
+              setBack(null);
+              setResults([...results, i]);
+            }}>{label}</Button>)}
+        </div>
+      </> : <section className="goal-view">
+        <h2>{cards.length ? "Đã luyện " + results.length + " thẻ" : "Chưa có thẻ phù hợp"}</h2>
+        {cards.length > 0 && <div className="my-4 flex flex-wrap gap-4">
+          {ratings.map((label, i) => <span key={label}>{label} · {results.filter((r) => r === i).length}</span>)}
+        </div>}
+      </section>}
+      <Link className={buttonVariants({ variant: "outline", className: "mt-5" })} href="/bo-the">Về bộ thẻ</Link>
+    </div>
+  );
+}

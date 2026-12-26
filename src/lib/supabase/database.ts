@@ -146,6 +146,7 @@ export type Database = {
           owner_id: string
           schedule: Json | null
           state: string
+          suspended: boolean
           version: number
         }
         ComputedFields: never
@@ -160,6 +161,7 @@ export type Database = {
           owner_id?: string
           schedule?: Json | null
           state?: string
+          suspended?: boolean
           version?: number
         }
         Update: {
@@ -173,6 +175,7 @@ export type Database = {
           owner_id?: string
           schedule?: Json | null
           state?: string
+          suspended?: boolean
           version?: number
         }
         Relationships: []
@@ -343,6 +346,10 @@ export type Database = {
       resolve_content_report: { Args: { payload: Json }; Returns: Json }
       retry_lesson: { Args: { code: string }; Returns: string }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
+      save_review_preset: { Args: { payload: Json }; Returns: Json }
+      card_history: { Args: { payload: Json }; Returns: Json }
+      suspend_card: { Args: { payload: Json }; Returns: Json }
+      undo_review: { Args: { payload: Json }; Returns: Json }
       review_queue: { Args: { payload: Json }; Returns: Json }
       review_step: { Args: { payload: Json }; Returns: Json }
       save_attempt_answer: { Args: { payload: Json }; Returns: Json }
