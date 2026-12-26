@@ -461,3 +461,75 @@ test("SRS-08 · hoàn tất 10 thẻ tự do không gửi thao tác chấm FSRS"
   await page.goto("/on-the");
   await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
 });
+
+test("Đợt 10 · Quên 1 phút tự trở lại khi để yên, không tính thêm suất", async ({ page }, info) => {
+  test.setTimeout(100000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page);
+  await page.goto("/on-the");
+  const flip = page.getByRole("button", { name: "Xem đáp án" });
+  const again = page.getByRole("button", { name: "Quên", exact: true });
+  await expect(again).toBeDisabled();
+  await flip.click();
+  await expect(again).toContainText("1 phút");
+  await expect(page.getByRole("button", { name: "Khó", exact: true })).toContainText("5 phút 30s");
+  await expect(page.getByRole("button", { name: "Nhớ", exact: true })).toContainText("10 phút");
+  await fit(page);
+  await page.screenshot({ path: info.outputPath("intervals.png"), animations: "disabled", fullPage: true });
+  const start = Date.now();
+  await again.click();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(flip).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("timer.png"), animations: "disabled", fullPage: true });
+  await expect(flip).toBeVisible({ timeout: 70000 });
+  const elapsed = Date.now() - start;
+  expect(elapsed).toBeGreaterThanOrEqual(60000);
+  expect(elapsed).toBeLessThan(68000);
+  console.log("Quên → tự quay lại sau", elapsed, "ms");
+  await expect(again).toBeDisabled();
+  await expect(page.getByText("1/10 thẻ mới hôm nay")).toBeVisible();
+  expect(state.cards.events).toHaveLength(1);
+});
+
+test("Đợt 10 · nhập TSV, xem lỗi, hủy sửa hàng loạt và xem hai mặt điền khuyết", async ({ page }, info) => {
+  state.cards.seedPractice();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page);
+  await page.goto("/bo-the");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await fit(page);
+  await page.getByRole("button", { name: "Nhập tệp" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.locator('input[type="file"]').setInputFiles({
+    name: "test.tsv", mimeType: "text/tab-separated-values",
+    buffer: Buffer.from("Chữ\tNghĩa\tCách đọc\tNhãn\n水\tnước\tみず\tN5\n火\t\tひ\tN5"),
+  });
+  await expect(modal.getByText(/1 mới.*1 lỗi/)).toBeVisible();
+  await expect(modal.getByText("Tải danh sách dòng lỗi")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("mapping.png"), animations: "disabled" });
+  expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await modal.getByRole("button", { name: "Nhập 1 ghi chú" }).click();
+  await expect(page.getByText(/Đã thêm 1 ghi chú/)).toBeVisible();
+  expect(state.cards.writes[0].rows).toEqual([{surface:"水", reading:"みず", gloss:"nước", tags:["N5"], examples:[]}]);
+  await page.getByRole("button", { name: "Chọn tất cả" }).click();
+  await page.getByRole("button", { name: "Sửa 10 thẻ" }).click();
+  await page.keyboard.press("Escape");
+  await expect(modal).toHaveCount(0);
+  expect(state.cards.writes).toHaveLength(1);
+  await page.getByRole("button", { name: "Mẫu nâng cao" }).click();
+  await modal.getByLabel(/Đánh dấu/).fill("[[水]]と[[火]]");
+  await modal.getByLabel("Nghĩa tiếng Việt").fill("Nước và lửa");
+  await expect(modal.getByText("［…］と火")).toBeVisible();
+  await expect(modal.getByText("水と［…］")).toBeVisible();
+  await modal.getByRole("button", { name: "Tạo 2 thẻ" }).click();
+  await expect(modal).toHaveCount(0);
+  expect(state.cards.writes[1].cues).toEqual(["［…］と火","水と［…］"]);
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await page.getByRole("button", { name: "Lọc", exact: true }).click();
+  await page.getByRole("searchbox").fill("水1");
+  await expect(page.getByText("2 ghi chú", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("library.png"), animations: "disabled" });
+  await fit(page);
+});

@@ -18,7 +18,7 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy) {
   const list = ledger ? ["deletion_requests"] : tables.filter((t) => !legacy || t !== "review_presets");
   const counts = list.map((t) => `'${t}',(select count(*) from ${qualify(t)})`).join(",");
   // Per-row hashes keep the score check sensitive to swaps even when totals match.
@@ -45,11 +45,13 @@ export function inventory(ledger = false, legacy = false) {
         'events',${fingerprint("review_log", "to_jsonb(review_log)", "owner_id,event_id")}
       )`,
     );
+  if (!ledger && includeNotes)
+    fields.push(`'notes_digest',${fingerprint("notes", "to_jsonb(notes)", "id")}`);
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes)};`));
 }
 
 const mediaInventory = `(

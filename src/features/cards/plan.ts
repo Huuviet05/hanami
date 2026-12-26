@@ -3,16 +3,20 @@ import type { Library } from "./model";
 export function deckFronts(data: Library, deckId: string) {
   if (!data.decks.some((d) => d.id === deckId && !d.archived)) return [];
   return data.notes.filter((n) => n.deck === deckId).flatMap((n) => n.cards.flatMap((c) =>
-    c.id && !c.suspended ? [{
-      id: c.id, direction: c.direction, front: c.direction === "ja" ? n.surface : n.gloss,
+    c.id && !c.suspended && (n.kind !== "audio" || n.audio) ? [{
+      id: c.id, direction: c.direction, kind: n.kind, audio: n.audio,
+      front: n.kind === "cloze" ? n.cues?.[c.direction === "ja" ? 0 : 1] ?? "［…］" :
+        n.kind === "audio" ? "Nghe câu" : n.kind === "image" ? "Xem ảnh" :
+          c.direction === "ja" ? n.surface : n.gloss,
       due: c.due_at, state: c.state, version: c.version, forgotten: !!c.forgotten,
     }] : [],
   ));
 }
 export type Front = ReturnType<typeof deckFronts>[number];
 
-export function practiceSet(data: Library, deckId: string, forgotten: boolean) {
-  return deckFronts(data, deckId).filter((c) => !forgotten || c.forgotten).slice(0, 10);
+export function practiceSet(data: Library, deckId: string, forgotten: boolean, tag?: string) {
+  const pool = tag ? { ...data, notes: data.notes.filter((n) => n.tags?.includes(tag)) } : data;
+  return deckFronts(pool, deckId).filter((c) => !forgotten || c.forgotten).slice(0, 10);
 }
 
 // Anchor on the profile's civil date. Increment calendar labels in UTC, even across DST changes.

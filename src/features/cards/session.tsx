@@ -9,14 +9,16 @@ import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
 import { reveal } from "./actions";
 import { suspendCard, undoGrade } from "./scheduling";
-import { directions, due, phases, ratings as labels, type Grade, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
+import { due, phases, ratings as labels, type Grade, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
+import { Cue } from "./cue";
+import { Waiting } from "./waiting";
 import { gradeKey } from "./shortcuts";
 
 type Rating = ReviewEvent["rating"];
 type Problem = "stale" | "retry" | "load" | "flip";
-export function StudyCards({ initial }: { initial: Queue }) {
+export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: string }) {
   const [batch, setBatch] = useState(initial);
-  const [back, setBack] = useState<Answer | null>(null);
+  const [back, setBack] = useState<(Answer & { intervals: string[] }) | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [incidentCode, setIncidentCode] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
@@ -52,7 +54,8 @@ export function StudyCards({ initial }: { initial: Queue }) {
   }
   async function reload() {
     try {
-      const res = await fetch("/api/v1/reviews/queue?limit=1", { cache: "no-store" });
+      const scope = deckId ? "&deck_id=" + deckId : "";
+      const res = await fetch("/api/v1/reviews/queue?limit=1" + scope, { cache: "no-store" });
       if (!res.ok) throw Error();
       const fresh = queue.parse(await res.json());
       setBatch(fresh);
@@ -152,6 +155,9 @@ export function StudyCards({ initial }: { initial: Queue }) {
         <div>
           <p className="kicker">Ghi nhớ mỗi ngày</p>
           <h1>Ôn thẻ</h1>
+          {deckId && <Link href="/on-the" className="inline-flex min-h-11 items-center text-sm text-accent">
+            Ôn tất cả bộ thẻ
+          </Link>}
         </div>
         <Link prefetch={false} href="/bo-the" className={buttonVariants({ variant: "outline" })}>
           <Layers />
@@ -159,7 +165,8 @@ export function StudyCards({ initial }: { initial: Queue }) {
         </Link>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-        <b>{batch.total - batch.new} đến hạn</b>
+        <b>{batch.total - batch.new - (batch.learning ?? 0)} đến hạn</b>
+        {!!batch.learning && <span className="text-accent">{batch.learning} đang học</span>}
         <span className="text-ink-blue">{batch.new} mới</span>
         <Link
           prefetch={false}
@@ -186,15 +193,14 @@ export function StudyCards({ initial }: { initial: Queue }) {
                     {phases[card.state]}
                   </span>
                 </div>
-                <div className="flash-main">
-                  <p className="text-sm text-muted">{directions[card.direction]}</p>
-                  <h2 className="my-2 text-[clamp(1.75rem,5vw,2.75rem)] leading-snug" lang={card.direction}>
-                    {card.front}
-                  </h2>
+                <div className="flash-main overflow-auto">
+                  <Cue card={card} />
                 </div>
                 <div className="flash-foot">
                   <p className="mb-3 text-sm text-muted">
-                    Thử nhớ {card.direction === "ja" ? "nghĩa tiếng Việt" : "từ tiếng Nhật"} trước khi lật.
+                    {card.kind === "cloze" ? "Điền phần còn thiếu trước khi lật." :
+                      card.kind === "audio" ? "Nghe và nhắc lại câu trước khi lật." :
+                        "Thử nhớ " + (card.direction === "ja" && card.kind !== "image" ? "nghĩa tiếng Việt" : "từ tiếng Nhật") + " trước khi lật."}
                   </p>
                   <Button ref={focus} disabled={working || !!problem} onClick={flip}>
                     Xem đáp án <ArrowRight />
@@ -214,10 +220,16 @@ export function StudyCards({ initial }: { initial: Queue }) {
                   </div>
                   <div className="flash-scroll" tabIndex={0}>
                     <div className="card-answer">
-                      <p className="flash-prompt-mini" lang={card.direction}>
+                      <p className="flash-prompt-mini" lang={card.kind === "cloze" ? "ja" : card.direction}>
                         {card.front}
                       </p>
-                      {card.direction === "ja" ? (
+                      {card.kind && card.kind !== "basic" ? (
+                        <>
+                          <p lang="ja" className="mb-2 text-2xl">{back.surface}</p>
+                          {back.reading !== back.surface && <p lang="ja" className="text-accent">{back.reading}</p>}
+                          <p>{back.gloss}</p>
+                        </>
+                      ) : card.direction === "ja" ? (
                         <>
                           <p lang="ja" className="text-lg font-medium text-accent">
                             {back.reading}
@@ -246,7 +258,7 @@ export function StudyCards({ initial }: { initial: Queue }) {
               )
             }
           />
-          <div className="grade-strip" aria-label="Tự đánh giá">
+          <div className="grade-strip timed-grades" aria-label="Tự đánh giá">
             {labels.map((name, i) => (
               <Button
                 key={name}
@@ -254,18 +266,21 @@ export function StudyCards({ initial }: { initial: Queue }) {
                 className={"grade grade-" + i}
                 disabled={!back || working || !!problem || !!undoProblem}
                 aria-keyshortcuts={String(i + 1)}
+                aria-describedby={"interval-" + i}
                 onClick={() => grade((i + 1) as Rating)}
               >
-                <kbd aria-hidden="true">{i + 1}</kbd>
-                {name}
+                <span id={"interval-" + i} className="grade-time" aria-hidden="true">{back?.intervals[i] ?? " "}</span>
+                <span className="flex items-center gap-1"><kbd aria-hidden="true">{i + 1}</kbd>{name}</span>
               </Button>
             ))}
           </div>
         </section>
       ) : (
         <section className="goal-view">
-          <Check className="mb-4 text-success" size={30} />
-          <h2>{batch.waiting ? "Đã đạt giới hạn thẻ mới" : "Bạn đã ôn hết thẻ đến hạn"}</h2>
+          {(!batch.next || !batch.server_now || Date.parse(batch.next) - Date.parse(batch.server_now) > 3600000) &&
+            <Check className="mb-4 text-success" size={30} />}
+          <h2>{batch.next && batch.server_now && Date.parse(batch.next) - Date.parse(batch.server_now) <= 3600000 ?
+            "Đang chờ lượt ôn tiếp theo" : batch.waiting ? "Đã đạt giới hạn thẻ mới" : "Bạn đã ôn hết thẻ đến hạn"}</h2>
           <p className="mt-2 max-w-sm text-sm">
             {batch.next
               ? "Lần ôn tiếp theo lúc " + due(batch.next, batch.timezone) + "."
@@ -273,6 +288,7 @@ export function StudyCards({ initial }: { initial: Queue }) {
                 ? "Còn " + batch.waiting + " thẻ mới. Bạn có thể điều chỉnh giới hạn trong Bộ thẻ."
                 : "Thêm từ khi tra cứu hoặc tự tạo thẻ trong bộ của bạn."}
           </p>
+          <Waiting key={batch.server_now ?? batch.next} batch={batch} paused={working || !!problem || !!undoProblem} resume={() => void run(reload)} />
           <div className="mt-6 flex flex-wrap gap-2">
             <Link prefetch={false} href="/bo-the" className={buttonVariants()}>
               <Layers />

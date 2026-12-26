@@ -26,3 +26,4 @@ select owner_id,'undone',id,1,1,now(),current_date,false,schedule,'{}','drill','
   jsonb_build_object('state',state,'due_at',due_at,'schedule',schedule),'{"version":1,"retention":92}',
   now(),gen_random_uuid(),'{"version":3}' from public.cards;
 update public.cards set version=3,suspended=true;
+update hanami_private.notes set tags=array['N5','đồ_uống'],kind='cloze',cues=array['［…］です。'],surface='水です。';

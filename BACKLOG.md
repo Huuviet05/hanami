@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 9 đã đánh dấu 56 mục, gồm 45/45 P0, 11/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 10 đã đánh dấu 60 mục, gồm 45/45 P0, 15/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -155,8 +155,15 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 ## Đợt 9 · Flashcard, FSRS và hoàn tác
 
 - [x] Cấu hình 70–97% theo bộ, nhật ký theo chiều và hoàn tác lần chấm cuối trong phiên. Kiểm tra T21–T23, chấm lại và hai phiên cùng lưu.
-- [x] Hoãn thẻ liên quan, gợi ý khi quên liên tiếp, luyện tự do theo bộ hoặc thẻ vừa quên, dự báo 7 hoặc 30 ngày. Bộ lọc nhãn phụ thuộc DEK-04 của đợt 10.
+- [x] Hoãn thẻ liên quan, gợi ý khi quên liên tiếp, luyện tự do theo bộ hoặc thẻ vừa quên, dự báo 7 hoặc 30 ngày. Đợt 10 đã bổ sung lọc theo nhãn.
 - [x] [Migration 18](./supabase/migrations/20261226113208_fsrs_presets_and_undo.sql) trên Supabase, nâng cấp tác vụ Windows và đối chiếu hai bản phục hồi cách ly. Xem [bằng chứng đợt 9](./docs/PROGRESS.md#wave-9).
+
+## Đợt 10 · Bộ thẻ và hàng đợi học trong ngày
+
+- [x] Tìm, sửa theo nhóm ghi chú, xem trước số thẻ liên quan. Tạo thẻ nghe, ảnh, điền một hoặc hai chỗ trống.
+- [x] Nhập CSV, TSV, xem lỗi và xử lý bản trùng. Xuất TSV để ghép trường trong Anki. Giữ ID, hạn, trạng thái và nhật ký của các thẻ đã học.
+- [x] Ôn riêng theo bộ, xem khoảng lặp của cả bốn mức và tự lấy lại thẻ đúng hạn. Kiểm tra bước một phút bằng đồng hồ thực.
+- [x] [Migration 19](./supabase/migrations/20261226120537_deck_tools_and_study_queue.sql), tác vụ sao lưu 03 giờ và thử phục hồi trước, sau nâng cấp. Xem [bằng chứng đợt 10](./docs/PROGRESS.md#wave-10).
 
 ### Lộ trình triển khai
 
@@ -165,7 +172,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | Đợt | Mã trọng tâm | Kết quả có thể kiểm chứng |
 | --- | --- | --- |
 | 9 · Ôn theo lịch | SRS-09, SRS-05–08, SRS-10–11 | Đổi cấu hình một bộ, chấm, hoàn tác, thử máy thứ hai và kiểm tra số thẻ đến hạn. Đã kiểm tra ở [đợt 9](./docs/PROGRESS.md#wave-9). |
-| 10 · Quản lý bộ thẻ | DEK-04–07 | Nhập, sửa nhiều ghi chú, tạo thẻ nghe và điền khuyết, xuất lại mà không đổi ID hoặc lịch thẻ cũ. |
+| 10 · Quản lý bộ thẻ | DEK-04–07 | Nhập, sửa nhiều ghi chú, tạo thẻ nghe và điền khuyết, xuất lại mà không đổi ID hoặc lịch thẻ cũ. Đã kiểm tra ở [đợt 10](./docs/PROGRESS.md#wave-10). |
 | 11 · Học từ phụ đề | MED-09, MED-08, QUI-04, MED-07 | Chạm cụm → lưu thẻ → nghe lại đúng đoạn. Chép chính tả bằng IME và thử thu hồi nguồn. |
 | 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
@@ -200,10 +207,10 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [GRM-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-04) Bảng chia thể — Cần VOC-02
 - [ ] [GRM-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-06) Sắp xếp thành câu — Cần QUI-03
 - [ ] [LES-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#les-05) Kho bài đọc phân cấp — Cần LES-01
-- [ ] [DEK-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-04) Tìm và sửa hàng loạt — Cần DEK-02
-- [ ] [DEK-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-05) Mẫu thẻ nâng cao — Cần DEK-02, MED-01
-- [ ] [DEK-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-06) Nhập từ tệp văn bản — Cần DEK-03
-- [ ] [DEK-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-07) Xuất để học nơi khác — Cần DEK-02
+- [x] [DEK-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-04) Tìm và sửa hàng loạt — Cần DEK-02
+- [x] [DEK-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-05) Mẫu thẻ nâng cao — Cần DEK-02, MED-01
+- [x] [DEK-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-06) Nhập từ tệp văn bản — Cần DEK-03
+- [x] [DEK-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#dek-07) Xuất để học nơi khác — Cần DEK-02
 - [x] [SRS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-05) Hoàn tác lần chấm cuối — Cần SRS-03
 - [x] [SRS-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-09) Cấu hình ôn theo bộ thẻ — Cần SRS-03, DEK-01
 - [x] [SRS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-06) Tạm ẩn thẻ liên quan — Cần SRS-03, SRS-09

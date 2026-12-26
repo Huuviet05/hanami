@@ -49,6 +49,9 @@ try {
       assert.equal(clip.status(), 404, path + level);
     }
   }
+  const image = await get("/api/v1/card-image/00000000-0000-4000-8000-000000000001");
+  assert.equal(image.status(), 404);
+  console.log("PASS Khách không tải được ảnh riêng của thẻ");
   const callback = await get("/auth/callback");
   assert.equal(callback.status(), 303);
   assert.equal(callback.headers().location, login + "?loi=lien-ket");

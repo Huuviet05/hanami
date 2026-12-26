@@ -38,3 +38,21 @@ export function advance(raw: unknown, rating: 1 | 2 | 3 | 4) {
     parameters: scheduler.parameters,
   };
 }
+
+// The preview uses the exact same engine and server snapshot as a real grade.
+// Minutes are never rounded up to a different learning step (Hard can be 5m30s).
+export function intervalLabel(ms: number) {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return seconds + " giây";
+  if (seconds < 3600) return Math.floor(seconds / 60) + " phút" +
+    (seconds % 60 ? " " + (seconds % 60) + "s" : "");
+  if (seconds < 86400) return +(seconds / 3600).toFixed(1) + " giờ";
+  return Math.round(seconds / 86400) + " ngày";
+}
+
+export function previewIntervals(raw: unknown) {
+  return ([1, 2, 3, 4] as const).map((rating) => {
+    const change = advance(raw, rating);
+    return intervalLabel(change.after.due.getTime() - Date.parse(change.at));
+  });
+}

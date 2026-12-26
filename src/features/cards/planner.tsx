@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CalendarDays, Shuffle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { directions, due, type Deck, type Library } from "./model";
+import { cueName } from "./cue";
+import { due, type Deck, type Library } from "./model";
 import { deckFronts, forecast, practiceSet } from "./plan";
 
 export function Planner({ data, deck }: { data: Library; deck: Deck }) {
@@ -30,16 +31,24 @@ export function Planner({ data, deck }: { data: Library; deck: Deck }) {
 
 function PracticeOptions({ data, deckId }: { data: Library; deckId: string }) {
   const [mistakes, setMistakes] = useState(false);
-  const count = practiceSet(data, deckId, mistakes).length;
+  const [tag, setTag] = useState("");
+  const tags = [...new Set(data.notes.filter((n) => n.deck === deckId).flatMap((n) => n.tags ?? []))];
+  const count = practiceSet(data, deckId, mistakes, tag).length;
   return (
     <div className="grid gap-4 text-sm">
       <p>Luyện tối đa 10 thẻ. Kết quả chỉ hiện trong phiên này. Lịch ôn và giới hạn thẻ mới giữ nguyên.</p>
+      {tags.length > 0 && <label className="account">Nhãn
+        <select value={tag} onChange={(e) => setTag(e.target.value)}>
+          <option value="">Tất cả nhãn</option>
+          {tags.map((t) => <option key={t}>{t}</option>)}
+        </select>
+      </label>}
       <label className="flex min-h-11 items-center gap-2">
         <input className="size-5 accent-primary" type="checkbox" checked={mistakes}
           onChange={(e) => setMistakes(e.target.checked)} /> Chỉ thẻ chọn Quên ở lần chấm gần nhất
       </label>
       {count ? <Link prefetch={false} className={buttonVariants()}
-        href={"/on-the?practice=" + deckId + (mistakes ? "&forgotten=1" : "")}>Luyện {count} thẻ</Link>
+        href={"/on-the?practice=" + deckId + (mistakes ? "&forgotten=1" : "") + (tag ? "&tag=" + encodeURIComponent(tag) : "")}>Luyện {count} thẻ</Link>
         : <p role="status">Chưa có thẻ phù hợp trong bộ này.</p>}
     </div>
   );
@@ -77,7 +86,7 @@ function Calendar({ data, deckId, at }: { data: Library; deckId: string; at: str
       <ul className="divide-y">
         {selected.map((c) => <li className="flex flex-wrap justify-between gap-2 py-2" key={c.id}>
           <span className="wrap-anywhere" lang={c.direction}>{c.front}</span>
-          <span className="text-xs text-muted">{directions[c.direction]} · {due(c.due, data.timezone)}</span>
+          <span className="text-xs text-muted">{cueName(c.kind, c.direction)} · {due(c.due, data.timezone)}</span>
         </li>)}
       </ul>
     </div>

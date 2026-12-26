@@ -116,6 +116,8 @@ try {
       assert.equal(after.submitted, 1);
       assert.equal(after.row_counts.review_log, 2);
       assert.equal(after.row_counts.review_presets, 1);
+      assert.match(before.notes_digest, /^[a-f0-9]{64}$/);
+      assert.equal(await db.sql("select count(*) from hanami_private.notes where kind='cloze' and tags @> array['đồ_uống'] and cues[1]='［…］です。'"), "1");
       assert.equal(await db.sql("select retention from hanami_private.review_presets p join hanami_private.decks d on p.id=d.preset_id"), "92");
       assert.equal(await db.sql("select count(*) from hanami_private.review_log where undone_at is not null and prior_card is not null"), "1");
       assert.equal(await db.sql("select count(*) from public.cards where suspended and version=3"), "1");

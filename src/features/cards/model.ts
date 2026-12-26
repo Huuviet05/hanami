@@ -27,6 +27,11 @@ export const presetCommand = z.discriminatedUnion("action", [
 ]);
 export type PresetCommand = z.infer<typeof presetCommand>;
 const example = z.object({ ja: z.string(), vi: z.string() });
+export const templateKind = z.enum(["basic", "cloze", "image", "audio"]);
+export const mediaCue = {
+  kind: templateKind.optional(),
+  audio: z.string().regex(/^[a-zA-Z0-9_-]{1,96}\.(wav|mp3)$/).nullish(),
+};
 export const answer = z.object({
   surface: z.string(),
   reading: z.string(),
@@ -39,6 +44,10 @@ const questionSource = z.object({
   lesson_id: z.string().nullish(),
 });
 const note = answer.extend({
+  ...mediaCue,
+  tags: z.array(z.string()).optional(),
+  cues: z.array(z.string()).nullish(),
+  manual: z.boolean().optional(),
   id: z.uuid(),
   deck: z.uuid(),
   source: z.string().nullable(),
@@ -52,6 +61,7 @@ const note = answer.extend({
 export const library = z.object({
   decks: z.array(deck),
   revision: scope.revision.optional(),
+  collection: scope.revision.optional(),
   presets: z.array(preset).default([]),
   as_of: z.string().optional(),
   notes: z.array(note),
@@ -67,10 +77,13 @@ export const queue = z.object({
   new: z.int(),
   waiting: z.int(),
   next: z.string().nullable(),
+  server_now: z.string().optional(),
+  tomorrow: z.string().optional(),
+  learning: z.int().optional(),
   used: z.int(),
   limit: z.int(),
   timezone: z.string(),
-  cards: z.array(card.extend({ id: z.uuid(), front: z.string(), deck: z.string() })),
+  cards: z.array(card.extend({ ...mediaCue, id: z.uuid(), front: z.string(), deck: z.string() })),
 });
 export type Queue = z.infer<typeof queue>;
 export const identity = z.object({ card_id: z.uuid(), version: z.int().nonnegative() });

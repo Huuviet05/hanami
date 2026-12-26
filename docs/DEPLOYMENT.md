@@ -8,7 +8,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 ## 1. Các dự án đang sử dụng
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
-- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 18 migration đã áp dụng)
+- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 19 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (Authentication với Google và Email Link)
 - [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên [Vercel Hobby](https://vercel.com/veito/hanami-nihongo), dự án `veito/hanami-nihongo`. Functions ở Singapore (`sin1`), Node.js 24.x, preset Next.js. Dùng cho thử nghiệm cá nhân, phi thương mại theo [điều kiện Hobby](https://vercel.com/docs/plans/hobby).
 

@@ -347,6 +347,8 @@ export type Database = {
       retry_lesson: { Args: { code: string }; Returns: string }
       review_issues: { Args: { draft_id: string }; Returns: string[] }
       save_review_preset: { Args: { payload: Json }; Returns: Json }
+      manage_notes: { Args: { payload: Json }; Returns: Json }
+      card_resources: { Args: { payload: Json }; Returns: Json }
       card_history: { Args: { payload: Json }; Returns: Json }
       suspend_card: { Args: { payload: Json }; Returns: Json }
       undo_review: { Args: { payload: Json }; Returns: Json }

@@ -4,10 +4,9 @@ import Link from "next/link";
 import { Archive, ArchiveRestore, ArrowRight, FolderPlus, Layers, Pencil, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Start } from "@/features/study/catalog";
 import { Editor } from "./editor";
 import { editDeck } from "./actions";
-import { CardDetails } from "./history";
+import { NoteList } from "./note-list";
 import { Planner } from "./planner";
 import { Presets } from "./presets";
 import { type Library, type Command } from "./model";
@@ -113,7 +112,12 @@ export function Decks({ data }: { data: Library }) {
           {deck.archived && (
             <p className="mt-3 text-sm text-muted">Đã lưu trữ · Khôi phục để tiếp tục ôn theo lịch cũ.</p>
           )}
-          {!deck.archived && <Presets data={data} deck={deck} />}
+          {!deck.archived && <div className="flex flex-wrap items-center gap-2">
+            <Presets data={data} deck={deck} />
+            <Link prefetch={false} href={"/on-the?deck=" + deck.id} className={buttonVariants({ variant: "outline", size: "small" })}>
+              Ôn bộ này <ArrowRight />
+            </Link>
+          </div>}
           {!deck.archived && data.as_of && <Planner data={data} deck={deck} />}
           {!deck.is_default && (
             <div className="mt-2 flex flex-wrap">
@@ -144,65 +148,7 @@ export function Decks({ data }: { data: Library }) {
               </Button>
             </div>
           )}
-          <div className="mt-4 divide-y border-t">
-            {!notes.length && (
-              <div className="py-8 text-center">
-                <Layers className="mx-auto mb-4 text-accent" size={32} />
-                <h3 className="font-semibold">Bộ này chưa có thẻ</h3>
-                <p className="mt-2 text-sm text-muted">Tạo thẻ đầu tiên hoặc lưu từ khi đọc hội thoại.</p>
-                <Link className={buttonVariants({ variant: "soft", className: "mt-5" })} href="/tra-tu">
-                  Tra từ <ArrowRight />
-                </Link>
-              </div>
-            )}
-            {notes.map((n) => (
-              <article key={n.id} className="py-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-xl font-semibold">
-                      <span lang="ja">{n.surface}</span>{" "}
-                      <span className="text-base font-normal text-accent" lang="ja">
-                        {n.reading}
-                      </span>
-                    </h3>
-                    <p>{n.gloss}</p>
-                  </div>
-                  {!deck.archived && <Editor note={n} decks={data.decks} />}
-                </div>
-                {n.examples.map((ex, i) => (
-                  <div className="my-3 border-l-2 pl-3" key={i}>
-                    <p lang="ja">{ex.ja}</p>
-                    <p className="text-sm text-muted">{ex.vi}</p>
-                  </div>
-                ))}
-                {n.cards.map((c) => (
-                  <CardDetails key={c.direction} card={c} timezone={data.timezone} />
-                ))}
-                {n.question_sources.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {n.question_sources.map((qs, idx) => (
-                      <span
-                        key={qs.question_code + idx}
-                        className="rounded-lg bg-sky px-2.5 py-1 text-xs font-medium text-ink-blue"
-                      >
-                        Câu {qs.question_code} · {qs.source_label}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {n.source_removed && (
-                  <p className="removed-notice mt-3">
-                    Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.
-                  </p>
-                )}
-                {n.source && !n.source_removed && (
-                  <div className="mt-4">
-                    <Start code={n.source} label={"Về bài " + n.source} />
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+          <NoteList data={data} deck={deck} notes={notes} />
         </section>
         <form className="border-t pt-5 md:col-start-2" id="moi" onSubmit={(e) => submit(e, "limit")}>
           <h2>Nhịp học mỗi ngày</h2>

@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 9](#wave-9) đã triển khai SRS-05–11, nâng cấp Supabase và kiểm tra hai bản phục hồi. Đạt 56/164 mục của [đặc tả 2.0](#wave-8), gồm 11/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 10](#wave-10) đã triển khai DEK-04–07, kiểm tra hẹn lại thẻ theo phút, nâng cấp Supabase và đối chiếu hai bản phục hồi. Đạt 60/164 mục của [đặc tả 2.0](#wave-8), gồm 15/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -549,3 +549,23 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 
 - Đã đẩy [mã ứng dụng 622bfa0](https://github.com/Huuviet05/hanami/commit/622bfa0f99f609bd350db60551dc321a81f7ab4f) lên GitHub. Đã kiểm tra danh sách 274 tệp gửi đi. [Vercel](https://vercel.com/veito/hanami-nihongo/AUK96cFSY5h2spL34CWNGDoKjSvr) báo READY và gán tên miền cho [Hanami Beta](https://hanami-nihongo.vercel.app/bo-the).
 - `pnpm beta:check` đạt trên tên miền chính. Chrome kiểm tra đăng nhập ở 360 px, chuyển khách từ 13 đường dẫn riêng gồm Bộ thẻ, Ôn thẻ và Luyện tự do, chặn 7 API gồm hàng đợi, âm thanh riêng và callback Google/Email Link thiếu thông tin. Không truy cập được phiên trình duyệt đã đăng nhập trong lần kiểm tra này. Chưa chấm thẻ trên tài khoản thật. Sau khi phát hành, Supabase vẫn có 2 hồ sơ, 1 lượt học, 0 thẻ và 0 lượt ôn, với 28 chính sách đọc sao lưu và bản mới nhất ở trạng thái `verified`.
+
+<a id="wave-10"></a>
+
+## Đợt 10 · Quản lý bộ thẻ và ôn đúng hạn ngày 26/12/2026
+
+### Tính năng đã kiểm tra
+
+- DEK-04. Lọc theo bộ, chữ, cách đọc, nghĩa, nhãn, trạng thái và ngày theo múi giờ. Chọn theo ghi chú, xem số thẻ con trước khi di chuyển, gắn hoặc gỡ nhãn, tạm ngưng hoặc bật lại. Kiểm tra chuyển 12 trên 15 thẻ, hủy, chọn sai chủ và thay đổi ở phiên khác. Luyện tự do có bộ lọc nhãn.
+- DEK-05. **Mẫu nâng cao** cho xem hai mặt. Thẻ nghe dùng câu hội thoại còn phát được, thẻ ảnh dùng ảnh riêng đã nén, thẻ điền khuyết dùng một hoặc hai cặp `[[...]]` với lịch độc lập. Kiểm tra thiếu tệp, thu hồi âm thanh, không gửi đáp án ở mặt trước và chặn tài khoản khác đọc ảnh.
+- DEK-06 và DEK-07. Nhập CSV hoặc TSV UTF-8, ghép cột, xem 10 dòng và tải dòng lỗi. Tệp thử 20 dòng có 2 lỗi và 3 trùng, còn 15 mục mới. Khi gặp trùng có thể bỏ qua hoặc gộp nhãn và ví dụ, giữ lịch cũ. Dòng lặp trong cùng tệp lấy bản hợp lệ đầu tiên. Xuất TSV sáu cột cho Anki giữ tiếng Nhật, dấu Việt và ví dụ nhiều dòng. Không xuất tệp .apkg, lịch, nhật ký hay đính kèm.
+- SRS-01–04. Ôn chung hoặc theo bộ, chỉ cho chấm sau khi lật. Hiện khoảng dự tính trên cả bốn nút theo cấu hình và trạng thái thẻ. Khi hết thẻ sẵn sàng, đếm ngược và tự hỏi lại máy chủ. Khi còn thẻ khác, ưu tiên bước học vừa đến hạn sau khi hoàn tất thẻ đang xem.
+- Thẻ mới thử ở 90% cho Quên 1 phút, Khó 5 phút 30 giây, Nhớ 10 phút, Dễ 8 ngày. Kiểm tra PostgreSQL và ts-fsrs trên bản phục hồi cho hạn đúng 60.000 ms, trước hạn không có thẻ, lấy đúng thẻ ở 60.303 ms dù vừa gộp nội dung. Chrome 360 px tự hiện lại sau 60.426 ms trong bộ kiểm thử đầy đủ, vẫn chỉ dùng một suất mới. Số đo gồm độ trễ hiển thị. Tab ẩn hoặc mất kết nối sẽ kiểm tra lại khi trở về.
+
+### Dữ liệu và kiểm thử
+
+- [Migration 19](../supabase/migrations/20261226120537_deck_tools_and_study_queue.sql) áp dụng trên Supabase Hanami. Giữ 30 bảng bật RLS, vai trò anon không được đọc trực tiếp bảng ghi chú. Cảnh báo bảo mật cũ về bảng nội bộ bật RLS không có policy vẫn còn. Không phát sinh cảnh báo bảo mật mới.
+- Bản sao trước nâng cấp lúc 18 giờ 49, sau nâng cấp lúc 19 giờ 06, xác minh xong lúc 19 giờ 07 theo giờ Việt Nam. Phục hồi cách ly đủ 20 bài và 112 tệp âm thanh (19.861.936 byte), đối chiếu nội dung 11 bảng khớp. Hai hồ sơ, hai bộ, một lượt làm bài, chưa có thẻ và lượt ôn trên Beta. Kiểm thử thẻ có lịch, chấm và hoàn tác ở 92% trong PostgreSQL cách ly. Không tạo dữ liệu thử trên tài khoản thật.
+- Windows chạy `HanamiDailyBackup` từ `runtime-wave10` lúc 03 giờ hằng ngày, mã thoát 0. [Quy trình phục hồi](./BACKUP_RESTORE.md) kiểm tra thêm nội dung ghi chú. Máy cần bật và có phiên đăng nhập. Bản sao và khóa còn trên cùng máy.
+- Lint, typecheck, build, 97 kiểm thử Node, 9 bộ SQL, kiểm tra nâng cấp và thao tác đồng thời, diễn tập phục hồi 2 thẻ, 4 lượt ôn và 1 yêu cầu xóa đều đạt. Chrome qua 45 ca tài khoản với Firebase Emulator và RPC mô phỏng, 15 ca xem trước. Đã kiểm tra 360 px, desktop, giao diện tối, phóng to 200%, IME, bàn phím và giảm chuyển động.
+- [Backlog](../BACKLOG.md#waves-v2) đạt 60/164 mục. P0 đạt 45/45, P1 đạt 15/84, P2 đạt 0/35. Đợt kế tiếp dự kiến học từ phụ đề.

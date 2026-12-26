@@ -40,7 +40,10 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     await db.sql("alter table public.profiles enable trigger initial_deck;");
     // P0 archives predate presets. COPY applies safe defaults to the new columns.
     const legacy = !Object.hasOwn(dbCopy.manifest.row_counts, "review_presets");
-    const before = await inspect(db, false, legacy);
+    const includesNotes = Object.hasOwn(dbCopy.manifest, "notes_digest");
+    if (!includesNotes && (await db.sql("select count(*) from hanami_private.notes where kind<>'basic' or cardinality(tags)>0")) !== "0")
+      throw Error("Thiếu đối soát nhãn hoặc mẫu thẻ");
+    const before = await inspect(db, false, legacy, includesNotes);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     verifyCounts(before, dbCopy.manifest);

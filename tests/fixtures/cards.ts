@@ -28,6 +28,8 @@ export function cardFixture() {
   const log: History = [];
   const practiceNotes: Note[] = [];
   let version = 0;
+  const oldDue = () => result && Date.parse(String(result.due_at)) <= Date.now();
+  const writes: Record<string, unknown>[] = [];
   let lastUndo: { result: unknown } | null = null;
   const revision = () => String(presets.length).padStart(64, "0");
   let result: Record<string, unknown> | undefined;
@@ -36,8 +38,13 @@ export function cardFixture() {
   function rpc(path: string, p: Input) {
     switch (path) {
       case "/rest/v1/rpc/deck_library":
-        return { ...settings, presets, revision: revision(), as_of: "2026-12-25T12:00:00Z",
+        return { ...settings, presets, collection: revision(), revision: revision(), as_of: "2026-12-25T12:00:00Z",
           decks: [{ ...deck, preset_id: presets.at(-1)?.id }], notes: practiceNotes.length ? practiceNotes : directions.size ? [note] : [] };
+      case "/rest/v1/rpc/manage_notes": {
+        const cmd = p as unknown as Record<string, unknown>;
+        writes.push(cmd);
+        return { added: Array.isArray(cmd.rows) ? cmd.rows.length : 1, changed: Array.isArray(cmd.ids) ? cmd.ids.length : 0, skipped: 0 };
+      }
       case "/rest/v1/rpc/save_review_preset": {
         const command = p as unknown as PresetCommand;
         if (command.revision !== revision()) return { conflict: "revision" };
@@ -60,22 +67,24 @@ export function cardFixture() {
         return { id: note.id, duplicate, added: duplicate ? 0 : 1 };
       }
       case "/rest/v1/rpc/review_queue": {
-        const cards = result ? [] : [{ ...card, version, front: note.surface, deck: deck.name }];
+        const cards = result && !oldDue() ? [] : [{ ...card, version, state: result?.state ?? "new", front: note.surface, deck: deck.name }];
         return {
           ...settings,
           cards,
           total: cards.length,
-          new: cards.length,
-          waiting: cards.length,
+          server_now: new Date().toISOString(),
+          new: result ? 0 : cards.length,
+          learning: result ? cards.length : 0,
+          waiting: result ? 0 : cards.length,
           used: result ? 1 : 0,
           next: result?.due_at ?? null,
         };
       }
       case "/rest/v1/rpc/review_step": {
-        if (!p.event_id) return { answer: note };
+        if (!p.event_id) return { answer: note, at: new Date().toISOString(), due_at: card.due_at, schedule: null };
         if (result) return { result };
         const preset = presets.at(-1);
-        if (!p.change) return { at: "2026-12-25T12:00:00Z", due_at: card.due_at, schedule: null,
+        if (!p.change) return { at: new Date().toISOString(), due_at: card.due_at, schedule: null,
           preset: preset && { ...preset, deck_id: deck.id } };
         events.push(p.event_id);
         result = {
@@ -98,5 +107,5 @@ export function cardFixture() {
       cards: [{ ...card, id: randomUUID() }],
     });
   }
-  return { events, directions, rpc, seedPractice };
+  return { events, directions, rpc, seedPractice, writes };
 }

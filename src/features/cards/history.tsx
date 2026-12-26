@@ -3,10 +3,11 @@ import { useRef, useState } from "react";
 import { History as Clock, Pause, Play, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { directions, due, phases, ratings, type History, type Note } from "./model";
+import { cueName } from "./cue";
+import { due, phases, ratings, type History, type Note } from "./model";
 import { getHistory, suspendCard, undoGrade } from "./scheduling";
 
-export function CardDetails({ card, timezone }: { card: Note["cards"][number]; timezone: string }) {
+export function CardDetails({ card, timezone, kind }: { kind?: Note["kind"]; card: Note["cards"][number]; timezone: string }) {
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<History>();
   const [error, setError] = useState("");
@@ -53,12 +54,12 @@ export function CardDetails({ card, timezone }: { card: Note["cards"][number]; t
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm text-muted">
-      <span>{directions[card.direction]} · {phases[card.state]}
+      <span>{cueName(kind, card.direction)} · {phases[card.state]}
         {card.state !== "new" && " · " + due(card.due_at, timezone)}
         {card.suspended && " · Tạm ngưng"}{card.buried && " · Hoãn đến ngày mai"}
       </span>
       {id && <Button size="small" variant="ghost" onClick={show}><Clock /> Lịch sử</Button>}
-      <Dialog title={"Lịch sử · " + directions[card.direction]} open={open} onClose={() => {
+      <Dialog title={"Lịch sử · " + cueName(kind, card.direction)} open={open} onClose={() => {
         if (!busy) setOpen(false);
       }}>
         <p className="text-sm text-muted">Chỉ lần chấm cuối của phiên đăng nhập này mới có thể hoàn tác, khi thẻ chưa thay đổi.</p>

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { session } from "@/features/account/session";
 import { command, identity, answer, type Command } from "./model";
+import { previewIntervals } from "./fsrs";
 import { getLibrary } from "./repository";
 
 export async function editDeck(input: Command) {
@@ -32,7 +33,9 @@ export async function reveal(card_id: string, version: number) {
   if (!user || !parsed.success) return null;
   const { data, error } = await user.db.rpc("review_step", { payload: parsed.data });
   if (error || !data || typeof data !== "object" || !("answer" in data)) return null;
-  return answer.safeParse(data.answer).data ?? null;
+  const value = answer.safeParse(data.answer).data;
+  if (!value) return null;
+  return { ...value, intervals: "at" in data ? previewIntervals(data) : [] };
 }
 
 export async function revealPractice(card_id: string, version: number) {
@@ -42,6 +45,6 @@ export async function revealPractice(card_id: string, version: number) {
   const data = await getLibrary(user);
   const note = data?.notes.find((n) => n.cards.some((c) =>
     c.id === parsed.data.card_id && c.version === parsed.data.version && !c.suspended));
-  if (!note || !data?.decks.some((d) => d.id === note.deck && !d.archived)) return null;
+  if (!note || (note.kind === "audio" && !note.audio) || !data?.decks.some((d) => d.id === note.deck && !d.archived)) return null;
   return answer.parse(note);
 }

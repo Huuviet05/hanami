@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Flashcard } from "@/components/ui/flashcard";
 import { Japanese } from "@/features/study/workspace";
-import { directions, ratings, type Answer } from "./model";
+import { Cue, cueName } from "./cue";
+import { ratings, type Answer } from "./model";
 import type { Front } from "./plan";
 import { revealPractice } from "./actions";
 
@@ -32,14 +33,14 @@ export function Practice({ cards }: { cards: Front[] }) {
       {current ? <>
         <Flashcard cardKey={current.id} stacked={results.length + 1 < cards.length} flipped={!!back}
           canFlip={!busy} onFlip={() => void flip()} front={<>
-            <div className="flash-meta">{directions[current.direction]} · {results.length + 1}/{cards.length}</div>
+            <div className="flash-meta">{cueName(current.kind, current.direction)} · {results.length + 1}/{cards.length}</div>
             <div className="flash-main">
-              <h2 className="mb-5 text-3xl" lang={current.direction}>{current.front}</h2>
+              <div className="mb-4 max-h-44 overflow-auto"><Cue card={current} /></div>
               <Button disabled={busy} onClick={flip}>Xem đáp án</Button>
             </div>
           </>} back={back && <div className="flash-scroll">
             <div className="card-answer">
-              <p className="mb-3 text-3xl" lang="ja"><Japanese surface={back.surface} reading={back.reading} /></p>
+              <p className="mb-3 text-3xl" lang="ja">{current.kind && current.kind !== "basic" ? back.surface : <Japanese surface={back.surface} reading={back.reading} />}</p>
               <p className="text-xl">{back.gloss}</p>
               {back.examples.map((ex, i) => <div key={i} className="mt-3"><p lang="ja">{ex.ja}</p><p>{ex.vi}</p></div>)}
             </div>

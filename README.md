@@ -133,3 +133,11 @@ Nếu máy dùng lệnh `python` thay cho `py`, thay `py -3` bằng `python`. L�
 [Danh sách nguồn chi tiết](./docs/skill-sources.json) ghi phiên bản từng skill. Mỗi thư mục có thông tin giấy phép và nhãn hiển thị cho Codex. Hai tùy chọn chỉ gọi thủ công được chuyển sang cấu hình Codex. Bộ tra cứu giữ dữ liệu và chương trình cần chạy, bỏ bộ kiểm thử nội bộ của nhà phát triển.
 
 Dự án đổi tên skill `animate` của Motion thành `motion-react` để dùng cùng `animate` của Emil Kowalski. Bản này dùng tài liệu trực tiếp và thư viện `motion` có sẵn để tạo đường cong đàn hồi cho CSS, không cần máy chủ MCP.
+
+## Quản lý và ôn bộ thẻ đợt 10
+
+- Ở [Bộ thẻ](https://hanami-nihongo.vercel.app/bo-the), chọn bộ rồi **Nhập tệp** CSV hoặc TSV UTF-8. Ghép ba cột bắt buộc Chữ, Cách đọc, Nghĩa. Xem trước 10 dòng, tải danh sách lỗi và chọn bỏ qua hoặc gộp ví dụ, nhãn khi trùng. Mỗi tệp tối đa 1 MB và 1.000 dòng. Chia nhỏ nếu dữ liệu sau xử lý vượt 850.000 byte.
+- Tìm theo nội dung, nhãn, trạng thái hoặc hạn. Chọn ghi chú để sửa cả nhóm thẻ con. **Mẫu nâng cao** tạo thẻ nghe, ảnh hoặc điền khuyết. **Xuất TSV** áp dụng cho phần đã chọn hoặc kết quả đang lọc. Trong Anki chọn tab, tắt HTML, ghép cột 1–5 với nội dung, cột 6 với Tags. Bản TSV không mang tệp đính kèm, mẫu, lịch ôn hay lịch sử.
+- Ôn riêng một bộ hoặc vào [Ôn thẻ](https://hanami-nihongo.vercel.app/on-the) để ôn chung. Lật thẻ để xem bốn khoảng hẹn do FSRS tính. Khi chọn Quên với hẹn 1 phút, hãy giữ trang mở. Thẻ sẽ trở lại khi đủ 60 giây. Nếu bạn đang trả lời thẻ khác, hãy hoàn tất thẻ đó trước. **Luyện tự do** không ghi lịch.
+
+Xem [kết quả kiểm thử và sao lưu đợt 10](./docs/PROGRESS.md#wave-10).
