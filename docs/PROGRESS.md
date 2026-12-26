@@ -611,3 +611,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - T24 trên bản phục hồi có học liệu thật. Tạo tài khoản tạm trong Docker, lưu từ đã chia ở câu 1 bài LES-N3-002 hai lần, thay phiên đăng nhập, xác minh RPC trả đúng mã tệp. Thu hồi bài trên bản phục hồi, RPC trả rỗng, liên kết không khả dụng và hàng đợi vẫn có đúng một thẻ chữ. Không thu hồi bài trên Beta.
 - [Backlog](../BACKLOG.md#waves-v2) đạt 64/164 yêu cầu, P0 45/45, P1 19/84, P2 0/35. Dự kiến tiếp theo là thư viện cá nhân.
 - Lint, typecheck, build (64/64), 110 kiểm thử Node, 53 ca Chrome có tài khoản với Firebase Emulator và RPC mô phỏng, 19 ca khách đều đạt. Lần chạy hai worker có một ca biểu đồ hết thời gian chờ. Khi chạy lại một worker, cả 19 đạt mà không sửa kỳ vọng. Kiểm tra giao diện 360 px, desktop, tối, phóng to 200%, IME và điều hướng bàn phím. Nội dung ban đầu của trang chép chính tả không chứa lời Nhật, kana hay nghĩa Việt của câu đầu.
+
+### Phát hành đợt 11 trên Beta
+
+- [Mã ứng dụng 0eddbf5](https://github.com/Huuviet05/hanami/commit/0eddbf58c581b0cd43b9f4c6bc9f60b1937c55e4) đã lên main. Đã kiểm tra danh sách 320 tệp triển khai, trong đó chỉ có ba tệp dữ liệu nguồn dùng khi build. [Vercel báo READY](https://vercel.com/veito/hanami-nihongo/96NTYYkbFGETLKRLKtrQNAh42bVF) trên [Hanami Beta](https://hanami-nihongo.vercel.app/bo-tu-vung).
+- Trên tên miền thật, `pnpm beta:check` đạt. Kiểm tra 14 đường dẫn cần đăng nhập, 7 API quản trị và học tập, API đồng bộ, tệp riêng của thẻ, đoạn nghe và callback đăng nhập. Cả 4 ca Chrome cho khách ở trang từ vựng đạt, gồm đối chiếu mọi mục của 116 phần học, hẹn lại thẻ Quên, mở liên kết cũ và tìm kiếm. Không đăng nhập hay thay đổi tiến độ của người dùng thật trên Beta.
