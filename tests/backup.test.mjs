@@ -189,7 +189,7 @@ test("OPS-06 · phiên Storage chỉ gửi tới đúng dự án và không theo
     assert.equal(options.headers["x-hanami-backup"], token);
     return Response.json([]);
   });
-  assert.deepEqual(buckets, ["/storage/v1/object/list/lesson-audio", "/storage/v1/object/list/lesson-media"]);
+  assert.deepEqual(buckets, ["/storage/v1/object/list/private-library", "/storage/v1/object/list/lesson-audio", "/storage/v1/object/list/lesson-media"]);
   await assert.rejects(probeStorage(env, token, async () => new Response(null, { status: 403 })), /bucket/);
   env.PGHOST = "db.zyxwvutsrqponmlkjihg.supabase.co";
   await assert.rejects(download(item), /Sai dự án/);

@@ -85,6 +85,11 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
         !/^[a-f0-9]{64}$/.test(manifest.course_digest))
       errors.push("Thiếu đối soát tiến độ từ vựng theo tài khoản.");
   }
+  if (manifest.library !== undefined || (counts && Object.hasOwn(counts, "personal_media"))) {
+    if (!["personal_media","media_exports","resource_rights"].every(k => Number.isSafeInteger(counts?.[k]) && counts[k] >= 0)
+        || !Array.isArray(manifest.library) || manifest.library.length !== 3 ||
+        !manifest.library.every(h => /^[a-f0-9]{64}$/.test(h))) errors.push("Thiếu đối soát thư viện cá nhân.");
+  }
   const objects = manifest.storage_manifest?.object_count;
   if (!Number.isSafeInteger(objects) || objects < 0) {
     errors.push("Thiếu đối soát Supabase Storage (storage_manifest.object_count).");

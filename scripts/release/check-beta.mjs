@@ -41,7 +41,7 @@ try {
   for (const path of [
     "/bo-tu-vung/bo-sung", "/bo-the", "/on-the", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
     "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
-    "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat",
+    "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat", "/thu-vien",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(login);
@@ -50,6 +50,7 @@ try {
   }
 
   const get = path => context.request.get(path, { maxRedirects: 0 });
+  assert.equal((await get("/api/v1/library/00000000-0000-4000-8000-000000000001?v=1")).status(),404);
   for (const path of ["today", "reviews/queue", "analytics/skills", "reports", "admin/health", "admin/lessons", "admin/assets"]) {
     const response = await get("/api/v1/" + path);
     assert.equal(response.status(), 401, path);

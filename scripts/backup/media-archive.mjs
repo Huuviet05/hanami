@@ -56,7 +56,7 @@ export async function validateMedia(folder, storage) {
     throw Error("Sai kích thước hoặc checksum bản sao Storage");
 }
 
-export async function unpackMedia(folder, manifest, identity, output) {
+export async function unpackMedia(folder, manifest, identity, output, retained = new Set()) {
   if (manifest.format === 1) {
     if (output) throw Error("Không thể xuất tệp từ bản chỉ lưu metadata");
     return { verified: false, scope: "metadata-count-only" };
@@ -85,7 +85,8 @@ export async function unpackMedia(folder, manifest, identity, output) {
       if (data.length !== size || digest(data) !== sha256) throw Error("Sai checksum tệp Storage");
       seen.add(id);
       bytes += size;
-      if (output) {
+      // Verify every encrypted object, but never export a purged owner's file.
+      if (output && (bucket !== "private-library" || retained.has(name.split("_")[0]))) {
         await mkdir(join(output, bucket), { recursive: true, mode: 0o700 });
         await writeFile(join(output, bucket, name), data, { flag: "wx", mode: 0o600 });
       }

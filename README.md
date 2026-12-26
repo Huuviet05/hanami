@@ -161,3 +161,13 @@ Trong [lộ trình N3](https://hanami-nihongo.vercel.app/lo-trinh/n3), chọn **
 Trong **Nghe và nhại**, chọn cụm gạch chân hoặc **Tra từ và lưu câu**. Khi đóng bảng, nhấn **Tiếp tục** để giữ tốc độ và đoạn lặp. Chọn bộ, lưu từ hoặc cả câu. Trong **Bộ thẻ**, phát đúng câu đã lưu hoặc chọn **Về câu thoại** để mở lại đoạn đó. Nếu phiên bản hoặc quyền phát thay đổi, liên kết sẽ ngừng phát.
 
 Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
+
+## Thư viện cá nhân
+
+Sau khi đăng nhập, vào **Công cụ → [Thư viện cá nhân](https://hanami-nihongo.vercel.app/thu-vien) → Thêm học liệu**. Chọn tệp bạn có quyền dùng, ghi nguồn và xác nhận học riêng. Bạn có thể nhập MP3 hoặc MP4 kèm phụ đề, nhập phụ đề độc lập hoặc thêm lời sau.
+
+- Giới hạn mỗi tệp nghe hoặc xem là 100 MB và 30 phút. Phụ đề SRT, WebVTT dùng UTF-8, tối đa 1 MB và 1.200 câu. Đặt lời Nhật trước, bản dịch Việt ở dòng tiếp theo.
+- Giữ trang mở trong lúc tải. Nếu bị ngắt, chọn **Thử lại** và dùng đúng tệp gốc. Nhập lại cùng tệp sẽ mở nguồn đã có. Chọn **Chỉnh phụ đề** để thay lời, căn mốc và nghe thử.
+- Chọn một câu để tua, lặp, đánh dấu hoặc lưu câu song ngữ vào bộ thẻ mặc định. Có thể xuất lại SRT hoặc WebVTT. Khi thay lời hoặc xóa nguồn, thẻ cũ vẫn giữ lịch ôn và liên kết nghe cũ ngừng hoạt động.
+
+Xem [kiểm thử, sao lưu và giới hạn đợt 12](./docs/PROGRESS.md#wave-12).

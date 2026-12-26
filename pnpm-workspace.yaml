@@ -1,3 +1,7 @@
 allowBuilds:
   sharp: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@borewit/text-codec@1.0.0'
+  - music-metadata@13.9.0
+  - token-types@6.2.2

@@ -22,6 +22,9 @@ try {
   const source = storageSource(
     { SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co", HANAMI_STORAGE_KEY_FILE: keyFile },
     async (url) => {
+      if (url.endsWith("_0.bin")) return new Response(audio, {
+        headers: { "content-type": "application/octet-stream", etag: '"part"' },
+      });
       const wav = url.endsWith("/lesson-audio/voice.wav");
       return new Response(wav ? audio : image, {
         headers: { "content-type": wav ? "audio/wav" : "image/png", etag: wav ? '"voice"' : '"picture"' },
@@ -56,6 +59,22 @@ try {
         ('lesson-audio','voice.wav',jsonb_build_object('size',4,'mimetype','audio/wav','eTag','"voice"')),
         ('lesson-media','picture.png',jsonb_build_object('size',3,'mimetype','image/png','eTag','"picture"'));
       `);
+      await db.sql(`
+        insert into hanami_private.personal_media(id,owner_id,title,origin,rights,kind,bytes,duration_ms,cues,fingerprint,state)
+        select '77000000-0000-4000-8000-000000000001',id,'private title','recording','own','mp4',4,3000,
+          '[{"id":"a","start":0,"end":2700,"ja":"水","vi":"nước"}]',repeat('a',64),'done'
+        from hanami_private.accounts where firebase_uid='drill-1';
+        insert into hanami_private.personal_media(id,owner_id,title,origin,rights,kind,bytes,duration_ms,cues,fingerprint,state)
+        select '77000000-0000-4000-8000-000000000002',id,'deleted title','recording','own','mp3',4,3000,
+          '[]',repeat('b',64),'done' from hanami_private.accounts where firebase_uid='drill-2';
+        insert into storage.objects(bucket_id,name,metadata)
+          values ('private-library','77000000-0000-4000-8000-000000000002_0.bin',
+          jsonb_build_object('size',4,'mimetype','application/octet-stream','eTag','"part"'));
+      `);
+      await assert.rejects(archive(operator, temp, recipient), /Thiếu bucket/);
+      await db.sql(`insert into storage.objects(bucket_id,name,metadata)
+        values ('private-library','77000000-0000-4000-8000-000000000001_0.bin',
+         jsonb_build_object('size',4,'mimetype','application/octet-stream','eTag','"part"'));`);
       await assert.rejects(daily(db, temp, "invalid"));
       assert.equal(
         await db.sql("select count(*) from hanami_private.backup_runs where status='failed';"),
@@ -73,7 +92,8 @@ try {
         "2",
       );
       const { copy } = await daily(operator, temp, recipient, source);
-      assert.equal(copy.manifest.storage_manifest.object_count, 2);
+      assert.equal(copy.manifest.storage_manifest.object_count, 4);
+      assert.equal(JSON.stringify(copy.manifest).includes("private title"), false);
       assert.equal(JSON.stringify(copy.manifest).includes("voice.wav"), false);
       const health = await db.sql(`
         set request.headers='{"x-hanami-session":"drill-1"}';
@@ -120,6 +140,9 @@ try {
       assert.equal(after.row_counts.review_log, 2);
       assert.equal(after.row_counts.review_presets, 1);
       assert.equal(before.row_counts.course_progress, 2);
+      assert.equal(before.row_counts.personal_media, 2);
+      assert.equal(after.row_counts.personal_media, 1);
+      assert.equal(await db.sql("select cues#>>'{0,ja}' from hanami_private.personal_media"), "水");
       assert.match(before.course_digest, /^[a-f0-9]{64}$/);
       assert.equal(after.row_counts.course_progress, 1);
       assert.equal(await db.sql("select entry#>>'{schedule,due}' from hanami_private.course_progress"), "2027-01-01T00:00:00Z");
@@ -145,11 +168,14 @@ try {
     },
   });
   assert.equal(result.storage.verified, true);
-  assert.equal(result.storage.objects, 2);
-  assert.equal(result.storage.bytes, 7);
+  assert.equal(result.storage.objects, 4);
+  assert.equal(result.storage.bytes, 15);
   const restored = join(temp, result.storage.directory);
   assert.deepEqual(await readFile(join(restored, "lesson-audio", "voice.wav")), audio);
   assert.deepEqual(await readFile(join(restored, "lesson-media", "picture.png")), image);
+  await assert.rejects(readFile(join(restored, "private-library", "77000000-0000-4000-8000-000000000002_0.bin")),
+    { code: "ENOENT" });
+  assert.deepEqual(await readFile(join(restored, "private-library", "77000000-0000-4000-8000-000000000001_0.bin")), audio);
   await assert.rejects(
     unpackMedia(copy.folder, { ...copy.manifest, checksum_sha256: "0".repeat(64) }, key),
     /liên kết/,

@@ -191,6 +191,7 @@ test("Đợt 11 · tra phụ đề, giữ vòng lặp và lưu đúng từ, đú
   await page.getByLabel("Tốc độ").selectOption("0.75");
   await by(page, "Chỉ luyện câu 1").click();
   await by(page, "Phát").click();
+  await expect(by(page, "Tạm dừng")).toBeEnabled();
   const term = page.locator(".subtitle-term").first();
   await term.press("Enter");
   const modal = page.getByRole("dialog");

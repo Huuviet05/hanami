@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const limits = {
+  "private-library": { max: 3 * 1024 * 1024, types: { bin: "application/octet-stream" } },
   "lesson-audio": { max: 8 * 1024 * 1024, types: { mp3: "audio/mpeg", wav: "audio/wav" } },
   "lesson-media": {
     max: 4 * 1024 * 1024,

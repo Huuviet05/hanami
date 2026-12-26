@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 11 đã đánh dấu 64 mục, gồm 45/45 P0, 19/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 12 đã đánh dấu 66 mục, gồm 45/45 P0, 21/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -181,7 +181,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 9 · Ôn theo lịch | SRS-09, SRS-05–08, SRS-10–11 | Đổi cấu hình một bộ, chấm, hoàn tác, thử máy thứ hai và kiểm tra số thẻ đến hạn. Đã kiểm tra ở [đợt 9](./docs/PROGRESS.md#wave-9). |
 | 10 · Quản lý bộ thẻ | DEK-04–07 | Nhập, sửa nhiều ghi chú, tạo thẻ nghe và điền khuyết, xuất lại mà không đổi ID hoặc lịch thẻ cũ. Đã kiểm tra ở [đợt 10](./docs/PROGRESS.md#wave-10). |
 | 11 · Học từ phụ đề | MED-09, MED-08, QUI-04, MED-07 | Chạm cụm → lưu thẻ → nghe lại đúng đoạn. Chép chính tả bằng IME và thử thu hồi nguồn. Đã kiểm tra ở [đợt 11](./docs/PROGRESS.md#wave-11). |
-| 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. |
+| 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. [Đợt 12](./docs/PROGRESS.md#wave-12) hoàn tất MED-02 và MED-10. OPS-07 và CMS-09 còn một phần. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
@@ -223,7 +223,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] [SRS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-06) Tạm ẩn thẻ liên quan — Cần SRS-03, SRS-09
 - [x] [SRS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-07) Xử lý thẻ hay quên — Cần SRS-03
 - [x] [SRS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-08) Ôn ngoài lịch — Cần SRS-03
-- [ ] [MED-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-02) Nhập tệp và phụ đề — Cần ACC-06
+- [x] [MED-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-02) Nhập tệp và phụ đề — Cần ACC-06
 - [x] [MED-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-03) Dòng phụ đề đồng bộ — Cần MED-01
 - [ ] [OUT-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-01) Hội thoại phân vai — Cần MED-01
 - [ ] [OUT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-05) Nhật ký bằng tiếng Nhật — Cần ACC-06
@@ -240,7 +240,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [CMS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-08) Theo dõi độ phủ — Cần CMS-02, JLT-09
 - [ ] [OPS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-04) Học ngoại tuyến có giới hạn — Cần OPS-02, OPS-03
 - [ ] [OPS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-05) Xuất dữ liệu cá nhân — Cần ACC-06
-- [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06
+- [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06. Đã lưu trạng thái nhập và mã xuất phụ đề. Còn xử lý nền độc lập, dịch và quản lý tác vụ chung.
 - [ ] [PLN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-04) Điều chỉnh khi bỏ buổi — Cần PLN-03
 - [ ] [KAN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-06) Xem và tô theo nét — Cần KAN-05
 - [ ] [GRM-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-05) Tự luyện chia động từ — Cần GRM-04, QUI-04
@@ -256,7 +256,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [OUT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-07) So sánh hai bản viết — Cần OUT-05
 - [ ] [ERR-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-07) Kiểm tra bằng ngữ cảnh mới — Cần ERR-03, JLT-02
 - [ ] [CMS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-04) Quy trình phản biện — Cần CMS-03
-- [ ] [CMS-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-09) Quyền sử dụng và nguồn gốc từng tài nguyên — Cần CMS-02, CMS-07
+- [ ] [CMS-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-09) Quyền sử dụng và nguồn gốc từng tài nguyên — Cần CMS-02, CMS-07. Đã có sổ quyền, phạm vi cá nhân và chặn một số đường phát khi hết hạn. Còn rà soát quyền toàn kho và báo cáo các liên kết bị ảnh hưởng.
 - [ ] [CMS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-05) Lắp ráp đề hoàn chỉnh — Cần CMS-03, JLT-09, CMS-09
 - [ ] [AID-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-08) Đồng ý và hạn mức AI — Cần ACC-06, OPS-07
 - [x] [MED-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-05) Nhại sau hoặc nói đuổi — Cần MED-04
@@ -274,7 +274,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [JLT-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-08) Chữa đề theo câu — Cần JLT-07, ERR-01
 - [x] [SRS-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-10) Lịch sử và hoàn tác trên từng thẻ — Cần SRS-05
 - [x] [SRS-11](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-11) Dự báo số thẻ đến hạn — Cần SRS-01, SRS-04
-- [ ] [MED-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-10) Thư viện riêng và chỉnh mốc phụ đề — Cần MED-02, MED-03
+- [x] [MED-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-10) Thư viện riêng và chỉnh mốc phụ đề — Cần MED-02, MED-03
 - [ ] [QUI-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-10) Phân tích lượt luyện và phương án sai — Cần QUI-09, ERR-01
 - [ ] [JLT-11](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-11) Từ kết quả thi đến bài luyện cùng dạng — Cần JLT-08, ERR-07
 - [ ] [PLN-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-09) Điểm kinh nghiệm từ hoạt động đã xác nhận — Cần PLN-05, SRS-03, QUI-03

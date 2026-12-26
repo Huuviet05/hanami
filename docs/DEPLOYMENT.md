@@ -8,7 +8,7 @@ Tài liệu dành cho chủ dự án chưa có nhiều kinh nghiệm DevOps, hư
 ## 1. Các dự án đang sử dụng
 
 - **Repository:** `https://github.com/Huuviet05/hanami` (nhánh `main`)
-- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 22 migration đã áp dụng)
+- **Supabase:** `hanami`, Project ID **`xhpdijlcdhuoyyinxwxj`** (PostgreSQL 17.12, Singapore, 23 migration đã áp dụng)
 - **Firebase:** **`hanami-nihongo-xhpdij`** (Authentication với Google và Email Link)
 - [Hanami Beta](https://hanami-nihongo.vercel.app/dang-nhap) chạy trên [Vercel Hobby](https://vercel.com/veito/hanami-nihongo), dự án `veito/hanami-nihongo`. Functions ở Singapore (`sin1`), Node.js 24.x, preset Next.js. Dùng cho thử nghiệm cá nhân, phi thương mại theo [điều kiện Hobby](https://vercel.com/docs/plans/hobby).
 
@@ -97,3 +97,9 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 2. Xác nhận khách chưa đăng nhập không truy cập được `/thong-ke`, `/cai-dat`, `/quan-tri/he-thong` và các API `/api/v1/*` trả HTTP `401`.
 3. Mở `/quan-tri/he-thong` bằng tài khoản quản trị: kiểm tra **0 cảnh báo vượt ngưỡng lỗi** và theo dõi thẻ **Tình trạng sao lưu (OPS-06)**.
 4. Kiểm tra định kỳ bảng `hanami_private.deletion_requests` không có yêu cầu xóa bị treo ở bước `failed`.
+
+## Thư viện cá nhân trên Beta
+
+Áp dụng `20261226182523_private_library.sql` trước khi phát hành giao diện. Kiểm tra `private-library` vẫn riêng tư và tác vụ sao lưu có đủ 34 bảng. Không cấp quyền công khai hay đưa khóa máy chủ sang trình duyệt. Không cần thêm khóa AI hoặc Firebase Storage.
+
+Mở **Công cụ → Thư viện cá nhân** bằng tài khoản thử. Kiểm tra tệp MP3, video MP4, phụ đề SRT và WebVTT, tua qua biên 3 MiB, tải lại sau khi ngắt và từ chối phiên khác. Chỉ xóa nguồn do tài khoản thử tạo. Khi cần lùi giao diện, giữ nguyên migration và bộ sao lưu đọc được cả ba bucket.

@@ -6,7 +6,9 @@ import { createReadStream } from "node:fs";
 import { REQUIRED_TABLES } from "../backup-verify.mjs";
 
 const exposed = new Set(["profiles", "lesson_revisions", "cards", "attempts", "audio_reports"]);
+const personal = ["personal_media", "media_exports", "resource_rights"];
 export const tables = [
+  ...personal,
   ...REQUIRED_TABLES,
   "review_presets",
   "word_set_placements",
@@ -21,12 +23,13 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
         (t) =>
           (!legacy || t !== "review_presets") &&
+          (includeMedia || !personal.includes(t)) &&
           (includeCourse || t !== "course_progress") &&
           (includeWordSets || (t !== "word_set_placements" && t !== "word_set_progress")),
       );
@@ -60,11 +63,17 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
     fields.push(`'notes_digest',${fingerprint("notes", "case when clips='[]' then to_jsonb(notes)-'clips' else to_jsonb(notes) end", "id")}`);
   if (!ledger && includeCourse)
     fields.push(`'course_digest',${fingerprint("course_progress", "to_jsonb(course_progress)", "owner_id,term_id")}`);
+  if (!ledger && includeMedia)
+    fields.push(`'library',jsonb_build_array(
+      ${fingerprint("personal_media","to_jsonb(personal_media)","id")},
+      ${fingerprint("media_exports","to_jsonb(media_exports)","id")},
+      ${fingerprint("resource_rights","to_jsonb(resource_rights)","resource,version")}
+    )`);
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia)};`));
 }
 
 const mediaInventory = `(
@@ -72,11 +81,17 @@ const mediaInventory = `(
     'bucket',bucket_id,'name',name,'size',(metadata->>'size')::bigint,
     'mime',metadata->>'mimetype','etag',metadata->>'eTag'
   ) order by bucket_id,name),'[]'::jsonb)
-  from storage.objects where bucket_id in ('lesson-audio','lesson-media')
+  from storage.objects where bucket_id in ('lesson-audio','lesson-media','private-library')
 )`;
 
 const mediaComplete = `(
-  (select count(*) from storage.buckets where id in ('lesson-audio','lesson-media'))=2
+  (select count(*) from storage.buckets where id in ('lesson-audio','lesson-media','private-library'))=3
+  and not exists(
+    select from hanami_private.personal_media p cross join lateral generate_series(0,ceil(p.bytes/3145728.0)::int-1) i
+    where p.state='done' and not exists(select from storage.objects o
+      where o.bucket_id='private-library' and o.name=p.id::text||'_'||i||'.bin'
+        and (metadata->>'size')::int=least(3145728,p.bytes-i*3145728))
+  )
   and not exists (
     select 1 from public.lesson_revisions r
     cross join lateral jsonb_array_elements(

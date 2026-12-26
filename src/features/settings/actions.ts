@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { client, cookieOptions, loginName, sessionName, settings } from "@/lib/supabase/client";
+import { list as listPrivateSources, removeSource } from "@/features/private-library/repository";
 import { requireAccount } from "@/features/account/session";
 import { seal } from "@/features/account/expiry";
 import { deleteFirebaseAccount, sendEmail } from "@/features/account/firebase";
@@ -64,6 +65,15 @@ export async function confirmDeleteAccount(_: string, form: FormData) {
   const reauth = rawReauth ? unsealReauth(config.secret, rawReauth) : null;
   if (!reauth || reauth.email.toLowerCase() !== user.email.toLowerCase()) {
     return "Xác thực lại đã hết hạn. Vui lòng gửi lại liên kết xác nhận qua email.";
+  }
+
+  // Storage RLS needs an active owner session. Never orphan files on revocation.
+  try {
+    for (const source of await listPrivateSources(user)) {
+      await removeSource(user, source.id, "delete");
+    }
+  } catch {
+    return "Chưa dọn hết tệp trong thư viện cá nhân. Hãy thử lại trước khi xóa tài khoản.";
   }
 
   // Step 1: Create deletion request + tombstone & revoke all Hanami sessions immediately.

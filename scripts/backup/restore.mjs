@@ -20,6 +20,8 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
   const ledger = await validateArchive(latest, "deletions");
   if (Date.parse(ledger.manifest.created_at) < Date.parse(dbCopy.manifest.created_at))
     throw Error("Danh sách xóa cũ hơn bản sao lưu");
+  // Only restore files for owners still present after applying the latest deletion ledger.
+  const retained = new Set();
   const result = await sandbox(async (db) => {
     async function load(file, filters = []) {
       const decrypt = start("age", ["-d", "-i", identity, file]);
@@ -49,7 +51,10 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     const includesCourse = Object.hasOwn(dbCopy.manifest.row_counts, "course_progress");
     if (!includesCourse && (await db.sql("select count(*) from hanami_private.course_progress")) !== "0")
       throw Error("Thiếu đối soát tiến độ từ vựng theo tài khoản");
-    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse);
+    const includesMedia = Object.hasOwn(dbCopy.manifest.row_counts, "personal_media");
+    if (!includesMedia && await db.sql("select (select count(*) from hanami_private.personal_media)+(select count(*) from hanami_private.resource_rights)") !== "0")
+      throw Error("Thiếu đối soát thư viện cá nhân");
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")
@@ -95,6 +100,11 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
       after.row_counts.question_revisions !== before.row_counts.question_revisions
     )
       throw Error("Sai số liệu sau khi áp dụng yêu cầu xóa");
+    if (exportRoot && includesMedia) {
+      const ids = await db.sql(`select coalesce(json_agg(id),'[]') from hanami_private.personal_media
+        where state not in ('deleting','cancelled')`);
+      for (const id of JSON.parse(ids)) retained.add(id);
+    }
     if (check) await check(db, before, after, replay);
     return {
       submitted: before.submitted,
@@ -104,11 +114,11 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
       ...replay,
     };
   });
-  const storage = await restoreMedia(folder, dbCopy.manifest, identity, exportRoot);
+  const storage = await restoreMedia(folder, dbCopy.manifest, identity, exportRoot, retained);
   return { ...result, storage, elapsed_ms: Date.now() - started };
 }
 
-async function restoreMedia(folder, manifest, identity, exportRoot) {
+async function restoreMedia(folder, manifest, identity, exportRoot, retained) {
   if (!exportRoot) return unpackMedia(folder, manifest, identity);
   const name = "hanami-media-" + randomUUID();
   const root = await destination(exportRoot);
@@ -116,7 +126,7 @@ async function restoreMedia(folder, manifest, identity, exportRoot) {
   const temp = target + ".partial";
   await mkdir(temp, { mode: 0o700 });
   try {
-    const summary = await unpackMedia(folder, manifest, identity, temp);
+    const summary = await unpackMedia(folder, manifest, identity, temp, retained);
     await rename(temp, target);
     return { ...summary, directory: name };
   } catch (error) {

@@ -1,0 +1,345 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, BookmarkPlus, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useActivity } from "../study/workspace";
+import { normalize } from "../study/text";
+import { send } from "./client";
+import { exportTrack, time, type Cue } from "./captions";
+import { Edit } from "./edit";
+import type { Source } from "./model";
+
+export function Player({ initial, seek }: { initial: Source; seek?: number }) {
+  useActivity();
+  const [source, setSource] = useState(initial);
+  const [position, setPosition] = useState(seek ?? initial.position_ms);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [showVi, setShowVi] = useState(true);
+  const [repeat, setRepeat] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const [error, setError] = useState(false);
+  const [rate, setRate] = useState(1);
+  const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  const previewEnd = useRef<number | null>(null);
+  const last = useRef(position);
+  const savedAt = useRef(0);
+  const job = useRef<string | null>(null);
+  const { id, version, cues, kind, title, origin } = source;
+  const active = cues.findLast((c) => position >= c.start && position < c.end);
+  const results = cues.filter((c) => normalize(c.ja + " " + c.vi).includes(normalize(query)));
+  const text = kind === "text";
+  const key = { id, version };
+  const [savingCard, setSavingCard] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const row = list.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (row && !query && list.current && !list.current.contains(document.activeElement))
+      list.current.scrollTop = row.offsetTop - (list.current.clientHeight - row.clientHeight) / 2;
+  }, [active?.id, query]);
+
+  useEffect(() => {
+    function leave() {
+      if (last.current !== initial.position_ms)
+        void send({ action: "position", id, version, position: last.current }, undefined, true).catch(() => {});
+    }
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [id, version, initial.position_ms]);
+
+  async function savePosition(at: number, bookmark?: string | null) {
+    const seq = ++savedAt.current;
+    try {
+      await send({ action: "position", ...key, position: at, bookmark });
+      if (bookmark !== undefined) setSource((s) => ({ ...s, bookmark }));
+      if (seq === savedAt.current)
+        setStatus(
+          bookmark === null
+            ? "Đã bỏ đánh dấu."
+            : bookmark
+              ? "Đã đánh dấu câu."
+              : "Đã lưu vị trí " + time(at).slice(0, 8),
+        );
+    } catch (e) {
+      setStatus((e as Error).message);
+    }
+  }
+  function jump(c: Cue, preview = false) {
+    const el = media.current;
+    if (preview) previewEnd.current = c.end;
+    else {
+      previewEnd.current = null;
+      last.current = c.start;
+      setPosition(c.start);
+      void savePosition(c.start);
+    }
+    if (el) {
+      el.currentTime = c.start / 1000;
+      void el.play().catch(() => setError(true));
+    }
+  }
+  function tick() {
+    const el = media.current;
+    if (!el) return;
+    const at = Math.min(source.duration_ms, Math.round(el.currentTime * 1000));
+    if (previewEnd.current !== null) {
+      if (at >= previewEnd.current) el.pause();
+      return;
+    }
+    if (repeat && active && !el.paused && at >= active.end && last.current < active.end) {
+      el.currentTime = active.start / 1000;
+      return;
+    }
+    if (Math.abs(at - last.current) > 5000 || Math.floor(at / 10000) !== Math.floor(last.current / 10000))
+      void savePosition(at);
+    last.current = at;
+    setPosition(at);
+  }
+  useEffect(() => {
+    if (!repeat && !edit) return;
+    const handle = window.setInterval(() => {
+      const el = media.current;
+      if (!el || el.paused) return;
+      const until = previewEnd.current;
+      if (until !== null && el.currentTime * 1000 >= until) el.pause();
+      if (until === null && repeat && active && el.currentTime * 1000 >= active.end)
+        el.currentTime = active.start / 1000;
+    }, 25);
+    return () => window.clearInterval(handle);
+  }, [active, repeat, edit]);
+  function endEdit() {
+    media.current?.pause();
+    previewEnd.current = null;
+    if (media.current) media.current.currentTime = last.current / 1000;
+    setEdit(false);
+  }
+  async function download(srt: boolean) {
+    try {
+      job.current ??= crypto.randomUUID();
+      const data = await send({ action: "export", job: job.current, ...key });
+      if (!data.cues) throw Error("Chưa xuất được phụ đề.");
+      const url = URL.createObjectURL(new Blob([exportTrack(data.cues, srt)], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = title + (srt ? ".srt" : ".vtt");
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus("Đã xuất phụ đề · " + job.current.slice(0, 8));
+    } catch (e) {
+      job.current = null;
+      setStatus((e as Error).message);
+    }
+  }
+  const controls = {
+    src: "/api/v1/library/" + id + "?v=" + version,
+    "aria-label": title,
+    controls: true,
+    preload: "metadata",
+    ref: media,
+    onLoadedMetadata: () => {
+      if (media.current) {
+        media.current.currentTime = last.current / 1000;
+        media.current.playbackRate = rate;
+      }
+    },
+    onTimeUpdate: tick,
+    onError: () => setError(true),
+    onCanPlay: () => setError(false),
+    onPause: () => {
+      if (previewEnd.current === null) void savePosition(last.current);
+    },
+  };
+  const marked = cues.find((c) => c.id === source.bookmark);
+  return (
+    <div className="space-y-5">
+      <header>
+        <h1 className="break-words">{title}</h1>
+        <p className="mt-2 break-words text-sm text-muted">
+          {origin} · Riêng tư · Bản {version}
+        </p>
+      </header>
+      <div className="private-workspace">
+        <section className="min-w-0">
+          {kind === "mp4" ? (
+            <video {...controls} playsInline className="aspect-video w-full rounded-xl bg-black" />
+          ) : kind === "mp3" ? (
+            <audio {...controls} className="w-full" />
+          ) : null}
+          {error && (
+            <p role="alert" className="mt-2 text-accent">
+              Chưa phát được tệp. Kiểm tra kết nối hoặc tải lại phiên bản mới nhất.
+            </p>
+          )}
+          <div className="mt-4 border-y py-5">
+            <p className="text-sm font-medium tabular-nums text-accent">
+              {time(position)} / {time(source.duration_ms)}
+            </p>
+            {active ? (
+              <>
+                <p lang="ja" className="my-4 break-words text-2xl leading-loose font-medium">
+                  {active.ja}
+                </p>
+                {showVi && active.vi && <p className="break-words leading-7 text-muted">{active.vi}</p>}
+              </>
+            ) : (
+              <p className="my-6 text-muted">
+                {cues.length ? "Chọn một câu trong phụ đề." : "Thêm lời Nhật bằng nút Chỉnh phụ đề."}
+              </p>
+            )}
+          </div>
+          <div className="library-controls my-3">
+            {!text && (
+              <>
+                <Button
+                  disabled={!active}
+                  variant={repeat ? "soft" : "outline"}
+                  aria-pressed={repeat}
+                  onClick={() => {
+                    setRepeat(!repeat);
+                    if (!repeat && active) jump(active);
+                  }}
+                >
+                  <Repeat2 />
+                  Lặp câu
+                </Button>
+                <select
+                  className="max-w-24"
+                  aria-label="Tốc độ"
+                  value={rate}
+                  onChange={(e) => {
+                    setRate(+e.target.value);
+                    if (media.current) media.current.playbackRate = +e.target.value;
+                  }}
+                >
+                  {[0.5, 0.75, 0.9, 1, 1.25, 1.5].map((n) => (
+                    <option value={n} key={n}>
+                      {n}×
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+            <Button variant="ghost" aria-pressed={showVi} onClick={() => setShowVi(!showVi)}>
+              <Languages />
+              Dịch Việt
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!active}
+              aria-pressed={!!active && active.id === source.bookmark}
+              onClick={() => active && void savePosition(position, active.id === source.bookmark ? null : active.id)}
+            >
+              <Bookmark /> {active && active.id === source.bookmark ? "Bỏ đánh dấu" : "Đánh dấu"}
+            </Button>
+            <Button
+              disabled={savingCard || !active?.vi.trim() || active.ja.length > 300 || active.vi.length > 500}
+              onClick={async () => {
+                if (!active || savingCard) return;
+                setSavingCard(true);
+                try {
+                  await send({ action: "card", line: active.id, ...key });
+                  setStatus("Câu đã có trong bộ thẻ mặc định.");
+                } catch (e) {
+                  setStatus((e as Error).message);
+                } finally {
+                  setSavingCard(false);
+                }
+              }}
+            >
+              <BookmarkPlus />
+              {savingCard ? "Đang lưu…" : "Lưu thẻ"}
+            </Button>
+          </div>
+          {active && !active.vi && <p className="text-sm text-muted">Thêm bản dịch để lưu câu thành thẻ.</p>}
+          {marked && (
+            <Button variant="ghost" onClick={() => jump(marked)}>
+              Về dấu trang · {time(marked.start)}
+            </Button>
+          )}
+          <p role="status" className="my-2 min-h-6 text-sm text-muted">
+            {status}
+          </p>
+        </section>
+        <section className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2>Phụ đề · {cues.length}</h2>
+            <Button
+              variant="outline"
+              onClick={() => {
+                media.current?.pause();
+                setEdit(true);
+              }}
+            >
+              <Pencil />
+              Chỉnh phụ đề
+            </Button>
+          </div>
+          {!!cues.length && (
+            <>
+              <label className="library-search my-3 flex items-center gap-2 rounded-xl border bg-panel px-3">
+                <Search size={18} />
+                <input
+                  type="search"
+                  aria-label="Tìm câu"
+                  className="min-h-11 min-w-0 flex-1 bg-transparent"
+                  value={query}
+                  placeholder="Tìm câu Nhật hoặc Việt"
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              {!results.length && <p className="p-4">Không tìm thấy câu.</p>}
+              <ol ref={list} className="private-lines">
+                {results.map((c) => (
+                  <li key={c.id}>
+                    <button onClick={() => jump(c)} aria-current={c.id === active?.id ? "step" : undefined}>
+                      <span className="mb-1 flex items-center gap-2 text-sm font-semibold tabular-nums text-accent">
+                        {c.id === source.bookmark ? <Bookmark size={16} /> : <Play size={14} />} {time(c.start)}
+                      </span>
+                      <span lang="ja" className="block text-lg leading-8">
+                        {c.ja}
+                      </span>
+                      {showVi && c.vi && <span className="text-sm text-muted">{c.vi}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-3 flex flex-wrap gap-1">
+                <Button variant="ghost" onClick={() => void download(false)}>
+                  <Download />
+                  WebVTT
+                </Button>
+                <Button variant="ghost" onClick={() => void download(true)}>
+                  <Download />
+                  SRT
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+      {edit && (
+        <Edit
+          source={source}
+          selected={active}
+          preview={(c) => jump(c, true)}
+          close={endEdit}
+          accept={(rows) => {
+            endEdit();
+            job.current = null;
+            setSource({
+              ...source,
+              cues: rows,
+              version: version + 1,
+              bookmark: rows.some((c) => c.id === source.bookmark) ? source.bookmark : null,
+            });
+            setStatus("Đã lưu phụ đề.");
+          }}
+        />
+      )}
+    </div>
+  );
+}

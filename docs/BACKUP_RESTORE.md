@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đợt 11 ngày 27/12/2026.** Tác vụ hiện chạy từ `ops-06\runtime-wave11` với migration 22. Giữ lại `runtime-wave10` và `runtime-course21` cho bản trước. Đối soát thêm vị trí từ, tiến độ bộ từ, lịch học theo tài khoản (`course_digest`) và liên kết phụ đề trong ghi chú. Với ghi chú chưa có đoạn nghe, bỏ trường rỗng khi tính dấu kiểm tra để đọc được bản sao trước migration 22. Khi phục hồi, đối chiếu `notes_digest` trên toàn bộ ghi chú, gồm nhãn, nội dung điền khuyết, mã âm thanh và ảnh WebP. Vẫn đọc được bản đợt 9 trước khi có các trường này. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Đối chiếu 31 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
+**Đợt 12 ngày 27/12/2026.** Tác vụ hiện chạy từ `ops-06\runtime-wave12-r2` với migration 23. Giữ lại `runtime-wave11`, `runtime-wave10` và `runtime-course21` cho bản trước. Đối soát thêm vị trí từ, tiến độ bộ từ, lịch học theo tài khoản (`course_digest`) và liên kết phụ đề trong ghi chú. Với ghi chú chưa có đoạn nghe, bỏ trường rỗng khi tính dấu kiểm tra để đọc được bản sao trước migration 22. Khi phục hồi, đối chiếu `notes_digest` trên toàn bộ ghi chú, gồm nhãn, nội dung điền khuyết, mã âm thanh và ảnh WebP. Vẫn đọc được bản đợt 9 trước khi có các trường này. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Đối chiếu 34 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
+
+Từ migration 23, đối chiếu thêm `personal_media`, `media_exports`, `resource_rights` và tệp riêng tư dạng `<uuid>_<số phần>.bin`. Nguồn đã nhập xong phải có đủ số phần đúng kích thước. Không ghép các phần từ hai lần sao lưu. Khi giải nén, công cụ kiểm tra toàn bộ tệp nhưng chỉ ghi các phần riêng tư còn nguồn sau khi áp dụng sổ yêu cầu xóa. Bỏ qua nguồn đang xóa hoặc đã hủy. Trước khi mở lại, kiểm tra số phần, SHA-256, quyền riêng tư của bucket và chủ sở hữu. Bản trước migration 23 được đọc khi không có dữ liệu thư viện mới. Thư mục `.partial` là lượt chưa hoàn thành, không dùng để phục hồi.
 
 Khi phục hồi bản trước đợt 9, công cụ nhận biết danh mục cũ, kiểm tra số dòng và dấu vân tay gốc, yêu cầu bảng cấu hình trống và áp dụng giá trị mặc định cho cột mới. Bản mới bắt buộc có thông tin đối soát FSRS nếu có bảng cấu hình. Khi triển khai máy mới, chạy `pnpm backup:sql`, `pnpm backup:drill` và thử phục hồi bản cũ vào Docker rồi mới chuyển tác vụ. Sau khi đổi, chạy lại lịch và `verify-latest`.
 
@@ -29,14 +31,14 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-wave11\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-wave12-r2\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }
 pnpm backup:status
 ```
 
-Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime-wave11` tương ứng ở các lệnh trên.
+Thử lại ít nhất mỗi 30 ngày, sau khi có tệp thật và sau thay đổi lược đồ. Nếu Supabase đang ngừng hoạt động, dùng lệnh `verify` ngoại tuyến với cặp thư mục đã xác định bên dưới. Lưu phiên bản mã và migration tương ứng với từng bản sao. Tác vụ không tự cập nhật khi chuyển nhánh Git. Để nâng cấp, dùng [windows-stage-backup.ps1](../ops/windows-stage-backup.ps1) với `-Destination` là thư mục mới trong vùng riêng. Xác minh bộ mới, giữ lại bộ cũ, đăng ký lại lịch với mã mới và chạy thử trước khi bỏ bộ cũ. Giữ đường dẫn `runtime-wave12-r2` tương ứng ở các lệnh trên.
 
 ## Chạy thử bằng dữ liệu mẫu
 
@@ -61,7 +63,7 @@ Kiểm tra toàn bộ điều kiện sao lưu thật (gồm `pg_dump`/`pg_restor
 | --- | --- | --- |
 | PostgreSQL | Dữ liệu 28 bảng thuộc `public` và `hanami_private` (gồm 6 bảng Kho học liệu & Nhập hàng loạt từ migration 11–14). Loại dữ liệu phiên và khóa cấp phiên. Khôi phục lược đồ từ migration. | Lưu phiên bản mã nguồn tương ứng từng đợt. Kiểm tra quyền đọc mọi hàng, không sao lưu một phần do RLS. |
 | Yêu cầu xóa | Một tệp mã hóa độc lập, xuất sau bản dữ liệu. Có lệnh xuất lại riêng. | Duy trì bản mới nhất ngoài miền sự cố của database. Kiểm tra không mất yêu cầu giữa hai lần xuất. |
-| Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`. | Theo dõi hạn mức tải xuống, dung lượng và quyền đọc khi kho tăng. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
+| Storage | `storage.age` chứa dữ liệu, bucket, tên, MIME, kích thước, ETag và SHA-256 từng tệp trong `lesson-audio`, `lesson-media`, `private-library`. | Theo dõi hạn mức tải xuống, dung lượng và quyền đọc khi kho tăng. Khôi phục vào bucket riêng rồi thử phát/hiển thị. |
 | Firebase Auth | Bảng tài khoản lưu liên kết UID. | Xác minh danh tính, trạng thái xóa và quy trình phục hồi tài khoản Firebase độc lập. |
 
 Manifest chứa số dòng, thời điểm, checksum và số liệu đối soát. Bảo vệ manifest cùng bản mã hóa trong kho riêng có kiểm soát quyền ghi. Chỉ dùng bản từ nguồn tin cậy. Checksum phát hiện thay đổi của tệp so với manifest, không xác thực người gửi. Không đưa bản sao, tệp mật khẩu hay khóa riêng vào Git hoặc artifact CI.
@@ -89,7 +91,7 @@ SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<khóa công khai dự án>
 ```
 
-   Với vai trò này, đặt `PGHOST=db.<project-ref>.supabase.co` và `SUPABASE_URL=https://<project-ref>.supabase.co` cùng dự án. Cho phép đọc hai bucket bằng khóa công khai kết hợp mã ngẫu nhiên theo lượt. Mã hết hạn khi tác vụ kết thúc hoặc sau một giờ. Không cần `service_role`. Nếu dùng cơ chế cũ với một vai trò khác, cấu hình riêng `HANAMI_STORAGE_KEY_FILE` chứa khóa `sb_secret_…` được bảo vệ như tệp mật khẩu.
+   Với vai trò này, đặt `PGHOST=db.<project-ref>.supabase.co` và `SUPABASE_URL=https://<project-ref>.supabase.co` cùng dự án. Cho phép đọc ba bucket bằng khóa công khai kết hợp mã ngẫu nhiên theo lượt. Mã hết hạn khi tác vụ kết thúc hoặc sau một giờ. Không cần `service_role`. Nếu dùng cơ chế cũ với một vai trò khác, cấu hình riêng `HANAMI_STORAGE_KEY_FILE` chứa khóa `sb_secret_…` được bảo vệ như tệp mật khẩu.
 
 4. Cấu hình kho riêng có mã hóa, phân quyền và vòng đời 30 ngày cho cả bản cũ và phiên bản tệp. Có thể xem trước danh sách bản quá hạn bằng lệnh **chỉ đọc mặc định (dry-run)** `pnpm backup:retention -- --days=30`. Công cụ luôn giữ bản database hợp lệ mới nhất, danh sách xóa hợp lệ mới nhất, **và cặp phục hồi `(database, deletions)` tương thích mới nhất** (ưu tiên định dạng 2 có `storage.age`; nếu không có thì giữ cặp định dạng 1 và cảnh báo rõ). Công cụ bỏ qua tệp lạ và chỉ dọn `.partial` cũ hơn 24 giờ khi truyền `--apply`. Chỉ bật tự dọn trong kho riêng dành cho tác vụ này. Khi không có biến cấu hình 30 ngày, lệnh `daily` không dọn bản cũ.
 5. **Tùy chọn A — Linux (systemd):** mẫu gồm [service](../ops/hanami-backup.service) và [timer](../ops/hanami-backup.timer). Xác minh tài khoản `hanami-backup`, đường dẫn Node, bản triển khai ở `/opt/hanami` và mount độc lập `/mnt/hanami-backups`. Service từ chối chạy khi kho chưa gắn. Sau khi cài unit trên máy được phép, chạy thử service một lần rồi mới bật timer.

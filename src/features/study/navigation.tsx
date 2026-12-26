@@ -13,6 +13,7 @@ import {
   House,
   Headphones,
   Languages,
+  Library,
   Layers,
   Menu,
   NotebookPen,
@@ -34,6 +35,7 @@ const primaryDesktop = [
 const secondaryItems = [
   ["/bo-tu-vung", "Bộ từ vựng", BookOpen],
   ["/lo-trinh/n3", "Lộ trình N3", Headphones],
+  ["/thu-vien", "Thư viện cá nhân", Library],
   ["/bo-the", "Bộ thẻ", Layers],
   ["/jlpt", "JLPT N5 rút gọn", Target],
   ["/bang-chu", "Bảng chữ", Grid2X2],

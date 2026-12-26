@@ -47,6 +47,7 @@ const note = answer.extend({
   ...mediaCue,
   clips: z.array(z.object({
     code: z.string(), line: z.string(), revision: z.int(), available: z.boolean(), at_ms: z.int(),
+    personal: z.boolean().optional(), end_ms: z.int().optional(),
   })).optional(),
   tags: z.array(z.string()).optional(),
   cues: z.array(z.string()).nullish(),

@@ -1,0 +1,180 @@
+.media-band {
+  margin-block: 1.7rem;
+  padding: clamp(1.1rem, 4vw, 2.1rem);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.8fr);
+  border-block: 1px solid var(--line);
+  background: var(--panel);
+  position: relative;
+  overflow: hidden;
+}
+.media-wave {
+  max-height: 10rem;
+  width: 100%;
+}
+.library-file {
+  min-width: 0;
+  border: 1px dashed var(--muted);
+  padding: 1rem;
+  border-radius: 0.85rem;
+}
+.library-file:focus-within,
+.library-file:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.library-file svg {
+  display: inline-block;
+  color: var(--accent);
+  margin-right: 0.5rem;
+}
+.library-file small {
+  display: block;
+  color: var(--muted);
+  margin-block: 0.5rem;
+}
+.library-file input,
+.private-fields input[type="file"] {
+  max-width: 100%;
+  font-size: 0.875rem;
+  padding-inline: 0;
+  overflow: hidden;
+}
+.private-fields label {
+  min-width: 0;
+}
+.private-fields :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.625rem;
+  background: var(--panel);
+}
+.popup .library-check {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.popup .library-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.private-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.private-lines {
+  max-height: 55vh;
+  max-height: 55dvh;
+  overflow: auto;
+  position: relative;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.private-lines button {
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem;
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+.private-lines li + li {
+  border-top: 1px solid var(--line);
+}
+.private-lines button:hover {
+  background: var(--soft);
+}
+.private-lines [aria-current] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+@media (max-width: 820px) {
+  .private-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .media-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .media-wave {
+    margin-top: 1rem;
+    height: 5rem;
+  }
+}
+
+.account label.library-search {
+  display: flex;
+  min-width: 0;
+  color: var(--muted);
+}
+.account .library-search input[type="search"] {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0.55rem 0.15rem;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background: transparent;
+}
+.account .library-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.account .library-search input[type="search"]:focus-visible {
+  outline: 0;
+}
+.account .private-workspace audio {
+  max-width: none;
+}
+.library-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.account .library-controls select {
+  margin: 0;
+  width: auto;
+  min-height: 44px;
+  padding: 0.625rem;
+}
+.private-fields input[type="file"]::file-selector-button {
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 0.45rem;
+  font-weight: 600;
+  padding: 0.55rem;
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+.private-fields input[type="file"] {
+  padding: 0.15rem;
+  text-overflow: ellipsis;
+}
+@media (max-width: 520px) {
+  .library-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .account .library-controls select {
+    max-width: none;
+  }
+  .library-controls button:last-child {
+    grid-column: 1/-1;
+  }
+}
+.private-fields input.library-picked[type="file"] {
+  color: transparent;
+}

@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 11](#wave-11) đã triển khai MED-07–09 và QUI-04, kiểm tra đồng bộ từ vựng và phục hồi hai bản sao. Đạt 64/164 mục của [đặc tả 2.0](#wave-8), gồm 19/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 12](#wave-12) đã triển khai MED-02 và MED-10, kiểm tra thư viện riêng trên Supabase và phục hồi hai bản sao. Đạt 66/164 mục của [đặc tả 2.0](#wave-8), gồm 21/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -616,3 +616,25 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - [Mã ứng dụng 0eddbf5](https://github.com/Huuviet05/hanami/commit/0eddbf58c581b0cd43b9f4c6bc9f60b1937c55e4) đã lên main. Đã kiểm tra danh sách 320 tệp triển khai, trong đó chỉ có ba tệp dữ liệu nguồn dùng khi build. [Vercel báo READY](https://vercel.com/veito/hanami-nihongo/96NTYYkbFGETLKRLKtrQNAh42bVF) trên [Hanami Beta](https://hanami-nihongo.vercel.app/bo-tu-vung).
 - Trên tên miền thật, `pnpm beta:check` đạt. Kiểm tra 14 đường dẫn cần đăng nhập, 7 API quản trị và học tập, API đồng bộ, tệp riêng của thẻ, đoạn nghe và callback đăng nhập. Cả 4 ca Chrome cho khách ở trang từ vựng đạt, gồm đối chiếu mọi mục của 116 phần học, hẹn lại thẻ Quên, mở liên kết cũ và tìm kiếm. Không đăng nhập hay thay đổi tiến độ của người dùng thật trên Beta.
+
+<a id="wave-12"></a>
+
+## Đợt 12 · Thư viện cá nhân ngày 27/12/2026
+
+### Học từ tệp riêng
+
+- **MED-02** nhận MP3, MP4, SRT và WebVTT. Xác nhận nguồn, quyền và hạn dùng, kiểm tra thời lượng, định dạng, số dòng, mốc và trùng tệp. Tải thành từng phần 3 MiB. Thử lại đúng tệp dùng cùng mã và không ghi đè phần đã lưu.
+- **MED-10** có danh sách nguồn, tìm câu song ngữ, phát theo mốc, đổi tốc độ, lặp câu, đánh dấu, lưu vị trí và nối lại ở phiên khác. Hộp sửa giữ bản đang nhập khi có xung đột 409. Đổi phiên bản hoặc xóa nguồn khóa liên kết phát cũ, giữ thẻ và lịch ôn.
+- Đã kiểm tra bằng Chrome với bản build trên máy nối Supabase thật và hai danh tính học viên kỹ thuật qua phiên Hanami. MP3 + SRT, MP4 + WebVTT đều tải, phát, lặp, mở dấu trang ở cửa sổ khác và lưu thẻ được. Đọc một phần tệp trả 206, khoảng ngoài tệp trả 416. Tài khoản thứ hai không thấy nguồn, không tải được qua Storage hoặc URL phát và không tạo thẻ từ nguồn đó. Phiên bản cũ bị chặn sau khi sửa. Không tạo tài khoản Firebase hoặc cấp quyền quản trị.
+- **OPS-07 và CMS-09 vẫn mở.** Có trạng thái nhập, thử lại, hủy, mã xuất gắn phiên bản có hạn một giờ và sổ quyền SQL. Chưa có tiến trình nền chạy khi đóng trang, dịch AI, báo cáo liên kết bị ảnh hưởng hay kiểm kê đầy đủ quyền phân phối học liệu chung. Kho cá nhân không công khai hoặc gửi tệp sang AI.
+
+### Dữ liệu và an toàn
+
+- Đã áp dụng [migration 23](../supabase/migrations/20261226182523_private_library.sql) trên Hanami sau khi sao lưu và kiểm tra PostgreSQL cách ly. Bucket `private-library` riêng tư, ba bảng mới bật RLS. Vai trò sao lưu có 34 chính sách đọc bảng. Kiểm tra bảo mật Supabase giữ một thông báo RLS có từ trước.
+- Bản trước nâng cấp lúc 01 giờ 07 và bản sau nâng cấp lúc 01 giờ 29 đã phục hồi trong Docker. Dấu kiểm tra 14 bảng trùng nhau, đủ 20 bài và 112 tệp, 19.861.936 byte mỗi bản. Lượt 01 giờ 25 bị ngắt được ghi là thất bại và loại khỏi phục hồi. Lượt chạy lại thành công, hệ thống ghi nhận xác minh lúc 01 giờ 30.
+- Diễn tập thêm tệp cá nhân giả lập, chặn thiếu phần, kiểm tra cả bốn đối tượng mã hóa, áp dụng sổ xóa và xác nhận không xuất tệp của người đã xóa tài khoản. Tác vụ Windows `HanamiDailyBackup` giữ lịch 03 giờ hằng ngày, dùng `runtime-wave12-r2`. Máy cần hoạt động và chủ máy đăng nhập Windows.
+
+### Kiểm thử trước phát hành
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` và 114 kiểm thử Node đạt. PostgreSQL đạt 13 bộ SQL cùng hai kiểm tra nâng cấp và đồng thời. `pnpm backup:drill` và `pnpm backup:status` đạt.
+- Chrome đạt 19 ca khách và 54 ca tài khoản với Firebase Auth Emulator và máy chủ dữ liệu giả lập. Lần chạy đầu phát hiện kỳ vọng số mục menu đã cũ và thao tác tra từ trước khi bài nghe phát. Đã sửa kiểm thử, kiểm tra thêm đường dẫn thư viện và chạy lại đủ 54 ca. Ca thư viện kiểm tra 360 px, bàn phím, SRT lỗi đúng dòng, nhập lại, tìm câu, đánh dấu, sửa, tải lại và xuất WebVTT.
