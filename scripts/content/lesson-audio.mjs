@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// This is the PCM profile of the N5 master clips, not a constraint on CMS uploads.
-export function inspectN5Wave(buffer) {
+// This is the PCM profile of the Hanami master clips, not a constraint on CMS uploads.
+export function inspectLessonWave(buffer) {
   const tag = (i) => buffer.toString("ascii", i, i + 4);
   if (tag(0) !== "RIFF" || tag(8) !== "WAVE" || buffer.readUInt32LE(4) + 8 !== buffer.length)
     throw Error("Sai kích thước WAV");
@@ -33,7 +33,7 @@ export function inspectN5Wave(buffer) {
   return { duration: samples.length / 48, pcmHash: sha256 };
 }
 
-export function checkN5Audio(directory, lessons) {
+export function checkLessonAudio(directory, lessons, level) {
   const errors = [];
   const folder = join(directory, "lesson-audio");
   const files = new Set();
@@ -44,7 +44,7 @@ export function checkN5Audio(directory, lessons) {
     disk = readdirSync(folder).filter(name => /\.(wav|mp3)$/i.test(name));
     if (!Array.isArray(index.clips) || index.engine !== "VOICEVOX Nemo") throw Error();
   } catch {
-    return ["Không đọc được danh mục VOICEVOX Nemo hoặc thư mục âm thanh N5."];
+    return ["Không đọc được danh mục VOICEVOX Nemo hoặc thư mục âm thanh."];
   }
   const clips = new Map(index.clips.map(c => [c?.file, c]));
   if (clips.size !== index.clips.length) errors.push("Tên tệp lặp trong danh mục giọng đọc.");
@@ -55,7 +55,7 @@ export function checkN5Audio(directory, lessons) {
       const clip = clips.get(file);
       const at = lesson.id + "/" + line.id;
       const expected = "hanami-" + lesson.id.slice(4).toLowerCase() + "-" + line.id + "-v" + lesson.revision + ".wav";
-      if (file !== expected || !/^hanami-n5-\d{3}-s-\d{2}-v\d+\.wav$/.test(file)
+      if (lesson.level !== level || file !== expected || !/^hanami-n[35]-\d{3}-s-\d{2}-v\d+\.wav$/.test(file)
         || files.has(file) || !clip || clip.text !== line.ja || !clip.reading || !Number.isInteger(clip.voice)) {
         errors.push(at + " · Tệp âm thanh không khớp lời thoại, phiên bản hoặc danh mục.");
         continue;
@@ -68,7 +68,7 @@ export function checkN5Audio(directory, lessons) {
         const path = join(folder, file);
         if (statSync(path).size > 8 * 1024 * 1024) throw Error();
         const bytes = readFileSync(path);
-        const { pcmHash, duration } = inspectN5Wave(bytes);
+        const { pcmHash, duration } = inspectLessonWave(bytes);
         if (audio.has(pcmHash) || Math.abs(duration - clip.duration_ms) > 1 ||
           !Number.isSafeInteger(clip.duration_ms) || !bytes.includes("VOICEVOX Nemo") ||
           createHash("sha256").update(bytes).digest("hex") !== clip.sha256) throw Error();
@@ -79,6 +79,6 @@ export function checkN5Audio(directory, lessons) {
     }
   }
   if (files.size !== clips.size || disk.length !== files.size || disk.some(f => !files.has(f)))
-    errors.push("Danh mục, thư mục và các câu thoại N5 có số tệp hoặc tên tệp khác nhau.");
+    errors.push("Danh mục, thư mục và các câu thoại có số tệp hoặc tên tệp khác nhau.");
   return errors;
 }

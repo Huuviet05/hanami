@@ -1,0 +1,312 @@
+{
+  "id": "LES-N3-006",
+  "revision": 1,
+  "title_vi": "Chọn cách gửi bưu kiện",
+  "topic": "Bưu điện",
+  "recommended_before": [
+    "LES-N3-005"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Khách hàng",
+      "ja": "この荷物を金曜日までに届けたいんですが。",
+      "vi": "Tôi muốn bưu kiện này đến nơi chậm nhất là thứ Sáu.",
+      "audio_asset_id": "hanami-n3-006-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "荷物",
+          "sense_id": "n3-006-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Nhân viên bưu điện",
+      "ja": "普通便だと、土曜日になる可能性があります。",
+      "vi": "Nếu gửi thường thì có khả năng đến thứ Bảy mới tới.",
+      "audio_asset_id": "hanami-n3-006-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "普通便",
+          "sense_id": "n3-006-v2"
+        },
+        {
+          "surface": "可能性",
+          "sense_id": "n3-006-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Khách hàng",
+      "ja": "追加料金を払ってもいいので、速達でお願いします。",
+      "vi": "Tôi chấp nhận trả thêm phí, xin gửi chuyển phát nhanh.",
+      "audio_asset_id": "hanami-n3-006-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "追加料金",
+          "sense_id": "n3-006-v4"
+        },
+        {
+          "surface": "速達",
+          "sense_id": "n3-006-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Nhân viên bưu điện",
+      "ja": "速達なら、明日の午後には届くはずです。",
+      "vi": "Nếu chuyển phát nhanh thì dự kiến chiều mai hàng sẽ tới.",
+      "audio_asset_id": "hanami-n3-006-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "速達",
+          "sense_id": "n3-006-v5"
+        },
+        {
+          "surface": "届く",
+          "sense_id": "n3-006-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Khách hàng",
+      "ja": "では、配達の時間を指定できますか。",
+      "vi": "Vậy tôi có thể chọn giờ giao hàng không ạ?",
+      "audio_asset_id": "hanami-n3-006-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "配達",
+          "sense_id": "n3-006-v7"
+        },
+        {
+          "surface": "指定",
+          "sense_id": "n3-006-v8"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Nhân viên bưu điện",
+      "ja": "申し訳ありませんが、このサービスでは時間の指定はできません。",
+      "vi": "Rất tiếc, dịch vụ này không cho chọn giờ giao hàng.",
+      "audio_asset_id": "hanami-n3-006-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "指定",
+          "sense_id": "n3-006-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-006-v1",
+      "surface": "荷物",
+      "reading": "にもつ",
+      "gloss_vi": "hành lý, bưu kiện",
+      "part_of_speech": "noun",
+      "example_ja": "荷物を二つ送りました。",
+      "example_vi": "Tôi đã gửi hai kiện hàng."
+    },
+    {
+      "sense_id": "n3-006-v2",
+      "surface": "普通便",
+      "reading": "ふつうびん",
+      "gloss_vi": "dịch vụ chuyển thường",
+      "part_of_speech": "noun",
+      "example_ja": "急がないので普通便で送ります。",
+      "example_vi": "Vì không vội nên tôi gửi thường."
+    },
+    {
+      "sense_id": "n3-006-v3",
+      "surface": "可能性",
+      "reading": "かのうせい",
+      "gloss_vi": "khả năng một việc xảy ra",
+      "part_of_speech": "noun",
+      "example_ja": "到着が遅れる可能性がある。",
+      "example_vi": "Có khả năng hàng đến muộn."
+    },
+    {
+      "sense_id": "n3-006-v4",
+      "surface": "追加料金",
+      "reading": "ついかりょうきん",
+      "gloss_vi": "phụ phí",
+      "part_of_speech": "noun",
+      "example_ja": "追加料金はいくらですか。",
+      "example_vi": "Phụ phí là bao nhiêu ạ?"
+    },
+    {
+      "sense_id": "n3-006-v5",
+      "surface": "速達",
+      "reading": "そくたつ",
+      "gloss_vi": "chuyển phát nhanh",
+      "part_of_speech": "noun",
+      "example_ja": "書類を速達で送った。",
+      "example_vi": "Tôi đã gửi hồ sơ bằng chuyển phát nhanh."
+    },
+    {
+      "sense_id": "n3-006-v6",
+      "surface": "届く",
+      "reading": "とどく",
+      "gloss_vi": "đến nơi, được giao tới",
+      "part_of_speech": "verb",
+      "example_ja": "手紙はいつ届くでしょうか。",
+      "example_vi": "Không biết bao giờ thư sẽ đến nhỉ?"
+    },
+    {
+      "sense_id": "n3-006-v7",
+      "surface": "配達",
+      "reading": "はいたつ",
+      "gloss_vi": "giao hàng, phát thư",
+      "part_of_speech": "noun",
+      "example_ja": "配達の人が来ました。",
+      "example_vi": "Nhân viên giao hàng đã đến."
+    },
+    {
+      "sense_id": "n3-006-v8",
+      "surface": "指定",
+      "reading": "してい",
+      "gloss_vi": "chỉ định, chọn cụ thể",
+      "part_of_speech": "noun",
+      "example_ja": "日にちの指定は無料です。",
+      "example_vi": "Việc chọn ngày không mất phí."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-006-g1",
+      "pattern": "〜可能性がある",
+      "formula": "V thể thường / N の + 可能性がある",
+      "explanation_vi": "Nêu khả năng một sự việc có thể xảy ra khi chưa chắc chắn.",
+      "context_vi": "Cảnh báo về thời điểm giao hàng hoặc thay đổi dự kiến.",
+      "note_vi": "Dùng được cho cả tình huống tốt và xấu. Không diễn đạt năng lực cá nhân như できる.",
+      "example_ja": "雪で配達が遅れる可能性があります。",
+      "example_vi": "Tuyết có thể khiến việc giao hàng chậm trễ."
+    },
+    {
+      "id": "n3-006-g2",
+      "pattern": "〜はずだ",
+      "formula": "V thể thường / Aい / gốc Aな + な / N の + はずだ",
+      "explanation_vi": "Dự đoán có căn cứ, dựa trên lịch, quy tắc hoặc thông tin đã biết.",
+      "context_vi": "Suy luận từ giờ khởi hành, lịch giao hàng.",
+      "note_vi": "Mức tin tưởng cao hơn かもしれない nhưng vẫn có thể khác thực tế.",
+      "example_ja": "今朝発送したので、明日には着くはずです。",
+      "example_vi": "Vì đã gửi sáng nay nên theo dự kiến ngày mai hàng sẽ đến."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-006",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-006-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Bưu điện",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "追加料金",
+        "sense_id": "n3-006-v4",
+        "choices": {
+          "A": "ついかりょきん",
+          "B": "ついがりょうきん",
+          "C": "ついかりょうきん"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "追加料金 đọc là ついかりょうきん, nghĩa là phụ phí."
+      },
+      {
+        "id": "n3-006-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Bưu điện",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "この荷物は速達＿送ります。",
+        "particle": {
+          "sentence_ja": "この荷物は速達で送ります。",
+          "sentence_vi": "Tôi sẽ gửi kiện hàng này bằng dịch vụ chuyển phát nhanh.",
+          "role_vi": "で chỉ cách thức gửi là chuyển phát nhanh.",
+          "distractor_notes_vi": {
+            "B": "を thường đi với vật được gửi như 荷物を, không chỉ cách gửi.",
+            "C": "から có thể chỉ nơi gửi đi, còn 速達 là dịch vụ."
+          }
+        },
+        "choices": {
+          "A": "で",
+          "B": "を",
+          "C": "から"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "で chỉ cách thức gửi là chuyển phát nhanh."
+      },
+      {
+        "id": "n3-006-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Bưu điện",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "雪のため、配達が一日遅れる＿＿。",
+        "grammar_id": "n3-006-g1",
+        "choices": {
+          "A": "ことにしました",
+          "B": "可能性があります",
+          "C": "ばかりです"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Tuyết tạo ra nguy cơ giao chậm. 可能性があります nêu khả năng, còn ことにしました nói về quyết định chủ động."
+      },
+      {
+        "id": "n3-006-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Bưu điện",
+        "type": "single_choice",
+        "prompt": "Nếu cần chọn giờ giao thì phải dùng dịch vụ nào và trả bao nhiêu?",
+        "prompt_ja": "普通便は五百円です。速達には三百円追加となります。時間指定は普通便のみ無料で承ります。",
+        "choices": {
+          "A": "Gửi nhanh, 800 yên",
+          "B": "Gửi thường, 500 yên",
+          "C": "Gửi thường, 800 yên"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "普通便のみ giới hạn việc chọn giờ ở gửi thường. Dịch vụ này miễn phí chọn giờ nên chỉ trả cước 500 yên."
+      },
+      {
+        "id": "n3-006-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Bưu điện",
+        "type": "single_choice",
+        "prompt": "Theo dự tính, gửi nhanh thì khi nào hàng tới?",
+        "audio_asset_id": "hanami-n3-006-s-04-v1.wav",
+        "choices": {
+          "A": "Sáng mai",
+          "B": "Chiều nay",
+          "C": "Chiều mai"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "明日の午後 là chiều mai. 届くはずです là dự đoán có căn cứ, chưa phải cam kết giờ giao."
+      }
+    ]
+  }
+}

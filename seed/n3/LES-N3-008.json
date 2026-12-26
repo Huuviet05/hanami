@@ -1,0 +1,304 @@
+{
+  "id": "LES-N3-008",
+  "revision": 1,
+  "title_vi": "Đặt lịch sửa điều hòa",
+  "topic": "Nhà ở",
+  "recommended_before": [
+    "LES-N3-007"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Minh",
+      "ja": "昨日から、冷房をつけても部屋が涼しくならないんです。",
+      "vi": "Từ hôm qua, dù bật chế độ làm mát thì phòng vẫn không mát.",
+      "audio_asset_id": "hanami-n3-008-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "冷房",
+          "sense_id": "n3-008-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Nhân viên sửa chữa",
+      "ja": "故障かどうか、点検に伺いましょうか。",
+      "vi": "Chúng tôi đến kiểm tra xem máy có hỏng không nhé?",
+      "audio_asset_id": "hanami-n3-008-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "故障",
+          "sense_id": "n3-008-v2"
+        },
+        {
+          "surface": "点検",
+          "sense_id": "n3-008-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Minh",
+      "ja": "平日は仕事で留守なので、土曜日にお願いできますか。",
+      "vi": "Ngày thường tôi đi làm nên nhà không có ai. Thứ Bảy có được không ạ?",
+      "audio_asset_id": "hanami-n3-008-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "留守",
+          "sense_id": "n3-008-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Nhân viên sửa chữa",
+      "ja": "午前中は予約でいっぱいですが、午後なら伺えます。",
+      "vi": "Buổi sáng đã kín lịch, nhưng buổi chiều chúng tôi có thể đến.",
+      "audio_asset_id": "hanami-n3-008-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "予約",
+          "sense_id": "n3-008-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Minh",
+      "ja": "修理する前に、費用を教えていただけると助かります。",
+      "vi": "Cho tôi biết chi phí trước khi sửa được không ạ?",
+      "audio_asset_id": "hanami-n3-008-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "修理",
+          "sense_id": "n3-008-v6"
+        },
+        {
+          "surface": "費用",
+          "sense_id": "n3-008-v7"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Nhân viên sửa chữa",
+      "ja": "もちろんです。部品によって、値段が変わりますからね。",
+      "vi": "Tất nhiên rồi. Giá cả thay đổi tùy theo linh kiện mà.",
+      "audio_asset_id": "hanami-n3-008-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "部品",
+          "sense_id": "n3-008-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-008-v1",
+      "surface": "冷房",
+      "reading": "れいぼう",
+      "gloss_vi": "chế độ làm mát",
+      "part_of_speech": "noun",
+      "example_ja": "冷房を弱くしてください。",
+      "example_vi": "Xin giảm mức làm mát."
+    },
+    {
+      "sense_id": "n3-008-v2",
+      "surface": "故障",
+      "reading": "こしょう",
+      "gloss_vi": "sự hỏng hóc",
+      "part_of_speech": "noun",
+      "example_ja": "機械が故障した。",
+      "example_vi": "Máy bị hỏng."
+    },
+    {
+      "sense_id": "n3-008-v3",
+      "surface": "点検",
+      "reading": "てんけん",
+      "gloss_vi": "kiểm tra tình trạng thiết bị",
+      "part_of_speech": "noun",
+      "example_ja": "エレベーターの点検が始まった。",
+      "example_vi": "Việc kiểm tra thang máy đã bắt đầu."
+    },
+    {
+      "sense_id": "n3-008-v4",
+      "surface": "留守",
+      "reading": "るす",
+      "gloss_vi": "vắng nhà",
+      "part_of_speech": "noun",
+      "example_ja": "昼間はたいてい留守です。",
+      "example_vi": "Ban ngày tôi thường vắng nhà."
+    },
+    {
+      "sense_id": "n3-008-v5",
+      "surface": "予約",
+      "reading": "よやく",
+      "gloss_vi": "đặt trước, đặt lịch",
+      "part_of_speech": "noun",
+      "example_ja": "予約を来週に変更した。",
+      "example_vi": "Tôi đã dời lịch hẹn sang tuần sau."
+    },
+    {
+      "sense_id": "n3-008-v6",
+      "surface": "修理",
+      "reading": "しゅうり",
+      "gloss_vi": "sửa chữa",
+      "part_of_speech": "noun",
+      "example_ja": "自転車を修理に出した。",
+      "example_vi": "Tôi đã đem xe đạp đi sửa."
+    },
+    {
+      "sense_id": "n3-008-v7",
+      "surface": "費用",
+      "reading": "ひよう",
+      "gloss_vi": "chi phí",
+      "part_of_speech": "noun",
+      "example_ja": "必要な費用を計算した。",
+      "example_vi": "Tôi đã tính chi phí cần thiết."
+    },
+    {
+      "sense_id": "n3-008-v8",
+      "surface": "部品",
+      "reading": "ぶひん",
+      "gloss_vi": "linh kiện, phụ tùng",
+      "part_of_speech": "noun",
+      "example_ja": "古い部品を交換した。",
+      "example_vi": "Tôi đã thay linh kiện cũ."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-008-g1",
+      "pattern": "〜かどうか",
+      "formula": "V thể thường / Aい / gốc Aな / N + かどうか",
+      "explanation_vi": "Đưa câu hỏi có hoặc không vào trong một câu lớn hơn.",
+      "context_vi": "Kiểm tra tình trạng thiết bị hay xác nhận lịch trống.",
+      "note_vi": "Danh từ và tính từ な ở hiện tại khẳng định bỏ だ. Khi đã có từ hỏi như いつ, thường chỉ dùng か.",
+      "example_ja": "土曜日に来られるかどうか、確認します。",
+      "example_vi": "Tôi sẽ kiểm tra xem thứ Bảy có đến được không."
+    },
+    {
+      "id": "n3-008-g2",
+      "pattern": "〜によって",
+      "formula": "N + によって、kết quả khác nhau",
+      "explanation_vi": "Kết quả thay đổi tùy thuộc vào điều kiện được nêu.",
+      "context_vi": "So sánh giá, thời gian hay cách làm giữa các trường hợp.",
+      "note_vi": "Ở đây によって chỉ sự khác biệt theo điều kiện. によると dùng để dẫn nguồn tin.",
+      "example_ja": "料金は部屋の広さによって変わります。",
+      "example_vi": "Giá thay đổi tùy theo diện tích phòng."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-008",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-008-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Nhà ở",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "故障",
+        "sense_id": "n3-008-v2",
+        "choices": {
+          "A": "こしょう",
+          "B": "こそう",
+          "C": "こうしょう"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "故障 đọc là こしょう, nghĩa là sự hỏng hóc."
+      },
+      {
+        "id": "n3-008-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Nhà ở",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "土曜日は家＿いるので、点検をお願いします。",
+        "particle": {
+          "sentence_ja": "土曜日は家にいるので、点検をお願いします。",
+          "sentence_vi": "Thứ Bảy tôi ở nhà nên nhờ anh đến kiểm tra.",
+          "role_vi": "に chỉ nơi một người có mặt khi dùng いる.",
+          "distractor_notes_vi": {
+            "A": "を có thể chỉ nơi rời đi với 出る, không chỉ nơi có mặt với いる.",
+            "C": "が biến 家 thành chủ ngữ của いる, vốn dùng cho người hoặc động vật trong nghĩa này."
+          }
+        },
+        "choices": {
+          "A": "を",
+          "B": "に",
+          "C": "が"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "に chỉ nơi một người có mặt khi dùng いる."
+      },
+      {
+        "id": "n3-008-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Nhà ở",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "部品の交換が必要＿＿、まず調べます。",
+        "grammar_id": "n3-008-g1",
+        "choices": {
+          "A": "だかどうか",
+          "B": "かどうか",
+          "C": "なかどうか"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Trước かどうか, tính từ đuôi な ở dạng khẳng định hiện tại dùng gốc 必要, bỏ だ và な."
+      },
+      {
+        "id": "n3-008-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Nhà ở",
+        "type": "single_choice",
+        "prompt": "Khi nào thợ mới bắt đầu sửa?",
+        "prompt_ja": "点検は無料です。修理する場合は、部品代と作業料がかかります。金額に同意いただいてから作業を始めます。",
+        "choices": {
+          "A": "Ngay khi kiểm tra xong dù khách chưa đồng ý",
+          "B": "Chỉ sau khi khách trả tiền trước",
+          "C": "Sau khi khách đồng ý với giá"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "同意いただいてから yêu cầu khách đồng ý trước. Thông báo không yêu cầu thanh toán trước."
+      },
+      {
+        "id": "n3-008-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Nhà ở",
+        "type": "single_choice",
+        "prompt": "Nhân viên còn nhận đến vào buổi nào?",
+        "audio_asset_id": "hanami-n3-008-s-04-v1.wav",
+        "choices": {
+          "A": "Buổi chiều",
+          "B": "Buổi sáng",
+          "C": "Chỉ buổi tối"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "午前中は予約でいっぱい nghĩa là buổi sáng đã kín lịch. 午後なら伺えます là có thể đến vào buổi chiều."
+      }
+    ]
+  }
+}

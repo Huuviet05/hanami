@@ -1,7 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "./fixtures/auth-server";
 import { cardFixture } from "./fixtures/cards";
-import { quizFixture } from "./fixtures/quiz";
+import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { quizFixture, type FixtureQuestion } from "./fixtures/quiz";
 import { wav } from "./fixtures/study";
 
 const { state, server } = fixture();
@@ -55,6 +57,37 @@ const capture = async (page: Page, name: string) => {
     await page.screenshot({ path: `${process.env.HANAMI_ARTIFACTS}/${name}.png`, fullPage: true });
   }
 };
+
+test("N3 · nghe được WAV thật, có ghi nguồn và giữ kín lời giải ở 360 px", async ({ page }) => {
+  const bank: FixtureQuestion[] = Array.from({ length: 10 }, (_, i) => {
+    const code = "LES-N3-" + String(i + 1).padStart(3, "0");
+    const lesson = JSON.parse(readFileSync("seed/n3/" + code + ".json", "utf8"));
+    const q = lesson.quiz.questions.find((item: { skill: string }) => item.skill === "listening");
+    return {
+      ...q, id: randomUUID(), question_id: q.id, lesson_id: code, lesson_title: lesson.title_vi,
+      prompt_ja: null, image_asset_id: null, particle: null, sense_snapshot: null,
+    };
+  });
+  state.profile = { ...state.profile, target_level: "N3" };
+  state.quiz = quizFixture(bank);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.route("**/am-thanh/hanami-n3-*.wav", route => {
+    const file = new URL(route.request().url()).pathname.split("/").pop();
+    expect(bank.some(q => q.audio_asset_id === file)).toBe(true);
+    return route.fulfill({ contentType: "audio/wav", path: "seed/n3/media/lesson-audio/" + file });
+  });
+  await login(page);
+  await page.goto("/luyen-tap");
+  await page.getByRole("button", { name: "Bắt đầu (10 câu)" }).click();
+  await expect(page.getByText(/VOICEVOX Nemo/)).toBeVisible();
+  await fit(page);
+  const audio = page.getByLabel("Nghe âm thanh câu 1");
+  await audio.evaluate((el: HTMLAudioElement) => el.play());
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(0);
+  const html = await (await page.request.get(page.url())).text();
+  expect(html).not.toContain("correct_option_id");
+  for (const q of bank) expect(html).not.toContain(q.explanation_vi);
+});
 
 test("QUI-01, QUI-02 & empty state · 7 vs 10 không lặp, lưu nháp qua reload, 3/1/1 = 60%, ảnh/âm thanh, lọc kết quả", async ({
   page,

@@ -1,0 +1,305 @@
+{
+  "id": "LES-N3-002",
+  "revision": 1,
+  "title_vi": "Đổi ca ở quán cà phê",
+  "topic": "Việc làm thêm",
+  "recommended_before": [
+    "LES-N3-001"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Huy",
+      "ja": "土曜日のシフトを代わってもらえませんか。",
+      "vi": "Bạn có thể làm thay ca thứ Bảy cho mình được không?",
+      "audio_asset_id": "hanami-n3-002-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "シフト",
+          "sense_id": "n3-002-v1"
+        },
+        {
+          "surface": "代わって",
+          "sense_id": "n3-002-v2",
+          "reading": "かわって"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Yui",
+      "ja": "午後なら空いてるけど、急にどうしたの。",
+      "vi": "Chiều thì mình rảnh, nhưng sao đột xuất vậy?",
+      "audio_asset_id": "hanami-n3-002-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "急に",
+          "sense_id": "n3-002-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Huy",
+      "ja": "実は、弟の引っ越しを手伝うことになったんです。",
+      "vi": "Thật ra mình đã nhận lời giúp em trai chuyển nhà.",
+      "audio_asset_id": "hanami-n3-002-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "引っ越し",
+          "sense_id": "n3-002-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Yui",
+      "ja": "じゃあ、私が出る代わりに、来週の月曜日に入ってくれる？",
+      "vi": "Vậy đổi lại việc mình đi làm thay, bạn làm giúp mình thứ Hai tuần sau nhé?",
+      "audio_asset_id": "hanami-n3-002-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "来週",
+          "sense_id": "n3-002-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Huy",
+      "ja": "もちろんです。店長にも相談してみます。",
+      "vi": "Tất nhiên rồi. Mình sẽ trao đổi với quản lý cửa hàng.",
+      "audio_asset_id": "hanami-n3-002-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "店長",
+          "sense_id": "n3-002-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Yui",
+      "ja": "許可が出たら、予定表も直しておいてね。",
+      "vi": "Khi được đồng ý rồi thì nhớ sửa cả lịch làm việc nhé.",
+      "audio_asset_id": "hanami-n3-002-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "許可",
+          "sense_id": "n3-002-v7"
+        },
+        {
+          "surface": "予定表",
+          "sense_id": "n3-002-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-002-v1",
+      "surface": "シフト",
+      "reading": "シフト",
+      "gloss_vi": "ca làm việc",
+      "part_of_speech": "noun",
+      "example_ja": "来月のシフトを確認した。",
+      "example_vi": "Tôi đã kiểm tra lịch ca tháng tới."
+    },
+    {
+      "sense_id": "n3-002-v2",
+      "surface": "代わる",
+      "reading": "かわる",
+      "gloss_vi": "thay người khác làm việc gì",
+      "part_of_speech": "verb",
+      "example_ja": "明日は私が代わるよ。",
+      "example_vi": "Ngày mai mình làm thay cho."
+    },
+    {
+      "sense_id": "n3-002-v3",
+      "surface": "急に",
+      "reading": "きゅうに",
+      "gloss_vi": "đột ngột",
+      "part_of_speech": "adverb",
+      "example_ja": "急に用事ができた。",
+      "example_vi": "Tôi đột nhiên có việc bận."
+    },
+    {
+      "sense_id": "n3-002-v4",
+      "surface": "引っ越し",
+      "reading": "ひっこし",
+      "gloss_vi": "việc chuyển nhà",
+      "part_of_speech": "noun",
+      "example_ja": "引っ越しの荷物をまとめた。",
+      "example_vi": "Tôi đã đóng gói đồ chuyển nhà."
+    },
+    {
+      "sense_id": "n3-002-v5",
+      "surface": "来週",
+      "reading": "らいしゅう",
+      "gloss_vi": "tuần sau",
+      "part_of_speech": "noun",
+      "example_ja": "来週から新しい仕事が始まる。",
+      "example_vi": "Từ tuần sau công việc mới sẽ bắt đầu."
+    },
+    {
+      "sense_id": "n3-002-v6",
+      "surface": "店長",
+      "reading": "てんちょう",
+      "gloss_vi": "quản lý cửa hàng",
+      "part_of_speech": "noun",
+      "example_ja": "店長に休みを頼んだ。",
+      "example_vi": "Tôi đã xin quản lý cho nghỉ."
+    },
+    {
+      "sense_id": "n3-002-v7",
+      "surface": "許可",
+      "reading": "きょか",
+      "gloss_vi": "sự cho phép",
+      "part_of_speech": "noun",
+      "example_ja": "撮影には許可が必要です。",
+      "example_vi": "Cần được phép mới được chụp ảnh."
+    },
+    {
+      "sense_id": "n3-002-v8",
+      "surface": "予定表",
+      "reading": "よていひょう",
+      "gloss_vi": "lịch làm việc, bảng kế hoạch",
+      "part_of_speech": "noun",
+      "example_ja": "予定表に名前を書いた。",
+      "example_vi": "Tôi đã ghi tên vào bảng lịch."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-002-g1",
+      "pattern": "〜ことになる",
+      "formula": "V thể từ điển hoặc thể ない + ことになる",
+      "explanation_vi": "Diễn tả kết quả sắp xếp, thỏa thuận hoặc quyết định do hoàn cảnh dẫn tới.",
+      "context_vi": "Thông báo nhiệm vụ hoặc lịch mới đã được thu xếp.",
+      "note_vi": "ことにする nhấn mạnh chính người nói quyết định. ことになった tập trung vào kết quả đã được chốt.",
+      "example_ja": "来月から大阪で働くことになりました。",
+      "example_vi": "Theo sắp xếp, từ tháng sau tôi sẽ làm việc ở Osaka."
+    },
+    {
+      "id": "n3-002-g2",
+      "pattern": "〜代わりに",
+      "formula": "V thể thường / N の + 代わりに",
+      "explanation_vi": "Làm việc này thay cho việc khác, hoặc nhận một việc để đổi lấy việc khác.",
+      "context_vi": "Trao đổi ca hoặc phân công việc nhà.",
+      "note_vi": "Xác định ai làm mỗi việc. Mệnh đề trước có thể là điều kiện để được giúp ở vế sau.",
+      "example_ja": "私が料理する代わりに、弟が皿を洗う。",
+      "example_vi": "Đổi lại việc tôi nấu ăn, em trai tôi rửa bát."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-002",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-002-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Việc làm thêm",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "予定表",
+        "sense_id": "n3-002-v8",
+        "choices": {
+          "A": "よていびょう",
+          "B": "よでいひょう",
+          "C": "よていひょう"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "予定表 đọc là よていひょう, nghĩa là lịch làm việc, bảng kế hoạch."
+      },
+      {
+        "id": "n3-002-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Việc làm thêm",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "シフトの変更について店長＿相談します。",
+        "particle": {
+          "sentence_ja": "シフトの変更について店長に相談します。",
+          "sentence_vi": "Tôi sẽ trao đổi với quản lý về việc đổi ca.",
+          "role_vi": "に chỉ người được hỏi ý kiến khi dùng 相談する.",
+          "distractor_notes_vi": {
+            "A": "で có thể chỉ nơi trao đổi như 店で, còn 店長 là người.",
+            "C": "を có thể chỉ vấn đề cần bàn như 仕事のことを, không chỉ người được hỏi."
+          }
+        },
+        "choices": {
+          "A": "で",
+          "B": "に",
+          "C": "を"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "に chỉ người được hỏi ý kiến khi dùng 相談する."
+      },
+      {
+        "id": "n3-002-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Việc làm thêm",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "私が土曜日に働く＿＿、月曜日はあなたが働いてください。",
+        "grammar_id": "n3-002-g2",
+        "choices": {
+          "A": "せいで",
+          "B": "代わりに",
+          "C": "最中に"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Hai người đổi phần việc cho nhau vào hai ngày khác nhau. 代わりに diễn tả sự trao đổi đó."
+      },
+      {
+        "id": "n3-002-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Việc làm thêm",
+        "type": "single_choice",
+        "prompt": "Hai người đổi ca phải làm gì đầu tiên?",
+        "prompt_ja": "交代する二人は、店長の許可が出るまで予定表を直さないでください。変更後は二人とも名前を書いてください。",
+        "choices": {
+          "A": "Chờ quản lý cho phép",
+          "B": "Sửa bảng ngay",
+          "C": "Ghi tên trước khi đổi"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "許可が出るまで…ない yêu cầu giữ nguyên bảng cho tới khi có phép. Việc ghi tên diễn ra sau khi sửa."
+      },
+      {
+        "id": "n3-002-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Việc làm thêm",
+        "type": "single_choice",
+        "prompt": "Vì sao người nói cần đổi lịch?",
+        "audio_asset_id": "hanami-n3-002-s-03-v1.wav",
+        "choices": {
+          "A": "Muốn cùng anh trai đi chơi",
+          "B": "Phải trực thay quản lý",
+          "C": "Phải phụ em trai chuyển nhà"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "弟 là em trai. 引っ越しを手伝うことになった cho biết người nói đã được sắp xếp giúp chuyển nhà."
+      }
+    ]
+  }
+}

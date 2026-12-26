@@ -54,6 +54,9 @@ export async function backupStatus({ live = false, projectUrl } = {}) {
     const query = `select json_build_object(
       'published_n5',(select count(distinct lesson_id) from public.lesson_revisions
         where published_at is not null and withdrawn_at is null and body->>'level'='N5'),
+      'published_n3_v1',(select count(distinct lesson_id) from public.lesson_revisions
+        where published_at is not null and withdrawn_at is null and body->>'level'='N3'
+          and lesson_id ~ '^LES-N3-0(0[1-9]|10)$'),
       'latest',(select checksum_sha256 from hanami_private.backup_runs
         where kind='full' and created_by='hanami-backup'
         order by started_at desc,id desc limit 1),
@@ -70,7 +73,7 @@ export async function backupStatus({ live = false, projectUrl } = {}) {
     const server = JSON.parse(stdout);
     if (server.latest !== manifest.checksum_sha256) throw Error();
     return { ok: true, verified: !!server.verified_at, verified_at: server.verified_at,
-      published_n5: server.published_n5, ...summary };
+      published_n5: server.published_n5, published_n3_v1: server.published_n3_v1, ...summary };
   } catch {
     return { ok: false, stage };
   }

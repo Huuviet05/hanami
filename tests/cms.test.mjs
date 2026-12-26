@@ -72,22 +72,25 @@ test("BETA · release:check báo BLOCKED/NOT VERIFIED trung thực và không l�
   assert.equal(result.groups.operations.find(c => c.id === "backup_live_ops").status, "BLOCKED");
   assert.equal(result.groups.content.find(c => c.id === "content_reviewed").status, "PASS");
   assert.equal(result.groups.content.find(c => c.id === "content_published").status, "NOT VERIFIED");
+  assert.equal(result.groups.content.find(c => c.id === "content_n3_reviewed").status, "PASS");
+  assert.equal(result.groups.content.find(c => c.id === "content_n3_published").status, "NOT VERIFIED");
   assert.equal(result.groups.application.find((c) => c.id === "firebase_live")?.status, "NOT VERIFIED");
   assert.equal(result.groups.database.find((c) => c.id === "database_live")?.status, "NOT VERIFIED");
   assert.equal(result.groups.quality.find((c) => c.id === "quality_run_status")?.status, "NOT VERIFIED");
   assert.equal(JSON.stringify(result).includes(secretVal), false);
 });
 
-test("BETA · tách duyệt quyền N5 khỏi tình trạng xuất bản thật", async () => {
-  for (const [count, status] of [[0, "BLOCKED"], [1, "PASS"]]) {
+test("BETA · phân biệt duyệt quyền và số bài đang xuất bản của từng cấp", async () => {
+  for (const [count, status, n3Count, n3Status] of [[0, "BLOCKED", 10, "PASS"], [1, "PASS", 9, "BLOCKED"], [10, "PASS", 10, "PASS"]]) {
     const result = await runReleaseCheck({
       cwd: process.cwd(),
       probes: {
         drillPreflight: async () => ({ ok: true }),
-        backupPreflight: async () => ({ ok: true, verified: true, published_n5: count }),
+        backupPreflight: async () => ({ ok: true, verified: true, published_n5: count, published_n3_v1: n3Count }),
       },
     });
     assert.equal(result.groups.content.find(c => c.id === "content_published").status, status);
-    if (count === 0) assert.equal(result.beta_ready, false);
+    assert.equal(result.groups.content.find(c => c.id === "content_n3_published").status, n3Status);
+    if (count === 0 || n3Count !== 10) assert.equal(result.beta_ready, false);
   }
 });

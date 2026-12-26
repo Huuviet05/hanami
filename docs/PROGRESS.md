@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Beta đợt 5](#beta-wave-5) chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 6](#n3-wave-6) đã bổ sung 10 bài N3, 60 WAV và 50 câu kiểm tra. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -455,4 +455,29 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Chrome trên [Beta](https://hanami-nihongo.vercel.app/dang-nhap) đã mở đúng trang đăng nhập Google qua HTTPS. Kiểm tra cookie Secure, HttpOnly và SameSite Lax, thứ tự Tab, Enter, giảm chuyển động, chế độ sáng và tối. Sáu chiều rộng 360, 390, 640, 768, 844 và 1440 px đều không cuộn ngang. Ba nút chính có vùng chạm tối thiểu 44 px.
 - Đạt lint, typecheck, build, 83 kiểm thử Node, 36 kịch bản tài khoản, 14 kịch bản xem thử, 7 bộ SQL, hoàn tác đồng thời, kiểm tra 10 bài và 52 WAV. Kiểm thử bàn phím ở 200% chờ Dashboard hiển thị trước khi nhấn Tab, chạy lặp thêm 3 lần đều đạt.
 - Bộ thử mô phỏng bước Google chuyển mã vì Emulator chưa hỗ trợ tạo URL OAuth. Firebase Emulator thực hiện đăng nhập và đối chiếu tài khoản. Email Link rồi Google với cùng email giữ UID và mục tiêu N3. Đã thử hủy, mở sai trình duyệt, email chưa xác minh, mã sai, dùng lại sau đăng xuất và phiên quá hạn.
-- `pnpm beta:check` kiểm tra hiển thị Google, Email Link, trang và API cần phiên, âm thanh và callback không hợp lệ. Chưa xác nhận bước chấp thuận Google bằng tài khoản thật, hồ sơ sau bước đó hoặc thiết bị iOS và Android vật lý.
+- `pnpm beta:check` kiểm tra hiển thị Google, Email Link, trang và API cần phiên, âm thanh và callback không hợp lệ. Sau khi chủ tài khoản đăng nhập Google thật, đã đối chiếu UID, hồ sơ cũ, mục tiêu N3 15 phút và quyền quản trị. Không phát sinh tài khoản trùng. Chưa kiểm tra trên thiết bị iOS và Android vật lý.
+
+<a id="n3-wave-6"></a>
+
+## Đợt 6 · Mười bài N3 đầu tiên ngày 26/12/2026
+
+### Nội dung và trải nghiệm
+
+- [Bộ N3](../seed/n3/README.md) đi từ **Đổi tàu để kịp họp** đến **Thuyết trình ở câu lạc bộ**. Mỗi bài có 6 lượt thoại Nhật – Việt, 8 mục từ kèm ví dụ, 2 mẫu ngữ pháp và 5 câu trắc nghiệm. Cần đọc hội thoại, mở từ và đạt 4/5. Học trước bài liền kề là gợi ý.
+- Tổng cộng 60 WAV từ **VOICEVOX Nemo**. Mỗi câu hỏi nghe trỏ tới một bản thu trong bài. Đã rà cách đọc tổng hợp, sửa các chỗ như 十分 ở ngữ cảnh mười phút và 持ち手, kiểm tra tín hiệu, thời lượng và mã băm. Đây là học liệu tự biên soạn có AI hỗ trợ. Chưa có giáo viên bản ngữ thẩm định độc lập.
+- Bổ sung ghi nguồn trên trình phát câu thoại, từ, quiz và xem trước. `pnpm content:listen:n3` tạo trang ngoại tuyến chỉ chứa lời thoại, bản dịch và âm thanh. `pnpm content:export:n3` xuất gói CMS có đáp án ngoài thư mục phát hành. Khi nhập qua CMS phải xác nhận quyền và duyệt từng bài. Không có thay đổi schema, đăng nhập hoặc phân quyền.
+
+### Trên Supabase và Beta
+
+- Dùng phiên quản trị được chủ dự án cho phép. Đã phục hồi bản trước nhập lúc 16 giờ 38 phút giờ Việt Nam với 10 bài N5, 52 WAV. Tải mới 60 WAV vào kho riêng, nhập 10 nháp qua CMS với 0 cập nhật, 0 bỏ qua, 0 lỗi. Xác nhận quyền sử dụng cho từng bản.
+- Trước khi xuất bản, phục hồi bản sao lúc 16 giờ 44 phút vào PostgreSQL cách ly, đối chiếu cả 20 tài liệu JSON với bản duyệt và 112 SHA-256 của WAV. Xuất bản lần lượt 10 bài trong CMS. Tất cả đều ở phiên bản 1, bản lưu 2. CMS báo 20 bài đã xuất bản, 0 nháp.
+- Đã phục hồi và kiểm tra bản sau xuất bản lúc 16 giờ 48 phút. Đối chiếu lại 20/20 nội dung, 50 câu N3 và 50 câu N5 đang hoạt động, 112/112 WAV với 19.861.936 byte. Bản sao mã hóa ở máy chạy lịch. Chưa xác minh có bản sao ngoài máy.
+- Dùng trình duyệt kiểm tra [Bài học](https://hanami-nihongo.vercel.app/bai-hoc) có đúng 10 tiêu đề khi chọn N3, Hôm nay gợi ý bài đầu, Luyện nhanh có 50 câu và Trợ từ có 10 câu. Không bắt đầu bài hoặc nộp đáp án bằng tài khoản chủ dự án. Bài luyện JLPT rút gọn vẫn dành cho N5.
+
+### Kiểm thử
+
+- `pnpm content:review:n3` kiểm tra SHA-256, liên kết, tệp và điều kiện phát hành. `pnpm content:drill:n3` chạy migration trong Docker, nhập cả hai cấp, gửi lại yêu cầu không tạo trùng, chặn học viên xuất bản, kiểm tra đáp án không lộ, lưu và tiếp tục, chấm lại 3/5 rồi 4/5 và hoàn tất 10 bài N3.
+- `pnpm release:check -- --live-backup` đã kiểm tra riêng đủ mã LES-N3-001 đến LES-N3-010. Kết quả 13 đạt, 0 mục chặn, 1 cảnh báo do cấu hình phát triển và 3 mục CLI không tự xác minh gồm thiết lập Firebase, Supabase Advisors và bộ kiểm thử riêng.
+- Lint, typecheck, build, 85 kiểm thử Node, 15 kịch bản xem thử trên Chrome, 7 bộ SQL và kiểm thử hoàn tác đồng thời đều đạt. Chrome giải mã đủ 112 WAV. Kiểm tra bản nghe ngoại tuyến không chứa khóa đáp án hoặc lời giải. Diễn tập N5 vẫn phục hồi đúng 52 WAV.
+- 37 kịch bản tài khoản đều đã đạt qua các lượt chạy. Sau lỗi khởi động Emulator đã chạy Playwright trực tiếp. Đã sửa hai kiểm thử chạy trước khi giao diện sẵn sàng. Kiểm thử đo nút tự chấm chờ hiển thị và tải phông, kiểm thử tải WAV chờ phản hồi đối chiếu tài nguyên. Chạy riêng hai kịch bản đó và nghe WAV N3 ở 360 px hai lần liên tiếp, đạt 6/6.
+- Kiểm tra danh sách tệp Vercel trước triển khai, chỉ đóng gói dữ liệu mẫu Gọi món từ thư mục seed. `pnpm beta:check` kiểm tra chặn cả âm thanh N3 và N5 với khách.

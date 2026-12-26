@@ -1,0 +1,304 @@
+{
+  "id": "LES-N3-005",
+  "revision": 1,
+  "title_vi": "Đổi địa điểm lễ hội",
+  "topic": "Hoạt động cộng đồng",
+  "recommended_before": [
+    "LES-N3-004"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Linh",
+      "ja": "天気予報によると、午後から風が強くなるそうです。",
+      "vi": "Theo dự báo thời tiết, từ chiều gió sẽ mạnh lên.",
+      "audio_asset_id": "hanami-n3-005-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "天気予報",
+          "sense_id": "n3-005-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Sota",
+      "ja": "せっかく準備したのに、祭りは中止ですか。",
+      "vi": "Mất công chuẩn bị thế mà phải hủy lễ hội sao?",
+      "audio_asset_id": "hanami-n3-005-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "せっかく",
+          "sense_id": "n3-005-v2"
+        },
+        {
+          "surface": "中止",
+          "sense_id": "n3-005-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Linh",
+      "ja": "いいえ。会場を公園から体育館に変更します。",
+      "vi": "Không. Chúng ta sẽ chuyển địa điểm từ công viên sang nhà thi đấu.",
+      "audio_asset_id": "hanami-n3-005-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "会場",
+          "sense_id": "n3-005-v4"
+        },
+        {
+          "surface": "体育館",
+          "sense_id": "n3-005-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Sota",
+      "ja": "参加者には、どうやって知らせましょうか。",
+      "vi": "Chúng ta sẽ báo cho người tham gia bằng cách nào?",
+      "audio_asset_id": "hanami-n3-005-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "参加者",
+          "sense_id": "n3-005-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Linh",
+      "ja": "メールを送るだけでなく、公園にも案内を出しましょう。",
+      "vi": "Ngoài gửi email, mình đặt cả bảng thông báo ở công viên nhé.",
+      "audio_asset_id": "hanami-n3-005-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "案内",
+          "sense_id": "n3-005-v7"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Sota",
+      "ja": "では、僕が入口に貼る地図を用意します。",
+      "vi": "Vậy tôi sẽ chuẩn bị bản đồ để dán ở lối vào.",
+      "audio_asset_id": "hanami-n3-005-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "地図",
+          "sense_id": "n3-005-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-005-v1",
+      "surface": "天気予報",
+      "reading": "てんきよほう",
+      "gloss_vi": "dự báo thời tiết",
+      "part_of_speech": "noun",
+      "example_ja": "出発前に天気予報を見た。",
+      "example_vi": "Tôi đã xem dự báo thời tiết trước khi đi."
+    },
+    {
+      "sense_id": "n3-005-v2",
+      "surface": "せっかく",
+      "reading": "せっかく",
+      "gloss_vi": "mất công, khó khăn lắm mới",
+      "part_of_speech": "adverb",
+      "example_ja": "せっかく来たのに、店は閉まっていた。",
+      "example_vi": "Mất công đến vậy mà cửa hàng lại đóng cửa."
+    },
+    {
+      "sense_id": "n3-005-v3",
+      "surface": "中止",
+      "reading": "ちゅうし",
+      "gloss_vi": "hủy, ngừng tổ chức",
+      "part_of_speech": "noun",
+      "example_ja": "大会は雨で中止になった。",
+      "example_vi": "Đại hội bị hủy vì mưa."
+    },
+    {
+      "sense_id": "n3-005-v4",
+      "surface": "会場",
+      "reading": "かいじょう",
+      "gloss_vi": "địa điểm tổ chức",
+      "part_of_speech": "noun",
+      "example_ja": "会場は駅の近くです。",
+      "example_vi": "Địa điểm tổ chức ở gần ga."
+    },
+    {
+      "sense_id": "n3-005-v5",
+      "surface": "体育館",
+      "reading": "たいいくかん",
+      "gloss_vi": "nhà thi đấu, nhà thể chất",
+      "part_of_speech": "noun",
+      "example_ja": "体育館でバスケをする。",
+      "example_vi": "Chúng tôi chơi bóng rổ ở nhà thể chất."
+    },
+    {
+      "sense_id": "n3-005-v6",
+      "surface": "参加者",
+      "reading": "さんかしゃ",
+      "gloss_vi": "người tham gia",
+      "part_of_speech": "noun",
+      "example_ja": "参加者に名札を配った。",
+      "example_vi": "Tôi đã phát bảng tên cho người tham gia."
+    },
+    {
+      "sense_id": "n3-005-v7",
+      "surface": "案内",
+      "reading": "あんない",
+      "gloss_vi": "thông báo, chỉ dẫn",
+      "part_of_speech": "noun",
+      "example_ja": "入口に案内が出ている。",
+      "example_vi": "Ở lối vào có bảng thông báo."
+    },
+    {
+      "sense_id": "n3-005-v8",
+      "surface": "地図",
+      "reading": "ちず",
+      "gloss_vi": "bản đồ",
+      "part_of_speech": "noun",
+      "example_ja": "会場までの地図を添付した。",
+      "example_vi": "Tôi đã đính kèm bản đồ đường đến nơi tổ chức."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-005-g1",
+      "pattern": "〜によると…そうだ",
+      "formula": "Nguồn tin + によると + mệnh đề thể thường + そうだ",
+      "explanation_vi": "Dẫn nguồn và thuật lại thông tin đã nghe hoặc đọc được.",
+      "context_vi": "Nêu dự báo, tin tức hoặc lời người phụ trách.",
+      "note_vi": "Dùng 降るそうだ khi thuật tin trời sẽ mưa. 降りそうだ là trông có vẻ sắp mưa.",
+      "example_ja": "ニュースによると、来月運賃が上がるそうです。",
+      "example_vi": "Theo bản tin, tháng tới giá vé sẽ tăng."
+    },
+    {
+      "id": "n3-005-g2",
+      "pattern": "〜だけでなく…も",
+      "formula": "N hoặc V thể thường + だけでなく + N + も",
+      "explanation_vi": "Bổ sung một đối tượng hay hành động ngoài điều đã nêu.",
+      "context_vi": "Khi thông báo qua nhiều kênh hoặc kể nhiều tác dụng.",
+      "note_vi": "Nếu có に hoặc で, thường giữ trợ từ đó rồi thêm も thành にも hoặc でも.",
+      "example_ja": "駅だけでなく、学校にもポスターを貼った。",
+      "example_vi": "Chúng tôi dán áp phích ở cả nhà ga lẫn trường học."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-005",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-005-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Hoạt động cộng đồng",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "体育館",
+        "sense_id": "n3-005-v5",
+        "choices": {
+          "A": "たいくかん",
+          "B": "たいいくかん",
+          "C": "だいいくかん"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "体育館 đọc là たいいくかん, nghĩa là nhà thi đấu, nhà thể chất."
+      },
+      {
+        "id": "n3-005-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Hoạt động cộng đồng",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "会場を公園＿体育館に変更しました。",
+        "particle": {
+          "sentence_ja": "会場を公園から体育館に変更しました。",
+          "sentence_vi": "Chúng tôi đã chuyển địa điểm từ công viên sang nhà thi đấu.",
+          "role_vi": "から nêu địa điểm ban đầu trong cấu trúc AからBに変更する.",
+          "distractor_notes_vi": {
+            "A": "まで chỉ giới hạn cuối, còn công viên là địa điểm cũ.",
+            "B": "を đã đánh dấu đối tượng thay đổi là 会場, không chỉ điểm xuất phát."
+          }
+        },
+        "choices": {
+          "A": "まで",
+          "B": "を",
+          "C": "から"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "から nêu địa điểm ban đầu trong cấu trúc AからBに変更する."
+      },
+      {
+        "id": "n3-005-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Hoạt động cộng đồng",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "市のお知らせ＿＿、祭りは予定どおり行われるそうです。",
+        "grammar_id": "n3-005-g1",
+        "choices": {
+          "A": "によると",
+          "B": "の代わりに",
+          "C": "のうちに"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "そうです sau 行われる truyền đạt tin nghe được. によると chỉ nguồn là thông báo của thành phố."
+      },
+      {
+        "id": "n3-005-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Hoạt động cộng đồng",
+        "type": "single_choice",
+        "prompt": "Một người đến xem lễ hội cần đi đâu trước?",
+        "prompt_ja": "会場は体育館に変わりました。出演者は公園の入口に集合し、係の人と移動してください。見学の方は直接会場へ。",
+        "choices": {
+          "A": "Tập trung ở cổng công viên",
+          "B": "Đến thẳng nhà thi đấu",
+          "C": "Đến chỗ nhân viên ở công viên"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "見学の方 là người đến xem. Chỉ 出演者, người biểu diễn, mới tập trung ở công viên."
+      },
+      {
+        "id": "n3-005-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Hoạt động cộng đồng",
+        "type": "single_choice",
+        "prompt": "Ngoài gửi email, người nói đề xuất làm gì?",
+        "audio_asset_id": "hanami-n3-005-s-05-v1.wav",
+        "choices": {
+          "A": "Đăng thông báo ở công viên",
+          "B": "Gọi điện cho từng người",
+          "C": "Đóng cửa công viên"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "メールを送るだけでなく báo hiệu còn một việc nữa. 公園にも案内を出す là đặt thông báo tại công viên."
+      }
+    ]
+  }
+}

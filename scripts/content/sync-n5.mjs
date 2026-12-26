@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { reviewedN5 } from "./review-n5.mjs";
+import { reviewedN5 } from "./review.mjs";
 
 const bucket = "lesson-audio";
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");

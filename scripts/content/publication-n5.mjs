@@ -1,4 +1,4 @@
-import { reviewedN5 } from "./review-n5.mjs";
+import { reviewedN5 } from "./review.mjs";
 
 // Compute PostgreSQL's jsonb representation in an isolated cluster. Only digests travel
 // with the publication check. The caller supplies an authenticated CMS admin context.

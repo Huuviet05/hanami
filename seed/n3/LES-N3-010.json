@@ -1,0 +1,304 @@
+{
+  "id": "LES-N3-010",
+  "revision": 1,
+  "title_vi": "Thuyết trình ở câu lạc bộ",
+  "topic": "Học tập",
+  "recommended_before": [
+    "LES-N3-009"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Quân",
+      "ja": "発表の練習をするたびに、途中で言葉が出なくなるんだ。",
+      "vi": "Cứ mỗi lần tập thuyết trình là mình lại bí lời giữa chừng.",
+      "audio_asset_id": "hanami-n3-010-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "発表",
+          "sense_id": "n3-010-v1"
+        },
+        {
+          "surface": "途中",
+          "sense_id": "n3-010-v2"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Aoi",
+      "ja": "原稿を全部覚えようとしてるんじゃない？",
+      "vi": "Có phải cậu đang cố học thuộc cả bản thảo không?",
+      "audio_asset_id": "hanami-n3-010-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "原稿",
+          "sense_id": "n3-010-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Quân",
+      "ja": "うん。間違えるのが怖くて、つい暗記しちゃうんだ。",
+      "vi": "Ừ. Vì sợ sai nên mình cứ vô thức học thuộc lòng.",
+      "audio_asset_id": "hanami-n3-010-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "暗記",
+          "sense_id": "n3-010-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Aoi",
+      "ja": "大切なのは、間違えないことより、相手に伝わることだよ。",
+      "vi": "Điều quan trọng hơn việc không mắc lỗi là làm cho người nghe hiểu.",
+      "audio_asset_id": "hanami-n3-010-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "相手",
+          "sense_id": "n3-010-v5"
+        },
+        {
+          "surface": "伝わる",
+          "sense_id": "n3-010-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Quân",
+      "ja": "じゃあ、要点だけメモして、自分の言葉で話してみるよ。",
+      "vi": "Vậy mình sẽ chỉ ghi các ý chính rồi thử nói bằng lời của mình.",
+      "audio_asset_id": "hanami-n3-010-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "要点",
+          "sense_id": "n3-010-v7"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Aoi",
+      "ja": "うん。緊張しても落ち着いて話せるように、一緒に練習しよう。",
+      "vi": "Ừ. Cùng luyện tập để dù hồi hộp cậu vẫn có thể nói bình tĩnh nhé.",
+      "audio_asset_id": "hanami-n3-010-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "緊張",
+          "sense_id": "n3-010-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-010-v1",
+      "surface": "発表",
+      "reading": "はっぴょう",
+      "gloss_vi": "thuyết trình, trình bày",
+      "part_of_speech": "noun",
+      "example_ja": "明日は研究の発表がある。",
+      "example_vi": "Ngày mai có buổi trình bày nghiên cứu."
+    },
+    {
+      "sense_id": "n3-010-v2",
+      "surface": "途中",
+      "reading": "とちゅう",
+      "gloss_vi": "giữa chừng, dọc đường",
+      "part_of_speech": "noun",
+      "example_ja": "説明の途中で質問した。",
+      "example_vi": "Tôi đặt câu hỏi khi người kia đang giải thích."
+    },
+    {
+      "sense_id": "n3-010-v3",
+      "surface": "原稿",
+      "reading": "げんこう",
+      "gloss_vi": "bản thảo, bài viết sẵn",
+      "part_of_speech": "noun",
+      "example_ja": "原稿を読み直した。",
+      "example_vi": "Tôi đã đọc lại bản thảo."
+    },
+    {
+      "sense_id": "n3-010-v4",
+      "surface": "暗記",
+      "reading": "あんき",
+      "gloss_vi": "học thuộc lòng",
+      "part_of_speech": "noun",
+      "example_ja": "例文を丸ごと暗記した。",
+      "example_vi": "Tôi đã học thuộc cả câu ví dụ."
+    },
+    {
+      "sense_id": "n3-010-v5",
+      "surface": "相手",
+      "reading": "あいて",
+      "gloss_vi": "người đối diện, đối phương",
+      "part_of_speech": "noun",
+      "example_ja": "相手の表情を見て話そう。",
+      "example_vi": "Hãy chú ý nét mặt người nghe khi nói."
+    },
+    {
+      "sense_id": "n3-010-v6",
+      "surface": "伝わる",
+      "reading": "つたわる",
+      "gloss_vi": "được truyền đạt, được hiểu",
+      "part_of_speech": "verb",
+      "example_ja": "気持ちが相手に伝わる。",
+      "example_vi": "Người kia hiểu được cảm xúc của mình."
+    },
+    {
+      "sense_id": "n3-010-v7",
+      "surface": "要点",
+      "reading": "ようてん",
+      "gloss_vi": "ý chính, điểm cốt yếu",
+      "part_of_speech": "noun",
+      "example_ja": "記事の要点をまとめた。",
+      "example_vi": "Tôi đã tóm tắt ý chính của bài báo."
+    },
+    {
+      "sense_id": "n3-010-v8",
+      "surface": "緊張",
+      "reading": "きんちょう",
+      "gloss_vi": "căng thẳng, hồi hộp",
+      "part_of_speech": "noun",
+      "example_ja": "面接の前は緊張する。",
+      "example_vi": "Tôi thấy hồi hộp trước buổi phỏng vấn."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-010-g1",
+      "pattern": "〜たびに",
+      "formula": "V thể từ điển / N の + たびに",
+      "explanation_vi": "Mỗi khi sự việc thứ nhất xảy ra, sự việc thứ hai cũng lặp lại.",
+      "context_vi": "Nói về cảm xúc khi luyện tập hoặc phản ứng quen thuộc.",
+      "note_vi": "Vế trước dùng thể từ điển kể cả khi kể chuyện quá khứ. たびに nhấn mạnh từng lần riêng biệt.",
+      "example_ja": "この写真を見るたびに、留学生活を思い出す。",
+      "example_vi": "Mỗi lần xem bức ảnh này, tôi lại nhớ thời đi du học."
+    },
+    {
+      "id": "n3-010-g2",
+      "pattern": "〜ようとする",
+      "formula": "V thể ý chí + とする",
+      "explanation_vi": "Mô tả việc cố thực hiện một hành động hoặc vừa định làm việc gì.",
+      "context_vi": "Miêu tả nỗ lực ghi nhớ hay ý định đang hình thành.",
+      "note_vi": "覚える thành 覚えよう, 話す thành 話そう. Trong văn nói, としている thường rút thành としてる.",
+      "example_ja": "一度に全部覚えようとしなくてもいい。",
+      "example_vi": "Không cần cố nhớ hết mọi thứ cùng một lúc."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-010",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-010-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Học tập",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "原稿",
+        "sense_id": "n3-010-v3",
+        "choices": {
+          "A": "げんごう",
+          "B": "げんこう",
+          "C": "けんこう"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "原稿 đọc là げんこう, nghĩa là bản thảo, bài viết sẵn."
+      },
+      {
+        "id": "n3-010-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Học tập",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "自分の言葉＿要点を説明しました。",
+        "particle": {
+          "sentence_ja": "自分の言葉で要点を説明しました。",
+          "sentence_vi": "Tôi đã dùng lời của mình để giải thích các ý chính.",
+          "role_vi": "で chỉ phương tiện diễn đạt, ở đây là lời của chính mình.",
+          "distractor_notes_vi": {
+            "A": "が đánh dấu chủ ngữ, không chỉ cách diễn đạt.",
+            "B": "を đánh dấu nội dung cần giải thích là 要点, không chỉ cách diễn đạt."
+          }
+        },
+        "choices": {
+          "A": "が",
+          "B": "を",
+          "C": "で"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "で chỉ phương tiện diễn đạt, ở đây là lời của chính mình."
+      },
+      {
+        "id": "n3-010-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Học tập",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "原稿を全部覚え＿＿とすると、かえって緊張する。",
+        "grammar_id": "n3-010-g2",
+        "choices": {
+          "A": "よう",
+          "B": "ろう",
+          "C": "そう"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "覚える thuộc nhóm hai. Thể ý chí là 覚えよう, ghép với とする để diễn tả cố gắng học thuộc."
+      },
+      {
+        "id": "n3-010-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Học tập",
+        "type": "single_choice",
+        "prompt": "Cách trình bày nào tuân thủ quy định?",
+        "prompt_ja": "発表は一人三分です。原稿の読み上げは禁止ですが、要点を五つまで書いたメモは見てもかまいません。",
+        "choices": {
+          "A": "Nói ba phút, thỉnh thoảng nhìn giấy ghi bốn ý",
+          "B": "Đọc nguyên văn bản thảo trong hai phút",
+          "C": "Nói ba phút với giấy ghi sáu ý"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "Không được đọc bản thảo. 五つまで cho phép ghi tối đa năm ý nên giấy ghi bốn ý hợp lệ."
+      },
+      {
+        "id": "n3-010-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Học tập",
+        "type": "single_choice",
+        "prompt": "Người nói cho rằng điều gì quan trọng hơn việc tránh lỗi?",
+        "audio_asset_id": "hanami-n3-010-s-04-v1.wav",
+        "choices": {
+          "A": "Nhớ toàn bộ bản thảo",
+          "B": "Nói nhanh hơn mọi người",
+          "C": "Để người nghe hiểu ý mình"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Trong AよりB, B được coi trọng hơn. 相手に伝わる nghĩa là điều muốn nói đến được với người nghe."
+      }
+    ]
+  }
+}

@@ -10,6 +10,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
@@ -238,6 +239,7 @@ export function QuizRunner({
                 src={"/am-thanh/" + current.audio_asset_id}
                 onError={() => setAudioError((prev) => ({ ...prev, [current.item_id]: true }))}
               />
+              <VoiceCredit asset={current.audio_asset_id} />
               {audioError[current.item_id] && (
                 <p className="mt-2 text-sm text-accent">Chưa phát được tệp âm thanh. Thử tải lại trang.</p>
               )}

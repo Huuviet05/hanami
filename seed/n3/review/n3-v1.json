@@ -1,0 +1,60 @@
+{
+  "reviewed_on": "2026-12-26",
+  "review_method": "AI-assisted editorial review, kana and PCM checks",
+  "rights_status": "approved",
+  "credit": "VOICEVOX Nemo",
+  "terms": "https://voicevox.hiroshiba.jp/nemo/term/",
+  "media_index_sha256": "4f19a9e304d1b541422633459af0e5914c67f26af743e3ab76680c4f7d0f3602",
+  "lessons": [
+    {
+      "id": "LES-N3-001",
+      "revision": 1,
+      "sha256": "0d4021fb312964bf78f8d5a3c51887e54c14a08954b4b19e93d8f9b3f74db72c"
+    },
+    {
+      "id": "LES-N3-002",
+      "revision": 1,
+      "sha256": "ac5549a287c39be1878026f434b7fcd316ded4423186c91b243033a1ead1ceba"
+    },
+    {
+      "id": "LES-N3-003",
+      "revision": 1,
+      "sha256": "e8b5dbb9430fa833c8e6b8faf96313909f7d83ee9e36348c0d04a19eaeca7f60"
+    },
+    {
+      "id": "LES-N3-004",
+      "revision": 1,
+      "sha256": "6f5fd52a578a46a17113403c70dc846cf00f26bccb461d23032e729321aef400"
+    },
+    {
+      "id": "LES-N3-005",
+      "revision": 1,
+      "sha256": "d0cbadcce0d5cb4a343e404bf69c08ea95ce7ef239d2c036da03b36bbb774d26"
+    },
+    {
+      "id": "LES-N3-006",
+      "revision": 1,
+      "sha256": "a6eeabed6cd9ecb473946474b3408aac7dc45fad019ce554e7f30043ab6d6563"
+    },
+    {
+      "id": "LES-N3-007",
+      "revision": 1,
+      "sha256": "3c76476122ebe54e47903331f6cb97806dbae70e846f754b6837e18062c7330a"
+    },
+    {
+      "id": "LES-N3-008",
+      "revision": 1,
+      "sha256": "44b01f7145ce7c887851cdf88ec692161e92fa0ef73da58f32c573c58e5b0f23"
+    },
+    {
+      "id": "LES-N3-009",
+      "revision": 1,
+      "sha256": "27709f383129b6be9b93cba668fc4c372623f067810f807fceef2c2305f06497"
+    },
+    {
+      "id": "LES-N3-010",
+      "revision": 1,
+      "sha256": "e8efdca439e9f4d75f781105941882881360bb1eceecb8e8ad5b03012f71fd01"
+    }
+  ]
+}

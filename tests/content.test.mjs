@@ -111,7 +111,7 @@ test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và quét toàn bộ t
 });
 
 test("CMS · toàn bộ 10 bản nháp N5 trong seed/ hợp lệ schema, không trùng mã và giữ trạng thái nháp", async () => {
-  const report = analyzeContentDirectory("seed", { mediaDir: "seed/media", checkN5: true });
+  const report = analyzeContentDirectory("seed", { mediaDir: "seed/media", audioLevel: "N5" });
   assert.equal(report.summary.dialogue_lines, 52);
   assert.equal(report.summary.audio_refs, 52);
   assert.equal(report.summary.missing_audio, 0);

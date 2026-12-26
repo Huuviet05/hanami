@@ -347,8 +347,11 @@ test("T06 · lật thẻ, khóa phím khi nhập, gửi lại cùng sự kiện 
   const response = await page.goto("/on-the");
   expect(await response!.text()).not.toContain("みず");
   const rate = page.getByRole("button", { name: "Nhớ", exact: true });
+  await expect(rate).toBeVisible();
   await expect(rate).toBeDisabled();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const position = await rate.boundingBox();
+  expect(position).not.toBeNull();
   await page.keyboard.press("3");
   await page.getByRole("button", { name: "Xem đáp án" }).click();
   await expect(page.getByText("みず", { exact: true })).toBeVisible();

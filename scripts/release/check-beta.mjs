@@ -43,8 +43,10 @@ try {
   }
   console.log("PASS Sáu API học tập và quản trị yêu cầu đăng nhập");
   for (const path of ["/am-thanh/", "/am-thanh/mau/"]) {
-    const clip = await get(path + "hanami-n5-001-s-01-v1.wav");
-    assert.equal(clip.status(), 404, path);
+    for (const level of ["n5", "n3"]) {
+      const clip = await get(path + "hanami-" + level + "-001-s-01-v1.wav");
+      assert.equal(clip.status(), 404, path + level);
+    }
   }
   const callback = await get("/auth/callback");
   assert.equal(callback.status(), 303);

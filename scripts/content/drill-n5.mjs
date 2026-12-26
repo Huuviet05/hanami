@@ -6,7 +6,7 @@ import { daily } from "../backup/job.mjs";
 import { run } from "../backup/process.mjs";
 import { restoreCheck } from "../backup/restore.mjs";
 import { sandbox } from "../backup/sandbox.mjs";
-import { reviewedN5 } from "./review-n5.mjs";
+import { reviewedN5 } from "./review.mjs";
 import { matchDrafts } from "./sync-n5.mjs";
 import { rehearsePublication } from "./rehearse-n5.mjs";
 

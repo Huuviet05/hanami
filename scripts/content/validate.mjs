@@ -11,7 +11,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkN5Audio } from "./n5-audio.mjs";
+import { checkLessonAudio } from "./lesson-audio.mjs";
 import { parseJson } from "../../src/features/content/parse-json.ts";
 import { parsePackage } from "../../src/features/content/schema.ts";
 
@@ -378,7 +378,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
  * Validates every *.json file in a directory (e.g. `seed/`).
  * Detects cross-file duplicate (lesson.id, revision) as errors and shared sense_id as warnings.
  */
-export function analyzeContentDirectory(dirPath, { mediaDir = null, checkN5 = false } = {}) {
+export function analyzeContentDirectory(dirPath, { mediaDir = null, audioLevel = null } = {}) {
   const lessons = [];
   const files = readdirSync(dirPath)
     .filter((f) => f.endsWith(".json"))
@@ -435,7 +435,7 @@ export function analyzeContentDirectory(dirPath, { mediaDir = null, checkN5 = fa
     }
   }
 
-  if (checkN5 && mediaDir) errors.push(...checkN5Audio(mediaDir, lessons));
+  if (audioLevel && mediaDir) errors.push(...checkLessonAudio(mediaDir, lessons, audioLevel));
   return {
     ok: errors.length === 0,
     publish_ready: errors.length === 0 && blockers.length === 0 && reports.length > 0 && reports.every((r) => r.publish_ready),
@@ -520,8 +520,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (mode === "validate-all" || mode === "report-all") {
       const targetDir = positional[0] ? resolve(positional[0]) : resolve("seed");
-      const checkN5 = targetDir === resolve("seed") && !mediaArg;
-      const report = analyzeContentDirectory(targetDir, { mediaDir: checkN5 ? join(targetDir, "media") : mediaDir, checkN5 });
+      const audioLevel = targetDir === resolve("seed") ? "N5" : targetDir === resolve("seed/n3") ? "N3" : null;
+      const report = analyzeContentDirectory(targetDir, { mediaDir: mediaDir ?? (audioLevel ? join(targetDir, "media") : null), audioLevel });
       console.log(asJson ? JSON.stringify(report, null, 2) : formatDirectoryReport(report));
       process.exitCode = !report.ok || (strict && !report.publish_ready) ? 1 : 0;
     } else {

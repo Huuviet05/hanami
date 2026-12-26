@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { applyReview, reviewedN5 } from "../scripts/content/review-n5.mjs";
+import { applyReview, reviewedN5 } from "../scripts/content/review.mjs";
 import { matchDrafts, syncWaves } from "../scripts/content/sync-n5.mjs";
 import { checkLearner, noKeys } from "../scripts/content/learner-n5.mjs";
 

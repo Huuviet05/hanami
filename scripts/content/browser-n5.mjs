@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { chromium, expect as baseExpect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { reviewedN5 } from "./review-n5.mjs";
+import { reviewedN5 } from "./review.mjs";
 import { checkLearner, exerciseLessons, noKeys } from "./learner-n5.mjs";
 import { learningOrigin } from "../release/beta.mjs";
 

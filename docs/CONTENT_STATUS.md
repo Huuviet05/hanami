@@ -1,8 +1,22 @@
-# Trạng thái bộ học liệu N5 Hanami (CONTENT_STATUS.md)
+# Trạng thái học liệu Hanami
+
+## Đợt 6 · 26/12/2026
+
+Đã xuất bản [10 bài N3 đầu tiên](../seed/n3/README.md) qua CMS trên Supabase. Tất cả ở phiên bản 1, bản lưu 2. [Bản phục hồi sau phát hành](./PROGRESS.md#n3-wave-6) khớp 20 tài liệu đã duyệt và SHA-256 của 112 WAV.
+
+| Cấp | Bài đã xuất bản | Lượt thoại | Mục từ | Ngữ pháp | Câu hỏi | WAV riêng |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| N5 | 10 | 52 | 90 | 19 | 50 | 52 |
+| N3 | 10 | 60 | 80 | 20 | 50 | 60 |
+| Tổng | 20 | 112 | 170 | 39 | 100 | 112 |
+
+Phần N3 có 231,574 giây âm thanh và 11.120.200 byte. Mười câu nghe dùng lại bản thu của chính bài đó. Phần luyện JLPT rút gọn vẫn dành cho N5.
+
+## Bộ N5
 
 **Đợt 3 · 26/12/2026.** Đã xuất bản cả 10 bài của lô `IMP-01460858` trên Supabase `hanami`. Tài khoản đã đăng nhập có thể học và lưu tiến độ. Xem [kiểm thử thực tế](./PROGRESS.md#n5-wave-3).
 
-## Đối chiếu Git và Supabase
+## Đối chiếu N5 giữa Git và Supabase
 
 | Chỉ số | Số lượng |
 | --- | --- |
@@ -20,7 +34,7 @@
 > [!IMPORTANT]
 > Tệp `seed/` là đầu vào nhập liệu và luôn bắt đầu ở `draft` và `pending_editor_review`. Trên CMS, 10 bài đều có `revision=1`, `edit_version=2`, `rights_status=approved`, `approved_by` và `published_at`. Quyết định xuất bản được ghi vào `lesson_revisions` và nhật ký. Trạng thái nháp trong JSON nguồn chỉ dùng khi nhập.
 
-## Chi tiết từng bài học
+## Chi tiết từng bài học N5
 
 | Mã bài | Tên bài | Chủ đề | Mục tiêu học tập chính | Học trước (khuyến nghị) | Thoại | Từ vựng | Ngữ pháp | Câu hỏi | Số WAV | Trạng thái kiểm duyệt |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |

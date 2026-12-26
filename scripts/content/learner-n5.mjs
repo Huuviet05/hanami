@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { reviewedN5 } from "./review-n5.mjs";
+import { reviewedN5 } from "./review.mjs";
 
 export function checkLearner(account) {
   if (account?.role !== "learner" || !/^[a-f0-9-]{36}$/.test(account.id) ||
@@ -17,14 +17,14 @@ export function noKeys(value, docs) {
 }
 
 // Only the operator's disposable learner is allowed to write practice data.
-export async function exerciseLessons(db) {
+export async function exerciseLessons(db, { approved } = reviewedN5()) {
   async function rpc(name, params = {}) {
     const { data, error } = await db.rpc(name, params);
     if (error) throw Error(name + " " + error.code + " " + error.message.slice(0, 80));
     return data;
   }
   checkLearner(await rpc("current_account"));
-  const { approved } = reviewedN5();
+  const level = approved[0].level;
   const ids = new Set(approved.map(l => l.id));
   const refs = await rpc("references_for_study");
   noKeys(refs, approved);
@@ -35,8 +35,8 @@ export async function exerciseLessons(db) {
       item.words.length === lesson.vocabulary.length && item.grammar.length === lesson.grammar.length);
   }
   const available = async payload => (await rpc("question_bank_count", { payload })).available;
-  assert.ok(await available({ mode: "quick", level: "N5" }) >= 50);
-  assert.ok(await available({ mode: "particle", level: "N5" }) >= 10);
+  assert.ok(await available({ mode: "quick", level }) >= 50);
+  assert.ok(await available({ mode: "particle", level }) >= 10);
   const catalog = async () => (await rpc("catalog")).filter(d => ids.has(d.lesson_id));
   const before = await catalog();
   assert.equal(before.length, 10);
@@ -50,6 +50,8 @@ export async function exerciseLessons(db) {
       assert.ok(!["answer", "note", "explanation_vi", "particle"].some(key => Object.hasOwn(q, key)));
     }
     assert.equal(opened.questions.length, 5);
+    assert.deepEqual(opened.questions.map(q => q.audio_asset_id).filter(Boolean).sort(),
+      doc.quiz.questions.map(q => q.audio_asset_id).filter(Boolean).sort());
     assert.equal(opened.title, doc.title_vi);
     let version = opened.version;
     async function save(step_no, position_no, read_line, sense) {
@@ -73,7 +75,7 @@ export async function exerciseLessons(db) {
       assert.equal(result.result.lesson_completed, score >= 4);
       assert.ok((await rpc("grade_attempt", { payload })).replayed);
     }
-    if (doc.id === "LES-N5-002") {
+    if (doc.id === approved[1].id) {
       await grade(first, 3);
       const retry = await rpc("retry_lesson", { code: doc.id });
       assert.notEqual(retry, first);

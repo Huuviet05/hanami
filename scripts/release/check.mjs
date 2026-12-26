@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { analyzeContentDirectory } from "../content/validate.mjs";
-import { reviewedN5 } from "../content/review-n5.mjs";
+import { reviewedN3, reviewedN5 } from "../content/review.mjs";
 import { backupStatus } from "./backup-status.mjs";
 import { runPreflight } from "../backup/preflight.mjs";
 
@@ -156,11 +156,11 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   // 3. Content
   const seedDir = join(cwd, "seed");
   const contentReport = existsSync(seedDir)
-    ? analyzeContentDirectory(seedDir, { mediaDir: join(seedDir, "media"), checkN5: true })
+    ? analyzeContentDirectory(seedDir, { mediaDir: join(seedDir, "media"), audioLevel: "N5" })
     : { ok: false, publish_ready: false, summary: { lessons: 0, missing_audio: 0, publish_ready_count: 0 }, errors: ["Thiếu thư mục seed/."] };
   groups.content.push({
     id: "content_schema",
-    label_vi: "Kiểm tra cấu trúc & liên kết toàn bộ bản nháp trong seed/",
+    label_vi: "Kiểm tra cấu trúc và liên kết bản nháp N5 trong seed/",
     status: contentReport.ok && contentReport.summary.lessons > 0 ? "PASS" : "BLOCKED",
     detail_vi: contentReport.ok
       ? `${contentReport.summary.lessons} bài hợp lệ schema (${contentReport.summary.dialogue_lines} câu thoại, ${contentReport.summary.vocabulary} từ, ${contentReport.summary.grammar} ngữ pháp, ${contentReport.summary.questions} câu hỏi).`
@@ -181,6 +181,21 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
       : "Chạy pnpm content:review để kiểm tra gói đã duyệt.",
   });
 
+  let reviewedN3Pack;
+  try {
+    reviewedN3Pack = reviewedN3(join(seedDir, "n3"));
+  } catch {
+    // The N3 manifest, lesson JSON and WAVs must all be present and agree.
+  }
+  groups.content.push({
+    id: "content_n3_reviewed",
+    label_vi: "Dữ liệu, phiếu duyệt và âm thanh N3 đợt 6",
+    status: reviewedN3Pack ? "PASS" : "BLOCKED",
+    detail_vi: reviewedN3Pack
+      ? `${reviewedN3Pack.approved.length} bài và ${reviewedN3Pack.clips.length} WAV khớp phiếu duyệt quyền.`
+      : "Chạy pnpm content:review:n3 để kiểm tra lại gói N3.",
+  });
+
   // 4. Operations
   const drillCheck = await (probes.drillPreflight
     ? probes.drillPreflight()
@@ -191,6 +206,16 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   const backupCheck = probes.backupPreflight ? await probes.backupPreflight()
     : windowsJob ? await backupStatus({ live: liveBackup, projectUrl })
     : await runPreflight({ mode: "backup", env });
+  const n3Published = backupCheck.ok && Number.isSafeInteger(backupCheck.published_n3_v1)
+    ? backupCheck.published_n3_v1 : null;
+  groups.content.push({
+    id: "content_n3_published",
+    label_vi: "Xuất bản 10 bài đầu N3 trên Supabase",
+    status: n3Published === null ? "NOT VERIFIED" : n3Published === 10 ? "PASS" : "BLOCKED",
+    detail_vi: n3Published === null
+      ? "Đối chiếu CMS hoặc chạy pnpm release:check -- --live-backup trên máy sao lưu."
+      : `${n3Published}/10 bài từ LES-N3-001 đến LES-N3-010 đang xuất bản.`,
+  });
   const published = backupCheck.ok && Number.isSafeInteger(backupCheck.published_n5)
     ? backupCheck.published_n5 : null;
   groups.content.push({
@@ -257,7 +282,7 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   };
 
   return {
-    beta_ready: counts.BLOCKED === 0 && published !== null,
+    beta_ready: counts.BLOCKED === 0 && published !== null && n3Published === 10,
     checked_at: new Date().toISOString(),
     summary: counts,
     groups,

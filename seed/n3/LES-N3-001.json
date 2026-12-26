@@ -1,0 +1,302 @@
+{
+  "id": "LES-N3-001",
+  "revision": 1,
+  "title_vi": "Đổi tàu để kịp họp",
+  "topic": "Đi lại",
+  "recommended_before": [],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Mai",
+      "ja": "大雨のせいで、電車が止まってしまいました。",
+      "vi": "Mưa lớn làm tàu ngừng chạy mất rồi.",
+      "audio_asset_id": "hanami-n3-001-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "大雨",
+          "sense_id": "n3-001-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Kenta",
+      "ja": "復旧まで、あと一時間はかかるそうですよ。",
+      "vi": "Nghe nói phải ít nhất một tiếng nữa tàu mới chạy lại.",
+      "audio_asset_id": "hanami-n3-001-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "復旧",
+          "sense_id": "n3-001-v2"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Mai",
+      "ja": "十時の会議に間に合うように、別の行き方を探しましょう。",
+      "vi": "Mình tìm đường khác để kịp cuộc họp lúc mười giờ nhé.",
+      "audio_asset_id": "hanami-n3-001-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "会議",
+          "sense_id": "n3-001-v3"
+        },
+        {
+          "surface": "間に合う",
+          "sense_id": "n3-001-v4"
+        },
+        {
+          "surface": "行き方",
+          "sense_id": "n3-001-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Kenta",
+      "ja": "ここから地下鉄の駅まで、歩いて十分ぐらいです。",
+      "vi": "Từ đây đi bộ đến ga tàu điện ngầm mất khoảng mười phút.",
+      "audio_asset_id": "hanami-n3-001-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "地下鉄",
+          "sense_id": "n3-001-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Mai",
+      "ja": "じゃあ、私が先に会社に連絡しておきますね。",
+      "vi": "Vậy để tôi báo cho công ty trước nhé.",
+      "audio_asset_id": "hanami-n3-001-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "連絡",
+          "sense_id": "n3-001-v7"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Kenta",
+      "ja": "お願いします。僕は乗り換えを調べておきます。",
+      "vi": "Nhờ bạn nhé. Tôi sẽ tra cách đổi tàu trước.",
+      "audio_asset_id": "hanami-n3-001-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "乗り換え",
+          "sense_id": "n3-001-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-001-v1",
+      "surface": "大雨",
+      "reading": "おおあめ",
+      "gloss_vi": "mưa lớn",
+      "part_of_speech": "noun",
+      "example_ja": "大雨で試合が延期された。",
+      "example_vi": "Trận đấu bị hoãn vì mưa lớn."
+    },
+    {
+      "sense_id": "n3-001-v2",
+      "surface": "復旧",
+      "reading": "ふっきゅう",
+      "gloss_vi": "khôi phục hoạt động",
+      "part_of_speech": "noun",
+      "example_ja": "停電からの復旧に二時間かかった。",
+      "example_vi": "Phải mất hai tiếng mới có điện trở lại."
+    },
+    {
+      "sense_id": "n3-001-v3",
+      "surface": "会議",
+      "reading": "かいぎ",
+      "gloss_vi": "cuộc họp",
+      "part_of_speech": "noun",
+      "example_ja": "会議の資料を印刷します。",
+      "example_vi": "Tôi sẽ in tài liệu cho cuộc họp."
+    },
+    {
+      "sense_id": "n3-001-v4",
+      "surface": "間に合う",
+      "reading": "まにあう",
+      "gloss_vi": "kịp giờ",
+      "part_of_speech": "verb",
+      "example_ja": "今出れば、終電に間に合うよ。",
+      "example_vi": "Đi bây giờ thì còn kịp chuyến tàu cuối đấy."
+    },
+    {
+      "sense_id": "n3-001-v5",
+      "surface": "行き方",
+      "reading": "いきかた",
+      "gloss_vi": "cách đi đến một nơi",
+      "part_of_speech": "noun",
+      "example_ja": "空港への行き方を教えてください。",
+      "example_vi": "Xin chỉ giúp tôi đường đến sân bay."
+    },
+    {
+      "sense_id": "n3-001-v6",
+      "surface": "地下鉄",
+      "reading": "ちかてつ",
+      "gloss_vi": "tàu điện ngầm",
+      "part_of_speech": "noun",
+      "example_ja": "地下鉄なら渋滞を避けられる。",
+      "example_vi": "Đi tàu điện ngầm thì tránh được tắc đường."
+    },
+    {
+      "sense_id": "n3-001-v7",
+      "surface": "連絡",
+      "reading": "れんらく",
+      "gloss_vi": "liên lạc, báo tin",
+      "part_of_speech": "noun",
+      "example_ja": "予定が変わったら連絡します。",
+      "example_vi": "Tôi sẽ báo nếu kế hoạch thay đổi."
+    },
+    {
+      "sense_id": "n3-001-v8",
+      "surface": "乗り換え",
+      "reading": "のりかえ",
+      "gloss_vi": "việc đổi tuyến, chuyển tàu",
+      "part_of_speech": "noun",
+      "example_ja": "次の駅で乗り換えが必要です。",
+      "example_vi": "Bạn cần chuyển tàu ở ga kế tiếp."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-001-g1",
+      "pattern": "〜せいで",
+      "formula": "(N の / V thể thường / Aい / gốc Aな + な) + せいで",
+      "explanation_vi": "Quy nguyên nhân của một kết quả không mong muốn cho người, việc hoặc hoàn cảnh.",
+      "context_vi": "Khi nói về chậm trễ, hỏng hóc hoặc sai sót.",
+      "note_vi": "Nói về người có thể nghe như trách móc. Với kết quả tích cực thường dùng おかげで.",
+      "example_ja": "寝不足のせいで、会議に集中できなかった。",
+      "example_vi": "Vì thiếu ngủ nên tôi không thể tập trung trong cuộc họp."
+    },
+    {
+      "id": "n3-001-g2",
+      "pattern": "〜ように",
+      "formula": "V thể từ điển hoặc thể ない + ように、V",
+      "explanation_vi": "Thực hiện một việc để đạt được trạng thái mong muốn hoặc tránh một kết quả.",
+      "context_vi": "Lên kế hoạch để kịp giờ hoặc để ai đó có thể làm được việc gì.",
+      "note_vi": "Vế trước hay dùng động từ khả năng hoặc không chủ ý như 間に合う. Đừng dịch máy móc thành “giống như”.",
+      "example_ja": "遅れないように、早めに家を出ます。",
+      "example_vi": "Tôi ra khỏi nhà sớm để không bị muộn."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-001",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-001-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Đi lại",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "復旧",
+        "sense_id": "n3-001-v2",
+        "choices": {
+          "A": "ふくきゅう",
+          "B": "ふっきゅう",
+          "C": "ふっきょう"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "復旧 đọc là ふっきゅう, nghĩa là khôi phục hoạt động."
+      },
+      {
+        "id": "n3-001-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đi lại",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "次の電車なら、会議＿間に合います。",
+        "particle": {
+          "sentence_ja": "次の電車なら、会議に間に合います。",
+          "sentence_vi": "Đi chuyến tiếp theo thì sẽ kịp cuộc họp.",
+          "role_vi": "に đánh dấu sự kiện cần đến kịp trong mẫu ～に間に合う.",
+          "distractor_notes_vi": {
+            "B": "を đánh dấu đối tượng trực tiếp, còn 間に合う là nội động từ.",
+            "C": "で có thể đánh dấu phương tiện như 電車で, không đánh dấu mốc cần kịp."
+          }
+        },
+        "choices": {
+          "A": "に",
+          "B": "を",
+          "C": "で"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "に đánh dấu sự kiện cần đến kịp trong mẫu ～に間に合う."
+      },
+      {
+        "id": "n3-001-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đi lại",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "大雨の＿＿、電車が二時間も遅れた。",
+        "grammar_id": "n3-001-g1",
+        "choices": {
+          "A": "おかげで",
+          "B": "代わりに",
+          "C": "せいで"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Trễ tới hai tiếng là hậu quả bất lợi. せいで thể hiện sự phàn nàn về nguyên nhân, còn おかげで thường dùng khi biết ơn."
+      },
+      {
+        "id": "n3-001-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Đi lại",
+        "type": "single_choice",
+        "prompt": "Lúc 8 giờ 40 có thể dùng phương tiện nào theo thông báo?",
+        "prompt_ja": "九時まで急行は運休です。普通電車は通常どおりです。振替バスは九時半からです。",
+        "choices": {
+          "A": "Tàu nhanh",
+          "B": "Xe buýt thay thế",
+          "C": "Tàu thường"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "急行 ngừng chạy đến 9 giờ và xe thay thế bắt đầu lúc 9 giờ 30. Chỉ 普通電車 chạy như thường lệ."
+      },
+      {
+        "id": "n3-001-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Đi lại",
+        "type": "single_choice",
+        "prompt": "Người nói sẽ làm gì trước?",
+        "audio_asset_id": "hanami-n3-001-s-05-v1.wav",
+        "choices": {
+          "A": "Báo cho công ty",
+          "B": "Tìm tuyến đổi tàu",
+          "C": "Đi bộ đến ga"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "先に cho biết việc làm trước. 会社に連絡しておきます nghĩa là sẽ chủ động báo cho công ty."
+      }
+    ]
+  }
+}

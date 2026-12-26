@@ -6,6 +6,10 @@ Xem [hướng dẫn triển khai](./docs/DEPLOYMENT.md) và [kết quả kiểm 
 
 **Hanami** dùng Firebase Authentication cho Google và Email Link, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
 
+## Học 10 bài N3 đầu tiên
+
+Đăng nhập rồi chọn **N3** trong [Bài học](https://hanami-nihongo.vercel.app/bai-hoc). Bắt đầu với **Đổi tàu để kịp họp** hoặc chọn một [tình huống trong danh sách](./seed/n3/README.md). Có 60 câu thoại dùng giọng tổng hợp **VOICEVOX Nemo**, 80 mục từ, 20 mẫu ngữ pháp và 50 câu kiểm tra, trong đó có 10 câu nghe. Chạy `pnpm content:listen:n3` để mở bản nghe ngoại tuyến `out/nghe-n3.html`. Kiểm tra bộ N3 bằng `pnpm content:review:n3` và diễn tập trên Docker bằng `pnpm content:drill:n3`.
+
 ## Nghe thử 10 bài N5
 
 Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra tệp nguồn, `pnpm content:review` để đối chiếu phiếu duyệt và `pnpm content:drill` để thử nhập và phục hồi cách ly. Đã xuất bản 10 bài N5 cùng 52 WAV trong kho riêng trên Supabase. Sau khi đăng nhập, chọn [Bài học](https://hanami-nihongo.vercel.app/bai-hoc) để học và lưu tiến độ. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
@@ -45,7 +49,7 @@ Các câu sai hoặc bỏ trống khi nộp bài tự động vào [Sổ lỗi](
 
 Trang [Hôm nay](http://localhost:3000/) lấy toàn bộ dữ liệu thật từ Supabase và tự động đề xuất việc tiếp theo (thẻ đến hạn → lỗi cần ôn → bài học dở → bài học mới → thẻ mới → luyện chữ), hiển thị số phút thực tế kể cả khi vượt mục tiêu ngày. Trang [Thống kê](http://localhost:3000/thong-ke) tính tỷ lệ đúng có trọng số và tách riêng lượt luyện lại, câu có gợi ý, lỗi kỹ thuật và câu đã hủy. Người học có thể gửi báo lỗi học liệu ngay trong bài, quản lý mục tiêu/xóa tài khoản an toàn tại [Cài đặt](http://localhost:3000/cai-dat). Biên tập viên và quản trị viên quản lý báo lỗi tại `/quan-tri/bao-loi`, đính chính/thu hồi phiên bản và tải âm thanh/hình minh họa tại `/quan-tri/hoc-lieu`, và theo dõi sức khỏe hệ thống kèm cảnh báo sao lưu tại `/quan-tri/he-thong`. Đã chạy `OPS-06` trên máy Windows và phục hồi bản thật trong Docker. Dùng `pnpm backup:status` trên máy chạy lịch để đối soát. Xem [P0_AUDIT.md](./docs/P0_AUDIT.md), [DEPLOYMENT.md](./docs/DEPLOYMENT.md), [BACKUP_RESTORE.md](./docs/BACKUP_RESTORE.md), [MONITORING.md](./docs/MONITORING.md) và [RELEASE_CHECKLIST.md](./docs/RELEASE_CHECKLIST.md).
 
-Lệnh kiểm tra mới: `pnpm backup:preflight -- --mode=drill`, `pnpm backup:retention -- --days=30` (dry-run mặc định, bảo vệ cặp phục hồi đầy đủ), `pnpm content:validate`, `pnpm content:report`, `pnpm content:validate:all`, `pnpm content:report:all` và `pnpm release:check`. Xem thêm [CONTENT_STATUS.md](./docs/CONTENT_STATUS.md) (10 bài N5 đã xuất bản) và [BETA_READINESS.md](./docs/BETA_READINESS.md).
+Lệnh kiểm tra mới: `pnpm backup:preflight -- --mode=drill`, `pnpm backup:retention -- --days=30` (dry-run mặc định, bảo vệ cặp phục hồi đầy đủ), `pnpm content:validate`, `pnpm content:report`, `pnpm content:validate:all`, `pnpm content:report:all` và `pnpm release:check`. Xem thêm [CONTENT_STATUS.md](./docs/CONTENT_STATUS.md) (10 bài N5 và 10 bài N3 đã xuất bản) và [BETA_READINESS.md](./docs/BETA_READINESS.md).
 
 ### Kho học liệu và nhập hàng loạt (Đợt 1)
 

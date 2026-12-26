@@ -187,7 +187,7 @@ const modeLabels: Record<StoredAttempt["mode"], string> = {
   mistake: "Luyện lại câu sai",
 };
 
-export function quizFixture() {
+export function quizFixture(source = fixtureBank) {
   const attempts = new Map<string, StoredAttempt>();
   const mistakes = new Map<string, StoredMistake>();
   const createRequests = new Map<string, string>();
@@ -207,7 +207,7 @@ export function quizFixture() {
     const level = p.level ? String(p.level) : null;
     const topic = p.topic ? String(p.topic) : null;
     const group = p.jlpt_group ? String(p.jlpt_group) : null;
-    return fixtureBank.filter((q) => {
+    return source.filter((q) => {
       if (level && q.level !== level) return false;
       if (topic && q.topic !== topic) return false;
       if (group && q.jlpt_group !== group) return false;
@@ -219,7 +219,7 @@ export function quizFixture() {
 
   function createLessonAttempt(ownerId: string, lessonId: string, id?: string) {
     const attemptId = id ?? randomUUID();
-    const qs = lessonId === "LES-N5-001" ? fixtureBank.slice(0, 5) : fixtureBank.slice(0, 5);
+    const qs = source.slice(0, 5);
     const items: StoredItem[] = qs.map((q, idx) => ({
       item_id: randomUUID(),
       position: idx,
@@ -476,7 +476,7 @@ export function quizFixture() {
     opts: { published: boolean; timezone: string; savedSenseIds: Set<string> },
   ): { status: number; body: unknown } | undefined {
     const payload = (input.payload ?? {}) as Record<string, unknown>;
-    const bank = opts.published ? fixtureBank : [];
+    const bank = opts.published ? source : [];
 
     if (path === "/rest/v1/rpc/practice_overview") {
       const n5 = bank.filter((q) => q.level === "N5");
@@ -487,8 +487,8 @@ export function quizFixture() {
         body: {
           total_questions: bank.length,
           particle_count: bank.filter((q) => q.particle).length,
-          levels: bank.length ? [{ level: "N5", count: n5.length }] : [],
-          topics: bank.length ? [{ topic: "Ăn uống", level: "N5", count: bank.length }] : [],
+          levels: [...new Set(bank.map(q => q.level))].map(level => ({ level, count: bank.filter(q => q.level === level).length })),
+          topics: bank.length ? [{ topic: bank[0].topic, level: bank[0].level, count: bank.length }] : [],
           jlpt_n5: {
             total: n5.length,
             vocab: n5.filter((q) => q.jlpt_group === "vocab").length,

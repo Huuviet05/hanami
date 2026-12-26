@@ -36,7 +36,7 @@
 | VOC-03 | Tra ngay trong câu | Đã triển khai và kiểm thử | `login.account.ts` (`飲みます` → `飲む`), `preview.spec.ts` | Không có | Giữ nguyên |
 | LES-02 | Lưu chỗ học dở | Đã triển khai và kiểm thử | `login.account.ts` (T03), `p0a.sql` | Không có | Giữ nguyên |
 | LES-03 | Ẩn và hiện bản dịch | Đã triển khai và kiểm thử | `login.account.ts`, `preview.spec.ts` | Không có | Giữ nguyên |
-| MED-01 | Nghe theo câu có sẵn | Đã kiểm tra WAV trên Chrome và đối chiếu byte từ Storage thật | `n5-audio.spec.ts`, `login.account.ts`, `p0a.sql` | Đã so 52 WAV qua phiên học viên | Thử thêm trên điện thoại thật |
+| MED-01 | Nghe theo câu có sẵn | Đã kiểm tra WAV trên Chrome và đối chiếu byte từ Storage thật | `lesson-audio.spec.ts`, `login.account.ts`, `p0a.sql` | Đã so 52 WAV qua phiên học viên và 112 WAV khi phục hồi sau đợt 6 | Thử thêm trên điện thoại thật |
 
 ## P0 / C · Ghi nhớ (8)
 

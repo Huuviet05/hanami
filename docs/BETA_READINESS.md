@@ -1,6 +1,6 @@
 # Đánh giá sẵn sàng phát hành Beta Hanami (BETA_READINESS.md)
 
-**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=11 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`.
+**Ngày 26/12/2026.** Chạy `pnpm release:check -- --live-backup` trên máy vận hành được `PASS=13 · WARNING=1 · BLOCKED=0 · NOT VERIFIED=3`.
 
 ## 1. Hanami hiện có thể sử dụng được đến đâu?
 
@@ -15,7 +15,7 @@
 
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
-**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5, đồng bộ 50 câu hỏi và kiểm tra 52 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Ưu tiên Google khi thử với nhóm nhỏ. Email Link dùng hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
+**Kho học liệu đã sẵn sàng cho người học đăng nhập.** Đã xuất bản 10 bài N5 và 10 bài N3, đồng bộ 100 câu hỏi và kiểm tra 112 WAV từ bucket riêng. Đã phục hồi bản sau phát hành. [Beta dùng HTTPS](https://hanami-nihongo.vercel.app/dang-nhap) đã hoạt động, có phiên đăng nhập thật qua Firebase. Ưu tiên Google khi thử với nhóm nhỏ. Email Link dùng hạn mức 5 thư đăng nhập/ngày của cả dự án. Ai biết đường dẫn cũng có thể yêu cầu đăng nhập.
 
 Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một quản trị viên và một người học. Đã dọn tài khoản kiểm thử tạm.
 
@@ -23,12 +23,12 @@ Có thể nghe ngoại tuyến bằng `pnpm content:listen`. Hiện có một qu
 
 | Nhóm | Mục | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| Content | Phiếu duyệt và âm thanh | **PASS** | `pnpm content:review` xác minh 10 bài và 52 WAV. Trên CMS cả 10 bài đều đã duyệt quyền. |
-| Content | Xuất bản cho học viên | **PASS** | 10 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
+| Content | Phiếu duyệt và âm thanh | **PASS** | `pnpm content:review` và `pnpm content:review:n3` xác minh 20 bài và 112 WAV. Đã duyệt quyền từng bài trong CMS. |
+| Content | Xuất bản cho học viên | **PASS** | 20 bài đã xuất bản trên Supabase. Kiểm tra bằng `pnpm release:check -- --live-backup` trên máy vận hành. Khi chạy ngoại tuyến, mục này báo `NOT VERIFIED`. |
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
 | Application | Cờ Production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **PASS trên Beta** | `pnpm beta:check` kiểm tra trực tiếp. `release:check` đọc `.env.local` nên vẫn cảnh báo ở máy phát triển. |
 | Application | Firebase Email Link | **PASS trên Beta** | Đã cho phép tên miền, đặt ngôn ngữ `vi` và ghi nhận một lần đăng nhập thành công. Chưa đọc bản thư thực nhận. |
-| Application | Firebase Google | **Đã bật, chờ xác nhận tài khoản thật** | Google nhận đúng URI của Beta. Đã kiểm tra cấp phiên và giữ UID với Emulator. Xem [đợt 5](./PROGRESS.md#beta-wave-5). |
+| Application | Firebase Google | **PASS trên Beta** | Tài khoản thật giữ UID, vai trò và hồ sơ sau khi đăng nhập Google. Xem [đợt 5](./PROGRESS.md#beta-wave-5). |
 | Database | Trạng thái live Supabase & Advisors | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã xác minh riêng qua MCP: **16/16 migration**, **0 ERROR / 0 WARN** |
 | Quality | Chạy lại bộ test trước khi release | **NOT VERIFIED** (trong CLI ngoại tuyến) | Đã chạy thực tế ở phiên kiểm thử — xem [PROGRESS.md](./PROGRESS.md) |
 

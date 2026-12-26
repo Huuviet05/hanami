@@ -1,0 +1,309 @@
+{
+  "id": "LES-N3-003",
+  "revision": 1,
+  "title_vi": "Trả sách khi thư viện đóng cửa",
+  "topic": "Thư viện",
+  "recommended_before": [
+    "LES-N3-002"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Lan",
+      "ja": "返却期限は明日なんですが、明日は休館日ですよね。",
+      "vi": "Hạn trả sách là ngày mai, nhưng mai thư viện đóng cửa phải không ạ?",
+      "audio_asset_id": "hanami-n3-003-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "返却期限",
+          "sense_id": "n3-003-v1"
+        },
+        {
+          "surface": "休館日",
+          "sense_id": "n3-003-v2"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Thủ thư",
+      "ja": "ええ。入口の横に返却ポストがありますよ。",
+      "vi": "Đúng vậy. Có hòm trả sách bên cạnh lối vào.",
+      "audio_asset_id": "hanami-n3-003-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "入口",
+          "sense_id": "n3-003-v3"
+        },
+        {
+          "surface": "返却ポスト",
+          "sense_id": "n3-003-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Lan",
+      "ja": "雑誌も一緒に入れていいですか。",
+      "vi": "Tôi bỏ cả tạp chí vào đó được không ạ?",
+      "audio_asset_id": "hanami-n3-003-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "雑誌",
+          "sense_id": "n3-003-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Thủ thư",
+      "ja": "ポストに入れられるのは、本だけなんです。",
+      "vi": "Chỉ có sách mới được bỏ vào hòm thôi ạ.",
+      "audio_asset_id": "hanami-n3-003-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "本",
+          "sense_id": "n3-003-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Lan",
+      "ja": "では、雑誌は休みが明けてから持ってきます。",
+      "vi": "Vậy tôi sẽ mang tạp chí đến sau ngày nghỉ.",
+      "audio_asset_id": "hanami-n3-003-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "雑誌",
+          "sense_id": "n3-003-v5"
+        },
+        {
+          "surface": "明けて",
+          "sense_id": "n3-003-v7",
+          "reading": "あけて"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Thủ thư",
+      "ja": "はい。開館しているうちに、直接カウンターにお返しください。",
+      "vi": "Vâng. Xin hãy trả trực tiếp tại quầy trong giờ thư viện còn mở cửa.",
+      "audio_asset_id": "hanami-n3-003-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "直接",
+          "sense_id": "n3-003-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-003-v1",
+      "surface": "返却期限",
+      "reading": "へんきゃくきげん",
+      "gloss_vi": "hạn trả đồ đã mượn",
+      "part_of_speech": "noun",
+      "example_ja": "返却期限を一週間延ばした。",
+      "example_vi": "Tôi đã gia hạn trả thêm một tuần."
+    },
+    {
+      "sense_id": "n3-003-v2",
+      "surface": "休館日",
+      "reading": "きゅうかんび",
+      "gloss_vi": "ngày cơ sở đóng cửa",
+      "part_of_speech": "noun",
+      "example_ja": "美術館の休館日を調べた。",
+      "example_vi": "Tôi đã tra ngày bảo tàng mỹ thuật đóng cửa."
+    },
+    {
+      "sense_id": "n3-003-v3",
+      "surface": "入口",
+      "reading": "いりぐち",
+      "gloss_vi": "lối vào",
+      "part_of_speech": "noun",
+      "example_ja": "入口で友達を待ちます。",
+      "example_vi": "Tôi đợi bạn ở lối vào."
+    },
+    {
+      "sense_id": "n3-003-v4",
+      "surface": "返却ポスト",
+      "reading": "へんきゃくポスト",
+      "gloss_vi": "hòm trả sách",
+      "part_of_speech": "noun",
+      "example_ja": "返却ポストに小説を入れた。",
+      "example_vi": "Tôi bỏ cuốn tiểu thuyết vào hòm trả sách."
+    },
+    {
+      "sense_id": "n3-003-v5",
+      "surface": "雑誌",
+      "reading": "ざっし",
+      "gloss_vi": "tạp chí",
+      "part_of_speech": "noun",
+      "example_ja": "旅行の雑誌を借りた。",
+      "example_vi": "Tôi đã mượn một cuốn tạp chí du lịch."
+    },
+    {
+      "sense_id": "n3-003-v6",
+      "surface": "本",
+      "reading": "ほん",
+      "gloss_vi": "sách",
+      "part_of_speech": "noun",
+      "example_ja": "借りた本を返しに来ました。",
+      "example_vi": "Tôi đến trả cuốn sách đã mượn."
+    },
+    {
+      "sense_id": "n3-003-v7",
+      "surface": "明ける",
+      "reading": "あける",
+      "gloss_vi": "kết thúc một kỳ nghỉ hoặc giai đoạn",
+      "part_of_speech": "verb",
+      "example_ja": "連休が明けると、授業が始まる。",
+      "example_vi": "Hết đợt nghỉ dài là bắt đầu học."
+    },
+    {
+      "sense_id": "n3-003-v8",
+      "surface": "直接",
+      "reading": "ちょくせつ",
+      "gloss_vi": "trực tiếp",
+      "part_of_speech": "adverb",
+      "example_ja": "詳しいことは直接聞いてください。",
+      "example_vi": "Hãy hỏi trực tiếp để biết chi tiết."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-003-g1",
+      "pattern": "〜うちに",
+      "formula": "Vている / Vない / Aい / gốc Aな + な / N の + うちに",
+      "explanation_vi": "Làm việc gì khi một trạng thái còn tiếp diễn, trước khi điều kiện thay đổi.",
+      "context_vi": "Tranh thủ giờ mở cửa, trời còn sáng hoặc đồ ăn còn nóng.",
+      "note_vi": "Với Vないうちに, biến cố chưa xảy ra. Trong cách dùng này, người nói muốn hành động sớm.",
+      "example_ja": "忘れないうちに、予定を手帳に書いた。",
+      "example_vi": "Tôi ghi lịch vào sổ trước khi quên."
+    },
+    {
+      "id": "n3-003-g2",
+      "pattern": "〜のは…だけだ",
+      "formula": "V thể thường + のは + N + だけだ",
+      "explanation_vi": "Biến cả cụm động từ thành chủ đề rồi giới hạn đối tượng thỏa điều kiện.",
+      "context_vi": "Nêu ngoại lệ trong nội quy hoặc phạm vi được phép.",
+      "note_vi": "の danh từ hóa cụm trước. Có thể dùng だけなんです để giải thích nhẹ nhàng.",
+      "example_ja": "この部屋を使えるのは会員だけです。",
+      "example_vi": "Chỉ hội viên mới được sử dụng phòng này."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-003",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-003-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Thư viện",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "雑誌",
+        "sense_id": "n3-003-v5",
+        "choices": {
+          "A": "ざっし",
+          "B": "ざつし",
+          "C": "ざっじ"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "雑誌 đọc là ざっし, nghĩa là tạp chí."
+      },
+      {
+        "id": "n3-003-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Thư viện",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "雑誌はカウンター＿返してください。",
+        "particle": {
+          "sentence_ja": "雑誌はカウンターで返してください。",
+          "sentence_vi": "Xin trả tạp chí tại quầy.",
+          "role_vi": "で đánh dấu nơi diễn ra hành động trả tạp chí.",
+          "distractor_notes_vi": {
+            "A": "が đánh dấu chủ ngữ, quầy không thực hiện hành động.",
+            "B": "の thường nối hai danh từ, sau chỗ trống lại là động từ."
+          }
+        },
+        "choices": {
+          "A": "が",
+          "B": "の",
+          "C": "で"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "で đánh dấu nơi diễn ra hành động trả tạp chí."
+      },
+      {
+        "id": "n3-003-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Thư viện",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "図書館が開いている＿＿、雑誌を返しておこう。",
+        "grammar_id": "n3-003-g1",
+        "choices": {
+          "A": "せいで",
+          "B": "うちに",
+          "C": "ばかりだ"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Người nói muốn trả tạp chí trước khi thư viện đóng cửa. 開いているうちに là khi thư viện vẫn còn mở."
+      },
+      {
+        "id": "n3-003-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Thư viện",
+        "type": "single_choice",
+        "prompt": "Tạp chí hạn thứ Hai được trả muộn nhất khi nào?",
+        "prompt_ja": "月曜日は休館です。返却期限が月曜日の雑誌に限り、火曜日の正午までカウンターで受け付けます。",
+        "choices": {
+          "A": "12 giờ trưa thứ Ba",
+          "B": "Tối thứ Hai",
+          "C": "Khi đóng cửa thứ Ba"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "に限り giới hạn ngoại lệ ở tạp chí đến hạn thứ Hai. 正午 là 12 giờ trưa."
+      },
+      {
+        "id": "n3-003-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Thư viện",
+        "type": "single_choice",
+        "prompt": "Có thể bỏ thứ gì vào hòm trả?",
+        "audio_asset_id": "hanami-n3-003-s-04-v1.wav",
+        "choices": {
+          "A": "Cả sách và tạp chí",
+          "B": "Chỉ sách",
+          "C": "Chỉ tạp chí"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Cụm 本だけ giới hạn vật có thể bỏ vào hòm ở sách."
+      }
+    ]
+  }
+}

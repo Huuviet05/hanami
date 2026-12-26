@@ -1,0 +1,306 @@
+{
+  "id": "LES-N3-009",
+  "revision": 1,
+  "title_vi": "Tìm lối đi bộ an toàn",
+  "topic": "Dã ngoại",
+  "recommended_before": [
+    "LES-N3-008"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Hà",
+      "ja": "頂上まで、あとどのくらいかかるかな。",
+      "vi": "Không biết lên tới đỉnh còn mất bao lâu nữa nhỉ?",
+      "audio_asset_id": "hanami-n3-009-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "頂上",
+          "sense_id": "n3-009-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Daichi",
+      "ja": "看板には、ここから三十分って書いてあるよ。",
+      "vi": "Biển chỉ dẫn ghi là từ đây mất ba mươi phút đấy.",
+      "audio_asset_id": "hanami-n3-009-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "看板",
+          "sense_id": "n3-009-v2"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Hà",
+      "ja": "でも、雨が降った後だから、道が滑りやすそうだね。",
+      "vi": "Nhưng trời vừa mưa xong nên đường trông có vẻ dễ trượt nhỉ.",
+      "audio_asset_id": "hanami-n3-009-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "滑りやすそう",
+          "sense_id": "n3-009-v3",
+          "reading": "すべりやすそう"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Daichi",
+      "ja": "無理に登らずに、ここの展望台で景色を楽しもうよ。",
+      "vi": "Đừng cố leo nữa, mình ngắm cảnh ở đài quan sát này đi.",
+      "audio_asset_id": "hanami-n3-009-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "無理に",
+          "sense_id": "n3-009-v4"
+        },
+        {
+          "surface": "展望台",
+          "sense_id": "n3-009-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Hà",
+      "ja": "そうだね。霧が晴れてきて、湖も見えるようになったし。",
+      "vi": "Ừ nhỉ. Sương đang tan dần, giờ mình cũng nhìn thấy hồ rồi.",
+      "audio_asset_id": "hanami-n3-009-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "霧",
+          "sense_id": "n3-009-v6"
+        },
+        {
+          "surface": "湖",
+          "sense_id": "n3-009-v7"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Daichi",
+      "ja": "暗くなる前に、駅に戻れるようにしよう。",
+      "vi": "Mình thu xếp sao cho về được ga trước khi trời tối nhé.",
+      "audio_asset_id": "hanami-n3-009-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "戻れる",
+          "sense_id": "n3-009-v8",
+          "reading": "もどれる"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-009-v1",
+      "surface": "頂上",
+      "reading": "ちょうじょう",
+      "gloss_vi": "đỉnh núi",
+      "part_of_speech": "noun",
+      "example_ja": "頂上で日の出を見た。",
+      "example_vi": "Tôi đã ngắm bình minh trên đỉnh núi."
+    },
+    {
+      "sense_id": "n3-009-v2",
+      "surface": "看板",
+      "reading": "かんばん",
+      "gloss_vi": "biển hiệu, biển chỉ dẫn",
+      "part_of_speech": "noun",
+      "example_ja": "看板の矢印に従った。",
+      "example_vi": "Tôi đã đi theo mũi tên trên biển chỉ dẫn."
+    },
+    {
+      "sense_id": "n3-009-v3",
+      "surface": "滑る",
+      "reading": "すべる",
+      "gloss_vi": "trượt, trơn trượt",
+      "part_of_speech": "verb",
+      "example_ja": "ぬれた床は滑る。",
+      "example_vi": "Sàn ướt rất trơn."
+    },
+    {
+      "sense_id": "n3-009-v4",
+      "surface": "無理に",
+      "reading": "むりに",
+      "gloss_vi": "cố sức, ép buộc",
+      "part_of_speech": "adverb",
+      "example_ja": "無理に走らなくてもいいよ。",
+      "example_vi": "Không cần cố chạy đâu."
+    },
+    {
+      "sense_id": "n3-009-v5",
+      "surface": "展望台",
+      "reading": "てんぼうだい",
+      "gloss_vi": "đài quan sát",
+      "part_of_speech": "noun",
+      "example_ja": "展望台から町が見える。",
+      "example_vi": "Từ đài quan sát có thể nhìn thấy thị trấn."
+    },
+    {
+      "sense_id": "n3-009-v6",
+      "surface": "霧",
+      "reading": "きり",
+      "gloss_vi": "sương mù",
+      "part_of_speech": "noun",
+      "example_ja": "霧が濃くなってきた。",
+      "example_vi": "Sương mù đang dày lên."
+    },
+    {
+      "sense_id": "n3-009-v7",
+      "surface": "湖",
+      "reading": "みずうみ",
+      "gloss_vi": "hồ nước",
+      "part_of_speech": "noun",
+      "example_ja": "湖の周りを歩いた。",
+      "example_vi": "Tôi đã đi bộ quanh hồ."
+    },
+    {
+      "sense_id": "n3-009-v8",
+      "surface": "戻る",
+      "reading": "もどる",
+      "gloss_vi": "quay trở lại",
+      "part_of_speech": "verb",
+      "example_ja": "夕方までに宿に戻る。",
+      "example_vi": "Tôi sẽ trở về chỗ trọ trước chiều tối."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-009-g1",
+      "pattern": "〜ずに",
+      "formula": "V thể ない bỏ ない + ずに、V",
+      "explanation_vi": "Làm hành động sau mà không làm hành động trước.",
+      "context_vi": "Nêu phương án thay thế hoặc một việc bị bỏ qua.",
+      "note_vi": "する chuyển thành せずに. Trong hội thoại thường ngày cũng có thể dùng ないで.",
+      "example_ja": "朝ご飯を食べずに出発した。",
+      "example_vi": "Tôi khởi hành mà chưa ăn sáng."
+    },
+    {
+      "id": "n3-009-g2",
+      "pattern": "〜ようになる",
+      "formula": "V thể từ điển hoặc thể khả năng + ようになる",
+      "explanation_vi": "Diễn tả sự chuyển biến sang một trạng thái hoặc khả năng mới.",
+      "context_vi": "Nói về tầm nhìn thay đổi, kỹ năng hoặc thói quen mới.",
+      "note_vi": "見えるようになった nói rằng giờ đã nhìn thấy, khác với chủ động cố nhìn.",
+      "example_ja": "眼鏡をかけたら、遠くの字も読めるようになった。",
+      "example_vi": "Sau khi đeo kính, tôi đã đọc được cả chữ ở xa."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-009",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-009-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Dã ngoại",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "展望台",
+        "sense_id": "n3-009-v5",
+        "choices": {
+          "A": "てんぼだい",
+          "B": "てんもうだい",
+          "C": "てんぼうだい"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "展望台 đọc là てんぼうだい, nghĩa là đài quan sát."
+      },
+      {
+        "id": "n3-009-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Dã ngoại",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "展望台＿湖がよく見えます。",
+        "particle": {
+          "sentence_ja": "展望台から湖がよく見えます。",
+          "sentence_vi": "Từ đài quan sát có thể nhìn rõ hồ.",
+          "role_vi": "から nêu điểm đứng quan sát, từ đó nhìn thấy hồ.",
+          "distractor_notes_vi": {
+            "A": "を đi với đối tượng của 見る, không chỉ điểm quan sát trong câu này.",
+            "C": "が đi với cảnh nhìn thấy là 湖, không chỉ nơi người nhìn đứng."
+          }
+        },
+        "choices": {
+          "A": "を",
+          "B": "から",
+          "C": "が"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "から nêu điểm đứng quan sát, từ đó nhìn thấy hồ."
+      },
+      {
+        "id": "n3-009-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Dã ngoại",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "今日は頂上まで＿＿、ここで休もう。",
+        "grammar_id": "n3-009-g1",
+        "choices": {
+          "A": "登らずに",
+          "B": "登りずに",
+          "C": "登るずに"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "Bỏ ない trong 登らない rồi thêm ずに để nói không leo tiếp mà nghỉ ở đây."
+      },
+      {
+        "id": "n3-009-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Dã ngoại",
+        "type": "single_choice",
+        "prompt": "Sau mưa, người đi bộ được phép làm gì?",
+        "prompt_ja": "雨の後は山頂への道を閉鎖します。展望台までは通れますが、十六時までに入口に戻ってください。",
+        "choices": {
+          "A": "Lên đỉnh núi trước 16 giờ",
+          "B": "Ở đài quan sát đến 16 giờ rồi mới quay về",
+          "C": "Đến đài quan sát và về cổng muộn nhất lúc 16 giờ"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Đường lên đỉnh bị đóng. 入口に戻る yêu cầu có mặt trở lại ở cổng, không phải bắt đầu quay về lúc 16 giờ."
+      },
+      {
+        "id": "n3-009-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Dã ngoại",
+        "type": "single_choice",
+        "prompt": "Vì sao lúc này đã thấy hồ?",
+        "audio_asset_id": "hanami-n3-009-s-05-v1.wav",
+        "choices": {
+          "A": "Trời đã tối",
+          "B": "Sương mù bắt đầu tan",
+          "C": "Hai người vừa lên đỉnh"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "霧が晴れてきて diễn tả sương đang tan dần, dẫn tới thay đổi 見えるようになった."
+      }
+    ]
+  }
+}

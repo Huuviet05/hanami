@@ -180,7 +180,10 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
   expect(await expRes.text()).toContain("VOC-E2E-001");
 
   // 4. Batch Media upload + duplicate prevention + match & link
+  // The server renders the file input before React has attached its change handler.
+  const initialMatches = page.waitForResponse("**/api/v1/admin/assets/match");
   await page.goto("/quan-tri/hoc-lieu/tai-nguyen");
+  expect((await initialMatches).ok()).toBe(true);
   const wav = makeTinyWav();
   await page.locator('input[type="file"]').setInputFiles({
     name: "VOC-E2E-001.wav",

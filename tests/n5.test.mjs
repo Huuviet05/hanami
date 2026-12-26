@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { join } from "node:path";
-import { checkN5Audio, inspectN5Wave } from "../scripts/content/n5-audio.mjs";
+import { checkLessonAudio, inspectLessonWave } from "../scripts/content/lesson-audio.mjs";
 import { analyzeContentFile } from "../scripts/content/validate.mjs";
 
 const lessons = Array.from({ length: 10 }, (_, i) =>
@@ -49,20 +49,20 @@ test("N5 · liên kết bài, cách đọc từ biến đổi và câu hỏi the
 });
 
 test("N5 · đối chiếu 52 bản WAV với lời thoại, phát hiện tệp nhầm và câu đã sửa", () => {
-  assert.deepEqual(checkN5Audio(media, lessons), []);
+  assert.deepEqual(checkLessonAudio(media, lessons, "N5"), []);
   const changed = structuredClone(lessons);
   changed[0].dialogue[0].ja += "。";
   changed[0].dialogue[1].audio_asset_id = first.audio_asset_id;
-  const errors = checkN5Audio(media, changed);
+  const errors = checkLessonAudio(media, changed, "N5");
   assert.ok(errors.some(e => e.startsWith("LES-N5-001/s-01")));
   assert.ok(errors.some(e => e.startsWith("LES-N5-001/s-02")));
   const missing = structuredClone(lessons[0]);
   missing.dialogue[0].audio_asset_id = "absent.wav";
   assert.equal(analyzeContentFile(JSON.stringify(missing), { mediaDir: media }).summary.missing_audio, 1);
   const wav = readFileSync(join(media, "lesson-audio", first.audio_asset_id));
-  assert.throws(() => inspectN5Wave(wav.subarray(0, -5)), /kích thước WAV/);
+  assert.throws(() => inspectLessonWave(wav.subarray(0, -5)), /kích thước WAV/);
   wav.fill(0, wav.indexOf("data") + 8);
-  assert.throws(() => inspectN5Wave(wav), /im lặng/);
+  assert.throws(() => inspectLessonWave(wav), /im lặng/);
 });
 
 test("N5 · giữ cách đọc theo ngữ cảnh của góc đường, câu hỏi, giờ và số đếm", () => {

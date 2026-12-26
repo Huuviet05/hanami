@@ -1,0 +1,305 @@
+{
+  "id": "LES-N3-007",
+  "revision": 1,
+  "title_vi": "Góp ý cho bản báo cáo",
+  "topic": "Văn phòng",
+  "recommended_before": [
+    "LES-N3-006"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Trang",
+      "ja": "報告書をまとめたので、確認していただけませんか。",
+      "vi": "Tôi đã tổng hợp xong báo cáo, anh xem giúp được không ạ?",
+      "audio_asset_id": "hanami-n3-007-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "報告書",
+          "sense_id": "n3-007-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Tanaka",
+      "ja": "内容は分かりやすいですね。ただ、数字が少し気になります。",
+      "vi": "Nội dung dễ hiểu đấy. Tuy nhiên, tôi hơi băn khoăn về số liệu.",
+      "audio_asset_id": "hanami-n3-007-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "内容",
+          "sense_id": "n3-007-v2"
+        },
+        {
+          "surface": "数字",
+          "sense_id": "n3-007-v3"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Trang",
+      "ja": "先月に比べて、注文が急に増えたところですか。",
+      "vi": "Có phải đoạn số đơn đặt hàng tăng đột ngột so với tháng trước không ạ?",
+      "audio_asset_id": "hanami-n3-007-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "注文",
+          "sense_id": "n3-007-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Tanaka",
+      "ja": "ええ。増えた理由も説明したほうがいいと思います。",
+      "vi": "Đúng rồi. Tôi nghĩ nên giải thích cả lý do tăng.",
+      "audio_asset_id": "hanami-n3-007-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "理由",
+          "sense_id": "n3-007-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Trang",
+      "ja": "では、資料を調べ直して、グラフの下に説明を加えます。",
+      "vi": "Vậy tôi sẽ xem lại tài liệu và thêm lời giải thích dưới biểu đồ.",
+      "audio_asset_id": "hanami-n3-007-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "資料",
+          "sense_id": "n3-007-v6"
+        },
+        {
+          "surface": "加えます",
+          "sense_id": "n3-007-v7",
+          "reading": "くわえます"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Tanaka",
+      "ja": "修正が終わり次第、私に送ってください。",
+      "vi": "Ngay khi sửa xong, hãy gửi cho tôi.",
+      "audio_asset_id": "hanami-n3-007-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "修正",
+          "sense_id": "n3-007-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-007-v1",
+      "surface": "報告書",
+      "reading": "ほうこくしょ",
+      "gloss_vi": "bản báo cáo",
+      "part_of_speech": "noun",
+      "example_ja": "報告書を一枚にまとめた。",
+      "example_vi": "Tôi đã tóm tắt báo cáo trong một trang."
+    },
+    {
+      "sense_id": "n3-007-v2",
+      "surface": "内容",
+      "reading": "ないよう",
+      "gloss_vi": "nội dung",
+      "part_of_speech": "noun",
+      "example_ja": "メールの内容を確認した。",
+      "example_vi": "Tôi đã kiểm tra nội dung email."
+    },
+    {
+      "sense_id": "n3-007-v3",
+      "surface": "数字",
+      "reading": "すうじ",
+      "gloss_vi": "con số, số liệu",
+      "part_of_speech": "noun",
+      "example_ja": "数字をもう一度見てください。",
+      "example_vi": "Hãy xem lại số liệu một lần nữa."
+    },
+    {
+      "sense_id": "n3-007-v4",
+      "surface": "注文",
+      "reading": "ちゅうもん",
+      "gloss_vi": "đơn đặt hàng",
+      "part_of_speech": "noun",
+      "example_ja": "海外からの注文が増えた。",
+      "example_vi": "Đơn đặt hàng từ nước ngoài đã tăng."
+    },
+    {
+      "sense_id": "n3-007-v5",
+      "surface": "理由",
+      "reading": "りゆう",
+      "gloss_vi": "lý do",
+      "part_of_speech": "noun",
+      "example_ja": "遅れた理由を聞いた。",
+      "example_vi": "Tôi đã hỏi lý do đến muộn."
+    },
+    {
+      "sense_id": "n3-007-v6",
+      "surface": "資料",
+      "reading": "しりょう",
+      "gloss_vi": "tài liệu",
+      "part_of_speech": "noun",
+      "example_ja": "会議で使う資料を集めた。",
+      "example_vi": "Tôi đã thu thập tài liệu cho cuộc họp."
+    },
+    {
+      "sense_id": "n3-007-v7",
+      "surface": "加える",
+      "reading": "くわえる",
+      "gloss_vi": "thêm vào",
+      "part_of_speech": "verb",
+      "example_ja": "最後に一言加える。",
+      "example_vi": "Tôi bổ sung một câu cuối."
+    },
+    {
+      "sense_id": "n3-007-v8",
+      "surface": "修正",
+      "reading": "しゅうせい",
+      "gloss_vi": "chỉnh sửa",
+      "part_of_speech": "noun",
+      "example_ja": "修正した箇所を示してください。",
+      "example_vi": "Hãy chỉ ra chỗ đã chỉnh sửa."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-007-g1",
+      "pattern": "〜に比べて",
+      "formula": "Mốc so sánh + に比べて + nhận xét",
+      "explanation_vi": "Lấy một đối tượng hoặc thời điểm làm chuẩn để nêu sự thay đổi.",
+      "context_vi": "So sánh số liệu giữa các tháng, các năm.",
+      "note_vi": "Danh từ đứng trước に là mốc đối chiếu. Đừng đảo chiều tăng giảm khi dịch.",
+      "example_ja": "去年に比べて、客が二割増えた。",
+      "example_vi": "So với năm ngoái, lượng khách tăng 20%."
+    },
+    {
+      "id": "n3-007-g2",
+      "pattern": "〜次第",
+      "formula": "Gốc động từ bỏ ます + 次第、V",
+      "explanation_vi": "Ngay khi việc đầu tiên xong sẽ thực hiện hành động tiếp theo.",
+      "context_vi": "Hứa phản hồi hoặc yêu cầu gửi tài liệu trong công việc.",
+      "note_vi": "Dùng cho hành động dự kiến, có chủ ý. Sau danh từ trong 予算次第, nghĩa lại là tùy vào ngân sách.",
+      "example_ja": "結果が分かり次第、ご連絡します。",
+      "example_vi": "Ngay khi biết kết quả, tôi sẽ liên lạc."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-007",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-007-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Văn phòng",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "修正",
+        "sense_id": "n3-007-v8",
+        "choices": {
+          "A": "しゅうせい",
+          "B": "しゅせい",
+          "C": "しゅうしょう"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "修正 đọc là しゅうせい, nghĩa là chỉnh sửa."
+      },
+      {
+        "id": "n3-007-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Văn phòng",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "グラフの下＿短い説明を加えました。",
+        "particle": {
+          "sentence_ja": "グラフの下に短い説明を加えました。",
+          "sentence_vi": "Tôi đã thêm một đoạn giải thích ngắn dưới biểu đồ.",
+          "role_vi": "に đánh dấu vị trí nhận phần bổ sung trong mẫu 場所に説明を加える.",
+          "distractor_notes_vi": {
+            "A": "を đánh dấu nội dung được thêm là 説明, không đánh dấu vị trí.",
+            "B": "が đánh dấu chủ ngữ, không nêu nơi thêm nội dung."
+          }
+        },
+        "choices": {
+          "A": "を",
+          "B": "が",
+          "C": "に"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "に đánh dấu vị trí nhận phần bổ sung trong mẫu 場所に説明を加える."
+      },
+      {
+        "id": "n3-007-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Văn phòng",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "確認が終わり＿＿、結果をご連絡します。",
+        "grammar_id": "n3-007-g2",
+        "choices": {
+          "A": "うちに",
+          "B": "たびに",
+          "C": "次第"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "終わり là phần còn lại khi bỏ ます của 終わります. Ghép 次第 để nói sẽ báo ngay khi kiểm tra xong."
+      },
+      {
+        "id": "n3-007-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Văn phòng",
+        "type": "single_choice",
+        "prompt": "Báo cáo cần ghi những gì theo yêu cầu?",
+        "prompt_ja": "注文数は先月が八十件、今月が百件でした。報告書には、増えた件数だけでなく、その理由も書いてください。",
+        "choices": {
+          "A": "Chỉ ghi tổng 100 đơn",
+          "B": "Tăng 20 đơn và lý do tăng",
+          "C": "Giảm 20 đơn và lý do giảm"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "Từ 80 lên 100 là tăng 20. だけでなく…も yêu cầu ghi cả lý do."
+      },
+      {
+        "id": "n3-007-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Văn phòng",
+        "type": "single_choice",
+        "prompt": "Khi nào người nói muốn nhận tài liệu?",
+        "audio_asset_id": "hanami-n3-007-s-06-v1.wav",
+        "choices": {
+          "A": "Ngay sau khi sửa xong",
+          "B": "Trước khi sửa",
+          "C": "Cuối tháng sau"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "修正が終わり次第 nghĩa là ngay khi việc chỉnh sửa kết thúc."
+      }
+    ]
+  }
+}

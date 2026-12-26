@@ -267,6 +267,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                   />
                 )}
                 {q.audio_asset_id && <audio src={`/am-thanh/${q.audio_asset_id}`} controls preload="none" />}
+                <VoiceCredit asset={q.audio_asset_id} />
                 <div className="grid gap-2">
                   {Object.entries(q.choices).map(([key, val]) => (
                     <label key={key} className="cms-choice-row">

@@ -1,0 +1,304 @@
+{
+  "id": "LES-N3-004",
+  "revision": 1,
+  "title_vi": "Nhận lại chiếc ô để quên",
+  "topic": "Đồ thất lạc",
+  "recommended_before": [
+    "LES-N3-003"
+  ],
+  "level": "N3",
+  "status": "draft",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
+  "rights_status": "pending_editor_review",
+  "required_steps": [
+    "read_dialogue",
+    "open_word",
+    "pass_quiz"
+  ],
+  "dialogue": [
+    {
+      "id": "s-01",
+      "speaker_vi": "Nam",
+      "ja": "今朝、電車の中に傘を忘れたみたいです。",
+      "vi": "Hình như sáng nay tôi để quên ô trên tàu.",
+      "audio_asset_id": "hanami-n3-004-s-01-v1.wav",
+      "terms": [
+        {
+          "surface": "今朝",
+          "sense_id": "n3-004-v1"
+        }
+      ]
+    },
+    {
+      "id": "s-02",
+      "speaker_vi": "Nhân viên nhà ga",
+      "ja": "どんな特徴があるか、教えていただけますか。",
+      "vi": "Anh có thể cho biết chiếc ô có đặc điểm gì không ạ?",
+      "audio_asset_id": "hanami-n3-004-s-02-v1.wav",
+      "terms": [
+        {
+          "surface": "特徴",
+          "sense_id": "n3-004-v2"
+        }
+      ]
+    },
+    {
+      "id": "s-03",
+      "speaker_vi": "Nam",
+      "ja": "黒い折り畳み傘で、持ち手に赤いひもが付いています。",
+      "vi": "Đó là ô gấp màu đen, ở cán có gắn dây đỏ.",
+      "audio_asset_id": "hanami-n3-004-s-03-v1.wav",
+      "terms": [
+        {
+          "surface": "折り畳み傘",
+          "sense_id": "n3-004-v3"
+        },
+        {
+          "surface": "持ち手",
+          "sense_id": "n3-004-v4"
+        }
+      ]
+    },
+    {
+      "id": "s-04",
+      "speaker_vi": "Nhân viên nhà ga",
+      "ja": "それなら、先ほど駅に届いたばかりですよ。",
+      "vi": "Nếu vậy thì ô vừa được chuyển đến ga đấy ạ.",
+      "audio_asset_id": "hanami-n3-004-s-04-v1.wav",
+      "terms": [
+        {
+          "surface": "先ほど",
+          "sense_id": "n3-004-v5"
+        }
+      ]
+    },
+    {
+      "id": "s-05",
+      "speaker_vi": "Nam",
+      "ja": "本当ですか。受け取るには何が必要ですか。",
+      "vi": "Thật vậy ạ? Để nhận lại ô thì tôi cần gì?",
+      "audio_asset_id": "hanami-n3-004-s-05-v1.wav",
+      "terms": [
+        {
+          "surface": "受け取る",
+          "sense_id": "n3-004-v6"
+        }
+      ]
+    },
+    {
+      "id": "s-06",
+      "speaker_vi": "Nhân viên nhà ga",
+      "ja": "ご本人だと分かるものを、窓口で見せてください。",
+      "vi": "Xin hãy xuất trình giấy tờ chứng minh danh tính tại quầy.",
+      "audio_asset_id": "hanami-n3-004-s-06-v1.wav",
+      "terms": [
+        {
+          "surface": "本人",
+          "sense_id": "n3-004-v7"
+        },
+        {
+          "surface": "窓口",
+          "sense_id": "n3-004-v8"
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "sense_id": "n3-004-v1",
+      "surface": "今朝",
+      "reading": "けさ",
+      "gloss_vi": "sáng nay",
+      "part_of_speech": "noun",
+      "example_ja": "今朝は駅まで走った。",
+      "example_vi": "Sáng nay tôi chạy đến ga."
+    },
+    {
+      "sense_id": "n3-004-v2",
+      "surface": "特徴",
+      "reading": "とくちょう",
+      "gloss_vi": "đặc điểm nổi bật",
+      "part_of_speech": "noun",
+      "example_ja": "かばんの特徴を説明した。",
+      "example_vi": "Tôi đã mô tả đặc điểm của chiếc cặp."
+    },
+    {
+      "sense_id": "n3-004-v3",
+      "surface": "折り畳み傘",
+      "reading": "おりたたみがさ",
+      "gloss_vi": "ô gấp",
+      "part_of_speech": "noun",
+      "example_ja": "折り畳み傘を持ち歩いている。",
+      "example_vi": "Tôi thường mang ô gấp bên mình."
+    },
+    {
+      "sense_id": "n3-004-v4",
+      "surface": "持ち手",
+      "reading": "もちて",
+      "gloss_vi": "tay cầm, cán",
+      "part_of_speech": "noun",
+      "example_ja": "袋の持ち手が切れた。",
+      "example_vi": "Quai túi bị đứt."
+    },
+    {
+      "sense_id": "n3-004-v5",
+      "surface": "先ほど",
+      "reading": "さきほど",
+      "gloss_vi": "vừa nãy (lịch sự)",
+      "part_of_speech": "adverb",
+      "example_ja": "先ほどお電話しました。",
+      "example_vi": "Tôi vừa gọi điện lúc nãy."
+    },
+    {
+      "sense_id": "n3-004-v6",
+      "surface": "受け取る",
+      "reading": "うけとる",
+      "gloss_vi": "nhận lấy",
+      "part_of_speech": "verb",
+      "example_ja": "郵便局で荷物を受け取る。",
+      "example_vi": "Tôi nhận bưu kiện ở bưu điện."
+    },
+    {
+      "sense_id": "n3-004-v7",
+      "surface": "本人",
+      "reading": "ほんにん",
+      "gloss_vi": "chính người đó, đương sự",
+      "part_of_speech": "noun",
+      "example_ja": "本人の確認が必要です。",
+      "example_vi": "Cần xác minh danh tính của chính người đó."
+    },
+    {
+      "sense_id": "n3-004-v8",
+      "surface": "窓口",
+      "reading": "まどぐち",
+      "gloss_vi": "quầy giao dịch",
+      "part_of_speech": "noun",
+      "example_ja": "窓口で切符を買った。",
+      "example_vi": "Tôi mua vé ở quầy."
+    }
+  ],
+  "grammar": [
+    {
+      "id": "n3-004-g1",
+      "pattern": "〜たばかり",
+      "formula": "V thể た + ばかりだ",
+      "explanation_vi": "Một hành động vừa kết thúc theo cảm nhận của người nói.",
+      "context_vi": "Báo tin đồ vừa đến hoặc kể về thay đổi gần đây.",
+      "note_vi": "Khoảng thời gian “vừa mới” mang tính chủ quan. たところ nhấn mạnh thời điểm ngay sau hành động.",
+      "example_ja": "日本に来たばかりで、まだ道が分かりません。",
+      "example_vi": "Tôi vừa đến Nhật nên chưa biết đường."
+    },
+    {
+      "id": "n3-004-g2",
+      "pattern": "〜には",
+      "formula": "V thể từ điển + には + điều kiện cần",
+      "explanation_vi": "Đặt mục đích làm chủ đề để hỏi hoặc giải thích điều kiện cần thiết.",
+      "context_vi": "Hỏi về thủ tục, giấy tờ, cách làm.",
+      "note_vi": "Dùng động từ nguyên thể trước には. Sau đó thường là 必要だ hoặc どうすればいい.",
+      "example_ja": "この機械を使うには、登録が必要です。",
+      "example_vi": "Muốn dùng máy này thì cần đăng ký."
+    }
+  ],
+  "quiz": {
+    "id": "quiz-n3-004",
+    "pass_min_correct": 4,
+    "questions": [
+      {
+        "id": "n3-004-q1",
+        "level": "N3",
+        "skill": "reading_kana",
+        "jlpt_group": "vocab",
+        "topic": "Đồ thất lạc",
+        "type": "single_choice",
+        "prompt": "Chọn cách đọc đúng của từ sau.",
+        "prompt_ja": "特徴",
+        "sense_id": "n3-004-v2",
+        "choices": {
+          "A": "とっちょう",
+          "B": "とくちょう",
+          "C": "とくじょう"
+        },
+        "correct_option_id": "B",
+        "explanation_vi": "特徴 đọc là とくちょう, nghĩa là đặc điểm nổi bật."
+      },
+      {
+        "id": "n3-004-q2",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đồ thất lạc",
+        "type": "single_choice",
+        "prompt": "Chọn trợ từ thích hợp điền vào chỗ trống.",
+        "prompt_ja": "傘の持ち手に赤いひも＿付いています。",
+        "particle": {
+          "sentence_ja": "傘の持ち手に赤いひもが付いています。",
+          "sentence_vi": "Có một sợi dây đỏ gắn ở tay cầm ô.",
+          "role_vi": "が đánh dấu vật đang ở trạng thái gắn vào đâu đó với nội động từ 付く.",
+          "distractor_notes_vi": {
+            "B": "を dùng khi ai đó gắn dây bằng ngoại động từ 付ける.",
+            "C": "に đi với điểm gắn như 持ち手に, không đi với vật được gắn ở đây."
+          }
+        },
+        "choices": {
+          "A": "が",
+          "B": "を",
+          "C": "に"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "が đánh dấu vật đang ở trạng thái gắn vào đâu đó với nội động từ 付く."
+      },
+      {
+        "id": "n3-004-q3",
+        "level": "N3",
+        "skill": "grammar",
+        "jlpt_group": "grammar",
+        "topic": "Đồ thất lạc",
+        "type": "single_choice",
+        "prompt": "Chọn cách hoàn thành câu phù hợp nhất.",
+        "prompt_ja": "忘れ物を受け取る＿＿、身分証明書が必要です。",
+        "grammar_id": "n3-004-g2",
+        "choices": {
+          "A": "には",
+          "B": "代わりに",
+          "C": "うちに"
+        },
+        "correct_option_id": "A",
+        "explanation_vi": "V thể từ điển + には nêu mục đích, phần sau nêu điều kiện cần để nhận lại đồ."
+      },
+      {
+        "id": "n3-004-q4",
+        "level": "N3",
+        "skill": "comprehension",
+        "jlpt_group": "reading",
+        "topic": "Đồ thất lạc",
+        "type": "single_choice",
+        "prompt": "Nếu chỉ rảnh lúc 18 giờ thì nên đến vào hôm nào?",
+        "prompt_ja": "忘れ物の受け取りは平日九時から十七時までです。木曜日に限り、十九時まで窓口を開けます。",
+        "choices": {
+          "A": "Thứ Sáu",
+          "B": "Chủ nhật",
+          "C": "Thứ Năm"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "Ngày thường quầy đóng lúc 17 giờ. Riêng thứ Năm, 木曜日に限り, quầy mở đến 19 giờ."
+      },
+      {
+        "id": "n3-004-q5",
+        "level": "N3",
+        "skill": "listening",
+        "jlpt_group": "listening",
+        "topic": "Đồ thất lạc",
+        "type": "single_choice",
+        "prompt": "Dấu hiệu giúp nhận ra chiếc ô là gì?",
+        "audio_asset_id": "hanami-n3-004-s-03-v1.wav",
+        "choices": {
+          "A": "Dây đen ở tay cầm",
+          "B": "Tán ô màu đỏ",
+          "C": "Dây đỏ ở tay cầm"
+        },
+        "correct_option_id": "C",
+        "explanation_vi": "黒い mô tả chiếc ô gấp. 赤いひも là dây màu đỏ được buộc ở tay cầm."
+      }
+    ]
+  }
+}

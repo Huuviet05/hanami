@@ -130,7 +130,13 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] Bật Google trên Firebase, cho phép đúng URI của Beta và máy phát triển, giữ Email Link làm phương án thứ hai.
 - [x] Dùng chung cơ chế cấp phiên theo UID. Kiểm thử bằng Firebase Emulator việc giữ hồ sơ khi chuyển phương thức, hủy, từ chối mã lỗi, hết hạn và đăng xuất.
 - [x] Cập nhật trang đăng nhập, thử giao diện sáng, tối và bàn phím từ 360 đến 1440 px. Kiểm tra Beta mở đúng trang đăng nhập Google. Xem [kết quả đợt 5](./docs/PROGRESS.md#beta-wave-5).
-- [ ] Xác nhận phiên sau khi người dùng đồng ý trên Google thật và đối chiếu hồ sơ cũ trên Beta.
+- [x] Xác nhận đăng nhập Google thật giữ UID, hồ sơ, mục tiêu và quyền quản trị trên Beta.
+
+## Đợt 6 · Mười bài học N3 đầu tiên
+
+- [x] Biên soạn và kiểm tra [10 bài theo tình huống](./seed/n3/README.md), 60 WAV, 80 mục từ, 20 mẫu ngữ pháp và 50 câu hỏi.
+- [x] Sao lưu, nhập qua CMS, xác nhận quyền và xuất bản đủ 10 bài N3 trên Supabase. Phục hồi và đối chiếu nội dung cả hai cấp sau xuất bản.
+- [x] Diễn tập học, chấm điểm và chống lộ đáp án, kiểm tra danh mục và ngân hàng câu hỏi trên [Beta](https://hanami-nihongo.vercel.app/bai-hoc). Xem [kết quả đợt 6](./docs/PROGRESS.md#n3-wave-6).
 
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
