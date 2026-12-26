@@ -3,10 +3,12 @@
   "revision": 1,
   "title_vi": "Giới thiệu bản thân",
   "topic": "Giao tiếp",
-  "recommended_before": ["LES-N5-002"],
+  "recommended_before": [
+    "LES-N5-002"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -18,8 +20,8 @@
       "id": "s-01",
       "speaker_vi": "Lan",
       "ja": "はじめまして。ランです。",
-      "vi": "Rất vui được gặp bạn. Tôi là Lan.",
-      "audio_asset_id": null,
+      "vi": "Rất vui được làm quen. Mình là Lan.",
+      "audio_asset_id": "hanami-n5-003-s-01-v1.wav",
       "terms": [
         { "surface": "はじめまして", "sense_id": "gt-hajimemashite" }
       ]
@@ -28,8 +30,8 @@
       "id": "s-02",
       "speaker_vi": "Lan",
       "ja": "ベトナムから来ました。大学生です。",
-      "vi": "Tôi đến từ Việt Nam. Tôi là sinh viên đại học.",
-      "audio_asset_id": null,
+      "vi": "Mình đến từ Việt Nam. Mình là sinh viên đại học.",
+      "audio_asset_id": "hanami-n5-003-s-02-v1.wav",
       "terms": [
         { "surface": "ベトナム", "sense_id": "gt-betonamu" },
         { "surface": "来ました", "sense_id": "gt-kuru", "reading": "きました" },
@@ -39,21 +41,22 @@
     {
       "id": "s-03",
       "speaker_vi": "Yuki",
-      "ja": "ユキです。日本語の学生ですか。",
-      "vi": "Mình là Yuki. Bạn là sinh viên ngành tiếng Nhật à?",
-      "audio_asset_id": null,
+      "ja": "ユキです。わたしも学生です。日本語を勉強していますか。",
+      "vi": "Mình là Yuki. Mình cũng là sinh viên. Bạn đang học tiếng Nhật à?",
+      "audio_asset_id": "hanami-n5-003-s-03-v1.wav",
       "terms": [
-        { "surface": "日本語", "sense_id": "gt-nihongo" },
-        { "surface": "学生", "sense_id": "gt-gakusei" }
+        { "surface": "学生", "sense_id": "gt-gakusei" },
+        { "surface": "日本語", "sense_id": "gt-nihongo" }
       ]
     },
     {
       "id": "s-04",
       "speaker_vi": "Lan",
-      "ja": "いいえ、ITの学生です。でも、日本語が好きです。",
-      "vi": "Không, mình học ngành IT. Nhưng mình thích tiếng Nhật.",
-      "audio_asset_id": null,
+      "ja": "いいえ、ITの勉強をしています。でも、日本語が好きです。",
+      "vi": "Không, mình đang học công nghệ thông tin. Nhưng mình thích tiếng Nhật.",
+      "audio_asset_id": "hanami-n5-003-s-04-v1.wav",
       "terms": [
+        { "surface": "日本語", "sense_id": "gt-nihongo" },
         { "surface": "好き", "sense_id": "gt-suki" }
       ]
     },
@@ -61,8 +64,8 @@
       "id": "s-05",
       "speaker_vi": "Yuki",
       "ja": "そうですか。どうぞよろしくお願いします。",
-      "vi": "Vậy à. Rất mong được giúp đỡ và làm quen với bạn.",
-      "audio_asset_id": null,
+      "vi": "Ra vậy. Rất vui được làm quen với bạn.",
+      "audio_asset_id": "hanami-n5-003-s-05-v1.wav",
       "terms": [
         { "surface": "よろしくお願いします", "sense_id": "gt-yoroshiku" }
       ]
@@ -73,10 +76,10 @@
       "sense_id": "gt-hajimemashite",
       "surface": "はじめまして",
       "reading": "はじめまして",
-      "gloss_vi": "rất vui được gặp lần đầu",
+      "gloss_vi": "rất vui được làm quen (khi gặp lần đầu)",
       "part_of_speech": "expression",
       "example_ja": "はじめまして、ナムです。",
-      "example_vi": "Rất vui được gặp lần đầu, tôi là Nam."
+      "example_vi": "Rất vui được làm quen. Mình là Nam."
     },
     {
       "sense_id": "gt-betonamu",
@@ -136,7 +139,7 @@
       "sense_id": "gt-yoroshiku",
       "surface": "よろしくお願いします",
       "reading": "よろしくおねがいします",
-      "gloss_vi": "mong được giúp đỡ",
+      "gloss_vi": "mong được giúp đỡ, rất vui được làm quen",
       "part_of_speech": "expression",
       "example_ja": "これからよろしくお願いします。",
       "example_vi": "Từ nay mong được bạn giúp đỡ ạ."
@@ -158,7 +161,7 @@
       "explanation_vi": "Dùng để nói mình đến từ quốc gia hoặc thành phố nào.",
       "formula": "Tên nơi chốn (N) + から + 来ました",
       "context_vi": "Thường dùng trong lần đầu gặp mặt và tự giới thiệu.",
-      "note_vi": "から chỉ điểm xuất phát; 来ました là quá khứ lịch sự của 来る (đến).",
+      "note_vi": "から chỉ nơi xuất phát. 来ました đọc là きました, dạng quá khứ lịch sự của 来る (くる).",
       "example_ja": "ベトナムから来ました。",
       "example_vi": "Tôi đến từ Việt Nam."
     },
@@ -168,9 +171,9 @@
       "explanation_vi": "Trợ từ の nối hai danh từ, trong đó N1 bổ nghĩa cho N2.",
       "formula": "Danh từ 1 + の + Danh từ 2",
       "context_vi": "Dùng để nêu chuyên ngành, nơi làm việc hoặc quan hệ sở hữu.",
-      "note_vi": "Thứ tự ngược với tiếng Việt: 日本語の学生 là sinh viên (ngành) tiếng Nhật.",
-      "example_ja": "日本語の学生です。",
-      "example_vi": "Tôi là sinh viên ngành tiếng Nhật."
+      "note_vi": "Danh từ chính đứng sau の. 日本語の勉強 nghĩa là việc học tiếng Nhật.",
+      "example_ja": "大学で日本語の勉強をしています。",
+      "example_vi": "Mình đang học tiếng Nhật ở trường đại học."
     }
   ],
   "quiz": {
@@ -184,7 +187,7 @@
         "jlpt_group": "grammar",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Điền trợ từ thích hợp: ベトナム＿来ました。",
+        "prompt": "Điền trợ từ để nói mình đến từ Việt Nam.",
         "prompt_ja": "ベトナム＿来ました。",
         "grammar_id": "gt-g1",
         "particle": {
@@ -229,15 +232,16 @@
         "jlpt_group": "reading",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Lan đang học chuyên ngành gì?",
-        "sense_id": "gt-nihongo",
+        "prompt": "Lan đang học ngành gì?",
+        "prompt_ja": "いいえ、ITの勉強をしています。でも、日本語が好きです。",
         "choices": {
-          "A": "IT",
+          "A": "Công nghệ thông tin",
           "B": "Tiếng Nhật",
           "C": "Y khoa"
         },
         "correct_option_id": "A",
-        "explanation_vi": "Lan nói いいえ、ITの学生です。 (Không, mình là sinh viên ngành IT)."
+        "explanation_vi": "Lan nói ITの勉強をしています, tức là đang học công nghệ thông tin. Tiếng Nhật là môn Lan thích.",
+        "grammar_id": "gt-g2"
       },
       {
         "id": "gt-q4",
@@ -246,12 +250,12 @@
         "jlpt_group": "grammar",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Chọn cách nói đúng cho “Tôi thích tiếng Nhật”.",
+        "prompt": "Chọn cách nói tự nhiên nhất cho “Mình thích tiếng Nhật”.",
         "sense_id": "gt-suki",
         "choices": {
           "A": "日本語が好きです。",
-          "B": "日本語を好きです。",
-          "C": "日本語に好きです。"
+          "B": "日本語の好きです。",
+          "C": "日本語で好きです。"
         },
         "correct_option_id": "A",
         "explanation_vi": "Với tính từ 好き (thích), đối tượng được thích thường đi với trợ từ が."

@@ -155,7 +155,7 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
   // 3. Content
   const seedDir = join(cwd, "seed");
   const contentReport = existsSync(seedDir)
-    ? analyzeContentDirectory(seedDir, { mediaDir: null })
+    ? analyzeContentDirectory(seedDir, { mediaDir: join(seedDir, "media"), checkN5: true })
     : { ok: false, publish_ready: false, summary: { lessons: 0, missing_audio: 0, publish_ready_count: 0 }, errors: ["Thiếu thư mục seed/."] };
   groups.content.push({
     id: "content_schema",
@@ -171,7 +171,9 @@ export async function runReleaseCheck({ cwd = process.cwd(), env = process.env, 
     status: contentReport.publish_ready ? "PASS" : "BLOCKED",
     detail_vi: contentReport.publish_ready
       ? "Toàn bộ bài đã xác minh tệp và quyền sử dụng."
-      : `${contentReport.summary.publish_ready_count}/${contentReport.summary.lessons} bài đủ điều kiện kỹ thuật; còn thiếu ${contentReport.summary.missing_audio} tệp âm thanh và chờ xác nhận bản quyền.`,
+      : !contentReport.ok || contentReport.summary.missing_audio
+        ? "Cần kiểm tra lại dữ liệu và các tệp âm thanh đã gắn."
+        : `Đã kiểm tra ${contentReport.summary.audio_refs} tệp âm thanh. Còn ${contentReport.lessons.filter(l => !l.rights_approved).length} bài chờ duyệt quyền sử dụng.`,
   });
 
   // 4. Operations

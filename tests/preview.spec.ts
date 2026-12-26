@@ -141,13 +141,15 @@ test("Bàn phím và bố cục tương đương 200% trên màn hình 1280", as
   await page.close();
 });
 
-test("Thiếu giọng Nhật, ẩn furigana và đổi bước liên tục", async ({ page }) => {
+test("Nghe đúng WAV khi máy thiếu giọng Nhật, ẩn furigana và đổi bước liên tục", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => [] });
   });
   await page.goto(lesson);
+  const response = page.waitForResponse(r => r.url().endsWith("/am-thanh/mau/" + seed.dialogue[0].audio_asset_id));
   await button(page, "Nghe khách").click();
-  await expect(page.getByText(/Chưa tìm thấy giọng Nhật/)).toBeVisible();
+  expect((await response).headers()["content-type"]).toBe("audio/wav");
+  await button(page, "Dừng khách").click();
   await button(page, "Tùy chọn chữ Nhật").click();
   await page.getByLabel("Hiện furigana").uncheck();
   await page.getByLabel("Chữ Nhật lớn").check();
@@ -155,6 +157,8 @@ test("Thiếu giọng Nhật, ẩn furigana và đổi bước liên tục", asy
   await expect(page.locator("rt")).toHaveCount(0);
   await page.locator(".word-link").click();
   await expect(page.locator(".word-detail")).toContainText(seed.vocabulary[0].reading);
+  await button(page, "Nghe cách đọc").click();
+  await expect(page.getByText(/Chưa tìm thấy giọng Nhật/)).toBeVisible();
   for (const n of [1, 2, 0, 1, 3, 0]) await page.locator(".steps button").nth(n).click();
   await expect(page.locator(".step-marker")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Hội thoại" })).toBeVisible();

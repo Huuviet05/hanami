@@ -3,10 +3,12 @@
   "revision": 1,
   "title_vi": "Sở thích",
   "topic": "Đời sống",
-  "recommended_before": ["LES-N5-003"],
+  "recommended_before": [
+    "LES-N5-003"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -19,7 +21,7 @@
       "speaker_vi": "Mika",
       "ja": "リクさんの趣味は何ですか。",
       "vi": "Sở thích của Riku là gì vậy?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-009-s-01-v1.wav",
       "terms": [
         { "surface": "趣味", "sense_id": "st-shumi" }
       ]
@@ -28,8 +30,8 @@
       "id": "s-02",
       "speaker_vi": "Riku",
       "ja": "写真を撮ることと、音楽を聞くことです。",
-      "vi": "Là chụp ảnh và nghe nhạc.",
-      "audio_asset_id": null,
+      "vi": "Mình thích chụp ảnh và nghe nhạc.",
+      "audio_asset_id": "hanami-n5-009-s-02-v1.wav",
       "terms": [
         { "surface": "写真", "sense_id": "st-shashin" },
         { "surface": "撮る", "sense_id": "st-toru" },
@@ -42,10 +44,12 @@
       "speaker_vi": "Mika",
       "ja": "いいですね。どんな音楽をよく聞きますか。",
       "vi": "Hay quá nhỉ. Cậu thường nghe thể loại nhạc nào?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-009-s-03-v1.wav",
       "terms": [
         { "surface": "どんな", "sense_id": "st-donna" },
-        { "surface": "よく", "sense_id": "st-yoku" }
+        { "surface": "音楽", "sense_id": "st-ongaku" },
+        { "surface": "よく", "sense_id": "st-yoku" },
+        { "surface": "聞きます", "sense_id": "st-kiku", "reading": "ききます" }
       ]
     },
     {
@@ -53,9 +57,10 @@
       "speaker_vi": "Riku",
       "ja": "静かな音楽が好きです。ミカさんは？",
       "vi": "Mình thích nhạc nhẹ nhàng. Còn Mika thì sao?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-009-s-04-v1.wav",
       "terms": [
-        { "surface": "静か", "sense_id": "st-shizuka" }
+        { "surface": "静か", "sense_id": "st-shizuka" },
+        { "surface": "音楽", "sense_id": "st-ongaku" }
       ]
     },
     {
@@ -63,7 +68,7 @@
       "speaker_vi": "Mika",
       "ja": "わたしは週末に小説を読みます。料理も少しできます。",
       "vi": "Mình đọc tiểu thuyết vào cuối tuần. Mình cũng biết nấu ăn một chút.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-009-s-05-v1.wav",
       "terms": [
         { "surface": "小説", "sense_id": "st-shousetsu" },
         { "surface": "料理", "sense_id": "st-ryouri" }
@@ -111,7 +116,7 @@
       "sense_id": "st-kiku",
       "surface": "聞く",
       "reading": "きく",
-      "gloss_vi": "nghe, hỏi",
+      "gloss_vi": "nghe (nhạc, radio, lời nói)",
       "part_of_speech": "verb",
       "example_ja": "ラジオを聞きます。",
       "example_vi": "Tôi nghe radio."
@@ -129,7 +134,7 @@
       "sense_id": "st-yoku",
       "surface": "よく",
       "reading": "よく",
-      "gloss_vi": "thường xuyên, rõ, giỏi",
+      "gloss_vi": "thường, thường xuyên (chỉ tần suất)",
       "part_of_speech": "adverb",
       "example_ja": "週末によく映画を見ます。",
       "example_vi": "Cuối tuần tôi thường xem phim."
@@ -165,11 +170,11 @@
   "grammar": [
     {
       "id": "st-g1",
-      "pattern": "趣味は Vる + ことです",
-      "explanation_vi": "Dùng こと để danh từ hóa động từ nguyên thể (Vる) khi nói về sở thích.",
-      "formula": "趣味は + Động từ thể từ điển (Vる) + ことです",
+      "pattern": "趣味は + V (thể từ điển) + ことです",
+      "explanation_vi": "Thêm こと sau động từ thể từ điển để gọi tên hoạt động mình yêu thích.",
+      "formula": "趣味は + động từ thể từ điển + ことです",
       "context_vi": "Giới thiệu sở thích cá nhân bằng hành động cụ thể.",
-      "note_vi": "Khi liệt kê hai sở thích có thể nối bằng と: 写真を撮ることと音楽を聞くことです.",
+      "note_vi": "Dùng と để nối hai hoạt động, chẳng hạn 写真を撮ることと音楽を聞くことです。",
       "example_ja": "趣味は写真を撮ることです。",
       "example_vi": "Sở thích của tôi là chụp ảnh."
     },
@@ -213,7 +218,7 @@
         "jlpt_group": "grammar",
         "topic": "Đời sống",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: 料理＿少しできます。",
+        "prompt": "Điền trợ từ có nghĩa là “cũng”.",
         "prompt_ja": "料理＿少しできます。",
         "grammar_id": "st-g2",
         "particle": {
@@ -241,6 +246,7 @@
         "topic": "Đời sống",
         "type": "single_choice",
         "prompt": "Sở thích của Riku là gì?",
+        "prompt_ja": "写真を撮ることと、音楽を聞くことです。",
         "sense_id": "st-shashin",
         "choices": {
           "A": "Chụp ảnh và nghe nhạc",
@@ -274,7 +280,7 @@
         "jlpt_group": "grammar",
         "topic": "Đời sống",
         "type": "single_choice",
-        "prompt": "Điền đúng dạng động từ: 趣味は音楽を＿＿ことです。",
+        "prompt": "Chọn dạng đúng của động từ trước こと.",
         "grammar_id": "st-g1",
         "choices": {
           "A": "聞く",
@@ -282,7 +288,8 @@
           "C": "聞いて"
         },
         "correct_option_id": "A",
-        "explanation_vi": "Trước こと trong mẫu 趣味は Vることです dùng thể từ điển (聞く)."
+        "explanation_vi": "Trước こと, dùng dạng từ điển 聞く để nói về sở thích nghe nhạc.",
+        "prompt_ja": "趣味は音楽を＿＿ことです。"
       }
     ]
   }

@@ -56,12 +56,12 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ## 5. Quy trình phát hành bài học đầu tiên (`LES-N5-001`)
 
-1. Kiểm tra bản nháp bằng `pnpm content:validate` và `pnpm content:report`.
-2. Thu âm/chuẩn bị tệp MP3 hoặc WAV có bản quyền hợp lệ cho `s-01` và `s-02`.
+1. Kiểm tra bản nháp bằng `pnpm content:validate:all` và `pnpm content:report:all`.
+2. Nghe hai tệp `hanami-n5-001-s-01-v1.wav` và `hanami-n5-001-s-02-v1.wav` trong [gói âm thanh N5](../seed/media/README.md).
 3. Đăng nhập tài khoản đã được chủ dự án cấp quyền biên tập viên (`editor`) hoặc quản trị (`admin`) — xem [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép).
 4. Tải tệp âm thanh lên `/quan-tri/hoc-lieu` (mục **Bản thu**) và ảnh minh họa nếu có (mục **Hình minh họa**).
-5. Cập nhật `audio_asset_id` và `rights_status: "approved"` trong bản nháp (chỉ sau khi xác nhận quyền sử dụng), chạy lại `pnpm content:validate -- --strict --media-dir=<thu-muc-media>`.
-6. Nhập gói JSON lên `/quan-tri/hoc-lieu` và để **quản trị viên** nghe thử, kiểm tra tiếng Việt/Nhật rồi bấm duyệt xuất bản.
+5. Nhập bản nháp `seed/LES-N5-001.json` đã gắn tên từng tệp. Xác nhận tệp có trên Storage và nghe thử trong bản xem trước.
+6. Sau khi duyệt chất lượng và quyền, cập nhật quyền trong CMS và để quản trị viên duyệt xuất bản.
 
 ## 6. Kiểm tra nhanh sau mỗi lần triển khai
 

@@ -1,4 +1,5 @@
 "use client";
+import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -123,7 +124,10 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
               {showVi ? "Ẩn bản dịch" : "Hiện bản dịch"}
             </Button>
             {line.audio_asset_id ? (
-              <audio src={`/am-thanh/${line.audio_asset_id}`} controls preload="none" />
+              <>
+                <audio src={`/am-thanh/${line.audio_asset_id}`} controls preload="none" />
+                <VoiceCredit asset={line.audio_asset_id} />
+              </>
             ) : (
               <span className="status-badge" data-tone="consolidating">
                 <Volume2 size={14} /> Chưa gắn bản thu thật

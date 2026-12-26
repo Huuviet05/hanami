@@ -11,6 +11,7 @@
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { checkN5Audio } from "./n5-audio.mjs";
 import { parseJson } from "../../src/features/content/parse-json.ts";
 import { parsePackage } from "../../src/features/content/schema.ts";
 
@@ -203,6 +204,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
     const lessonWarnings = [];
     const lessonUnverified = [];
     let hasMissingOrInvalidMedia = false;
+    let missingAudio = 0;
     let grammarComplete = true;
 
     summary.dialogue_lines += lesson.dialogue.length;
@@ -218,7 +220,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
     for (const line of lesson.dialogue) {
       if (!line.audio_asset_id) {
         hasMissingOrInvalidMedia = true;
-        summary.missing_audio += 1;
+        missingAudio++;
         lessonBlockers.push(`Thiếu âm thanh ở ${line.id}.`);
       } else {
         summary.audio_refs += 1;
@@ -227,6 +229,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
           lessonUnverified.push(`lesson-audio/${line.audio_asset_id}`);
         } else if (assetCheck.state !== "verified") {
           hasMissingOrInvalidMedia = true;
+          missingAudio++;
           lessonBlockers.push(`${assetCheck.reason} (câu ${line.id}).`);
         }
       }
@@ -235,6 +238,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
       }
     }
 
+    summary.missing_audio += missingAudio;
     for (const item of lesson.grammar) {
       const missingKeys = REQUIRED_GRAMMAR_KEYS.filter(
         (key) => typeof item[key] !== "string" || !item[key].trim(),
@@ -327,7 +331,7 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
         grammar: lesson.grammar.length,
         questions: lesson.quiz.questions.length,
         pass_min_correct: lesson.quiz.pass_min_correct,
-        missing_audio: lesson.dialogue.filter((l) => !l.audio_asset_id).length,
+        missing_audio: missingAudio,
       },
       publish_ready: publishReady,
       blockers: lessonBlockers,
@@ -374,7 +378,8 @@ export function analyzeContentFile(rawText, { file = "package.json", mediaDir = 
  * Validates every *.json file in a directory (e.g. `seed/`).
  * Detects cross-file duplicate (lesson.id, revision) as errors and shared sense_id as warnings.
  */
-export function analyzeContentDirectory(dirPath, { mediaDir = null } = {}) {
+export function analyzeContentDirectory(dirPath, { mediaDir = null, checkN5 = false } = {}) {
+  const lessons = [];
   const files = readdirSync(dirPath)
     .filter((f) => f.endsWith(".json"))
     .sort((a, b) => a.localeCompare(b));
@@ -410,6 +415,7 @@ export function analyzeContentDirectory(dirPath, { mediaDir = null } = {}) {
       const parsed = JSON.parse(raw);
       const list = Array.isArray(parsed) ? parsed : [parsed];
       for (const item of list) {
+        lessons.push(item);
         const key = `${item.id}@${item.revision}`;
         if (seenLessonRev.has(key)) {
           errors.push(`Trùng mã bài và phiên bản ${key} giữa ${seenLessonRev.get(key)} và ${file}.`);
@@ -429,6 +435,7 @@ export function analyzeContentDirectory(dirPath, { mediaDir = null } = {}) {
     }
   }
 
+  if (checkN5 && mediaDir) errors.push(...checkN5Audio(mediaDir, lessons));
   return {
     ok: errors.length === 0,
     publish_ready: errors.length === 0 && blockers.length === 0 && reports.length > 0 && reports.every((r) => r.publish_ready),
@@ -513,7 +520,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (mode === "validate-all" || mode === "report-all") {
       const targetDir = positional[0] ? resolve(positional[0]) : resolve("seed");
-      const report = analyzeContentDirectory(targetDir, { mediaDir });
+      const checkN5 = targetDir === resolve("seed") && !mediaArg;
+      const report = analyzeContentDirectory(targetDir, { mediaDir: checkN5 ? join(targetDir, "media") : mediaDir, checkN5 });
       console.log(asJson ? JSON.stringify(report, null, 2) : formatDirectoryReport(report));
       process.exitCode = !report.ok || (strict && !report.publish_ready) ? 1 : 0;
     } else {

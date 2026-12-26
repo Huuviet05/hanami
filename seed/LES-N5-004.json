@@ -3,10 +3,12 @@
   "revision": 1,
   "title_vi": "Hỏi đường",
   "topic": "Di chuyển",
-  "recommended_before": ["LES-N5-002"],
+  "recommended_before": [
+    "LES-N5-002"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -19,7 +21,7 @@
       "speaker_vi": "Khách du lịch",
       "ja": "すみません。駅はどこですか。",
       "vi": "Xin lỗi, nhà ga ở đâu vậy ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-004-s-01-v1.wav",
       "terms": [
         { "surface": "駅", "sense_id": "duong-eki" },
         { "surface": "どこ", "sense_id": "duong-doko" }
@@ -29,8 +31,8 @@
       "id": "s-02",
       "speaker_vi": "Người qua đường",
       "ja": "この道をまっすぐ行ってください。",
-      "vi": "Bạn hãy đi thẳng con đường này.",
-      "audio_asset_id": null,
+      "vi": "Bạn cứ đi thẳng theo con đường này.",
+      "audio_asset_id": "hanami-n5-004-s-02-v1.wav",
       "terms": [
         { "surface": "道", "sense_id": "duong-michi" },
         { "surface": "まっすぐ", "sense_id": "duong-massugu" },
@@ -41,8 +43,8 @@
       "id": "s-03",
       "speaker_vi": "Người qua đường",
       "ja": "それから、つぎの角を右に曲がってください。",
-      "vi": "Sau đó, hãy rẽ phải ở góc đường tiếp theo.",
-      "audio_asset_id": null,
+      "vi": "Sau đó, rẽ phải ở góc đường tiếp theo nhé.",
+      "audio_asset_id": "hanami-n5-004-s-03-v1.wav",
       "terms": [
         { "surface": "角", "sense_id": "duong-kado" },
         { "surface": "右", "sense_id": "duong-migi" },
@@ -54,7 +56,7 @@
       "speaker_vi": "Khách du lịch",
       "ja": "ここから遠いですか。",
       "vi": "Từ đây có xa không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-004-s-04-v1.wav",
       "terms": [
         { "surface": "遠い", "sense_id": "duong-tooi" }
       ]
@@ -64,7 +66,7 @@
       "speaker_vi": "Người qua đường",
       "ja": "いいえ、近いです。歩いて五分ぐらいです。",
       "vi": "Không, gần thôi. Đi bộ khoảng năm phút.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-004-s-05-v1.wav",
       "terms": [
         { "surface": "近い", "sense_id": "duong-chikai" },
         { "surface": "歩いて", "sense_id": "duong-aruku", "reading": "あるいて" }
@@ -106,7 +108,7 @@
       "gloss_vi": "thẳng",
       "part_of_speech": "adverb",
       "example_ja": "まっすぐ歩いてください。",
-      "example_vi": "Xin hãy đi bộ thẳng."
+      "example_vi": "Hãy đi thẳng."
     },
     {
       "sense_id": "duong-iku",
@@ -159,8 +161,8 @@
       "reading": "ちかい",
       "gloss_vi": "gần",
       "part_of_speech": "i-adjective",
-      "example_ja": "家から駅は近いです。",
-      "example_vi": "Từ nhà đến ga gần."
+      "example_ja": "駅は家から近いです。",
+      "example_vi": "Nhà ga ở gần nhà tôi."
     },
     {
       "sense_id": "duong-aruku",
@@ -186,10 +188,10 @@
     {
       "id": "duong-g2",
       "pattern": "N (đường/góc) + を + 行く/曲がる",
-      "explanation_vi": "Trợ từ を đi kèm động từ di chuyển để chỉ nơi mình đi dọc qua hoặc rẽ qua.",
+      "explanation_vi": "Với động từ di chuyển, を có thể đánh dấu con đường ta đi qua hoặc góc đường ta rẽ.",
       "formula": "Danh từ chỉ lối đi + を + 行く / 曲がる / 歩く",
       "context_vi": "Mô tả đường đi cụ thể trong phố.",
-      "note_vi": "Khác với は/が/に: hướng rẽ dùng に (右に), còn góc/đường đi qua dùng を (角を).",
+      "note_vi": "Trong 角を右に曲がる, 角を chỉ góc đường còn 右に chỉ hướng rẽ.",
       "example_ja": "つぎの角を右に曲がってください。",
       "example_vi": "Hãy rẽ phải ở góc đường tiếp theo."
     }
@@ -223,7 +225,7 @@
         "jlpt_group": "grammar",
         "topic": "Di chuyển",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: つぎの角＿右に曲がってください。",
+        "prompt": "Điền trợ từ đánh dấu góc đường nơi bạn rẽ phải.",
         "prompt_ja": "つぎの角＿右に曲がってください。",
         "grammar_id": "duong-g2",
         "particle": {
@@ -251,6 +253,7 @@
         "topic": "Di chuyển",
         "type": "single_choice",
         "prompt": "Đi bộ từ đây tới nhà ga mất khoảng bao lâu?",
+        "prompt_ja": "いいえ、近いです。歩いて五分ぐらいです。",
         "sense_id": "duong-aruku",
         "choices": {
           "A": "Hai phút",

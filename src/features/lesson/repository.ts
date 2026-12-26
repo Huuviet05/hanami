@@ -8,7 +8,9 @@ export function getLesson(): Lesson {
   const grammar = raw.grammar[0];
   return {
     ...getOverview(),
-    dialogue: raw.dialogue.map(({ id, ja, vi, speaker_vi, terms }) => ({ id, ja, vi, speaker_vi, terms })),
+    dialogue: raw.dialogue.map(({ id, ja, vi, speaker_vi, terms, audio_asset_id }) => ({
+      id, ja, vi, speaker_vi, terms, audio_asset_id,
+    })),
     word: {
       id: word.sense_id,
       word: word.surface,

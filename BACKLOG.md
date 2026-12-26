@@ -100,6 +100,10 @@ Triển khai hạ tầng quản trị nội dung độc lập bằng Excel, CSV,
 
 Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MODEL.md](./docs/CONTENT_DATA_MODEL.md) và [IMPORT_PROGRESS.md](./docs/IMPORT_PROGRESS.md).
 
+## Đợt 1 · Dữ liệu N5
+
+Đã chuẩn hóa [10 bản nháp N5](./docs/CONTENT_STATUS.md), gắn 52 tệp WAV giọng VOICEVOX Nemo và kiểm thử nhập, phát, phục hồi. Phần thẩm định chất lượng tiếng Nhật, duyệt quyền, đưa tệp lên Storage và xuất bản qua CMS còn mở. Phạm vi này nằm ngoài 45 yêu cầu P0.
+
 ## P1 · Mở rộng kỹ năng và luyện đề (68)
 
 Ưu tiên các nhóm người học thực sự dùng. Chỉ mở từng cấp khi có đủ dữ liệu.

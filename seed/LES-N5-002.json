@@ -5,7 +5,7 @@
   "topic": "Giao tiếp",
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -18,7 +18,7 @@
       "speaker_vi": "Minh",
       "ja": "おはようございます。",
       "vi": "Chào buổi sáng ạ.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-002-s-01-v1.wav",
       "terms": [
         { "surface": "おはようございます", "sense_id": "chao-ohayou" }
       ]
@@ -27,8 +27,8 @@
       "id": "s-02",
       "speaker_vi": "Cô Sato",
       "ja": "おはよう、ミンさん。元気ですか。",
-      "vi": "Chào buổi sáng em Minh. Em khỏe không?",
-      "audio_asset_id": null,
+      "vi": "Chào buổi sáng, Minh. Em khỏe không?",
+      "audio_asset_id": "hanami-n5-002-s-02-v1.wav",
       "terms": [
         { "surface": "元気", "sense_id": "chao-genki" }
       ]
@@ -38,7 +38,7 @@
       "speaker_vi": "Minh",
       "ja": "はい、元気です。先生は元気ですか。",
       "vi": "Dạ, em khỏe ạ. Cô có khỏe không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-002-s-03-v1.wav",
       "terms": [
         { "surface": "元気", "sense_id": "chao-genki" },
         { "surface": "先生", "sense_id": "chao-sensei" }
@@ -49,8 +49,9 @@
       "speaker_vi": "Cô Sato",
       "ja": "ええ、元気ですよ。ありがとうございます。",
       "vi": "Ừ, cô khỏe. Cảm ơn em nhé.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-002-s-04-v1.wav",
       "terms": [
+        { "surface": "元気", "sense_id": "chao-genki" },
         { "surface": "ありがとうございます", "sense_id": "chao-arigatou" }
       ]
     },
@@ -59,8 +60,9 @@
       "speaker_vi": "Minh",
       "ja": "先生、お先に失礼します。",
       "vi": "Cô ơi, em xin phép về trước ạ.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-002-s-05-v1.wav",
       "terms": [
+        { "surface": "先生", "sense_id": "chao-sensei" },
         { "surface": "お先に失礼します", "sense_id": "chao-osakini" }
       ]
     },
@@ -68,8 +70,8 @@
       "id": "s-06",
       "speaker_vi": "Cô Sato",
       "ja": "お疲れさまでした。またあした。",
-      "vi": "Em đã vất vả rồi. Hẹn gặp lại ngày mai nhé.",
-      "audio_asset_id": null,
+      "vi": "Hôm nay em vất vả rồi. Hẹn gặp em ngày mai nhé.",
+      "audio_asset_id": "hanami-n5-002-s-06-v1.wav",
       "terms": [
         { "surface": "お疲れさまでした", "sense_id": "chao-otsukare" },
         { "surface": "あした", "sense_id": "chao-ashita" }
@@ -90,7 +92,7 @@
       "sense_id": "chao-genki",
       "surface": "元気",
       "reading": "げんき",
-      "gloss_vi": "khỏe mạnh, tươi tắn",
+      "gloss_vi": "khỏe, tràn đầy năng lượng",
       "part_of_speech": "na-adjective",
       "example_ja": "今日も元気です。",
       "example_vi": "Hôm nay tôi cũng khỏe."
@@ -126,7 +128,7 @@
       "sense_id": "chao-otsukare",
       "surface": "お疲れさまでした",
       "reading": "おつかれさまでした",
-      "gloss_vi": "cảm ơn vì đã vất vả (khi tan lớp/tan ca)",
+      "gloss_vi": "lời ghi nhận công sức khi kết thúc buổi học hoặc ca làm",
       "part_of_speech": "expression",
       "example_ja": "きょうもお疲れさまでした。",
       "example_vi": "Hôm nay bạn cũng vất vả rồi."
@@ -163,10 +165,10 @@
     {
       "id": "chao-g1",
       "pattern": "A は B です / ですか",
-      "explanation_vi": "Dùng trợ từ は để nêu chủ đề câu và です để kết thúc lịch sự; thêm か khi hỏi.",
+      "explanation_vi": "Dùng は để nêu chủ đề rồi kết câu lịch sự bằng です. Thêm か ở cuối để hỏi.",
       "formula": "Chủ đề (A) + は + B + です (か)",
       "context_vi": "Dùng khi hỏi thăm sức khỏe hoặc giới thiệu thông tin cơ bản.",
-      "note_vi": "Trợ từ は viết là は nhưng luôn đọc là wa.",
+      "note_vi": "Khi làm trợ từ chủ đề, は được đọc là わ (wa).",
       "example_ja": "先生は元気ですか。",
       "example_vi": "Cô có khỏe không ạ?"
     },
@@ -209,7 +211,7 @@
         "jlpt_group": "vocab",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Chữ 元気 đọc như thế nào?",
+        "prompt": "Từ 元気 đọc thế nào?",
         "prompt_ja": "元気",
         "sense_id": "chao-genki",
         "choices": {
@@ -227,7 +229,7 @@
         "jlpt_group": "grammar",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Điền trợ từ thích hợp: 先生＿元気ですか。",
+        "prompt": "Điền trợ từ nêu chủ đề trong câu hỏi thăm sức khỏe.",
         "prompt_ja": "先生＿元気ですか。",
         "grammar_id": "chao-g1",
         "particle": {
@@ -254,12 +256,13 @@
         "jlpt_group": "reading",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Khi muốn xin phép cô về trước, Minh đã nói câu gì?",
+        "prompt": "Minh muốn nói gì với cô giáo?",
+        "prompt_ja": "先生、お先に失礼します。",
         "sense_id": "chao-osakini",
         "choices": {
-          "A": "ありがとうございます。",
-          "B": "こんにちは。",
-          "C": "お先に失礼します。"
+          "A": "Em cảm ơn cô ạ.",
+          "B": "Em chào cô buổi sáng ạ.",
+          "C": "Em xin phép về trước ạ."
         },
         "correct_option_id": "C",
         "explanation_vi": "お先に失礼します là câu xin phép rời đi trước rất phổ biến ở trường học và công sở."
@@ -280,7 +283,7 @@
           "C": "Rất vui được gặp bạn."
         },
         "correct_option_id": "A",
-        "explanation_vi": "また là lại, あした là ngày mai — ghép lại là Hẹn gặp lại ngày mai."
+        "explanation_vi": "また nghĩa là “lại”, あした là “ngày mai”. Cả cụm là lời hẹn gặp lại vào hôm sau."
       }
     ]
   }

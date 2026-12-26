@@ -5,7 +5,7 @@
   "topic": "Ăn uống",
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn cho bản thử nghiệm",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -18,15 +18,15 @@
       "speaker_vi": "Khách",
       "ja": "すみません。水をください。",
       "vi": "Xin lỗi, cho tôi nước với ạ.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-001-s-01-v1.wav",
       "terms": [
-        {
-          "surface": "水",
-          "sense_id": "mizu-01"
-        },
         {
           "surface": "すみません",
           "sense_id": "sumimasen-01"
+        },
+        {
+          "surface": "水",
+          "sense_id": "mizu-01"
         },
         {
           "surface": "ください",
@@ -38,8 +38,8 @@
       "id": "s-02",
       "speaker_vi": "Nhân viên",
       "ja": "はい、どうぞ。",
-      "vi": "Vâng, mời bạn.",
-      "audio_asset_id": null,
+      "vi": "Vâng, xin mời bạn.",
+      "audio_asset_id": "hanami-n5-001-s-02-v1.wav",
       "terms": [
         {
           "surface": "どうぞ",
@@ -80,7 +80,7 @@
       "sense_id": "douzo-01",
       "surface": "どうぞ",
       "reading": "どうぞ",
-      "gloss_vi": "xin mời",
+      "gloss_vi": "xin mời (khi đưa một vật cho ai đó)",
       "part_of_speech": "adverb",
       "example_ja": "はい、どうぞ。",
       "example_vi": "Vâng, xin mời bạn."
@@ -102,7 +102,7 @@
       "explanation_vi": "Dùng để yêu cầu một vật một cách lịch sự. N là danh từ chỉ vật muốn xin.",
       "formula": "Danh từ (N) + を + ください",
       "context_vi": "Thường dùng khi gọi món, mua hàng hoặc nhờ người khác đưa một đồ vật cụ thể.",
-      "note_vi": "Trợ từ を đánh dấu đối tượng bạn muốn xin; trong câu lịch sự mở đầu có thể thêm すみません。",
+      "note_vi": "Trợ từ を đọc là お, đánh dấu vật muốn xin. Khi gọi nhân viên, bạn có thể mở lời bằng すみません。",
       "example_ja": "水をください。",
       "example_vi": "Cho tôi nước với ạ."
     }
@@ -189,7 +189,7 @@
           "C": "おやすみ"
         },
         "correct_option_id": "A",
-        "explanation_vi": "すみません có thể dùng để thu hút sự chú ý một cách lịch sự."
+        "explanation_vi": "Dùng すみません để lịch sự gọi người phục vụ hoặc mở lời nhờ giúp đỡ."
       },
       {
         "id": "q-05",

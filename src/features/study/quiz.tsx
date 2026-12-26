@@ -24,6 +24,7 @@ export function Quiz({
           <p className="mb-2 font-semibold">
             {i + 1}. {q.prompt}
           </p>
+          {q.prompt_ja && !q.prompt.includes(q.prompt_ja) && <p lang="ja">{q.prompt_ja}</p>}
           {Object.entries(q.choices).map(([key, value]) => (
             <label key={key}>
               <input

@@ -16,7 +16,7 @@
 ## 2. Có thể mở thử (Beta) cho người dùng thật ngay hôm nay chưa?
 
 **Còn một mục bị chặn trong kiểm tra phát hành.**
-**Kho học liệu thật đang trống (0/10 bài đã xuất bản):** cần xác nhận quyền sử dụng và tải 52 bản thu thật (ít nhất bắt đầu với 1–3 bài đầu tiên như `LES-N5-001`, `LES-N5-002`, `LES-N5-003` cho đợt thử nghiệm nhỏ).
+**Kho chính thức chưa có bài xuất bản.** Đã có 52 tệp WAV trong Git. Cần thẩm định giọng tổng hợp, duyệt quyền, tải các tệp lên Storage và xuất bản bài qua CMS.
 
 *Ghi chú thực tế:* Để **bạn tự dùng thử hoặc test nội bộ** thì có thể chạy và sử dụng ngay hôm nay — chỉ cần cấp quyền `admin` cho chính tài khoản của bạn để nhập/duyệt bài học.
 
@@ -24,7 +24,7 @@
 
 | Nhóm | Mục | Trạng thái | Ghi chú |
 | --- | --- | --- | --- |
-| Content | Bài học xuất bản & 52 bản thu | **BLOCKED** | 10/10 bản nháp hợp lệ schema (`0 lỗi, 0 cảnh báo`), còn thiếu tệp âm thanh thật và xác nhận bản quyền |
+| Content | Quyền sử dụng và xuất bản | **BLOCKED** | 10 bản nháp hợp lệ, 52 WAV đã xác minh cục bộ, 10 bài chờ duyệt quyền |
 | Operations | Sao lưu tự động và phục hồi (`OPS-06`) | **PASS** | Đã đối chiếu lịch, checksum và bằng chứng phục hồi trên Supabase. Mặc định lệnh kiểm tra ngoại tuyến vẫn báo `NOT VERIFIED`. |
 | Application | Cờ production (`ENABLE_PREVIEW=0`, `APP_ORIGIN` HTTPS) | **WARNING** | Đang cấu hình cho máy dev cục bộ |
 | Application | Firebase Production Email Link (`Authorized domains`, template tiếng Việt) | **NOT VERIFIED** | Cần kiểm tra tay trong Firebase Console |
@@ -34,7 +34,7 @@
 ## 4. Những việc chủ dự án cần thao tác thủ công
 
 1. **Tự cấp quyền `admin` cho tài khoản của bạn** sau khi đăng nhập 1 lần (câu lệnh SQL có sẵn tại [ACCOUNT_SETUP.md](./ACCOUNT_SETUP.md#cấp-quyền-khi-đã-được-cho-phép)).
-2. **Đưa 1–3 bài N5 đầu tiên lên web:** chuẩn bị tệp MP3/WAV có quyền sử dụng hợp lệ cho từng câu thoại → tải lên `/quan-tri/hoc-lieu` → gắn vào bài qua trình biên tập → kiểm duyệt bản quyền → duyệt xuất bản.
+2. **Đưa 1–3 bài N5 đầu tiên lên web** theo [hướng dẫn kiểm duyệt](./CONTENT_STATUS.md).
 3. **Cấu hình tên miền HTTPS & Firebase Auth:** thêm tên miền vào `Authorized domains`, sửa mẫu email tiếng Việt, đặt `ENABLE_PREVIEW=0` trên nền tảng deploy.
 4. **Kiểm tra sao lưu** bằng `pnpm backup:status` trên máy chạy lịch và phục hồi lại sau khi tải tệp thật.
 
@@ -43,7 +43,7 @@
 - **Bước 1 (5 phút):** Chạy `pnpm dev`, mở `http://localhost:3000/dang-nhap`, đăng nhập bằng email của bạn.
 - **Bước 2 (2 phút):** Vào Supabase Dashboard → **SQL Editor**, chạy câu lệnh cấp quyền `admin` (thay đúng UID từ Firebase Console).
 - **Bước 3 (10 phút):** Mở `http://localhost:3000/quan-tri/hoc-lieu`, bấm **Tạo bài nháp mới** hoặc **Nhập tệp JSON** → chọn `seed/LES-N5-002.json` (hoặc bài bạn muốn) → vào **Xem trước** để trải nghiệm ngay giao diện học.
-- **Bước 4:** Khi đã có âm thanh thật, tải lên mục **Quản lý tài nguyên**, gắn vào câu thoại, xác nhận bản quyền và bấm **Duyệt và xuất bản**.
+- **Bước 4**. Tải WAV tương ứng lên kho tài nguyên, kiểm tra bản xem trước và chỉ phê duyệt sau khi xác nhận nội dung, âm thanh và quyền.
 - **Bước 5:** Trước khi gửi link cho bạn bè, chạy `pnpm release:check` để chắc chắn không còn mục `BLOCKED`.
 
 ## 6. Chi phí dự kiến

@@ -2,6 +2,10 @@
 
 **Hanami** dùng Firebase Authentication cho liên kết đăng nhập, Supabase PostgreSQL cho hồ sơ, quyền và học liệu, Supabase Storage cho bản thu. Bản xem trước Gọi món và luồng ôn thẻ cục bộ tách riêng khỏi tài khoản.
 
+## Nghe thử 10 bài N5
+
+Chạy `pnpm content:listen` rồi mở `out/nghe-n5.html`. Trang nghe ngoại tuyến có đủ 52 câu giọng tổng hợp **VOICEVOX Nemo**. Dùng `pnpm content:validate:all` để kiểm tra và `pnpm content:drill` để thử nhập và phục hồi cách ly. Xem [nguồn giọng và điều khoản](./seed/media/README.md) cùng [trạng thái duyệt](./docs/CONTENT_STATUS.md).
+
 ## Chạy Hanami
 
 Dùng Node.js 24 và pnpm 12.30.1 từ thư mục gốc. Máy phát triển hiện tại đã có `.env.local`. Xem [thiết lập P0/A](./docs/ACCOUNT_SETUP.md) để cấu hình máy khác. Khi thiếu cấu hình, có thể xem trước mà không đăng nhập.
@@ -62,7 +66,7 @@ Kết quả mong đợi gồm 144 yêu cầu, 20 ca nghiệm thu được liên 
 | [Đặc tả](./docs/Dac-ta-web-hoc-tieng-Nhat.md) | Tra hành vi, nghiệm thu và thiết kế dữ liệu theo mã. |
 | [BACKLOG.md](./BACKLOG.md) | Đánh dấu từng đầu việc từ A–E của P0 đến các nhóm P1 và P2. |
 | [requirements.json](./docs/requirements.json) | Danh sách theo thứ tự triển khai, có trường depends_on và acceptance. |
-| [LES-N5-001.json](./seed/LES-N5-001.json) | Hai lượt thoại, một mục từ, một mẫu ngữ pháp và năm câu hỏi có lời giải. Chưa có bản thu âm. |
+| [LES-N5-001.json](./seed/LES-N5-001.json) | Hai lượt thoại có WAV, năm mục từ, một mẫu ngữ pháp và năm câu hỏi có lời giải. |
 | [acceptance.json](./tests/acceptance.json) | Hai mươi ca kiểm thử thủ công, mỗi ca gắn với một mã yêu cầu chính. |
 | [T07.json](./tests/T07.json) | Dữ liệu đầu vào và kết quả dự kiến để viết kiểm thử tích hợp. |
 

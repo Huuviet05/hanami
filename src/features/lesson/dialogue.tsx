@@ -1,25 +1,31 @@
 import { useState } from "react";
-import { Eye, EyeOff, Store, UserRound, X } from "lucide-react";
+import { Eye, EyeOff, Square, Store, Volume2, UserRound, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/progress/store";
 import type { Lesson } from "./model";
-import { Speech } from "./speech";
+import { Waveform } from "@/components/ui/waveform";
+import { VoiceCredit } from "./voice-credit";
+import { usePreviewAudio } from "./preview-audio";
 import { WordDetail, WordPreview } from "./word";
 
 function Line({
   item,
   word,
   guest,
+  audio,
   onOpen,
 }: {
   item: Lesson["dialogue"][number];
   word: Lesson["word"];
   guest: boolean;
+  audio: ReturnType<typeof usePreviewAudio>;
   onOpen: () => void;
 }) {
   const [translated, setTranslated] = useState(false);
   const { data } = useSession();
+  const playing = audio.playing === item.audio_asset_id;
+  const failed = audio.error === item.audio_asset_id;
   const term = item.terms.find((t) => t.sense_id === word.id);
   const parts = term ? item.ja.split(term.surface) : [item.ja];
   return (
@@ -29,8 +35,20 @@ function Line({
           {guest ? <UserRound size={17} /> : <Store size={17} />}
           {item.speaker_vi}
         </h3>
-        <Speech text={item.ja} label={item.speaker_vi.toLowerCase()} />
+        <div className="flex items-center gap-2">
+          {playing && <Waveform playing className="text-accent" />}
+          <Button
+            className="min-h-11 min-w-11 rounded-full"
+            variant="soft"
+            size="icon"
+            aria-label={(playing ? "Dừng " : failed ? "Thử nghe lại " : "Nghe ") + item.speaker_vi.toLowerCase()}
+            onClick={() => void audio.toggle(item.audio_asset_id)}
+          >
+            {playing ? <Square /> : <Volume2 />}
+          </Button>
+        </div>
       </div>
+      {failed && <p role="alert" className="text-sm text-accent">Chưa phát được câu này. Nhấn nút nghe để thử lại.</p>}
       <p lang="ja" className="sentence">
         {parts[0]}
         {term && (
@@ -75,6 +93,7 @@ function Line({
 
 export function Dialogue({ lesson }: { lesson: Lesson }) {
   const { data, update } = useSession();
+  const audio = usePreviewAudio();
   const [detail, setDetail] = useState<"aside" | "dialog" | null>(null);
   const close = () => setDetail(null);
   function show() {
@@ -86,12 +105,13 @@ export function Dialogue({ lesson }: { lesson: Lesson }) {
       <section className="surface reader-body">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
           <h2>Hội thoại</h2>
-          <span className="text-xs text-muted">Giọng đọc của thiết bị</span>
+          <VoiceCredit asset={lesson.dialogue[0].audio_asset_id} />
         </div>
         {lesson.dialogue.map((item) => (
           <Line
             key={item.id}
             item={item}
+            audio={audio}
             word={lesson.word}
             guest={item.speaker_vi === lesson.dialogue[0].speaker_vi}
             onOpen={show}

@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Học liệu chưa đủ điều kiện phát hành. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã có [52 tệp nghe cho 10 bản nháp N5](#n5-wave-1), còn chờ thẩm định và duyệt quyền. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -358,3 +358,13 @@ Xem [hướng dẫn nhập](./CONTENT_IMPORT_GUIDE.md) và [mô hình dữ liệ
 - Lịch chạy vào 03:00 giờ Việt Nam, có chạy bù và thử lại khi lỗi. Dọn sau 30 ngày, giữ cặp phục hồi đầy đủ mới nhất. Lần kiểm tra đã kích hoạt tác vụ theo yêu cầu, chưa chờ mốc tự chạy ngày hôm sau. Máy phải bật, có mạng và phiên Windows đăng nhập. Khóa và bản mã hóa còn cùng máy. Chưa có bản dự phòng ở thiết bị khác.
 - Kiểm thử mẫu đã đối soát 2 lượt ôn, 2 kết quả, 2 lịch thẻ, 2 tệp và áp dụng 1 yêu cầu xóa sau snapshot. Thử bỏ quyền đọc hồ sơ khiến tác vụ từ chối tạo bản thiếu. Đã kiểm tra mã đọc Storage sai, hết hạn và đã đóng. Không tạo dữ liệu mẫu trên Supabase thật. Firebase Auth có quy trình đối soát riêng.
 - 68/68 kiểm thử Node, 7 bộ SQL, kiểm thử hoàn tác đồng thời, `backup:drill`, lint, typecheck và build đã qua. `pnpm backup:status` đạt. `pnpm release:check -- --live-backup` còn 1 mục bị chặn do 10 bài chờ duyệt quyền và thiếu 52 tệp âm thanh. Xem [sổ tay vận hành](./BACKUP_RESTORE.md).
+
+<a id="n5-wave-1"></a>
+## Đợt 1 · Dữ liệu N5 ngày 26/12/2026
+
+- Rà 10 bài, 52 câu thoại, 90 mục từ, 19 mẫu ngữ pháp và 50 câu hỏi. Giữ mã bài, mã câu, mã nghĩa và phiên bản nháp. Sửa mốc giờ trong bài Hỏi giờ, ngữ cảnh học ở nhà và thư viện, chỉ dẫn tàu, câu hỏi về ngành học và các ví dụ chưa rõ nghĩa. Mỗi câu đọc hiểu có đoạn Nhật trích từ bài để dùng khi luyện độc lập.
+- Đã tạo 52 WAV tiếng Nhật bằng VOICEVOX Nemo 0.26.0, mono 24 kHz, tổng 181,912 giây. Cách đọc tổng hợp, mã giọng, thời lượng và SHA-256 ở [danh mục âm thanh](../seed/media/index.json). Xem [ghi công và điều khoản](../seed/media/README.md).
+- Bản xem trước Gọi món dùng WAV ngay cả khi thiết bị không có giọng Nhật. Đã thử chuyển vai, dừng, phát lại sau lỗi và chặn tệp của bài khác. Lệnh `pnpm content:listen` tạo trang nghe ngoại tuyến không chứa câu hỏi hay lời giải. Đã thử nghe liền bài, bàn phím, ẩn dịch, sáng và tối trên Chrome ở 360 và 1366 px.
+- `pnpm content:drill` nhập 10 bản nháp vào PostgreSQL cách ly qua RPC, gửi lại không trùng. Sau mã hóa và phục hồi, dữ liệu 10 bài giữ nguyên và 52 tệp trùng từng byte. Storage trong diễn tập dùng tệp cục bộ. Đã kiểm tra vòng xuất và nhập Excel.
+- Lint, typecheck, build, 71 kiểm thử Node, 14 ca Chrome xem trước, 33 ca tài khoản mô phỏng, 7 bộ SQL, hoàn tác đồng thời và diễn tập sao lưu đều qua. `pnpm release:check -- --live-backup` còn một mục bị chặn vì 10 bài vẫn chờ duyệt quyền.
+- Chưa thẩm định bởi giáo viên bản ngữ. Chưa nhập dữ liệu, tải tệp, cấp quyền hoặc xuất bản trên Supabase thật trong đợt này. Xem [quy trình phát hành](./CONTENT_STATUS.md).

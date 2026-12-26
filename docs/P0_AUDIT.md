@@ -19,7 +19,7 @@
 | ACC-03 | Chọn mục tiêu ban đầu | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `login.account.ts` (lưu N3, bỏ qua N5/15 phút), `p0a.sql` | Không có | Giữ nguyên |
 | ACC-06 | Phân quyền dữ liệu | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `access.spec.ts`, `p0a.sql` (T09), `quiz.account.ts` (T09) | Chưa cấp quyền `editor`/`admin` cho tài khoản thật nào | Chủ dự án cấp quyền theo `ACCOUNT_SETUP.md` khi cần duyệt bài |
 | CMS-01 | Nhập học liệu có cấu trúc | Đã triển khai và kiểm thử | `tests/p0a.test.mjs`, `tests/content.test.mjs`, `content:validate`, `p0a.sql`, tải ảnh `lesson-media` mới trong `/quan-tri/hoc-lieu` | Chưa nhập bản thu thật | Dùng `pnpm content:validate` trước khi nhập gói bài chính thức |
-| CMS-02 | Kiểm tra và xuất bản | Đã triển khai nhưng chưa xác minh thực tế (trên bài thật) | `tests/p0a.test.mjs` (đồng bộ Zod & JSON Schema PG), `p0a.sql` (T02), `login.account.ts` | Kho chính thức chưa có bài xuất bản; `LES-N5-001` còn thiếu quyền duyệt và bản thu `s-01`/`s-02` | Xác nhận bản quyền, tải âm thanh thật và để `admin` duyệt bài đầu tiên |
+| CMS-02 | Kiểm tra và xuất bản | Đã triển khai nhưng chưa xác minh thực tế (trên bài thật) | `tests/p0a.test.mjs` (đồng bộ Zod & JSON Schema PG), `p0a.sql` (T02), `login.account.ts` | Kho chính thức chưa có bài xuất bản; `LES-N5-001` đã có cả hai WAV cục bộ, còn chờ duyệt quyền | Xác nhận bản quyền, tải âm thanh thật và để `admin` duyệt bài đầu tiên |
 
 ## P0 / B · Học một bài (12)
 
@@ -36,7 +36,7 @@
 | VOC-03 | Tra ngay trong câu | Đã triển khai và kiểm thử | `login.account.ts` (`飲みます` → `飲む`), `preview.spec.ts` | Không có | Giữ nguyên |
 | LES-02 | Lưu chỗ học dở | Đã triển khai và kiểm thử | `login.account.ts` (T03), `p0a.sql` | Không có | Giữ nguyên |
 | LES-03 | Ẩn và hiện bản dịch | Đã triển khai và kiểm thử | `login.account.ts`, `preview.spec.ts` | Không có | Giữ nguyên |
-| MED-01 | Nghe theo câu có sẵn | Đã triển khai nhưng chưa xác minh thực tế (trên tệp thật) | `login.account.ts` (WAV mẫu, phát lại, báo lỗi), `/am-thanh/[asset]`, `p0a.sql` | Chưa có bản thu thương mại thật trong bucket `lesson-audio` | Tải tệp thật và nghe thử qua phiên học viên |
+| MED-01 | Nghe theo câu có sẵn | Đã kiểm tra WAV trên Chrome, chờ kiểm tra Storage thật | `n5-audio.spec.ts`, `login.account.ts`, `p0a.sql` | Chưa tải 52 WAV lên bucket thật | Sau khi duyệt, thử trên tài khoản học viên và thiết bị thật |
 
 ## P0 / C · Ghi nhớ (8)
 

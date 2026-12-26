@@ -9,6 +9,7 @@ import { report } from "./actions";
 import { segments } from "./text";
 import { Japanese, useReading } from "./workspace";
 import { Definition } from "./word";
+import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { Waveform } from "@/components/ui/waveform";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 
@@ -122,6 +123,7 @@ export function Dialogue({
           }}
         />
       )}
+      <VoiceCredit asset={line.audio_asset_id} />
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
         {failed ? (
           <>

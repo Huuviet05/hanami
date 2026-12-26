@@ -17,6 +17,8 @@
     "backup:retention": "node scripts/backup/cli.mjs retention",
     "backup:drill": "node scripts/backup/drill.mjs",
     "backup:sql": "node scripts/backup/sql-tests.mjs",
+    "content:drill": "node scripts/content/drill-n5.mjs",
+    "content:listen": "node scripts/content/listen.mjs",
     "content:validate": "node scripts/content/validate.mjs validate",
     "content:report": "node scripts/content/validate.mjs report",
     "content:validate:all": "node scripts/content/validate.mjs validate-all seed",

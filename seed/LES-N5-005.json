@@ -3,10 +3,12 @@
   "revision": 1,
   "title_vi": "Mua sắm",
   "topic": "Mua sắm",
-  "recommended_before": ["LES-N5-001"],
+  "recommended_before": [
+    "LES-N5-001"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -19,7 +21,7 @@
       "speaker_vi": "Khách",
       "ja": "すみません、このかばんはいくらですか。",
       "vi": "Xin lỗi, chiếc túi này bao nhiêu tiền ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-005-s-01-v1.wav",
       "terms": [
         { "surface": "かばん", "sense_id": "ms-kaban" },
         { "surface": "いくら", "sense_id": "ms-ikura" }
@@ -30,7 +32,7 @@
       "speaker_vi": "Nhân viên",
       "ja": "それは三千円です。",
       "vi": "Chiếc đó giá ba nghìn yên ạ.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-005-s-02-v1.wav",
       "terms": [
         { "surface": "円", "sense_id": "ms-en" }
       ]
@@ -40,7 +42,7 @@
       "speaker_vi": "Khách",
       "ja": "すこし高いですね。もっと安いのはありますか。",
       "vi": "Hơi đắt nhỉ. Có chiếc nào rẻ hơn không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-005-s-03-v1.wav",
       "terms": [
         { "surface": "高い", "sense_id": "ms-takai" },
         { "surface": "安い", "sense_id": "ms-yasui" }
@@ -50,10 +52,12 @@
       "id": "s-04",
       "speaker_vi": "Nhân viên",
       "ja": "はい、あちらの黒いかばんは二千円です。",
-      "vi": "Dạ có, chiếc túi màu đen đằng kia giá hai nghìn yên ạ.",
-      "audio_asset_id": null,
+      "vi": "Dạ có. Chiếc túi đen đằng kia giá hai nghìn yên ạ.",
+      "audio_asset_id": "hanami-n5-005-s-04-v1.wav",
       "terms": [
-        { "surface": "黒い", "sense_id": "ms-kuroi" }
+        { "surface": "黒い", "sense_id": "ms-kuroi" },
+        { "surface": "かばん", "sense_id": "ms-kaban" },
+        { "surface": "円", "sense_id": "ms-en" }
       ]
     },
     {
@@ -61,7 +65,7 @@
       "speaker_vi": "Khách",
       "ja": "じゃあ、それを買います。カードでいいですか。",
       "vi": "Vậy tôi mua chiếc đó. Trả bằng thẻ được không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-005-s-05-v1.wav",
       "terms": [
         { "surface": "買います", "sense_id": "ms-kau", "reading": "かいます" },
         { "surface": "カード", "sense_id": "ms-kaado" }
@@ -71,8 +75,8 @@
       "id": "s-06",
       "speaker_vi": "Nhân viên",
       "ja": "はい、大丈夫です。ありがとうございます。",
-      "vi": "Dạ được ạ. Cảm ơn quý khách nhiều.",
-      "audio_asset_id": null,
+      "vi": "Dạ được. Cảm ơn quý khách.",
+      "audio_asset_id": "hanami-n5-005-s-06-v1.wav",
       "terms": [
         { "surface": "大丈夫", "sense_id": "ms-daijoubu" }
       ]
@@ -157,8 +161,8 @@
       "reading": "だいじょうぶ",
       "gloss_vi": "ổn, được, không sao",
       "part_of_speech": "na-adjective",
-      "example_ja": "ふくろは大丈夫です。",
-      "example_vi": "Túi nilon không cần đâu, tôi ổn ạ."
+      "example_ja": "カードでも大丈夫です。",
+      "example_vi": "Trả bằng thẻ cũng được ạ."
     }
   ],
   "grammar": [
@@ -178,7 +182,7 @@
       "explanation_vi": "Trợ từ で chỉ phương tiện hoặc cách thức thanh toán.",
       "formula": "Danh từ (カード / げんきん) + で",
       "context_vi": "Hỏi và chọn cách trả tiền khi thanh toán.",
-      "note_vi": "Ở đây で không chỉ địa điểm mà chỉ công cụ/cách thức.",
+      "note_vi": "Trong カードで払います, で chỉ cách trả tiền. Khi ngữ cảnh đã rõ, có thể hỏi ngắn gọn カードでいいですか。",
       "example_ja": "カードでいいですか。",
       "example_vi": "Trả bằng thẻ được không ạ?"
     }
@@ -211,7 +215,7 @@
         "jlpt_group": "grammar",
         "topic": "Mua sắm",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: カード＿いいですか。",
+        "prompt": "Điền trợ từ để hỏi xem có thể trả bằng thẻ không.",
         "prompt_ja": "カード＿いいですか。",
         "grammar_id": "ms-g2",
         "particle": {
@@ -238,7 +242,8 @@
         "jlpt_group": "reading",
         "topic": "Mua sắm",
         "type": "single_choice",
-        "prompt": "Chiếc túi màu đen khách chọn có giá bao nhiêu?",
+        "prompt": "Chiếc túi khách chọn giá bao nhiêu?",
+        "prompt_ja": "はい、あちらの黒いかばんは二千円です。 じゃあ、それを買います。カードでいいですか。",
         "sense_id": "ms-en",
         "choices": {
           "A": "Hai nghìn yên",
@@ -255,7 +260,7 @@
         "jlpt_group": "vocab",
         "topic": "Mua sắm",
         "type": "single_choice",
-        "prompt": "Chữ 安い mang nghĩa gì?",
+        "prompt": "Từ 安い có nghĩa là gì?",
         "prompt_ja": "安い",
         "sense_id": "ms-yasui",
         "choices": {

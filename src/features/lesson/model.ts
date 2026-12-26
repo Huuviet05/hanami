@@ -17,6 +17,7 @@ export type Lesson = {
   dialogue: {
     id: string;
     speaker_vi: string;
+    audio_asset_id: string;
     ja: string;
     vi: string;
     terms: { surface: string; sense_id: string }[];

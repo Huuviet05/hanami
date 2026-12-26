@@ -3,10 +3,13 @@
   "revision": 1,
   "title_vi": "Đi tàu điện",
   "topic": "Di chuyển",
-  "recommended_before": ["LES-N5-004", "LES-N5-006"],
+  "recommended_before": [
+    "LES-N5-004",
+    "LES-N5-006"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -19,7 +22,7 @@
       "speaker_vi": "Thảo",
       "ja": "すみません。この電車は東京へ行きますか。",
       "vi": "Xin lỗi, chuyến tàu này có đi Tokyo không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-007-s-01-v1.wav",
       "terms": [
         { "surface": "電車", "sense_id": "tau-densha" },
         { "surface": "東京", "sense_id": "tau-toukyou" }
@@ -28,11 +31,12 @@
     {
       "id": "s-02",
       "speaker_vi": "Nhân viên ga",
-      "ja": "いいえ、それは各駅停車です。つぎの急行に乗ってください。",
-      "vi": "Không, chuyến đó là tàu thường dừng mọi ga. Hãy lên chuyến tàu nhanh tiếp theo nhé.",
-      "audio_asset_id": null,
+      "ja": "いいえ、この各駅停車は東京まで行きません。つぎの急行に乗ってください。",
+      "vi": "Không, tàu thường này không đi đến tận Tokyo. Bạn hãy lên chuyến tàu nhanh tiếp theo.",
+      "audio_asset_id": "hanami-n5-007-s-02-v1.wav",
       "terms": [
         { "surface": "各駅停車", "sense_id": "tau-kakueki" },
+        { "surface": "東京", "sense_id": "tau-toukyou" },
         { "surface": "急行", "sense_id": "tau-kyuukou" },
         { "surface": "乗って", "sense_id": "tau-noru", "reading": "のって" }
       ]
@@ -42,7 +46,7 @@
       "speaker_vi": "Thảo",
       "ja": "何番線ですか。",
       "vi": "Ở sân ga số mấy vậy ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-007-s-03-v1.wav",
       "terms": [
         { "surface": "何番線", "sense_id": "tau-nanbansen" }
       ]
@@ -51,8 +55,8 @@
       "id": "s-04",
       "speaker_vi": "Nhân viên ga",
       "ja": "三番線です。もうすぐ来ますよ。",
-      "vi": "Sân ga số ba. Sắp tới rồi đấy.",
-      "audio_asset_id": null,
+      "vi": "Sân ga số ba. Tàu sắp đến rồi đấy.",
+      "audio_asset_id": "hanami-n5-007-s-04-v1.wav",
       "terms": [
         { "surface": "もうすぐ", "sense_id": "tau-mousugu" }
       ]
@@ -62,7 +66,7 @@
       "speaker_vi": "Thảo",
       "ja": "乗り換えはありますか。",
       "vi": "Có cần chuyển tàu không ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-007-s-05-v1.wav",
       "terms": [
         { "surface": "乗り換え", "sense_id": "tau-norikae" }
       ]
@@ -71,8 +75,8 @@
       "id": "s-06",
       "speaker_vi": "Nhân viên ga",
       "ja": "ありません。二十分ぐらいで着きます。",
-      "vi": "Không cần đâu. Khoảng hai mươi phút nữa là tới.",
-      "audio_asset_id": null,
+      "vi": "Không cần đâu. Đi khoảng hai mươi phút là tới.",
+      "audio_asset_id": "hanami-n5-007-s-06-v1.wav",
       "terms": [
         { "surface": "着きます", "sense_id": "tau-tsuku", "reading": "つきます" }
       ]
@@ -112,8 +116,8 @@
       "reading": "きゅうこう",
       "gloss_vi": "tàu nhanh",
       "part_of_speech": "noun",
-      "example_ja": "急行はとても早いです。",
-      "example_vi": "Tàu nhanh đi rất nhanh."
+      "example_ja": "急行は各駅停車より速いです。",
+      "example_vi": "Tàu nhanh chạy nhanh hơn tàu thường."
     },
     {
       "sense_id": "tau-noru",
@@ -128,7 +132,7 @@
       "sense_id": "tau-nanbansen",
       "surface": "何番線",
       "reading": "なんばんせん",
-      "gloss_vi": "sân ga số mấy, tuyến số mấy",
+      "gloss_vi": "đường tàu số mấy ở ga",
       "part_of_speech": "pronoun",
       "example_ja": "大阪行きは何番線ですか。",
       "example_vi": "Tàu đi Osaka ở sân ga số mấy ạ?"
@@ -149,7 +153,7 @@
       "gloss_vi": "sự chuyển tàu/xe",
       "part_of_speech": "noun",
       "example_ja": "新宿で乗り換えがあります。",
-      "example_vi": "Có chuyển tàu tại Shinjuku."
+      "example_vi": "Tôi phải chuyển tàu ở Shinjuku."
     },
     {
       "sense_id": "tau-tsuku",
@@ -165,7 +169,7 @@
     {
       "id": "tau-g1",
       "pattern": "N (phương tiện) + に + 乗る",
-      "explanation_vi": "Động từ 乗る (lên xe/tàu) luôn đi với trợ từ に để chỉ phương tiện bước lên.",
+      "explanation_vi": "Dùng に trước 乗る để chỉ phương tiện mà mình lên.",
       "formula": "Tên phương tiện + に + 乗ります",
       "context_vi": "Dùng khi nói bắt tàu, đi xe buýt hoặc hướng dẫn đổi tuyến.",
       "note_vi": "Ngược lại, khi xuống xe/tàu dùng を (電車を降りる).",
@@ -194,7 +198,7 @@
         "jlpt_group": "grammar",
         "topic": "Di chuyển",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: つぎの急行＿乗ってください。",
+        "prompt": "Điền trợ từ chỉ phương tiện mà hành khách cần lên.",
         "prompt_ja": "つぎの急行＿乗ってください。",
         "grammar_id": "tau-g1",
         "particle": {
@@ -240,6 +244,7 @@
         "topic": "Di chuyển",
         "type": "single_choice",
         "prompt": "Thảo cần đón tàu ở sân ga số mấy?",
+        "prompt_ja": "三番線です。もうすぐ来ますよ。",
         "sense_id": "tau-nanbansen",
         "choices": {
           "A": "Số 1",
@@ -261,7 +266,7 @@
         "sense_id": "tau-norikae",
         "choices": {
           "A": "Mua vé tháng",
-          "B": "Chuyển tàu/xe",
+          "B": "Chuyển tàu hoặc xe",
           "C": "Cửa soát vé"
         },
         "correct_option_id": "B",
@@ -274,7 +279,8 @@
         "jlpt_group": "reading",
         "topic": "Di chuyển",
         "type": "single_choice",
-        "prompt": "Chuyến tàu nhanh đó mất khoảng bao lâu để tới Tokyo?",
+        "prompt": "Theo nhân viên ga, đi tàu nhanh đến Tokyo mất khoảng bao lâu?",
+        "prompt_ja": "ありません。二十分ぐらいで着きます。",
         "grammar_id": "tau-g2",
         "choices": {
           "A": "Khoảng 20 phút",

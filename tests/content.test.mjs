@@ -6,14 +6,14 @@ import { tmpdir } from "node:os";
 import seed from "../seed/LES-N5-001.json" with { type: "json" };
 import { analyzeContentDirectory, analyzeContentFile } from "../scripts/content/validate.mjs";
 
-test("CMS · bản nháp LES-N5-001 đã làm giàu hợp lệ schema và chỉ còn chặn quyền + âm thanh thật", async () => {
+test("CMS · bản nháp LES-N5-001 đã làm giàu hợp lệ schema và đủ âm thanh và chờ duyệt quyền", async () => {
   const raw = await readFile(new URL("../seed/LES-N5-001.json", import.meta.url), "utf8");
-  const report = analyzeContentFile(raw, { file: "LES-N5-001.json" });
+  const report = analyzeContentFile(raw, { file: "LES-N5-001.json", mediaDir: "seed/media" });
   assert.equal(report.ok, true);
   assert.equal(report.structure_valid, true);
   assert.equal(report.links_valid, true);
   assert.equal(report.rights_approved, false);
-  assert.equal(report.media_status, "missing_or_invalid");
+  assert.equal(report.media_status, "verified");
   assert.equal(report.publish_ready, false);
   assert.equal(report.errors.length, 0);
   assert.equal(report.warnings.length, 0);
@@ -22,8 +22,6 @@ test("CMS · bản nháp LES-N5-001 đã làm giàu hợp lệ schema và chỉ 
   assert.equal(report.summary.questions, 5);
   assert.deepEqual(report.blockers, [
     "LES-N5-001: Chưa xác nhận quyền sử dụng.",
-    "LES-N5-001: Thiếu âm thanh ở s-01.",
-    "LES-N5-001: Thiếu âm thanh ở s-02.",
   ]);
 });
 
@@ -113,7 +111,10 @@ test("CMS · báo lỗi khóa trùng, thiếu ngữ pháp và quét toàn bộ t
 });
 
 test("CMS · toàn bộ 10 bản nháp N5 trong seed/ hợp lệ schema, không trùng mã và giữ trạng thái nháp", async () => {
-  const report = analyzeContentDirectory("seed");
+  const report = analyzeContentDirectory("seed", { mediaDir: "seed/media", checkN5: true });
+  assert.equal(report.summary.dialogue_lines, 52);
+  assert.equal(report.summary.audio_refs, 52);
+  assert.equal(report.summary.missing_audio, 0);
   assert.equal(report.ok, true);
   assert.equal(report.file_count, 10);
   assert.equal(report.summary.lessons, 10);
@@ -124,7 +125,8 @@ test("CMS · toàn bộ 10 bản nháp N5 trong seed/ hợp lệ schema, không 
   for (const lesson of report.lessons) {
     assert.equal(lesson.status, "draft");
     assert.equal(lesson.rights_status, "pending_editor_review");
-    assert.equal(lesson.counts.missing_audio, lesson.counts.dialogue);
+    assert.equal(lesson.counts.missing_audio, 0);
+    assert.equal(lesson.media_status, "verified");
     assert.equal(lesson.grammar_complete, true);
   }
 });

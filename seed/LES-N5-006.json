@@ -3,10 +3,12 @@
   "revision": 1,
   "title_vi": "Hỏi giờ",
   "topic": "Thời gian",
-  "recommended_before": ["LES-N5-002"],
+  "recommended_before": [
+    "LES-N5-002"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -17,9 +19,9 @@
     {
       "id": "s-01",
       "speaker_vi": "Hùng",
-      "ja": "すみません。今何時ですか。",
+      "ja": "すみません。今、何時ですか。",
       "vi": "Xin lỗi, bây giờ là mấy giờ rồi ạ?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-006-s-01-v1.wav",
       "terms": [
         { "surface": "今", "sense_id": "gio-ima" },
         { "surface": "何時", "sense_id": "gio-nanji" }
@@ -30,7 +32,7 @@
       "speaker_vi": "Aoi",
       "ja": "九時半ですよ。",
       "vi": "Chín giờ rưỡi rồi đấy.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-006-s-02-v1.wav",
       "terms": [
         { "surface": "半", "sense_id": "gio-han" }
       ]
@@ -40,9 +42,10 @@
       "speaker_vi": "Hùng",
       "ja": "授業は何時から何時までですか。",
       "vi": "Buổi học từ mấy giờ đến mấy giờ vậy?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-006-s-03-v1.wav",
       "terms": [
-        { "surface": "授業", "sense_id": "gio-jugyou" }
+        { "surface": "授業", "sense_id": "gio-jugyou" },
+        { "surface": "何時", "sense_id": "gio-nanji" }
       ]
     },
     {
@@ -50,7 +53,7 @@
       "speaker_vi": "Aoi",
       "ja": "十時から十一時四十五分までです。",
       "vi": "Từ mười giờ đến mười một giờ bốn mươi lăm phút.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-006-s-04-v1.wav",
       "terms": [
         { "surface": "分", "sense_id": "gio-fun" }
       ]
@@ -59,8 +62,8 @@
       "id": "s-05",
       "speaker_vi": "Hùng",
       "ja": "あと三十分ですね。ありがとう。急ぎましょう。",
-      "vi": "Còn ba mươi phút nữa nhỉ. Cảm ơn cậu. Mình nhanh chân thôi.",
-      "audio_asset_id": null,
+      "vi": "Còn ba mươi phút nữa nhỉ. Cảm ơn cậu. Mình đi nhanh lên nào.",
+      "audio_asset_id": "hanami-n5-006-s-05-v1.wav",
       "terms": [
         { "surface": "急ぎましょう", "sense_id": "gio-isogu", "reading": "いそぎましょう" }
       ]
@@ -107,7 +110,7 @@
       "sense_id": "gio-fun",
       "surface": "分",
       "reading": "ふん",
-      "gloss_vi": "phút",
+      "gloss_vi": "phút (đọc là ふん hoặc ぷん tùy số đứng trước)",
       "part_of_speech": "counter",
       "example_ja": "あと五分で始まります。",
       "example_vi": "Còn năm phút nữa là bắt đầu."
@@ -125,7 +128,7 @@
       "sense_id": "gio-gozen",
       "surface": "午前",
       "reading": "ごぜん",
-      "gloss_vi": "buổi sáng (AM)",
+      "gloss_vi": "trước 12 giờ trưa (AM)",
       "part_of_speech": "noun",
       "example_ja": "午前八時に出発します。",
       "example_vi": "Xuất phát lúc 8 giờ sáng."
@@ -134,7 +137,7 @@
       "sense_id": "gio-gogo",
       "surface": "午後",
       "reading": "ごご",
-      "gloss_vi": "buổi chiều (PM)",
+      "gloss_vi": "từ 12 giờ trưa đến trước nửa đêm (PM)",
       "part_of_speech": "noun",
       "example_ja": "午後二時に会いましょう。",
       "example_vi": "Hẹn gặp nhau lúc 2 giờ chiều."
@@ -143,10 +146,10 @@
   "grammar": [
     {
       "id": "gio-g1",
-      "pattern": "Thời gian1 から 時間2 まで",
+      "pattern": "Mốc giờ 1 + から + mốc giờ 2 + まで",
       "explanation_vi": "Biểu thị khoảng thời gian bắt đầu từ mốc 1 đến mốc 2.",
       "formula": "Thời gian bắt đầu + から + Thời gian kết thúc + まで",
-      "context_vi": "Nói giờ học, giờ làm việc hoặc giờ mở cửa cửa hàng.",
+      "context_vi": "Cho biết giờ học, giờ làm việc hoặc giờ mở cửa của cửa hàng.",
       "note_vi": "Có thể dùng riêng から hoặc まで khi chỉ cần nêu một đầu mốc.",
       "example_ja": "授業は十時から十一時四十五分までです。",
       "example_vi": "Buổi học từ mười giờ đến mười một giờ bốn mươi lăm phút."
@@ -191,12 +194,12 @@
         "jlpt_group": "grammar",
         "topic": "Thời gian",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: 授業は十時から十一時＿です。",
-        "prompt_ja": "授業は十時から十一時＿です。",
+        "prompt": "Điền trợ từ chỉ giờ kết thúc buổi học.",
+        "prompt_ja": "授業は十時から十一時四十五分＿です。",
         "grammar_id": "gio-g1",
         "particle": {
-          "sentence_ja": "授業は十時から十一時までです。",
-          "sentence_vi": "Buổi học từ mười giờ đến mười một giờ.",
+          "sentence_ja": "授業は十時から十一時四十五分までです。",
+          "sentence_vi": "Buổi học từ mười giờ đến mười một giờ bốn mươi lăm phút.",
           "role_vi": "まで đánh dấu mốc thời gian kết thúc đi cặp với から (bắt đầu).",
           "distractor_notes_vi": {
             "A": "を đánh dấu tân ngữ, không chỉ mốc kết thúc thời gian.",
@@ -219,6 +222,7 @@
         "topic": "Thời gian",
         "type": "single_choice",
         "prompt": "Lúc hai bạn nói chuyện là mấy giờ?",
+        "prompt_ja": "九時半ですよ。",
         "sense_id": "gio-han",
         "choices": {
           "A": "9 giờ 30 phút",
@@ -240,11 +244,11 @@
         "sense_id": "gio-gogo",
         "choices": {
           "A": "Buổi sáng (AM)",
-          "B": "Buổi chiều/tối (PM)",
+          "B": "Từ trưa đến trước nửa đêm (PM)",
           "C": "Nửa đêm"
         },
         "correct_option_id": "B",
-        "explanation_vi": "午前 là buổi sáng (AM), 午後 (ごご) là buổi chiều/tối (PM)."
+        "explanation_vi": "午後 (ごご) dùng cho giờ tính từ trưa. Ví dụ, 午後二時 là 2 giờ chiều."
       },
       {
         "id": "gio-q5",
@@ -253,7 +257,7 @@
         "jlpt_group": "grammar",
         "topic": "Thời gian",
         "type": "single_choice",
-        "prompt": "Đổi 急ぎます (đi vội) sang dạng rủ cùng làm:",
+        "prompt": "Muốn rủ bạn đi nhanh lên, bạn đổi 急ぎます thành dạng nào?",
         "grammar_id": "gio-g2",
         "choices": {
           "A": "急ぎません",

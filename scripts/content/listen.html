@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:">
+<title>Hanami · Nghe hội thoại N5</title>
+<style>
+:root{color-scheme:light dark;--ink:#182740;--paper:#f7f8fb;--box:white;--line:#dee4ed;--muted:#52647e;--red:#bf3154;--rose:#fff0f3}
+@media(prefers-color-scheme:dark){:root{--ink:#eef2fc;--paper:#121927;--box:#192237;--line:#30415d;--muted:#b0c0da;--red:#ff91aa;--rose:#382338}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:0 22px 40px}
+header,nav,footer,.brand,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}
+header{padding:30px 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:7px}
+svg{color:var(--red)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;letter-spacing:-.03em;margin:26px 0 16px}
+button,select{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:hover{border-color:var(--red)}
+nav{padding:0 0 16px}
+.actions{gap:8px}
+#play{background:var(--ink);color:var(--paper);font-weight:600}
+#list{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--box)}
+.line{width:100%;display:grid;grid-template-columns:44px 1fr;gap:15px;text-align:left;padding:20px 22px;border:0;border-radius:0;background:transparent;align-items:center}
+.line+.line{border-top:1px solid var(--line)}
+.line:hover,.line[aria-pressed=true]{background:var(--rose)}
+.line:focus-visible{outline-offset:-3px}
+.icon{display:grid;place-items:center;height:44px;border-radius:50%;background:var(--rose);color:var(--red)}
+.line[aria-pressed=true] .icon{background:var(--red);color:var(--box)}
+small,footer,#count{color:var(--muted);font-size:14px}
+[lang=ja]{display:block;font-family:"Yu Gothic","Noto Sans JP",sans-serif;font-weight:500;font-size:clamp(19px,3vw,25px);margin:3px 0;line-height:1.55;overflow-wrap:anywhere}
+.no-translation .translation{display:none}
+footer{margin-top:18px}
+[role=alert]{color:var(--red)}
+@media(max-width:520px){main{padding:0 14px 26px}header{padding:15px 0 12px}.line{padding:15px 12px;gap:11px}select{width:100%}button{font-size:15px}.actions{width:100%;justify-content:space-between}}
+</style>
+<main>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="-22 -22 44 44" fill="currentColor" aria-hidden="true">
+  <path id="petal" d="M0 0C-6-4-10-13-4-20L0-17L4-20C10-13 6-4 0 0"/>
+  <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+  <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+  <circle r="3" fill="var(--box)"/></svg>Hanami</div>
+  <span id="count"></span>
+</header>
+<h1>Nghe hội thoại N5</h1>
+<nav aria-label="Chọn bài và nghe">
+  <select id="lesson" aria-label="Chọn bài"></select>
+  <div class="actions">
+    <button id="play">Nghe cả bài</button>
+    <button id="toggle" aria-pressed="true">Ẩn bản dịch</button>
+  </div>
+</nav>
+<section id="list" aria-label="Hội thoại"></section>
+<p role="alert" id="error"></p>
+<footer><span>Giọng tổng hợp · VOICEVOX Nemo</span><span>Bản nháp chờ duyệt</span></footer>
+</main>
+<script id="data" type="application/json"><!--data--></script>
+<script>
+const books = JSON.parse(document.querySelector("#data").textContent);
+const select = document.querySelector("#lesson"), list = document.querySelector("#list");
+const play = document.querySelector("#play"), toggle = document.querySelector("#toggle");
+const error = document.querySelector("#error");
+const player = new Audio();
+let current = -1, all = false;
+document.querySelector("#count").textContent = books.length + " bài · " + books.reduce((n,b)=>n+b.lines.length,0) + " câu";
+books.forEach((book,i) => select.add(new Option((i+1) + ". " + book.title, String(i))));
+function update() {
+  play.textContent = all ? "Dừng cả bài" : "Nghe cả bài";
+  [...list.children].forEach((b,i) => {
+    b.setAttribute("aria-pressed", String(i===current));
+    b.firstChild.textContent = i===current ? "■" : "▶";
+  });
+}
+function stop(){
+  current = -1;
+  all = false;
+  player.pause();
+  update();
+}
+function start(i, continuous){
+  stop();
+  error.textContent = "";
+  const line = books[select.selectedIndex].lines[i];
+  if (!line) return;
+  current = i;
+  all = continuous;
+  update();
+  if (all) list.children[i].scrollIntoView({block:"nearest"});
+  player.src = "data:audio/wav;base64," + line.audio;
+  player.play().catch(e=>{
+    if (e.name === "AbortError") return;
+    stop();
+    error.textContent = "Không phát được âm thanh. Hãy chọn lại câu để thử.";
+  });
+}
+function show(){
+  stop();
+  error.textContent = "";
+  list.replaceChildren();
+  books[select.selectedIndex].lines.forEach((line,i)=>{
+    const b=document.createElement("button");
+    b.className="line";
+    b.innerHTML='<span class="icon" aria-hidden="true"></span><span><small></small><span lang="ja"></span><span class="translation"></span></span>';
+    b.querySelector("small").textContent=(i+1)+". "+line.speaker;
+    b.querySelector("[lang=ja]").textContent=line.ja;
+    b.querySelector(".translation").textContent=line.vi;
+    b.onclick=()=> current===i ? stop() : start(i,false);
+    list.append(b);
+  });
+  update();
+}
+player.onended=()=> all ? start(current+1,true) : stop();
+play.onclick=()=> all ? stop() : start(0,true);
+toggle.onclick=()=>{
+  const hidden=list.classList.toggle("no-translation");
+  toggle.textContent=hidden?"Hiện bản dịch":"Ẩn bản dịch";
+  toggle.setAttribute("aria-pressed",String(!hidden));
+};
+select.onchange=show;
+show();
+</script>
+</html>

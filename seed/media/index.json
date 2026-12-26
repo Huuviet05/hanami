@@ -1,0 +1,424 @@
+{
+  "engine": "VOICEVOX Nemo",
+  "version": "0.26.0",
+  "speed": 0.9,
+  "sample_rate": 24000,
+  "clips": [
+    {
+      "file": "hanami-n5-001-s-01-v1.wav",
+      "voice": 10001,
+      "text": "すみません。水をください。",
+      "reading": "スミマセ'ン、ミズオ'/クダサ'イ",
+      "duration_ms": 2091,
+      "sha256": "d855b2400f22a8958543f7c404d96f9a00abaca92ecffa3a3b16f9f59c240e81"
+    },
+    {
+      "file": "hanami-n5-001-s-02-v1.wav",
+      "voice": 10005,
+      "text": "はい、どうぞ。",
+      "reading": "ハ'イ、ド'オゾ",
+      "duration_ms": 1611,
+      "sha256": "1275ece2839c74f504d37e511aca2a8af92101c9d9f8cdd4a76e7622ffb5b1d2"
+    },
+    {
+      "file": "hanami-n5-002-s-01-v1.wav",
+      "voice": 10000,
+      "text": "おはようございます。",
+      "reading": "オハヨオゴザイマ'_ス",
+      "duration_ms": 1664,
+      "sha256": "2d2473bc39516f70415d8e3126ddf45ba6f89c953b13ff789ecf836f376fa3a8"
+    },
+    {
+      "file": "hanami-n5-002-s-02-v1.wav",
+      "voice": 10003,
+      "text": "おはよう、ミンさん。元気ですか。",
+      "reading": "オハヨオ'、ミ'ンサン、ゲ'ンキデ_スカ？",
+      "duration_ms": 3968,
+      "sha256": "fca5d0f083ca89b008376a837cf02760c6cd8c00a63595f9c1350dbff0504d46"
+    },
+    {
+      "file": "hanami-n5-002-s-03-v1.wav",
+      "voice": 10000,
+      "text": "はい、元気です。先生は元気ですか。",
+      "reading": "ハ'イ、ゲ'ンキデ_ス、センセ'エワ/ゲ'ンキデ_スカ？",
+      "duration_ms": 4352,
+      "sha256": "cc077e29e0b95dec72cfe3d24c6976667520d69e6c74edebbd23d5ba173d246c"
+    },
+    {
+      "file": "hanami-n5-002-s-04-v1.wav",
+      "voice": 10003,
+      "text": "ええ、元気ですよ。ありがとうございます。",
+      "reading": "エ'エ、ゲ'ンキデ_スヨ、アリ'ガトオ/ゴザイマ'_ス",
+      "duration_ms": 4629,
+      "sha256": "056e77e64ff8fdbdb179bed2fc9f9a73cd0ea506ff8fc5b8b30d4d54dd36a8f2"
+    },
+    {
+      "file": "hanami-n5-002-s-05-v1.wav",
+      "voice": 10000,
+      "text": "先生、お先に失礼します。",
+      "reading": "センセ'エ、オサキニ'/_シツ'レエ/シマ'_ス",
+      "duration_ms": 3136,
+      "sha256": "1ca2cf0f75c59e6e1f608f1c25e82cb60fcd27e7b5e5ac9cb59b6a69cbd900a4"
+    },
+    {
+      "file": "hanami-n5-002-s-06-v1.wav",
+      "voice": 10003,
+      "text": "お疲れさまでした。またあした。",
+      "reading": "オ_ツカレサマ'デ_シタ、マタ'/ア_シタ'",
+      "duration_ms": 2987,
+      "sha256": "7af5cbeb9b5ce684b8745b0b3fa151dde0d2c94973788cf5cfd314d237c9e328"
+    },
+    {
+      "file": "hanami-n5-003-s-01-v1.wav",
+      "voice": 10007,
+      "text": "はじめまして。ランです。",
+      "reading": "ハジメマ'_シテ、ラ'ンデ_ス",
+      "duration_ms": 2827,
+      "sha256": "0a89c9dec9879578771b444f0a5a118b73e3742e1b7dc5e0f28a70f97c0aadc1"
+    },
+    {
+      "file": "hanami-n5-003-s-02-v1.wav",
+      "voice": 10007,
+      "text": "ベトナムから来ました。大学生です。",
+      "reading": "ベトナムカラ'/キマ'_シタ、ダイガ'_クセエデ_ス",
+      "duration_ms": 3904,
+      "sha256": "d20499ffb767b6f4dec18cd1a6d133f43642332246637b1920d59cc1a87c545d"
+    },
+    {
+      "file": "hanami-n5-003-s-03-v1.wav",
+      "voice": 10002,
+      "text": "ユキです。わたしも学生です。日本語を勉強していますか。",
+      "reading": "ユ'キデ_ス、ワタシモ'/ガ_クセエデ'_ス、ニホンゴオ'/ベンキョオ'/_シテ'/イマ'_スカ？",
+      "duration_ms": 5269,
+      "sha256": "c7dca8e94f1d0eea136cf1f5ef6833843e546399a5e77c1991f5a3c29b29a597"
+    },
+    {
+      "file": "hanami-n5-003-s-04-v1.wav",
+      "voice": 10007,
+      "text": "いいえ、ITの勉強をしています。でも、日本語が好きです。",
+      "reading": "イイエ'、アイティ'イノ/ベンキョオオ'/_シテ'/イマ'_ス、デ'モ、ニホンゴガ'/_スキ'デ_ス",
+      "duration_ms": 7616,
+      "sha256": "3d093f4b35f44d52e34104e20eeb1ee4940ccb14b889a13efe9b40aa4032efdf"
+    },
+    {
+      "file": "hanami-n5-003-s-05-v1.wav",
+      "voice": 10002,
+      "text": "そうですか。どうぞよろしくお願いします。",
+      "reading": "ソオデ_ス'カ、ド'オゾ/ヨロ_シクオネガイシマ'_ス",
+      "duration_ms": 3371,
+      "sha256": "9edd79181c5cca2451e1892412ff0ce75dca074848b9710d1763233012664e59"
+    },
+    {
+      "file": "hanami-n5-004-s-01-v1.wav",
+      "voice": 10005,
+      "text": "すみません。駅はどこですか。",
+      "reading": "スミマセ'ン、エ'キワ/ド'コデ_スカ？",
+      "duration_ms": 2837,
+      "sha256": "bb267218cbdcf04a787fd301bdbb4bbb151ea273c0cd6eb3a96ddea2217e8071"
+    },
+    {
+      "file": "hanami-n5-004-s-02-v1.wav",
+      "voice": 10002,
+      "text": "この道をまっすぐ行ってください。",
+      "reading": "コノ'/ミチオ'/マッス'グ/イッテ'/クダサ'イ",
+      "duration_ms": 2421,
+      "sha256": "47bcee100f9774c7dc1b7dedeca9a355ffe40047116b8d89fa05d09f853bef64"
+    },
+    {
+      "file": "hanami-n5-004-s-03-v1.wav",
+      "voice": 10002,
+      "text": "それから、つぎの角を右に曲がってください。",
+      "reading": "ソレカラ'、ツギ'ノ/カ'ドオ/ミギニ'/マガ'ッテ/クダサ'イ",
+      "duration_ms": 3680,
+      "sha256": "bc9c15b4e6b2c4e71ec58d5f8f8201a3d34c96a7d2cde796617ade1e251e105a"
+    },
+    {
+      "file": "hanami-n5-004-s-04-v1.wav",
+      "voice": 10005,
+      "text": "ここから遠いですか。",
+      "reading": "ココカラ'/トオイ'デ_スカ？",
+      "duration_ms": 1931,
+      "sha256": "b2aac26b204d289cba1bffbe329afa74dc268fc17736034a30e0d81435018ee6"
+    },
+    {
+      "file": "hanami-n5-004-s-05-v1.wav",
+      "voice": 10002,
+      "text": "いいえ、近いです。歩いて五分ぐらいです。",
+      "reading": "イイエ'、_チカ'イデ_ス、アル'イテ/ゴフング'ライデ_ス",
+      "duration_ms": 4491,
+      "sha256": "907e8c51fcea179311589cf011c5c6d17072af5595f4abb8e4c4d55fbd020504"
+    },
+    {
+      "file": "hanami-n5-005-s-01-v1.wav",
+      "voice": 10000,
+      "text": "すみません、このかばんはいくらですか。",
+      "reading": "スミマセ'ン、コノ'/カバンワ'/イ'クラデ_スカ？",
+      "duration_ms": 3605,
+      "sha256": "065a2668f0ce40a711572a1c531128911a09aa5176eb752583e8b743efbd52c2"
+    },
+    {
+      "file": "hanami-n5-005-s-02-v1.wav",
+      "voice": 10008,
+      "text": "それは三千円です。",
+      "reading": "ソレワ'/サンゼン'エンデ_ス",
+      "duration_ms": 2144,
+      "sha256": "4ce3c558becfc141bb89dde7cd4c9de4aa1b3fb6ad21cb2a54431bd17c8840f8"
+    },
+    {
+      "file": "hanami-n5-005-s-03-v1.wav",
+      "voice": 10000,
+      "text": "すこし高いですね。もっと安いのはありますか。",
+      "reading": "_スコ'_シ/タカ'イデ_スネ、モ'ット/ヤス'イ/ノワ'/アリマ'_スカ？",
+      "duration_ms": 4075,
+      "sha256": "294335e4f3c65e56b5a95a57f5706a395ef9a38c774f94b666bca33bac386385"
+    },
+    {
+      "file": "hanami-n5-005-s-04-v1.wav",
+      "voice": 10008,
+      "text": "はい、あちらの黒いかばんは二千円です。",
+      "reading": "ハ'イ、アチラノ'/クロ'イ/カバンワ'/ニセン'エンデ_ス",
+      "duration_ms": 3904,
+      "sha256": "18d047e3a73aa0aedf1d5513264b0c9b8f717feca33a7b9bb693c3ee845455d0"
+    },
+    {
+      "file": "hanami-n5-005-s-05-v1.wav",
+      "voice": 10000,
+      "text": "じゃあ、それを買います。カードでいいですか。",
+      "reading": "ジャ'ア、ソレオ'/カイマ'_ス、カ'アドデ/イ'イデ_スカ？",
+      "duration_ms": 3968,
+      "sha256": "e129db16451c52cc6bfafd1c67174aa07348d1586c28ddcf99f9d3e0faed08cf"
+    },
+    {
+      "file": "hanami-n5-005-s-06-v1.wav",
+      "voice": 10008,
+      "text": "はい、大丈夫です。ありがとうございます。",
+      "reading": "ハ'イ、ダイジョ'オブデ_ス、アリ'ガトオ/ゴザイマ'_ス",
+      "duration_ms": 4320,
+      "sha256": "295a29371f02a92e5b2eaa30d5e293e98a66e6bbffebc2e862f2d79e8799fc65"
+    },
+    {
+      "file": "hanami-n5-006-s-01-v1.wav",
+      "voice": 10002,
+      "text": "すみません。今、何時ですか。",
+      "reading": "スミマセ'ン、イ'マ、ナン'ジデ_スカ？",
+      "duration_ms": 4075,
+      "sha256": "5ac7bed517cf40fac44a460912024b54e2914bef995dfd94aa09d902ebf7582b"
+    },
+    {
+      "file": "hanami-n5-006-s-02-v1.wav",
+      "voice": 10007,
+      "text": "九時半ですよ。",
+      "reading": "クジハ'ンデ_スヨ",
+      "duration_ms": 1717,
+      "sha256": "abb96c8d61385a63b169e838b28ecf787a2fcee0d85c7dcf8960a27f4c6c7001"
+    },
+    {
+      "file": "hanami-n5-006-s-03-v1.wav",
+      "voice": 10002,
+      "text": "授業は何時から何時までですか。",
+      "reading": "ジュ'ギョオワ/ナン'ジカラ/ナン'ジマデデ_スカ？",
+      "duration_ms": 2805,
+      "sha256": "c9ed4f15ca0a4596d1e924b489635566c2b7c16389235bfacd4d6c380cbd6c6f"
+    },
+    {
+      "file": "hanami-n5-006-s-04-v1.wav",
+      "voice": 10007,
+      "text": "十時から十一時四十五分までです。",
+      "reading": "ジュウ'ジカラ/ジュウ'/イチ'ジ/ヨ'ンジュウ/ゴ'フンマデデ_ス",
+      "duration_ms": 3744,
+      "sha256": "9760d920135b869e5bd9a06a81d26b2fa2b1c44baaa1cb5ad0c5af43a73861d6"
+    },
+    {
+      "file": "hanami-n5-006-s-05-v1.wav",
+      "voice": 10002,
+      "text": "あと三十分ですね。ありがとう。急ぎましょう。",
+      "reading": "ア'ト/サンジュッ'プンデ_スネ、アリ'ガトオ、イソギマショ'オ",
+      "duration_ms": 4683,
+      "sha256": "9743ddae8fdfbb08bb8216678728e7056e75ba93a9875c99fcc68d77cf55a635"
+    },
+    {
+      "file": "hanami-n5-007-s-01-v1.wav",
+      "voice": 10004,
+      "text": "すみません。この電車は東京へ行きますか。",
+      "reading": "スミマセ'ン、コノ'/デンシャワ'/トオキョオエ'/イキマ'_スカ？",
+      "duration_ms": 4224,
+      "sha256": "1a7eb4861af82a63349b7f8bfaa730a02d444ffd93aeb4f9d3f5a51b9848d1c0"
+    },
+    {
+      "file": "hanami-n5-007-s-02-v1.wav",
+      "voice": 10001,
+      "text": "いいえ、この各駅停車は東京まで行きません。つぎの急行に乗ってください。",
+      "reading": "イイエ'、コノ'/カクエ_キテ'エシャワ/トオキョオマ'デ/イキマセ'ン、ツギ'ノ/キュウコオニ'/ノッテ'/クダサ'イ",
+      "duration_ms": 5045,
+      "sha256": "6ef4f13a0602ed1ecf9c8f8d52e5883cf9aa4e1229a63402bb652f6f4457430d"
+    },
+    {
+      "file": "hanami-n5-007-s-03-v1.wav",
+      "voice": 10004,
+      "text": "何番線ですか。",
+      "reading": "ナンバ'ンセンデ_スカ？",
+      "duration_ms": 1877,
+      "sha256": "111379f969cc54cc066eed21c1af91cf5d15f15191964d60853c72ccf80134e9"
+    },
+    {
+      "file": "hanami-n5-007-s-04-v1.wav",
+      "voice": 10001,
+      "text": "三番線です。もうすぐ来ますよ。",
+      "reading": "サンバ'ンセンデ_ス、モオス'グ/キマ'_スヨ",
+      "duration_ms": 2592,
+      "sha256": "acb9672ed4eecadedd7ae0bdf1faa37682aef319143601c4429b03d7b0772043"
+    },
+    {
+      "file": "hanami-n5-007-s-05-v1.wav",
+      "voice": 10004,
+      "text": "乗り換えはありますか。",
+      "reading": "ノリカエワ'/アリマ'_スカ？",
+      "duration_ms": 2048,
+      "sha256": "7eef2ac93ef694c0cd628b244fee71a7b3fc379dd4291063597aef1c7530b93a"
+    },
+    {
+      "file": "hanami-n5-007-s-06-v1.wav",
+      "voice": 10001,
+      "text": "ありません。二十分ぐらいで着きます。",
+      "reading": "アリマセ'ン、ニジュップング'ライデ/_ツキマ'_ス",
+      "duration_ms": 2571,
+      "sha256": "36e7bbc288bdcc400d13d7e8071e13ad3aab7dc88f5753df9605c291c01f2d9a"
+    },
+    {
+      "file": "hanami-n5-008-s-01-v1.wav",
+      "voice": 10001,
+      "text": "ナムさんは毎日何時に起きますか。",
+      "reading": "ナ'ムサンワ/マ'イニチ/ナン'ジニ/オキマ'_スカ？",
+      "duration_ms": 2571,
+      "sha256": "6760ff953a2fe1d9000e542061433a4b5288f5d22bb4734f622f6ee6c859403f"
+    },
+    {
+      "file": "hanami-n5-008-s-02-v1.wav",
+      "voice": 10002,
+      "text": "六時半に起きます。それから朝ごはんを食べます。",
+      "reading": "ロクジハ'ンニ/オキマ'_ス、ソレカラ'/アサゴ'ハンオ/タベマ'_ス",
+      "duration_ms": 3872,
+      "sha256": "368df8669638c831794c8b63e313d1ed8897e74ced872814b3cd7ab7b1d1a853"
+    },
+    {
+      "file": "hanami-n5-008-s-03-v1.wav",
+      "voice": 10001,
+      "text": "夜は家で勉強しますか。",
+      "reading": "ヨ'ルワ/イエ'デ/ベンキョオ'/シマ'_スカ？",
+      "duration_ms": 2059,
+      "sha256": "d075c8cb89e53e3da26511318674b002c2ef42491ec84dd6f818e4ba1771d277"
+    },
+    {
+      "file": "hanami-n5-008-s-04-v1.wav",
+      "voice": 10002,
+      "text": "はい、部屋で一時間ぐらい勉強します。休みの日は図書館で勉強します。",
+      "reading": "ハ'イ、ヘヤ'デ/イチジカング'ライ/ベンキョオ'/シマ'_ス、ヤスミノ'/ヒワ'/トショ'カンデ/ベンキョオ'/シマ'_ス",
+      "duration_ms": 6251,
+      "sha256": "48520a6625b0b04b551386b9269e515ac5e9d83105578ea63fa41bd02f252c7c"
+    },
+    {
+      "file": "hanami-n5-008-s-05-v1.wav",
+      "voice": 10001,
+      "text": "何時に寝ますか。",
+      "reading": "ナン'ジニ/ネマ'_スカ？",
+      "duration_ms": 1525,
+      "sha256": "835633fc37bdc2daf7b791a8fc4f2ec437a41ebe188f6172deecca2d930c5155"
+    },
+    {
+      "file": "hanami-n5-008-s-06-v1.wav",
+      "voice": 10002,
+      "text": "十一時ごろ寝ます。毎日同じです。",
+      "reading": "ジュウ'/イチジ'ゴロ/ネマ'_ス、マ'イニチ/オナジデ'_ス",
+      "duration_ms": 3541,
+      "sha256": "ada3c765d6f598526de5f3c8cd03734a06193318c9f5078cc24651ee6bdc4a8c"
+    },
+    {
+      "file": "hanami-n5-009-s-01-v1.wav",
+      "voice": 10007,
+      "text": "リクさんの趣味は何ですか。",
+      "reading": "リ_クサンノ'/シュ'ミワ/ナ'ンデ_スカ？",
+      "duration_ms": 2816,
+      "sha256": "a77a6fca493c1a3d56b6415d52bb7946649af8d268a097a1e5cd7617928e9c9f"
+    },
+    {
+      "file": "hanami-n5-009-s-02-v1.wav",
+      "voice": 10000,
+      "text": "写真を撮ることと、音楽を聞くことです。",
+      "reading": "シャシンオ'/ト'ル/コト'ト、オ'ンガクオ/_キク'/コト'デ_ス",
+      "duration_ms": 3723,
+      "sha256": "1b16ffaedc4e9319600ecce4427d0be40b1aed6628cabc3d3e4164bf463a41ff"
+    },
+    {
+      "file": "hanami-n5-009-s-03-v1.wav",
+      "voice": 10007,
+      "text": "いいですね。どんな音楽をよく聞きますか。",
+      "reading": "イ'イデ_スネ、ド'ンナ/オ'ンガクオ/ヨ'_ク/キキマ'_スカ？",
+      "duration_ms": 4491,
+      "sha256": "edc01f623fb2158adb04da2b601da26b9c914476d1f06950e5d519ee66306b73"
+    },
+    {
+      "file": "hanami-n5-009-s-04-v1.wav",
+      "voice": 10000,
+      "text": "静かな音楽が好きです。ミカさんは？",
+      "reading": "シ'ズカナ/オ'ンガクガ/_スキ'デ_ス、ミ'カサンワ？",
+      "duration_ms": 3563,
+      "sha256": "3a1371de603aea6f0671a979b8f59780854c383235d4eb57eca4c71fd195fa6e"
+    },
+    {
+      "file": "hanami-n5-009-s-05-v1.wav",
+      "voice": 10007,
+      "text": "わたしは週末に小説を読みます。料理も少しできます。",
+      "reading": "ワタシワ'/シュウマツニ'/ショオセツオ'/ヨミマ'_ス、リョ'オリモ/_スコ'シ/デキマ'_ス",
+      "duration_ms": 6048,
+      "sha256": "aba6b692857579c68ffa3f4a5bd578f29e14de917d38e76011097ea05d6ac037"
+    },
+    {
+      "file": "hanami-n5-010-s-01-v1.wav",
+      "voice": 10008,
+      "text": "土曜日、ひまですか。いっしょに映画を見ませんか。",
+      "reading": "ドヨ'オビ、ヒマデ'_スカ？、イッショニ'/エエガオ'/ミマセ'ンカ？",
+      "duration_ms": 5035,
+      "sha256": "d9b852e136bfde87d619fad4e85bce0325e84f49a9f22cbfc105ea5f0a3c751f"
+    },
+    {
+      "file": "hanami-n5-010-s-02-v1.wav",
+      "voice": 10002,
+      "text": "いいですね。ぜひ行きましょう。",
+      "reading": "イ'イデ_スネ、ゼ'ヒ/イキマショ'オ",
+      "duration_ms": 2560,
+      "sha256": "bac3dc78baf90b510294c4f2d246bca8a906716375ae6bff9c4c19d718520999"
+    },
+    {
+      "file": "hanami-n5-010-s-03-v1.wav",
+      "voice": 10008,
+      "text": "どこで会いましょうか。",
+      "reading": "ド'コデ/アイマショ'オカ？",
+      "duration_ms": 1931,
+      "sha256": "c6ef8ce5e8fe8df5e5fedabc2adc5f787d0b09f7f283cdc1f95126e249de1c08"
+    },
+    {
+      "file": "hanami-n5-010-s-04-v1.wav",
+      "voice": 10002,
+      "text": "渋谷駅の東口はどうですか。午後二時に会いましょう。",
+      "reading": "シブヤ'エキノ/ヒガシグチワ'/ド'オデ_スカ？、ゴ'ゴ/ニ'ジニ/アイマショ'オ",
+      "duration_ms": 4725,
+      "sha256": "4595419a1f0a74e810a3c9c60c1f0f16445bf81232b5f1fa9199b4b69efff2ab"
+    },
+    {
+      "file": "hanami-n5-010-s-05-v1.wav",
+      "voice": 10008,
+      "text": "わかりました。じゃあ、土曜日の午後二時ですね。",
+      "reading": "ワカリマ'_シタ、ジャ'ア、ドヨ'オビノ/ゴ'ゴ/ニ'ジデ_スネ",
+      "duration_ms": 4299,
+      "sha256": "a19baec312117cfb8246c5677807b496da8c719c5bcf9411e7fe44c68c4cd783"
+    },
+    {
+      "file": "hanami-n5-010-s-06-v1.wav",
+      "voice": 10002,
+      "text": "はい、楽しみにしています。",
+      "reading": "ハ'イ、タノシ'ミニ/_シテ'/イマ'_ス",
+      "duration_ms": 2720,
+      "sha256": "f323dfd227ee8904ff4db04470df0540afac5fd2d4a0fcfa73a4d2fe814ec186"
+    }
+  ]
+}

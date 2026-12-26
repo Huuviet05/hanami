@@ -3,10 +3,13 @@
   "revision": 1,
   "title_vi": "Hẹn gặp bạn bè",
   "topic": "Giao tiếp",
-  "recommended_before": ["LES-N5-006", "LES-N5-009"],
+  "recommended_before": [
+    "LES-N5-006",
+    "LES-N5-009"
+  ],
   "level": "N5",
   "status": "draft",
-  "source": "Tình huống tự biên soạn nguyên bản cho bộ học liệu N5 Hanami",
+  "source": "Hanami · Hội thoại và bài tập tự biên soạn. Giọng đọc tổng hợp bằng VOICEVOX Nemo.",
   "rights_status": "pending_editor_review",
   "required_steps": [
     "read_dialogue",
@@ -19,7 +22,7 @@
       "speaker_vi": "Mai",
       "ja": "土曜日、ひまですか。いっしょに映画を見ませんか。",
       "vi": "Thứ Bảy cậu có rảnh không? Cùng đi xem phim với mình nhé?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-010-s-01-v1.wav",
       "terms": [
         { "surface": "土曜日", "sense_id": "hen-doyoubi" },
         { "surface": "ひま", "sense_id": "hen-hima" },
@@ -32,7 +35,7 @@
       "speaker_vi": "Haru",
       "ja": "いいですね。ぜひ行きましょう。",
       "vi": "Hay quá! Nhất định cùng đi nhé.",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-010-s-02-v1.wav",
       "terms": [
         { "surface": "ぜひ", "sense_id": "hen-zehi" }
       ]
@@ -42,7 +45,7 @@
       "speaker_vi": "Mai",
       "ja": "どこで会いましょうか。",
       "vi": "Chúng mình gặp nhau ở đâu đây?",
-      "audio_asset_id": null,
+      "audio_asset_id": "hanami-n5-010-s-03-v1.wav",
       "terms": [
         { "surface": "会いましょう", "sense_id": "hen-au", "reading": "あいましょう" }
       ]
@@ -50,29 +53,31 @@
     {
       "id": "s-04",
       "speaker_vi": "Haru",
-      "ja": "渋谷駅の東口で、二時はどうですか。",
-      "vi": "Ở cửa Đông ga Shibuya lúc hai giờ thì sao?",
-      "audio_asset_id": null,
+      "ja": "渋谷駅の東口はどうですか。午後二時に会いましょう。",
+      "vi": "Cửa Đông ga Shibuya được không? Mình gặp nhau lúc hai giờ chiều nhé.",
+      "audio_asset_id": "hanami-n5-010-s-04-v1.wav",
       "terms": [
-        { "surface": "東口", "sense_id": "hen-higashiguchi" }
+        { "surface": "東口", "sense_id": "hen-higashiguchi" },
+        { "surface": "会いましょう", "sense_id": "hen-au", "reading": "あいましょう" }
       ]
     },
     {
       "id": "s-05",
       "speaker_vi": "Mai",
-      "ja": "わかりました。じゃあ、土曜日の二時にね。",
-      "vi": "Mình rõ rồi. Vậy hai giờ thứ Bảy nhé.",
-      "audio_asset_id": null,
+      "ja": "わかりました。じゃあ、土曜日の午後二時ですね。",
+      "vi": "Mình hiểu rồi. Vậy là hai giờ chiều thứ Bảy nhé.",
+      "audio_asset_id": "hanami-n5-010-s-05-v1.wav",
       "terms": [
-        { "surface": "わかりました", "sense_id": "hen-wakaru", "reading": "わかりました" }
+        { "surface": "わかりました", "sense_id": "hen-wakaru", "reading": "わかりました" },
+        { "surface": "土曜日", "sense_id": "hen-doyoubi" }
       ]
     },
     {
       "id": "s-06",
       "speaker_vi": "Haru",
-      "ja": "うん、楽しみにしています。",
-      "vi": "Ừ, mình mong đợi lắm đấy.",
-      "audio_asset_id": null,
+      "ja": "はい、楽しみにしています。",
+      "vi": "Ừ, mình rất mong đến hôm đó.",
+      "audio_asset_id": "hanami-n5-010-s-06-v1.wav",
       "terms": [
         { "surface": "楽しみにしています", "sense_id": "hen-tanoshimi" }
       ]
@@ -168,7 +173,7 @@
       "explanation_vi": "Lời mời lịch sự, tôn trọng ý kiến người nghe (không gây áp lực nếu họ bận).",
       "formula": "Gốc động từ thể ます + ませんか",
       "context_vi": "Rủ bạn bè hoặc đồng nghiệp đi ăn, xem phim, uống cà phê.",
-      "note_vi": "Khi đồng ý thường đáp いいですね / 行きましょう; khi từ chối nói lịch sự ちょっと…",
+      "note_vi": "Khi nhận lời, có thể nói いいですね。行きましょう。 Nếu chưa tiện, có thể ngập ngừng nói ちょっと…。",
       "example_ja": "いっしょに映画を見ませんか。",
       "example_vi": "Cùng đi xem phim nhé?"
     },
@@ -178,7 +183,7 @@
       "explanation_vi": "Dùng で để chỉ điểm hẹn diễn ra hành động gặp nhau.",
       "formula": "Địa điểm hẹn + で + 会いましょう / 会います",
       "context_vi": "Thống nhất vị trí cụ thể như trước cổng ga, quán cà phê.",
-      "note_vi": "Khi nêu người mình gặp thì dùng に (友達に会う), còn điểm hẹn dùng で (東口で会う).",
+      "note_vi": "Trong 駅で友達に会います, 駅で chỉ điểm hẹn và 友達に chỉ người mình gặp.",
       "example_ja": "どこで会いましょうか。",
       "example_vi": "Chúng mình gặp nhau ở đâu đây?"
     }
@@ -194,7 +199,7 @@
         "jlpt_group": "grammar",
         "topic": "Giao tiếp",
         "type": "single_choice",
-        "prompt": "Điền trợ từ: 渋谷駅の東口＿会いましょう。",
+        "prompt": "Điền trợ từ chỉ điểm hẹn tại cửa Đông ga Shibuya.",
         "prompt_ja": "渋谷駅の東口＿会いましょう。",
         "grammar_id": "hen-g2",
         "particle": {
@@ -257,14 +262,15 @@
         "topic": "Giao tiếp",
         "type": "single_choice",
         "prompt": "Hai bạn hẹn gặp nhau lúc mấy giờ thứ Bảy?",
-        "sense_id": "hen-higashiguchi",
+        "prompt_ja": "わかりました。じゃあ、土曜日の午後二時ですね。",
         "choices": {
-          "A": "1 giờ",
-          "B": "2 giờ",
-          "C": "5 giờ"
+          "A": "Một giờ chiều",
+          "B": "Hai giờ chiều",
+          "C": "Năm giờ chiều"
         },
         "correct_option_id": "B",
-        "explanation_vi": "Mai xác nhận lại 土曜日の二時にね (2 giờ thứ Bảy nhé)."
+        "explanation_vi": "Mai xác nhận lại 土曜日の午後二時, tức là hai giờ chiều thứ Bảy.",
+        "grammar_id": "hen-g2"
       },
       {
         "id": "hen-q5",
