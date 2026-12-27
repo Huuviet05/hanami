@@ -162,6 +162,12 @@ Trong **Nghe và nhại**, chọn cụm gạch chân hoặc **Tra từ và lưu 
 
 Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 
+## Cây bộ thẻ và thùng rác
+
+- Tại [Ôn thẻ](https://hanami-nihongo.vercel.app/on-the), mở mũi tên để xem bộ con, chọn tên để ôn cả nhánh hoặc dùng menu ba chấm để quản lý. Giáo trình N5–N1 dùng lịch học từ vựng riêng. Tạo bộ, nhập CSV/TSV và xuất TSV áp dụng cho thẻ cá nhân.
+- **Xóa thẻ này** đưa một chiều vào thùng rác. Chọn **Khôi phục** để lấy lại lịch cũ hoặc **Xóa vĩnh viễn** để bỏ thẻ và lịch sử ôn của chiều đó. Ghi chú bị xóa khi không còn chiều nào.
+- **Xóa tất cả** trong thùng rác của bộ chỉ dọn thẻ đã bỏ trực tiếp trong bộ đó. [Thùng rác chung](https://hanami-nihongo.vercel.app/bo-the?action=trash) áp dụng cho mọi bộ của tài khoản, kể cả bộ lưu trữ. Kiểm tra số lượng, phạm vi và nhập **XÓA** để xác nhận dọn. Không thể hoàn tác sau khi xóa vĩnh viễn.
+
 ## Thư viện cá nhân
 
 ### Tạo thư mục, nhập nhiều tệp và gửi liên kết chỉ xem

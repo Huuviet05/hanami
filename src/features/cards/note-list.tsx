@@ -1,5 +1,11 @@
 "use client";
-import { useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import { cueName } from "./cue";
+import { manage } from "./manage";
+import { TrashList } from "./trash";
+import { trashRows } from "./tree";
+import { Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Layers, SlidersHorizontal } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,7 +17,49 @@ import { initialFilters, matching, totalCards } from "./collection";
 import { Tools } from "./tools";
 import { ClipLink } from "./clip-link";
 
-export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; notes: Note[] }) {
+export function NoteList({
+  data,
+  deck,
+  notes: all,
+  initial,
+  root,
+}: {
+  data: Library;
+  deck: Deck;
+  notes: Note[];
+  initial?: "import" | "export";
+  root?: boolean;
+}) {
+  const [batch, setBatch] = useState("");
+  const [target, setTarget] = useState<{
+    action: "trash" | "trash_note";
+    id: string;
+    label: string;
+    revision?: string;
+  }>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const canTrash = deck.parent_id !== undefined && !!data.collection;
+  const trash = trashRows({ ...data, notes: all });
+  const notes = all.map((n) => ({ ...n, cards: n.cards.filter((c) => !c.trashed) })).filter((n) => n.cards.length);
+  const batches = Array.from(new Set(notes.flatMap((n) => (n.import_batch ? [n.import_batch] : []))));
+  async function confirm() {
+    if (!target || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    const { id, action, revision } = target;
+    const result = await manage({ id, action, revision }).catch(() => ({
+      error: "Chưa xác nhận được thay đổi. Hãy tải lại.",
+    }));
+    lock.current = false;
+    setBusy(false);
+    if (result.error) setError(result.error);
+    else {
+      setIds([]);
+      setTarget(undefined);
+    }
+  }
   const [ids, setIds] = useState<string[]>([]);
   const [filters, setFilters] = useState(initialFilters);
   const [expand, setExpand] = useState(false);
@@ -22,58 +70,164 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
     setFilters({ ...filters, [field]: value });
   }
   const tags = [...new Set(notes.flatMap((n) => n.tags ?? []))].sort();
-  const filtered = matching(notes, filters, data.timezone);
+  const filtered = matching(
+    batch && batches.includes(batch) ? notes.filter((n) => n.import_batch === batch) : notes,
+    filters,
+    data.timezone,
+  );
   const selected = filtered.filter((n) => ids.includes(n.id));
   return (
     <>
-      {data.collection && <>
-        <Tools data={data} deck={deck} selected={selected} filtered={filtered} clear={() => setIds([])} />
-        {!!notes.length && <div className="mt-3 grid gap-2 border-t pt-3">
-          <div className="flex items-end gap-2">
-            <label className="flex-1">Tìm trong bộ
-              <input type="search" placeholder="Từ, cách đọc, nghĩa hoặc nhãn" value={filters.q}
-                onChange={(e) => filter("q", e.target.value)} />
-            </label>
-            <Button variant="outline" size="small" aria-expanded={expand} onClick={() => setExpand(!expand)}>
-              <SlidersHorizontal /> Lọc
-            </Button>
-          </div>
-          {expand && <div className="grid gap-2 lg:grid-cols-3">
-            <label>Nhãn
-              <select value={filters.tag} onChange={(e) => filter("tag", e.target.value)}>
-                <option value="">Mọi nhãn</option>
-                {tags.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </label>
-            <label>Trạng thái
-              <select value={filters.state} onChange={(e) => filter("state", e.target.value)}>
-                <option value="">Tất cả</option>
-                {Object.entries({ ...phases, suspended: "Tạm ngưng", buried: "Đang hoãn" }).map(([id, label]) =>
-                  <option value={id} key={id}>{label}</option>)}
-              </select>
-            </label>
-            <label>Ngày đến hạn
-              <input type="date" value={filters.date} onChange={(e) => filter("date", e.target.value)} />
-            </label>
-          </div>}
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Button variant="ghost" size="small" disabled={!filtered.length}
-              onClick={() => setIds(ids.length ? [] : filtered.slice(0, 1000).map((n) => n.id))}>
-              {ids.length ? "Bỏ chọn" : filtered.length > 1000 ? "Chọn 1.000 mục đầu" : "Chọn tất cả"}
-            </Button>
-            <span role="status">{selected.length ? "Đã chọn " + selected.length + " ghi chú · " + totalCards(selected) + " thẻ"
-              : filtered.length + " ghi chú"}</span>
-            {Object.values(filters).some(Boolean) && <Button variant="ghost" size="small"
-              onClick={() => { setFilters(initialFilters); setIds([]); }}>Xóa lọc</Button>}
-          </div>
-        </div>}
-      </>}
+      {data.collection && (
+        <>
+          <Tools
+            initial={initial}
+            root={root}
+            data={data}
+            deck={deck}
+            selected={selected}
+            filtered={filtered}
+            clear={() => setIds([])}
+          />
+          {canTrash && !!trash.length && data.collection && (
+            <details className="my-2 rounded-xl bg-soft px-4 text-sm">
+              <summary className="cursor-pointer py-3">Thùng rác · {trash.length} thẻ</summary>
+              <TrashList rows={trash} revision={data.collection} deck={{ id: deck.id, name: deck.name }} />
+            </details>
+          )}
+          <Dialog
+            open={!!target}
+            title={target?.action === "trash_note" ? "Xóa cả ghi chú" : "Xóa thẻ này"}
+            onClose={() => {
+              if (!busy) {
+                setTarget(undefined);
+                setError("");
+              }
+            }}
+          >
+            {target && (
+              <div className="grid gap-4">
+                <p className="wrap-anywhere">{target.label}</p>
+                <p>Đưa các chiều đã nêu vào thùng rác. Có thể khôi phục từng thẻ với lịch và lịch sử cũ.</p>
+                {error && (
+                  <p role="alert" className="text-accent">
+                    {error}
+                  </p>
+                )}
+                <Button disabled={busy} onClick={confirm}>
+                  Đưa vào thùng rác
+                </Button>
+              </div>
+            )}
+          </Dialog>
+          {!!notes.length && (
+            <div className="mt-3 grid gap-2 border-t pt-3">
+              <div className="flex items-end gap-2">
+                <label className="flex-1">
+                  Tìm trong bộ
+                  <input
+                    type="search"
+                    placeholder="Từ, cách đọc, nghĩa hoặc nhãn"
+                    value={filters.q}
+                    onChange={(e) => filter("q", e.target.value)}
+                  />
+                </label>
+                <Button variant="outline" size="small" aria-expanded={expand} onClick={() => setExpand(!expand)}>
+                  <SlidersHorizontal /> Lọc
+                </Button>
+              </div>
+              {expand && (
+                <div className="grid gap-2 lg:grid-cols-3">
+                  {!!batches.length && (
+                    <label>
+                      Đợt nhập
+                      <select
+                        value={batch}
+                        onChange={(e) => {
+                          setIds([]);
+                          setShown(30);
+                          setBatch(e.target.value);
+                        }}
+                      >
+                        <option value="">Mọi đợt</option>
+                        {batches.map((b) => (
+                          <option key={b} value={b}>
+                            {b.slice(0, 8)} · {notes.find((n) => n.import_batch === b)?.surface}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label>
+                    Nhãn
+                    <select value={filters.tag} onChange={(e) => filter("tag", e.target.value)}>
+                      <option value="">Mọi nhãn</option>
+                      {tags.map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Trạng thái
+                    <select value={filters.state} onChange={(e) => filter("state", e.target.value)}>
+                      <option value="">Tất cả</option>
+                      {Object.entries({ ...phases, suspended: "Tạm ngưng", buried: "Đang hoãn" }).map(([id, label]) => (
+                        <option value={id} key={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Ngày đến hạn
+                    <input type="date" value={filters.date} onChange={(e) => filter("date", e.target.value)} />
+                  </label>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <Button
+                  variant="ghost"
+                  size="small"
+                  disabled={!filtered.length}
+                  onClick={() => setIds(ids.length ? [] : filtered.slice(0, 1000).map((n) => n.id))}
+                >
+                  {ids.length ? "Bỏ chọn" : filtered.length > 1000 ? "Chọn 1.000 mục đầu" : "Chọn tất cả"}
+                </Button>
+                <span role="status">
+                  {selected.length
+                    ? "Đã chọn " + selected.length + " ghi chú · " + totalCards(selected) + " thẻ"
+                    : filtered.length + " ghi chú"}
+                </span>
+                {(batch || Object.values(filters).some(Boolean)) && (
+                  <Button
+                    variant="ghost"
+                    size="small"
+                    onClick={() => {
+                      setFilters(initialFilters);
+                      setBatch("");
+                      setIds([]);
+                    }}
+                  >
+                    Xóa lọc
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
       <div className="mt-4 divide-y border-t">
-        {!!notes.length && !filtered.length && <p className="py-6 text-sm">Không có ghi chú phù hợp. Thử đổi bộ lọc.</p>}
-        {!notes.length && (
+        {!!notes.length && !filtered.length && (
+          <p className="py-6 text-sm">Không có ghi chú phù hợp. Thử đổi bộ lọc.</p>
+        )}
+        {!notes.length && !trash.length && (
           <div className="py-8 text-center">
             <Layers className="mx-auto mb-4 text-accent" size={32} />
-            <h3 className="font-semibold">Bộ này chưa có thẻ</h3>
+            <h3 className="font-semibold">
+              {data.decks.some((d) => d.parent_id === deck.id)
+                ? "Chưa có thẻ trực tiếp trong bộ này"
+                : "Bộ này chưa có thẻ"}
+            </h3>
             <p className="mt-2 text-sm text-muted">Tạo thẻ đầu tiên hoặc lưu từ khi đọc hội thoại.</p>
             <Link className={buttonVariants({ variant: "soft", className: "mt-5" })} href="/tra-tu">
               Tra từ <ArrowRight />
@@ -83,11 +237,18 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
         {filtered.slice(0, shown).map((n) => (
           <article key={n.id} className="py-5">
             <div className="flex items-start justify-between gap-2">
-              {data.collection && <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
-                <input type="checkbox" className="note-check" checked={ids.includes(n.id)}
-                  onChange={(e) => setIds(e.target.checked ? [...ids, n.id] : ids.filter((id) => id !== n.id))}
-                  aria-label={"Chọn " + n.surface} disabled={!ids.includes(n.id) && ids.length >= 1000} />
-              </label>}
+              {data.collection && (
+                <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+                  <input
+                    type="checkbox"
+                    className="note-check"
+                    checked={ids.includes(n.id)}
+                    onChange={(e) => setIds(e.target.checked ? [...ids, n.id] : ids.filter((id) => id !== n.id))}
+                    aria-label={"Chọn " + n.surface}
+                    disabled={!ids.includes(n.id) && ids.length >= 1000}
+                  />
+                </label>
+              )}
               <div className="min-w-0 flex-1 wrap-anywhere">
                 <h3 className="text-xl font-semibold">
                   <span lang="ja">{n.surface}</span>{" "}
@@ -97,9 +258,13 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
                 </h3>
                 <p>{n.gloss}</p>
                 {n.kind === "audio" && !n.audio && <p className="text-sm text-accent">Bản thu không còn khả dụng.</p>}
-                {!!n.tags?.length && <p className="my-2 text-xs font-semibold text-ink-blue">{n.tags.map((t) => "#" + t).join("  ")}</p>}
+                {!!n.tags?.length && (
+                  <p className="my-2 text-xs font-semibold text-ink-blue">{n.tags.map((t) => "#" + t).join("  ")}</p>
+                )}
               </div>
-              {!deck.archived && (!n.kind || n.kind === "basic") && <Editor note={n} decks={data.decks} />}
+              {!deck.archived && (!n.kind || n.kind === "basic") && (
+                <Editor note={all.find((item) => item.id === n.id)} decks={data.decks} />
+              )}
             </div>
             {n.examples.map((ex, i) => (
               <div className="my-3 border-l-2 pl-3" key={i}>
@@ -108,8 +273,47 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
               </div>
             ))}
             {n.cards.map((c) => (
-              <CardDetails kind={n.kind} key={c.direction} card={c} timezone={data.timezone} />
+              <div key={c.direction} className="flex flex-wrap items-center justify-between gap-1">
+                <div className="min-w-0 flex-auto">
+                  <CardDetails kind={n.kind} card={c} timezone={data.timezone} />
+                </div>
+                {canTrash && c.id && (
+                  <Button
+                    variant="ghost"
+                    size="small"
+                    onClick={() =>
+                      setTarget({
+                        action: "trash",
+                        id: c.id!,
+                        revision: data.collection,
+                        label: n.surface + " · " + cueName(n.kind, c.direction),
+                      })
+                    }
+                  >
+                    <Trash2 />
+                    Xóa thẻ này
+                  </Button>
+                )}
+              </div>
             ))}
+            {canTrash && n.cards.length > 1 && (
+              <Button
+                size="small"
+                variant="ghost"
+                className="text-accent"
+                onClick={() =>
+                  setTarget({
+                    action: "trash_note",
+                    id: n.id,
+                    revision: data.collection,
+                    label: n.surface + " · " + n.cards.map((c) => cueName(n.kind, c.direction)).join(", "),
+                  })
+                }
+              >
+                <Trash2 />
+                Xóa cả ghi chú
+              </Button>
+            )}
             {n.question_sources.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {n.question_sources.map((qs, idx) => (
@@ -122,7 +326,9 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
                 ))}
               </div>
             )}
-            {n.clips?.map(clip => <ClipLink key={clip.code + ":" + clip.revision + ":" + clip.line} note={n.id} clip={clip} />)}
+            {n.clips?.map((clip) => (
+              <ClipLink key={clip.code + ":" + clip.revision + ":" + clip.line} note={n.id} clip={clip} />
+            ))}
             {n.source_removed && (
               <p className="removed-notice mt-3">
                 Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.
@@ -137,7 +343,11 @@ export function NoteList({ data, deck, notes }: { data: Library; deck: Deck; not
         ))}
       </div>
 
-      {filtered.length > shown && <Button variant="outline" onClick={() => setShown(shown + 30)}>Xem thêm ghi chú</Button>}
+      {filtered.length > shown && (
+        <Button variant="outline" onClick={() => setShown(shown + 30)}>
+          Xem thêm ghi chú
+        </Button>
+      )}
     </>
   );
 }

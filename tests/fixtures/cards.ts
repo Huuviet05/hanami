@@ -24,6 +24,18 @@ const settings = { timezone: "Asia/Ho_Chi_Minh", limit: 10 };
 type Input = ReviewEvent & { change?: { after: { due: string }; state: string }; directions: string[] };
 
 export function cardFixture() {
+  const tree: Library["decks"] = [];
+  let hidden = false;
+  let extra:Note[]=[];
+  let removed=false;
+  function seedTree(multiple=false){
+    const parent = randomUUID();
+    tree.push({...deck,parent_id:null,is_inbox:true,name:"Chưa phân bộ"},
+      {id:parent,name:"Hội thoại",archived:false,is_default:false,parent_id:null},
+      {id:randomUUID(),name:"Chào hỏi",archived:false,is_default:false,parent_id:parent});
+    hidden=true;
+    if(multiple)extra=["雨","川","木"].map((surface,i)=>({...note,surface,id:randomUUID(),deck:i===2?tree[1].id:deck.id,cards:[{...card,id:randomUUID(),trashed:true}]}));
+  }
   const presets: Library["presets"] = [];
   const log: History = [];
   const practiceNotes: Note[] = [];
@@ -41,7 +53,18 @@ export function cardFixture() {
   const events: string[] = [];
   function rpc(path: string, p: Input) {
     switch (path) {
+      case "/rest/v1/rpc/deck_overview":
+        return {collection:revision(),remaining:2,as_of:new Date().toISOString(),
+          decks:tree.map((d,i)=>({...d,fresh:i===2?4:0,due:i===2?1:0,learning:0,upcoming:null}))};
+      case "/rest/v1/rpc/change_deck": {
+        const cmd = p as unknown as {action:string;name:string;parent?:string};
+        if(cmd.action!=="create")return;
+        const id=randomUUID();
+        tree.push({id,name:cmd.name,archived:false,is_default:false,parent_id:cmd.parent??null});
+        return {id};
+      }
       case "/rest/v1/rpc/deck_library":
+        if(tree.length)return {...settings,decks:tree,collection:revision(),notes:[...(removed?[]:[{...note,cards:[{...card,trashed:hidden}]}]),...extra]};
         if (sharedMode) {
           return { ...settings, presets, collection: revision(), revision: revision(), as_of: "2026-12-25T12:00:00Z",
             decks: [{ ...deck, preset_id: presets.at(-1)?.id }], notes: sharedNote ? [sharedNote] : [] };
@@ -51,9 +74,17 @@ export function cardFixture() {
       case "/rest/v1/rpc/subtitle_clip":
         writes.push(p as unknown as Record<string, unknown>);
         return { id: note.id, added: true };
+      case "/rest/v1/rpc/purge_trashed_cards":{
+        const cmd=p as unknown as {scope:string;count:number;deck?:string;card?:string};
+        writes.push({action:"purge",scope:cmd.scope,count:cmd.count});
+        if(cmd.card===card.id||cmd.scope==="account"||cmd.deck===deck.id)removed=true;
+        extra=extra.filter(n=>cmd.scope==="single"?cmd.card!==n.cards[0].id:cmd.scope==="deck"&&n.deck!==cmd.deck);
+        return {changed:cmd.count};
+      }
       case "/rest/v1/rpc/manage_notes": {
         const cmd = p as unknown as Record<string, unknown>;
         writes.push(cmd);
+        if(tree.length&&cmd.action==="recover"&&cmd.id===card.id){hidden=false;return {changed:1}}
         return { added: Array.isArray(cmd.rows) ? cmd.rows.length : 1, changed: Array.isArray(cmd.ids) ? cmd.ids.length : 0, skipped: 0 };
       }
       case "/rest/v1/rpc/save_review_preset": {
@@ -159,5 +190,5 @@ export function cardFixture() {
       })),
     };
   }
-  return { events, directions, rpc, seedPractice, writes, enableSharedMode, addShared };
+  return { events, directions, rpc, seedTree, seedPractice, writes, enableSharedMode, addShared };
 }

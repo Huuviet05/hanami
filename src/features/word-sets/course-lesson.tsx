@@ -132,7 +132,8 @@ function ResumeLink({ last }: { last: string | null }) {
 type Undo = { term: Term; before?: Review; after: Review; event: string };
 const positionOf = (word?: Term) => word ? [word.level, word.unit, word.stt].join("/") : null;
 
-export function CourseLesson({ units, unit, section, words, examples, initialStt, next, storage, owner }: {
+export function CourseLesson({ units, unit, section, words, examples, initialStt, next, storage, owner, branch }: {
+  branch?: string;
   units: Unit[]; examples: (CourseExample | null)[];
   unit: Unit; section: Section; words: Term[]; initialStt: number | null; next?: Section; storage: string; owner?: string;
 }) {
@@ -140,8 +141,13 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   const cloud = useAccountCourse(storage, owner);
   const { now, error } = local;
   const { progress, last, ready } = owner ? cloud : local;
-  const [studying, setStudying] = useState(initialStt !== null && words.some(w => w.stt === initialStt));
-  const [term, setTerm] = useState<Term | undefined>(() => words.find(w => w.stt === initialStt));
+  const [studying, setStudying] = useState(!!branch || initialStt !== null && words.some(w => w.stt === initialStt));
+  const queue = lessonQueue(words, progress, now);
+  const [chosen, setTerm] = useState<Term | null | undefined>(() => words.find(w => w.stt === initialStt));
+  // Pin the first front as soon as the clock and schedule are ready. A due tick
+  // must not replace a question the learner has already started reading.
+  if (branch && ready && now > 0 && chosen === undefined && queue.first) setTerm(queue.first);
+  const term = chosen ?? undefined;
   const [revealed, setRevealed] = useState(0);
   const speech = useJapaneseSpeech(term?.id);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -157,7 +163,6 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
       top.current.scrollIntoView({ block: "start" });
     }
   }, [initialStt]);
-  const queue = lessonQueue(words, progress, now);
   const otherDue = Object.values(progress).filter(r => dueTime(r) <= now &&
     (r.level !== section.level || r.stt < section.from || r.stt > section.to)).sort(byDue);
   const previous = term && progress[term.id];
@@ -183,9 +188,9 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   );
 
   function show(word?: Term) {
-    setTerm(word);
+    setTerm(word ?? null);
     setRevealed(0);
-    window.history.replaceState(null, "", sectionLink(section, word?.stt));
+    if (!branch) window.history.replaceState(null, "", sectionLink(section, word?.stt));
   }
 
   function open(word: Term, free = false, ahead?: Review) {
@@ -210,6 +215,7 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   function reveal() {
     if ((!ready && !practice) || !term || revealed) return;
     locked.current = false;
+    setTerm(term);
     setRevealed(Date.now());
   }
 
@@ -283,17 +289,17 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
 
   return (
     <>
-    <CourseTree units={units} selected={section} progress={progress} now={now} ready={ready} />
+    {!branch && <CourseTree units={units} selected={section} progress={progress} now={now} ready={ready} />}
     <section ref={top} tabIndex={-1} className="vocab-lesson min-w-0" aria-labelledby="lesson-title">
       <header>
         <div>
           <p className="mb-1 text-sm font-semibold text-accent">
-            {unit.level} · {sectionLabel(section)}
+            {branch ? "Giáo trình Hanami" : unit.level + " · " + sectionLabel(section)}
           </p>
-          <h2 className="text-xl sm:text-2xl" id="lesson-title">{heading}</h2>
+          <h2 className="text-xl sm:text-2xl" id="lesson-title">{branch ?? heading}</h2>
           <p className="mt-1 text-sm text-muted tabular">{words.length} từ · #{section.from}–{section.to}</p>
         </div>
-        {studying && <Button variant="outline" size="small" onClick={close}><List /> Danh sách</Button>}
+        {branch ? <Link className="vocab-resume" href="/on-the"><ArrowLeft size={16} /> Cây bộ thẻ</Link> : studying && <Button variant="outline" size="small" onClick={close}><List /> Danh sách</Button>}
       </header>
       {owner && (
         <div className="mb-3 flex min-h-6 flex-wrap items-center gap-x-3 text-sm text-muted" role="status">
@@ -309,7 +315,7 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
         </div>
       )}
       {error && <p role="alert" className="mb-3 text-sm text-accent">{error}</p>}
-      {!studying ? (
+      {branch && !ready ? <p role="status">Đang tải lịch ôn…</p> : !studying ? (
         <>
           <div className="vocab-overview">
             <div>

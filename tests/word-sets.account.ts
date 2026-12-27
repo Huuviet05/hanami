@@ -193,7 +193,7 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
   // Mở bộ chung & lật thẻ KHÔNG được tự thêm thẻ vào /bo-the hay hàng ôn /on-the
   await page.goto("/bo-the");
   await expect(page.getByText("Bộ này chưa có thẻ")).toBeVisible();
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   await expect(page.getByText("Bạn đã ôn hết thẻ đến hạn")).toBeVisible();
 
   // Quay lại học tiếp, bấm "Lưu từ" vào FSRS & kiểm tra trùng
@@ -210,7 +210,7 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
   await page.keyboard.press("Escape");
 
   // Tài khoản A chấm thẻ vừa lưu trong /on-the (chỉ chấm sau khi lật)
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   await expect(page.getByText("橋")).toBeVisible();
   await page.getByRole("button", { name: "Xem đáp án" }).click();
   await page.getByRole("button", { name: /^Nhớ/ }).click();
@@ -240,7 +240,7 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
   await expect(pageB.getByText("Đã xem 0/2 · Đã lưu 0", { exact: true })).toBeVisible();
   await pageB.goto("/bo-the");
   await expect(pageB.getByText("Bộ này chưa có thẻ")).toBeVisible();
-  await pageB.goto("/on-the");
+  await pageB.goto("/on-the?all=1");
   await expect(pageB.getByText("Bạn đã ôn hết thẻ đến hạn")).toBeVisible();
   await contextB.close();
 });

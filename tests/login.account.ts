@@ -350,7 +350,7 @@ test("T06 · lật thẻ, khóa phím khi nhập, gửi lại cùng sự kiện 
     }
     await route.continue();
   });
-  const response = await page.goto("/on-the");
+  const response = await page.goto("/on-the?all=1");
   expect(await response!.text()).not.toContain("みず");
   const rate = page.getByRole("button", { name: "Nhớ", exact: true });
   await expect(rate).toBeVisible();
@@ -421,7 +421,7 @@ test("T21–T23 · cấu hình, luyện riêng, hoàn tác sau thẻ cuối và 
   await page.getByRole("button", { name: "Nhớ", exact: true }).click();
   await expect(page.getByText("Đã luyện 1 thẻ")).toBeVisible();
   expect(state.cards.events).toHaveLength(0);
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   await page.getByRole("button", { name: "Xem đáp án" }).click();
   await page.getByRole("button", { name: "Dễ", exact: true }).click();
   const undo = page.getByRole("button", { name: "Hoàn tác lần chấm" });
@@ -463,7 +463,7 @@ test("SRS-08 · hoàn tất 10 thẻ tự do không gửi thao tác chấm FSRS"
   await expect(page.getByText("Nhớ · 6")).toBeVisible();
   await expect(page.getByText("Quên · 4")).toBeVisible();
   expect(state.cards.events).toHaveLength(0);
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
 });
 
@@ -472,7 +472,7 @@ test("Đợt 10 · Quên 1 phút tự trở lại khi để yên, không tính t
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await ready(page);
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   const flip = page.getByRole("button", { name: "Xem đáp án" });
   const again = page.getByRole("button", { name: "Quên", exact: true });
   await expect(again).toBeDisabled();
@@ -514,6 +514,7 @@ test("Đợt 10 · nhập TSV, xem lỗi, hủy sửa hàng loạt và xem hai m
   await expect(modal.getByText("Tải danh sách dòng lỗi")).toBeVisible();
   await page.screenshot({ path: info.outputPath("mapping.png"), animations: "disabled" });
   expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await modal.getByLabel("Bộ nhận thẻ").selectOption({ label:"Từ đã lưu" });
   await modal.getByRole("button", { name: "Nhập 1 ghi chú" }).click();
   await expect(page.getByText(/Đã thêm 1 ghi chú/)).toBeVisible();
   expect(state.cards.writes[0].rows).toEqual([{surface:"水", reading:"みず", gloss:"nước", tags:["N5"], examples:[]}]);
@@ -537,4 +538,108 @@ test("Đợt 10 · nhập TSV, xem lỗi, hủy sửa hàng loạt và xem hai m
   await expect(page.getByText("2 ghi chú", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("library.png"), animations: "disabled" });
   await fit(page);
+});
+
+test("Cây bộ thẻ · ôn nhánh, tạo bộ con và khôi phục từ thùng rác",async({page})=>{
+  state.profile={target_level:"N3",daily_minutes:15,timezone:"Asia/Ho_Chi_Minh"};
+  state.cards.seedTree();
+  await login(page);
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  const link=(name:string)=>page.getByRole("link",{name,exact:true});
+  const dialog=page.getByRole("dialog");
+  const res=await page.goto("/on-the");
+  expect(await res!.text()).not.toContain("みず");
+  await button("Hội thoại").press("Enter");
+  await expect(dialog).toContainText("Học ngay được 3 thẻ");
+  await page.keyboard.press("Escape");
+  await button("Tùy chọn Hội thoại").click();
+  await button("Tạo bộ con").click();
+  const field=page.getByLabel("Tên bộ thẻ");
+  await field.fill("買い物");
+  await field.dispatchEvent("keydown",{key:"Enter",isComposing:true});
+  await expect(field).toBeVisible();
+  await dialog.getByRole("button",{name:"Tạo bộ",exact:true}).click();
+  await expect(button("買い物")).toBeVisible();
+  await page.reload();
+  await expect(button("Chào hỏi")).toBeVisible();
+  await button("Mở N3").click();
+  await page.locator(".deck-browser li li .deck-icon[aria-expanded]").first().click();
+  await expect(page.locator(".deck-browser li li li .deck-name").first()).toBeVisible();
+  if(process.env.HANAMI_ARTIFACTS)await page.screenshot({path:process.env.HANAMI_ARTIFACTS+"/tree.png"});
+  await page.locator("html").evaluate(node=>node.style.zoom="200%");
+  await fit(page);
+  await page.locator("html").evaluate(node=>node.style.zoom="");
+  await page.setViewportSize({width:360,height:780});
+  await fit(page);
+  if(process.env.HANAMI_ARTIFACTS)await page.screenshot({path:process.env.HANAMI_ARTIFACTS+"/tree-mobile.png"});
+  await link("Thùng rác").click();
+  await expect(page.getByRole("heading",{name:"Thùng rác"})).toBeVisible();
+  await fit(page);
+  await button("Khôi phục").click();
+  await expect(dialog).toContainText("Chưa phân bộ");
+  await button("Xác nhận khôi phục").click();
+  await expect(page.getByText("Không có thẻ trong thùng rác.")).toBeVisible();
+  expect(state.cards.writes.filter(w=>w.action==="recover")).toHaveLength(1);
+});
+
+test("Thùng rác · hủy an toàn, xóa từng thẻ, dọn riêng một bộ rồi dọn toàn tài khoản",async({page})=>{
+ state.profile={target_level:"N3",daily_minutes:15,timezone:"Asia/Ho_Chi_Minh"};
+ state.cards.seedTree(true);
+ await login(page);
+ await page.setViewportSize({width:360,height:780});
+ await page.goto("/bo-the");
+ const dlg=page.getByRole("dialog");
+ const trash=page.locator("details").filter({hasText:"Thùng rác ·"});
+ await trash.locator("summary").click();
+ await expect(trash.locator("li")).toHaveCount(3);
+ await fit(page);
+ const row=trash.getByRole("listitem").filter({hasText:"水"});
+ const remove=row.getByRole("button",{name:"Xóa vĩnh viễn"});
+ await remove.click();
+ await dlg.getByRole("button",{name:"Hủy"}).click();
+ expect(state.cards.writes).toHaveLength(0);
+ await remove.click();
+ await dlg.getByRole("button",{name:"Xác nhận xóa vĩnh viễn"}).click();
+ await expect(trash.locator("li")).toHaveCount(2);
+ if(process.env.HANAMI_ARTIFACTS){
+   await trash.scrollIntoViewIfNeeded();
+   await page.screenshot({path:process.env.HANAMI_ARTIFACTS+"/trash-360.png"});
+ }
+ const empty=async(count:number,global:boolean)=>{
+   await page.getByRole("button",{name:"Xóa tất cả ("+count+")"}).click();
+   await expect(dlg).toContainText(global?"trên toàn tài khoản":"Không gồm bộ con");
+   const submit=dlg.getByRole("button",{name:"Xóa vĩnh viễn "+count+" thẻ"});
+   await expect(submit).toBeDisabled();
+   await dlg.getByLabel(/Nhập XÓA/).fill("X");
+   await expect(submit).toBeDisabled();
+   await dlg.getByLabel(/Nhập XÓA/).fill("XÓA");
+   await fit(page);
+   await submit.click();
+   await expect(dlg).toHaveCount(0);
+ };
+ await empty(2,false);
+ await expect(trash).toHaveCount(0);
+ await page.goto("/bo-the?action=trash");
+ await expect(page.getByText("木",{exact:true})).toBeVisible();
+ await empty(1,true);
+ await expect(page.getByText("Không có thẻ trong thùng rác.")).toBeVisible();
+ expect(state.cards.writes).toEqual([{action:"purge",scope:"single",count:1},{action:"purge",scope:"deck",count:2},{action:"purge",scope:"account",count:1}]);
+});
+
+test("Khách chỉ mở được giáo trình, phải đăng nhập để xem bộ cá nhân và thùng rác",async({page})=>{
+  await page.setViewportSize({width:360,height:780});
+  await page.goto("/on-the");
+  await expect(page.getByRole("heading",{name:"Giáo trình Hanami"})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Thùng rác"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Mở N3",exact:true}).click();
+  await page.getByRole("button",{name:/^Mở Unit 01/}).first().click();
+  await page.locator(".deck-browser li li li .deck-name").first().click();
+  await page.getByRole("link",{name:"Bắt đầu ôn"}).click();
+  await expect(page).toHaveURL(/on-the\?cap=N3&bai=1&phan=1$/);
+  await expect(page.getByRole("button",{name:"Xem nghĩa"})).toBeVisible();
+  await fit(page);
+  for(const path of ["/on-the?all=1","/on-the?deck=invalid","/on-the?practice=invalid","/bo-the?action=trash"]){
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/dang-nhap$/);
+  }
 });

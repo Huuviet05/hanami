@@ -1,9 +1,11 @@
+import { branchIds } from "./tree";
 import type { Library } from "./model";
 
 export function deckFronts(data: Library, deckId: string) {
   if (!data.decks.some((d) => d.id === deckId && !d.archived)) return [];
-  return data.notes.filter((n) => n.deck === deckId).flatMap((n) => n.cards.flatMap((c) =>
-    c.id && !c.suspended && (n.kind !== "audio" || n.audio) ? [{
+  const included = branchIds(data.decks.filter(d => !d.archived), deckId);
+  return data.notes.filter((n) => included.has(n.deck)).flatMap((n) => n.cards.flatMap((c) =>
+    c.id && !c.suspended && !c.trashed && (n.kind !== "audio" || n.audio) ? [{
       id: c.id, direction: c.direction, kind: n.kind, audio: n.audio,
       front: n.kind === "cloze" ? n.cues?.[c.direction === "ja" ? 0 : 1] ?? "［…］" :
         n.kind === "audio" ? "Nghe câu" : n.kind === "image" ? "Xem ảnh" :

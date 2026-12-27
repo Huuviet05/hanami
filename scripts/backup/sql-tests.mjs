@@ -8,7 +8,7 @@ await sandbox(
   async (db) => {
     await upgrade.check(db);
     console.log("FSRS_UPGRADE_AND_CONCURRENT_EDIT PASS");
-    for (const suite of ["p0a", "p0c", "p0d", "p0e", "fsrs", "deck_tools", "cms", "content_import", "word_sets", "course_progress", "subtitle_clips", "library", "library_sharing", "backup_operator"]) {
+    for (const suite of ["p0a", "p0c", "p0d", "p0e", "fsrs", "deck_tools", "deck_tree", "purge_cards", "cms", "content_import", "word_sets", "course_progress", "subtitle_clips", "library", "library_sharing", "backup_operator"]) {
       const sql = await readFile(new URL("../../supabase/tests/" + suite + ".sql", import.meta.url), "utf8");
       const result = await db.sql(sql);
       if (!result.endsWith(" PASS")) throw Error("Thiếu xác nhận của " + suite);

@@ -226,3 +226,11 @@
 .flash-face > .flash-scroll:only-child {
   border-top: 0;
 }
+
+/* Leave room for all four grades below the personal deck prompt on phones. */
+@media (max-width: 480px) {
+  .personal-study .flash-stage {
+    height: clamp(282px, 39vh, 350px);
+    margin-bottom: 6px;
+  }
+}

@@ -11,8 +11,15 @@ const card = z.object({
   due_at: z.string(),
 });
 const deck = z.object({
+  is_inbox: z.boolean().optional(),
+  parent_id: z.uuid().nullish(), archived_by: z.uuid().nullish(),
   id: z.uuid(), name: z.string(), archived: z.boolean(), is_default: z.boolean(), preset_id: z.uuid().nullish(),
 });
+export const overview = z.object({
+  collection: z.string(), remaining: z.int(), as_of: z.string(),
+  decks: z.array(deck.extend({ fresh: z.int(), learning: z.int(), due: z.int(), upcoming: z.string().nullable() })),
+});
+export type Overview = z.infer<typeof overview>;
 const options = z.object({
   name: z.string().trim().min(1).max(60),
   retention: z.int().min(70).max(97),
@@ -54,11 +61,12 @@ const note = answer.extend({
   manual: z.boolean().optional(),
   id: z.uuid(),
   deck: z.uuid(),
+  import_batch: z.uuid().nullish(),
   source: z.string().nullable(),
   source_removed: z.boolean().optional(),
   question_sources: z.array(questionSource).default([]),
   cards: z.array(card.extend({
-    id: z.uuid().optional(), suspended: z.boolean().optional(), buried: z.boolean().optional(),
+    id: z.uuid().optional(), trashed: z.boolean().optional(), suspended: z.boolean().optional(), buried: z.boolean().optional(),
     forgotten: z.boolean().optional(),
   })),
 });
@@ -113,11 +121,13 @@ export type Grade = z.infer<typeof receipt>;
 export const ratings = ["Quên", "Khó", "Nhớ", "Dễ"] as const;
 export const limit = z.int().min(0).max(50);
 const name = z.string().trim().min(1).max(80);
+const edit = { revision: scope.revision.optional() };
+const position = { ...edit, parent: z.uuid().nullish() };
 export const command = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), name }),
-  z.object({ action: z.literal("rename"), name, id: z.uuid() }),
-  z.object({ action: z.enum(["archive", "restore"]), id: z.uuid() }),
-  z.object({ action: z.literal("delete"), id: z.uuid(), to: z.uuid() }),
+  z.object({ action: z.literal("create"), ...position, name }),
+  z.object({ action: z.literal("rename"), ...position, name, id: z.uuid() }),
+  z.object({ action: z.enum(["archive", "restore"]), ...edit, id: z.uuid() }),
+  z.object({ action: z.literal("delete"), ...edit, id: z.uuid(), to: z.uuid() }),
   z.object({ action: z.literal("limit"), limit }),
 ]);
 export type Command = z.infer<typeof command>;

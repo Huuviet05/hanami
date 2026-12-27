@@ -139,7 +139,7 @@ test("Redesign · Flashcard 3D lật, vuốt chỉ lật không chấm, giảm c
   });
 
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/on-the");
+  await page.goto("/on-the?all=1");
   await expect(page.locator(".flash-stage")).toBeVisible();
   const remember = page.getByRole("button", { name: "Nhớ", exact: true });
   await expect(remember).toBeDisabled();

@@ -190,6 +190,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 12.6 · Tua xa và phát liên tục | MED-03, MED-04, MED-10 | [Nạp lại trong cùng khung và quay về mốc đã nghe](./docs/PROGRESS.md#wave-12-6). **Một phần.** Còn lỗi nguồn phát khi tua xa. Chưa đạt ca phát liên tục hết video 26:24. |
 | 12.7 · Tổ chức học liệu | MED-10, OPS-06 | [Thư mục lồng nhau và nhập hàng loạt](./docs/PROGRESS.md#wave-12-7) đã chạy trên Beta. Ghép phụ đề theo tên, báo lỗi từng nguồn, giữ nguyên bản trùng. |
 | 12.8 · Chia sẻ chỉ xem | MED-10, CMS-09, OPS-06 | [Liên kết thư mục hoặc tệp](./docs/PROGRESS.md#wave-12-8) đã kiểm tra trên Beta. Khách xem khi chủ ngoại tuyến. Thu hồi riêng từng liên kết, giới hạn quyền tới từng phần tệp. |
+| Bổ sung · Cây bộ thẻ | DEK-01, DEK-02, SRS-01, OPS-06 | [Ôn cả nhánh, thùng rác và xóa vĩnh viễn](./docs/PROGRESS.md#deck-tree). Xác nhận riêng cho một thẻ, bộ đang mở hoặc toàn tài khoản. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |

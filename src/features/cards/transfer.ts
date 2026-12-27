@@ -31,7 +31,8 @@ const key = (r: Pick<Note, "surface" | "reading" | "gloss">) =>
 export function prepare(sheet: Sheet, mapping: number[], notes: Note[]) {
   const used = mapping.filter((idx) => idx >= 0);
   const valid = new Set(used).size === used.length && mapping.slice(0, 3).every((idx) => idx >= 0);
-  const known = new Set(notes.filter((n) => n.manual).map(key));
+  const known = new Map(notes.filter((n) => n.manual).map(n => [key(n), n]));
+  const matches: Note[] = [];
   const seen = new Set<string>();
   const errors: string[][] = [];
   const rows: ImportRow[] = [];
@@ -52,13 +53,14 @@ export function prepare(sheet: Sheet, mapping: number[], notes: Note[]) {
       status = "Lặp trong tệp";
     } else {
       const id = key(parsed.data);
-      if (known.has(id)) { duplicates++; status = "Đã có"; }
+      const existing = known.get(id);
+      if (existing) { matches.push(existing); duplicates++; status = "Đã có"; }
       seen.add(id);
       rows.push(parsed.data);
     }
     return { line: row_number, fields, status };
   }).slice(0, 10);
-  return { valid, errors, rows, duplicates, repeated, preview };
+  return { valid, errors, rows, duplicates, repeated, preview, matches };
 }
 
 function cell(text: string) {

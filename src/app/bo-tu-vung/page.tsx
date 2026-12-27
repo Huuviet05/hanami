@@ -99,6 +99,7 @@ export default async function Vocabulary({ searchParams }: {
             aria-label="Tìm từ trong tất cả các cấp" placeholder="Kanji, kana, nghĩa Việt, #STT" />
           <button type="submit" aria-label="Tìm từ"><Search size={20} /></button>
         </Form>
+        {!user && <Link className={buttonVariants({ variant: "soft", size: "small" })} href="/on-the">Ôn thẻ</Link>}
         {!user && <Link className={buttonVariants({ variant: "outline", size: "small", className: "vocab-login" })}
           href="/dang-nhap"><LogIn /> Đăng nhập</Link>}
       </div>

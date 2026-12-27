@@ -25,7 +25,7 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
@@ -61,9 +61,17 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
         'events',${fingerprint("review_log", "to_jsonb(review_log)", "owner_id,event_id")}
       )`,
     );
-  if (!ledger && includeNotes)
-    // Empty clip lists must keep the digest of archives from migrations 19–21.
-    fields.push(`'notes_digest',${fingerprint("notes", "case when clips='[]' then to_jsonb(notes)-'clips' else to_jsonb(notes) end", "id")}`);
+  if (!ledger && includeTree)
+    fields.push(`'deck_tree',jsonb_build_array(
+      ${fingerprint("decks","to_jsonb(decks)","id")},
+      ${fingerprint("cards","id,owner_id,trashed_at","id")},
+      ${fingerprint("notes","id,deck_id,import_batch","id")}
+    )`);
+  if (!ledger && includeNotes) {
+    // Earlier dumps have neither empty clip lists nor a null import_batch column.
+    const note = includeTree ? "to_jsonb(notes)" : "(to_jsonb(notes)-'import_batch')";
+    fields.push(`'notes_digest',${fingerprint("notes", `case when clips='[]' then ${note}-'clips' else ${note} end`, "id")}`);
+  }
   if (!ledger && includeCourse)
     fields.push(`'course_digest',${fingerprint("course_progress", "to_jsonb(course_progress)", "owner_id,term_id")}`);
   if (!ledger && includeMedia)
@@ -81,8 +89,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree)};`));
 }
 
 const mediaInventory = `(

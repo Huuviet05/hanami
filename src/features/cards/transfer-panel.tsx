@@ -2,7 +2,9 @@
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Note } from "./model";
+import { deckPath } from "./tree";
+import { useDestination } from "./destination";
+import type { Deck, Note } from "./model";
 import { columns, download, exportNotes, prepare, readTable, tsv, type Sheet } from "./transfer";
 
 export function ExportPanel({ notes }: { notes: Note[] }) {
@@ -20,7 +22,9 @@ export function ExportPanel({ notes }: { notes: Note[] }) {
 }
 
 type Submit = (input: Record<string, unknown>) => void;
-export function ImportPanel({ notes, deck, submit }: { notes: Note[]; deck: string; submit: Submit }) {
+export function ImportPanel({ notes, decks, parent, submit }: { notes: Note[]; decks: Deck[]; parent: string; submit: Submit }) {
+  const destination = useDestination(decks,parent);
+  const [moving,setMoving] = useState(false);
   const [file, setFile] = useState<{ bytes: Uint8Array; name: string }>();
   const [header, setHeader] = useState(true);
   const [sheet, setSheet] = useState<Sheet>();
@@ -47,7 +51,9 @@ export function ImportPanel({ notes, deck, submit }: { notes: Note[]; deck: stri
             const f = e.currentTarget.files?.[0];
             setSheet(undefined);
             setFile(undefined);
+            setMoving(false);
             if (!f) return;
+            destination.setName(f.name.replace(/\.[^.]+$/, "").slice(0,80));
             if (f.size > 1048576) return setError("Tệp vượt 1 MB.");
             try {
               const next = { bytes: new Uint8Array(await f.arrayBuffer()), name: f.name };
@@ -63,6 +69,7 @@ export function ImportPanel({ notes, deck, submit }: { notes: Note[]; deck: stri
         setHeader(e.target.checked); parse(file, e.target.checked);
       }} /> Dòng đầu là tiêu đề
     </label>
+    {destination.fields}
     {error && <p role="alert">{error}</p>}
     {sheet && plan && <>
       <div className="account grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -90,6 +97,19 @@ export function ImportPanel({ notes, deck, submit }: { notes: Note[]; deck: stri
         <p role="status">{plan.rows.length - plan.duplicates} mới · {plan.duplicates} đã có · {plan.repeated} lặp trong tệp (giữ dòng đầu) · {plan.errors.length} lỗi</p>
         {!!plan.errors.length && <Button variant="outline" onClick={() =>
           download(tsv([["Dòng", "Lỗi"], ...plan.errors]), "Hanami-loi.tsv")}>Tải danh sách dòng lỗi</Button>}
+        <p>{(plan.rows.length - plan.duplicates) * (reverse ? 2 : 1)} thẻ mới dự kiến.</p>
+        {!!plan.matches.length && <details>
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">Đối chiếu {plan.matches.length} ghi chú đã có</summary>
+          <ul className="max-h-48 overflow-auto rounded-lg bg-soft p-3">{plan.matches.map(n =>
+            <li className="wrap-anywhere py-1" key={n.id}><span lang="ja">{n.surface}</span> · {deckPath(decks,n.deck)}
+              {n.cards.some(c => c.trashed) && " · Có thẻ trong thùng rác"}</li>)}</ul>
+          <label className="flex min-h-11 items-center gap-2">
+            <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={moving} onChange={e => setMoving(e.target.checked)} />
+            Chỉ chuyển các ghi chú khớp và mọi chiều thẻ sang bộ nhận, giữ nguyên lịch. Bỏ qua dòng mới.
+          </label>
+          {moving && <Button disabled={!destination.valid} onClick={() => submit({action:"move",ids:plan.matches.map(n => n.id), ...destination.payload})}>
+            Xác nhận chuyển {plan.matches.length} ghi chú cũ</Button>}
+        </details>}
         <label className="account">Ghi chú tự nhập trùng chữ, cách đọc và nghĩa
           <select value={duplicates} onChange={(e) => setDuplicates(e.target.value)}>
             <option value="skip">Bỏ qua trùng</option>
@@ -100,9 +120,10 @@ export function ImportPanel({ notes, deck, submit }: { notes: Note[]; deck: stri
           <input className="size-5 shrink-0 accent-primary" type="checkbox" checked={reverse} onChange={(e) => setReverse(e.target.checked)} />
           Tạo thêm chiều Việt → Nhật cho ghi chú mới
         </label>
-        <p className="text-muted">Bỏ qua dòng lỗi. Giữ nguyên bộ, lịch và lượt ôn của thẻ cũ.</p>
-        <Button disabled={!plan.rows.length || (duplicates === "skip" && plan.duplicates === plan.rows.length)}
-          onClick={() => submit({ action: "import", deck, duplicates, reverse, rows: plan.rows })}>
+        <p className="text-muted">{moving && plan.matches.length ? "Chỉ chuyển các ghi chú đã đối chiếu ở trên." :
+          "Bỏ qua dòng lỗi. Giữ nguyên bộ, lịch và lượt ôn của thẻ cũ."}</p>
+        <Button disabled={!destination.valid || (moving && !!plan.matches.length) || !plan.rows.length || (duplicates === "skip" && plan.duplicates === plan.rows.length)}
+          onClick={() => submit({ action: "import", ...destination.payload, duplicates, reverse, rows: plan.rows })}>
           Nhập {plan.rows.length - (duplicates === "skip" ? plan.duplicates : 0)} ghi chú
         </Button>
       </>}

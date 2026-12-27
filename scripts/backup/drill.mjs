@@ -60,6 +60,14 @@ try {
         ('lesson-media','picture.png',jsonb_build_object('size',3,'mimetype','image/png','eTag','"picture"'));
       `);
       await db.sql(`
+        update hanami_private.decks set is_inbox=true where is_default;
+        insert into hanami_private.decks(owner_id,name) select id,'Parent' from hanami_private.accounts;
+        insert into hanami_private.decks(owner_id,name,parent_id,archived,archived_by)
+          select owner_id,'Child',id,true,id from hanami_private.decks where name='Parent';
+        update hanami_private.decks set archived=true where name='Parent';
+        update hanami_private.notes n set deck_id=d.id,import_batch=gen_random_uuid()
+          from hanami_private.decks d where n.owner_id=d.owner_id and d.name='Child';
+        update public.cards set trashed_at=now();
         insert into hanami_private.personal_media(id,owner_id,title,origin,rights,kind,bytes,duration_ms,cues,fingerprint,state)
         select '77000000-0000-4000-8000-000000000001',id,'private title','recording','own','mp4',4,3000,
           '[{"id":"a","start":0,"end":2700,"ja":"水","vi":"nước"}]',repeat('a',64),'done'
@@ -155,6 +163,13 @@ try {
       assert.match(before.course_digest, /^[a-f0-9]{64}$/);
       assert.equal(after.row_counts.course_progress, 1);
       assert.equal(await db.sql("select entry#>>'{schedule,due}' from hanami_private.course_progress"), "2027-01-01T00:00:00Z");
+      assert.equal(before.deck_tree.length, 3);
+      assert.equal(after.row_counts.decks, 3);
+      assert.equal(await db.sql(`select count(*) from hanami_private.notes n
+        join hanami_private.decks d on n.deck_id=d.id join hanami_private.decks p on d.parent_id=p.id
+        join public.cards c on c.note_id=n.id where d.archived and d.archived_by=p.id and p.archived
+        and n.import_batch is not null and c.trashed_at is not null`), "1");
+      assert.equal(await db.sql("select count(*) from hanami_private.decks where is_inbox"), "1");
       assert.match(before.notes_digest, /^[a-f0-9]{64}$/);
       assert.equal(await db.sql("select count(*) from hanami_private.notes where kind='cloze' and tags @> array['đồ_uống'] and cues[1]='［…］です。'"), "1");
       assert.equal(await db.sql("select retention from hanami_private.review_presets p join hanami_private.decks d on p.id=d.preset_id"), "92");

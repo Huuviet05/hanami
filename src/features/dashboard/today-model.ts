@@ -136,7 +136,7 @@ export function pickNextAction(input: {
       kind: "review_due",
       count: input.dueReview,
       label: `Ôn ${input.dueReview} thẻ`,
-      href: "/on-the",
+      href: "/on-the?all=1",
       reason: `Bạn có ${input.dueReview} thẻ đã đến hạn ôn theo lịch FSRS.`,
     };
   }
@@ -175,7 +175,7 @@ export function pickNextAction(input: {
       kind: "review_new",
       count: input.newAvailable,
       label: `Học ${input.newAvailable} thẻ mới`,
-      href: "/on-the",
+      href: "/on-the?all=1",
       reason: `Hôm nay bạn còn suất học ${input.newAvailable} thẻ mới trong bộ thẻ.`,
     };
   }

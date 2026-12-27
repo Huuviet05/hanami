@@ -54,7 +54,7 @@ export function Goal({ complete }: { complete: boolean }) {
           {due ? "Thẻ đến hạn" : "Đã ôn hết"}
         </p>
         <Link
-          href={due ? "/on-the" : errors ? stepLinks[3] : lessonPath}
+          href={due ? "/on-the?all=1" : errors ? stepLinks[3] : lessonPath}
           className={buttonVariants({ variant: "ink", size: "small" })}
         >
           {due ? `Ôn ${due} thẻ` : errors ? "Sửa lỗi" : complete ? "Xem lại" : "Học tiếp"}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays, Shuffle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { branchIds, deckPath } from "./tree";
 import { cueName } from "./cue";
 import { due, type Deck, type Library } from "./model";
 import { deckFronts, forecast, practiceSet } from "./plan";
@@ -21,7 +22,7 @@ export function Planner({ data, deck }: { data: Library; deck: Deck }) {
         </Button>
       </div>
       <Dialog open={!!view} onClose={() => setView(undefined)}
-        title={view === "practice" ? "Luyện tự do" : "Lịch sắp tới"} description={deck.name}>
+        title={view === "practice" ? "Luyện tự do" : "Lịch sắp tới"} description={deckPath(data.decks, deck.id)}>
         {view === "forecast" && data.as_of && <Calendar data={data} deckId={deck.id} at={data.as_of} />}
         {view === "practice" && <PracticeOptions data={data} deckId={deck.id} />}
       </Dialog>
@@ -32,7 +33,8 @@ export function Planner({ data, deck }: { data: Library; deck: Deck }) {
 function PracticeOptions({ data, deckId }: { data: Library; deckId: string }) {
   const [mistakes, setMistakes] = useState(false);
   const [tag, setTag] = useState("");
-  const tags = [...new Set(data.notes.filter((n) => n.deck === deckId).flatMap((n) => n.tags ?? []))];
+  const included = branchIds(data.decks.filter(d => !d.archived),deckId);
+  const tags = [...new Set(data.notes.filter((n) => included.has(n.deck) && n.cards.some(c => !c.trashed)).flatMap((n) => n.tags ?? []))];
   const count = practiceSet(data, deckId, mistakes, tag).length;
   return (
     <div className="grid gap-4 text-sm">

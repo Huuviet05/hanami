@@ -1,6 +1,10 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Đợt 12.7–12.8 ngày 27/12/2026.** Tác vụ 03:00 chạy từ `ops-06\runtime-wave128` với 25 migration. Đối chiếu thêm `media_folders`, `media_items` và `media_shares` trong trường `sharing`. Kiểm thử phục hồi có cả cây thư mục, liên kết và yêu cầu xóa. Khi phục hồi bản cũ lên môi trường có người dùng, giữ trang chia sẻ đóng cho tới khi đối chiếu các lần thu hồi và thay đổi quyền sau thời điểm sao lưu. Nếu không có lịch sử đáng tin cậy, vô hiệu hóa toàn bộ liên kết đã phục hồi trước khi mở lại. Không đưa mã xác minh hoặc khóa máy chủ vào tài liệu kiểm thử. Đổi LOGIN_SECRET làm mất hiệu lực URL cũ, cần thu hồi và tạo lại liên kết.
+**Cây bộ thẻ ngày 28/12/2026.** Tác vụ 03:00 dùng `ops-06\runtime-deck28` với 28 migration. Trường `deck_tree` đối chiếu các bộ và quan hệ cha–con, thời điểm chuyển thẻ vào thùng rác và lô nhập. Bản sao trước migration 26 không có trường này và cũng không chứa cột `import_batch` trong dấu kiểm tra ghi chú. Kiểm tra phục hồi sẽ từ chối dữ liệu cây mới thiếu đối soát.
+
+Xóa vĩnh viễn có hiệu lực trên dữ liệu đang dùng. Bản sao đã mã hóa từ trước vẫn theo lịch lưu giữ hiện hành. Trước khi mở lại dịch vụ sau phục hồi phải đối chiếu thay đổi sau thời điểm chụp, gồm các thẻ đã xóa vĩnh viễn. Sổ xóa tài khoản không theo dõi từng thẻ riêng lẻ.
+
+**Đợt 12.7–12.8 ngày 27/12/2026.** Trước đó tác vụ 03:00 chạy từ `ops-06\runtime-wave128` với 25 migration. Đối chiếu thêm `media_folders`, `media_items` và `media_shares` trong trường `sharing`. Kiểm thử phục hồi có cả cây thư mục, liên kết và yêu cầu xóa. Khi phục hồi bản cũ lên môi trường có người dùng, giữ trang chia sẻ đóng cho tới khi đối chiếu các lần thu hồi và thay đổi quyền sau thời điểm sao lưu. Nếu không có lịch sử đáng tin cậy, vô hiệu hóa toàn bộ liên kết đã phục hồi trước khi mở lại. Không đưa mã xác minh hoặc khóa máy chủ vào tài liệu kiểm thử. Đổi LOGIN_SECRET làm mất hiệu lực URL cũ, cần thu hồi và tạo lại liên kết.
 
 **Bản trước** dùng `runtime-wave12-r2` với 23 migration. Giữ lại `runtime-wave11`, `runtime-wave10` và `runtime-course21` cho bản trước. Đối soát thêm vị trí từ, tiến độ bộ từ, lịch học theo tài khoản (`course_digest`) và liên kết phụ đề trong ghi chú. Với ghi chú chưa có đoạn nghe, bỏ trường rỗng khi tính dấu kiểm tra để đọc được bản sao trước migration 22. Khi phục hồi, đối chiếu `notes_digest` trên toàn bộ ghi chú, gồm nhãn, nội dung điền khuyết, mã âm thanh và ảnh WebP. Vẫn đọc được bản đợt 9 trước khi có các trường này. Bảng `hanami_private.review_presets` có quyền SELECT và chính sách riêng cho vai trò sao lưu. Ở đợt 9, đối chiếu 34 bảng bằng `backup_coverage()` trong cùng snapshot. Tệp mô tả có thêm `srs` với bốn giá trị kiểm tra cấu hình, liên kết bộ, thẻ và sự kiện gồm cả lượt đã hủy. Dữ liệu thật và khóa không nằm trong Git.
 
@@ -33,7 +37,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-wave128\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-deck28\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

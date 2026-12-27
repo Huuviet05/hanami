@@ -787,6 +787,8 @@ Tạo bộ mặc định “Từ đã lưu”, thêm bộ riêng, đổi tên v�
 
 **Cần trước** — [ACC-06](#acc-06).
 
+**Bổ sung cây bộ thẻ** — Ôn một bộ gồm cả các bộ con đang hoạt động. Quản lý nội dung từng bộ riêng. Xóa thẻ lần đầu chuyển vào thùng rác, có thể khôi phục từng chiều. Xóa vĩnh viễn một thẻ cần xác nhận. Dọn thùng rác yêu cầu nhập XÓA và kiểm tra số lượng. Trong một bộ chỉ dọn thẻ trực tiếp. Ở thùng rác chung dọn mọi thẻ đã đưa vào thùng rác của tài khoản, kể cả bộ lưu trữ. Xóa luôn lịch sử ôn của thẻ đã chọn và chỉ xóa ghi chú khi không còn chiều nào. Hủy nếu dữ liệu thay đổi trong lúc xác nhận.
+
 <a id="dek-02"></a>
 
 ### DEK-02 · Tạo và sửa ghi chú (P0 / C)

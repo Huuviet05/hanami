@@ -80,6 +80,9 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
       errors.push("Thiếu hoặc sai số dòng bảng bộ từ vựng dùng chung.");
     }
   }
+  if (manifest.deck_tree !== undefined && (!Array.isArray(manifest.deck_tree) || manifest.deck_tree.length !== 3 ||
+      !manifest.deck_tree.every(hash => typeof hash === "string" && /^[a-f0-9]{64}$/.test(hash))))
+    errors.push("Thiếu đối soát cây bộ thẻ, thùng rác hoặc lô nhập.");
   if (manifest.course_digest !== undefined || (counts && Object.hasOwn(counts, "course_progress"))) {
     if (!Number.isSafeInteger(counts?.course_progress) || counts.course_progress < 0 ||
         !/^[a-f0-9]{64}$/.test(manifest.course_digest))

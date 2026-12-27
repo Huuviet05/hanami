@@ -1,4 +1,5 @@
 "use client";
+import { deckPath } from "./tree";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookmarkCheck, BookmarkPlus, Check, Plus, Pencil } from "lucide-react";
@@ -182,6 +183,9 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                 Đã mở ghi chú cũ. Bạn có thể thêm ví dụ hoặc chiều còn thiếu. Lịch ôn hiện có được giữ nguyên.
               </p>
             )}
+            {current?.cards.some(c => c.trashed) && <p className="text-sm text-accent">
+              Có thẻ trong thùng rác của bộ {options && deckPath(options,current.deck)}. Vào Quản lý thẻ để khôi phục theo lịch cũ.
+            </p>}
             {linked ? (
               <div>
                 <p className="text-lg">
@@ -239,7 +243,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                   .filter((d) => !d.archived)
                   .map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name}
+                      {deckPath(options,d.id)}
                     </option>
                   ))}
               </select>
@@ -249,6 +253,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                 Bộ cũ đã lưu trữ. Lưu để chuyển ghi chú sang bộ đang hoạt động.
               </p>
             )}
+            {current && <p className="text-sm text-muted">Sửa nội dung hoặc chuyển bộ sẽ áp dụng cho mọi chiều của ghi chú, kể cả thẻ trong thùng rác.</p>}
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">Chiều kiểm tra</legend>
               <div className="flex gap-2">

@@ -1,4 +1,5 @@
 "use client";
+import { deckPath } from "./tree";
 import { useRef, useState, type FormEvent } from "react";
 import { Check, Copy, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -113,11 +114,11 @@ function PresetEditor({ data, deck, busyRef, done }: {
               <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={selected.includes(d.id)}
                 disabled={d.id === deck.id} onChange={(e) => setSelected(e.target.checked
                   ? [...selected, d.id] : selected.filter((x) => x !== d.id))} />
-              {d.name}{d.archived && " (lưu trữ)"}
+              {deckPath(data.decks,d.id)}{d.archived && " (lưu trữ)"}
             </label>)}
           </div>
           <p className="mt-2 wrap-anywhere text-muted">Bộ bị ảnh hưởng gồm {affected.map((d) =>
-            d.name + (selected.includes(d.id) ? "" : " (về mặc định)")).join(", ")}.
+            deckPath(data.decks,d.id) + (selected.includes(d.id) ? "" : " (về mặc định)")).join(", ")}.
             {" "}Giữ nguyên hạn đã hẹn và giới hạn thẻ mới.</p>
         </section>
         {error && <div role="alert">{error} <button type="button" className="min-h-11 text-accent underline"

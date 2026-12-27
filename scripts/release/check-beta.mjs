@@ -37,9 +37,21 @@ try {
   await expect(page).toHaveURL(betaOrigin + "/bo-tu-vung");
   console.log("PASS Học từ vựng không cần đăng nhập từ trang chủ và trang đăng nhập");
 
+  await page.goto("/on-the");
+  await expect(page.getByRole("heading", { name: "Giáo trình Hanami" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bộ của tôi" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Thùng rác" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mở N3",exact:true }).click();
+  await page.getByRole("button", {name:/^Mở Unit 01/}).first().click();
+  await page.locator(".deck-browser li li li .deck-name").first().click();
+  await page.getByRole("link", { name: "Bắt đầu ôn" }).click();
+  await expect(page).toHaveURL(betaOrigin + "/on-the?cap=N3&bai=1&phan=1");
+  await expect(page.getByRole("button", {name:"Xem nghĩa"})).toBeVisible();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  console.log("PASS Cây giáo trình công khai ở 360 px, không có thẻ cá nhân");
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
-    "/bo-tu-vung/bo-sung", "/bo-the", "/on-the", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
+    "/bo-tu-vung/bo-sung", "/bo-the", "/bo-the?action=trash", "/on-the?all=1", "/on-the?deck=invalid", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
     "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
     "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat", "/thu-vien",
   ]) {

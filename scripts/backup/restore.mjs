@@ -57,7 +57,13 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     const includesSharing = Object.hasOwn(dbCopy.manifest.row_counts, "media_shares");
     if (!includesSharing && await db.sql("select (select count(*) from hanami_private.media_folders)+(select count(*) from hanami_private.media_items)+(select count(*) from hanami_private.media_shares)") !== "0")
       throw Error("Thiếu đối soát thư mục và liên kết");
-    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing);
+    const includesTree = Object.hasOwn(dbCopy.manifest, "deck_tree");
+    if (!includesTree && await db.sql(`select
+      (select count(*) from hanami_private.decks where parent_id is not null or archived_by is not null or is_inbox)
+      +(select count(*) from public.cards where trashed_at is not null)
+      +(select count(*) from hanami_private.notes where import_batch is not null)`) !== "0")
+      throw Error("Thiếu đối soát cây bộ thẻ");
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")

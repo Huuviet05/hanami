@@ -295,6 +295,7 @@ export type Database = {
       create_lesson_draft: { Args: { doc: Json }; Returns: Json }
       create_quiz_attempt: { Args: { payload: Json }; Returns: Json }
       current_account: { Args: Record<PropertyKey, never>; Returns: Json }
+      deck_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       deck_library: { Args: Record<PropertyKey, never>; Returns: Json }
       detect_content_duplicates: { Args: { payload: Json }; Returns: Json }
       end_session: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -324,6 +325,7 @@ export type Database = {
       list_word_sets: { Args: { filters?: Json }; Returns: Json }
       log_ops_event: { Args: { payload: Json }; Returns: Json }
       manage_notes: { Args: { payload: Json }; Returns: Json }
+      purge_trashed_cards: { Args: { payload: Json }; Returns: Json }
       mark_deletion_step: {
         Args: {
           err_code?: string

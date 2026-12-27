@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2, Undo2, Pause } from "lucide-react";
+import { useJapaneseSpeech } from "../lesson/speech";
+import { Volume2, Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2, Undo2, Pause } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Flashcard } from "@/components/ui/flashcard";
 import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
@@ -13,7 +14,7 @@ import { suspendCard, undoGrade } from "./scheduling";
 import { due, phases, ratings as labels, type Grade, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
 import { Cue } from "./cue";
 import { Waiting } from "./waiting";
-import { gradeKey, isUndoKey } from "./shortcuts";
+import { speechKey, gradeKey, isUndoKey } from "./shortcuts";
 
 type Rating = ReviewEvent["rating"];
 type Problem = "stale" | "retry" | "load" | "flip";
@@ -31,6 +32,9 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
   const lock = useRef(false);
   const focus = useRef<HTMLButtonElement>(null);
   const card = batch.cards[0];
+  const speech = useJapaneseSpeech(card?.id);
+  const word = back?.reading || (card?.direction === "ja" && (!card.kind || card.kind === "basic") ? card.front : "");
+  const example = back?.examples[0]?.ja;
   const activityFailed = useActivity();
   const online = useOnline();
 
@@ -141,6 +145,11 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
   }
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
+      if (speechKey(e) && !lock.current) {
+        const text = e.shiftKey ? example : word;
+        if (text) {e.preventDefault();speech.play(text);}
+        return;
+      }
       if (canCorrect && !lock.current && isUndoKey(e)) {
         e.preventDefault();
         void correct();
@@ -160,13 +169,13 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="kicker">Ghi nhớ mỗi ngày</p>
+          <p className="kicker max-sm:hidden">Ghi nhớ mỗi ngày</p>
           <h1>Ôn thẻ</h1>
-          {deckId && <Link href="/on-the" className="inline-flex min-h-11 items-center text-sm text-accent">
-            Ôn tất cả bộ thẻ
-          </Link>}
+          <Link href="/on-the" className="inline-flex min-h-11 items-center text-sm text-accent">
+            Về cây bộ thẻ
+          </Link>
         </div>
-        <Link prefetch={false} href="/bo-the" className={buttonVariants({ variant: "outline" })}>
+        <Link prefetch={false} href={deckId ? "/bo-the?deck=" + deckId : "/bo-the"} className={buttonVariants({ variant: "outline" })}>
           <Layers />
           Bộ thẻ
         </Link>
@@ -185,7 +194,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         </Link>
       </div>
       {card ? (
-        <section className="flash-section" aria-label="Thẻ hiện tại">
+        <section className="flash-section personal-study" aria-label="Thẻ hiện tại">
           <Flashcard
             cardKey={card.id}
             flipped={!!back}
@@ -281,6 +290,11 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
               </Button>
             ))}
           </div>
+          <div className="flex min-h-12 flex-wrap items-center justify-center gap-1">
+            {word && <Button size="small" variant="ghost" aria-keyshortcuts="R" onClick={() => speech.play(word)}><Volume2 /> Nghe từ · R</Button>}
+            {example && <Button size="small" variant="ghost" aria-keyshortcuts="Shift+R" onClick={() => speech.play(example)}><Volume2 /> Nghe ví dụ · Shift + R</Button>}
+            {speech.error && <p role="status" className="text-sm text-accent">{speech.error}</p>}
+          </div>
         </section>
       ) : (
         <section className="goal-view">
@@ -301,7 +315,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
           </p>
           <Waiting key={batch.server_now ?? batch.next} batch={batch} paused={working || !!problem || !!undoProblem} resume={() => void run(reload)} />
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link prefetch={false} href="/bo-the" className={buttonVariants()}>
+            <Link prefetch={false} href={deckId ? "/bo-the?deck=" + deckId : "/bo-the"} className={buttonVariants()}>
               <Layers />
               Quản lý bộ thẻ
             </Link>

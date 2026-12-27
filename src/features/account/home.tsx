@@ -75,7 +75,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             Chưa tải được dữ liệu tổng hợp hôm nay. Hãy tải lại trang hoặc chọn mục học ở thanh điều hướng.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/on-the" className={buttonVariants()}>
+            <Link href="/on-the?all=1" className={buttonVariants()}>
               Ôn thẻ <ArrowRight />
             </Link>
             <Link href="/bai-hoc" className={buttonVariants({ variant: "outline" })}>
