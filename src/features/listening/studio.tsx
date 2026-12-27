@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VoiceCredit } from "@/features/lesson/voice-credit";
+import { VoiceCreditFooter } from "@/features/lesson/voice-credit";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 import Link from "next/link";
 import type { Line, Pattern, Word } from "@/features/study/model";
@@ -95,8 +95,7 @@ export function Studio({ lines, words, code, version, patterns, initial }: {
           pause={() => { if (audio.playing) audio.toggle(); mic.pause(); }} />
           : <p className="my-8 text-muted">{tr("Lời Nhật đang ẩn")}</p>}
         {vi && <p className="mb-4 text-base leading-7">{line.vi}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <VoiceCredit asset={line.audio_asset_id} />
+        <div className="flex flex-wrap items-center justify-end gap-x-2">
           <Link prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent"
             href={"/luyen-nghe/" + code + "/chep-chinh-ta?cau=" + encodeURIComponent(line.id)}>{tr("Chép câu này")}</Link>
         </div>
@@ -165,5 +164,6 @@ export function Studio({ lines, words, code, version, patterns, initial }: {
           defaultReason="audio_broken" label={tr("Báo lỗi bản thu")} />
       </div>
     </section>
+    <VoiceCreditFooter assets={lines.map(l => l.audio_asset_id)} className="lg:col-span-2 !mt-2" />
   </div>;
 }

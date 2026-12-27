@@ -135,7 +135,7 @@ export function PracticeSetup({
           <p className="mt-1 text-sm text-muted">
             {mode === "particle"
               ? tr("Điền trợ từ theo ngữ cảnh câu. Sau khi nộp, xem vai trò của trợ từ đúng và lý do loại phương án sai.")
-              : tr("Chọn cấp độ, chủ đề và số câu. Câu hỏi lấy từ ngân hàng đã duyệt và không lặp trong cùng lượt.")}
+              : tr("Chọn cấp độ, chủ đề và số câu để bắt đầu luyện tập.")}
           </p>
         </div>
 

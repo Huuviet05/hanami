@@ -79,7 +79,7 @@ export function KanaPractice() {
       <div>
         <h2>{tr("Luyện nhận mặt chữ")}</h2>
         <p className="mt-1 text-sm text-muted">
-          {tr("Câu hỏi và các phương án nhiễu chỉ lấy trong đúng những hàng bạn chọn, không trùng đáp án.")}
+          {tr("Chọn bảng chữ và các hàng bạn muốn ôn.")}
         </p>
       </div>
 

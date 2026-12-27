@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import { ArrowRight, Check, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VoiceCredit } from "@/features/lesson/voice-credit";
+import { VoiceCreditFooter } from "@/features/lesson/voice-credit";
 import { cleanAnswer } from "@/features/quiz/japanese-answer";
 import type { Prompt } from "./dictation";
 import { checkLine } from "./check-line";
@@ -76,6 +76,7 @@ export function Dictation({ code, revision, lines, initial }: {
       {values.length === lines.length && (tr("Đã luyện hết bài.") + " ")}
       {tr("Lần đầu trong phiên ·")} {values.filter(x => x === "correct").length} {tr("đúng ·")} {values.filter(x => x === "retry").length} {tr("cần sửa ·")} {values.filter(x => x === "seen").length} {tr("xem lời")}
     </p>
+    <VoiceCreditFooter assets={lines.map(l => l.asset)} />
   </>;
 }
 
@@ -134,7 +135,6 @@ function Exercise({ prompt, code, revision, rate, setRate, busy, setBusy, mark, 
         }}>{[0.5, 0.75, 0.9, 1, 1.25].map(v => <option key={v} value={v}>{v}×</option>)}</select>
       </label>
     </div>
-    <VoiceCredit asset={prompt.asset} />
     {(failed || !prompt.asset) && <p role="alert" className="mt-3 text-accent">{tr("Chưa phát được câu này. Bạn có thể xem lời hoặc chuyển câu.")}</p>}
     <div hidden={!!reply && !text.trim()}>
     <label htmlFor="dictation" className="mt-5 font-semibold">{reply ? tr("Câu bạn viết") : tr("Viết câu bạn nghe được")}</label>

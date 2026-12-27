@@ -1559,5 +1559,15 @@
   "Chưa thể kết thúc bài. Hãy kiểm tra các bước bắt buộc.": "レッスンを完了できません。必須ステップをご確認ください。",
   "Mã bài không hợp lệ.": "レッスン ID が無効です。",
   "Chưa thể tạo lượt kiểm tra mới. Vui lòng thử lại.": "新しいテストを開始できませんでした。再度お試しください。",
-  "Chọn ít nhất một hàng chữ để tạo bài luyện.": "練習する仮名の行を1つ以上選択してください。"
+  "Chọn ít nhất một hàng chữ để tạo bài luyện.": "練習する仮名の行を1つ以上選択してください。",
+  "Âm thanh: VOICEVOX Nemo": "音声: VOICEVOX Nemo",
+  "Bạn có {0} thẻ đã đến hạn ôn hôm nay.": "今日復習すべきカードが{0}枚あります。",
+  "Chọn cấp độ, chủ đề và số câu để bắt đầu luyện tập.": "レベル・トピック・問題数を選んで練習を始めましょう。",
+  "Chọn bảng chữ và các hàng bạn muốn ôn.": "文字の種類と復習したい行を選択してください。",
+  "Luyện tự do không ảnh hưởng lịch ôn và giới hạn thẻ mới hôm nay.": "自由練習は復習スケジュールや今日の新規カード上限に影響しません。",
+  ". Các lần chấm tiếp theo có thể thay đổi lịch.": "。今後の評価によって予定が変わることがあります。",
+  "từ": "語",
+  "Bộ thẻ, Flashcard và lịch ôn tập": "デッキ・フラッシュカード・復習スケジュール",
+  "Thông tin đăng nhập tài khoản": "アカウントのログイン情報",
+  "Ngân hàng câu hỏi và bài luyện chung": "共通の問題集と練習問題"
 }

@@ -11,7 +11,6 @@ import { segments } from "./text";
 import { Japanese, useReading } from "./workspace";
 import { isCourse } from "@/features/listening/course";
 import { Definition } from "./word";
-import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { Waveform } from "@/components/ui/waveform";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 
@@ -126,7 +125,6 @@ export function Dialogue({
           }}
         />
       )}
-      <VoiceCredit asset={line.audio_asset_id} />
       <div className="flex flex-wrap items-center gap-2 border-t pt-5">
         {failed ? (
           <>
@@ -161,7 +159,7 @@ export function Dialogue({
         <Headphones /> {tr("Luyện nghe và shadowing")}
       </Link>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
-        <p>{line.terms.length ? tr("Chạm từ gạch chân để xem nghĩa.") : tr("Sao chép cụm từ để tìm thủ công.")}</p>
+        {line.terms.length > 0 ? <p>{tr("Chạm từ gạch chân để xem nghĩa.")}</p> : <span />}
         <div className="flex flex-wrap items-center gap-1">
           <ReportContentButton
             contentType="dialogue"

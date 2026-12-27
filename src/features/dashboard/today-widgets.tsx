@@ -110,10 +110,8 @@ export function TodayGoalCard({ data }: { data: TodayDashboard }) {
 
 export function TodayActivityChart({
   weekDays,
-  timezone,
 }: {
   weekDays: TodayDashboard["study"]["week_days"];
-  timezone: string;
 }) {
   const tr = useI18n();
   const [selected, setSelected] = useState<number>();
@@ -129,7 +127,6 @@ export function TodayActivityChart({
     <section className="surface activity" aria-label={tr("Hoạt động 7 ngày gần nhất")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>{tr("Hoạt động 7 ngày")}</h2>
-        <span className="text-xs text-muted">{timezone.replaceAll("_", " ")}</span>
       </div>
       {totalSeconds === 0 ? (
         <p className="mt-4 text-sm text-muted">

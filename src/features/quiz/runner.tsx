@@ -11,7 +11,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VoiceCredit } from "@/features/lesson/voice-credit";
+import { VoiceCreditFooter } from "@/features/lesson/voice-credit";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
@@ -240,7 +240,6 @@ export function QuizRunner({
                 src={"/am-thanh/" + current.audio_asset_id}
                 onError={() => setAudioError((prev) => ({ ...prev, [current.item_id]: true }))}
               />
-              <VoiceCredit asset={current.audio_asset_id} />
               {audioError[current.item_id] && (
                 <p className="mt-2 text-sm text-accent">{tr("Chưa phát được tệp âm thanh. Thử tải lại trang.")}</p>
               )}
@@ -345,8 +344,9 @@ export function QuizRunner({
       </div>
 
       <p className="text-sm text-muted">
-        {tr("Đã chọn")} {answeredCount}/{items.length} {tr("câu. Lựa chọn mới nhất được lưu tự động; câu không chọn sẽ ghi nhận là Bỏ trống.")}
+        {tr("Đã chọn")} {answeredCount}/{items.length} {tr("câu")}
       </p>
+      <VoiceCreditFooter assets={items.map((item) => item.audio_asset_id)} className="!mt-2" />
     </div>
   );
 }

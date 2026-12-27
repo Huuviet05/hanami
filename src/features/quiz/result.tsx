@@ -258,7 +258,7 @@ export function QuizResultView({
                   <OutcomeBadge outcome={outcome} fresh={fresh} />
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span>
-                      {tr("Câu")} {item.position + 1} · {item.question_code} · {item.source_label}
+                      {tr("Câu")} {item.position + 1} · {item.source_label}
                     </span>
                     {!item.removed && (
                       <ReportContentButton
@@ -362,7 +362,7 @@ export function QuizResultView({
                       {h.score ?? 0}/{h.total} ({formatPercent(h.percent, h.total)})
                     </strong>
                     <span className="ml-2 text-muted">
-                      {tr("· Bản")} {h.revision} · {formatDateTime(h.submitted_at, timezone, tr.locale)}
+                      · {formatDateTime(h.submitted_at, timezone, tr.locale)}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">

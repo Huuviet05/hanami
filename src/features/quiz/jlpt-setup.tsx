@@ -96,9 +96,6 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
       <section className="surface grid gap-5 p-5 sm:p-7">
         <div>
           <h2>{tr("Chọn phần luyện tập N5")}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {tr("Câu hỏi được gắn nhãn cấp N5 và nhóm kỹ năng từ ngân hàng đã xuất bản.")}
-          </p>
         </div>
 
         <div className="grid gap-2 sm:grid-cols-5">

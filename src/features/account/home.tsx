@@ -97,8 +97,8 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
   const action = today.next_action;
   const openTitle = today.lessons.open_lesson?.title;
   const nextTitle = today.lessons.next_lesson?.title;
-  const [actionLabel, reason] = tr.locale === "vi" ? [action.label, action.reason] : {
-    review_due: [tr("Ôn {0} thẻ", action.count), tr("Bạn có {0} thẻ đã đến hạn ôn theo lịch FSRS.", action.count)],
+  const [actionLabel, reason] = {
+    review_due: [tr("Ôn {0} thẻ", action.count), tr("Bạn có {0} thẻ đã đến hạn ôn hôm nay.", action.count)],
     review_new: [tr("Học {0} thẻ mới", action.count), tr("Hôm nay bạn còn suất học {0} thẻ mới trong bộ thẻ.", action.count)],
     mistakes: [tr("Sửa {0} lỗi", action.count), tr("Ưu tiên ôn lại câu vừa sai hoặc bỏ trống để giữ chuỗi khắc phục.")],
     open_lesson: [openTitle ? tr("Học tiếp {0}", openTitle) : tr("Học tiếp"), tr("Tiếp tục đúng bước học bạn đang dừng ở bài {0}.", openTitle)],
@@ -127,7 +127,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border bg-panel px-3 py-1.5 text-xs font-medium text-muted">
           <Target size={14} className="text-accent" />
-          JLPT {target} · {today.profile.timezone.replaceAll("_", " ")}
+          JLPT {target}
         </p>
       </div>
 
@@ -226,8 +226,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                     <div>
                       <strong>{item.title}</strong>
                       <p className="text-sm text-muted">
-                        {item.lesson_id} · {item.topic}
-                        {!item.active_attempt_id && (" " + tr("· Bản {0}", item.revision))}
+                        {item.topic}
                         {item.completed && (" " + tr("· Đã hoàn thành"))}
                       </p>
                     </div>
@@ -255,7 +254,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                     className={buttonVariants({ variant: "soft", size: "small" })}
                     href={"/luot-hoc/" + a.attempt_id}
                   >
-                    {tr("Học tiếp")} {a.lesson_id} ({a.level}) <ArrowRight />
+                    {tr("Học tiếp")} {a.title} ({a.level}) <ArrowRight />
                   </Link>
                 ))}
               </div>
@@ -286,7 +285,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
         <div className="insights">
           <TodayGoalCard data={today} />
-          <TodayActivityChart weekDays={today.study.week_days} timezone={today.profile.timezone} />
+          <TodayActivityChart weekDays={today.study.week_days} />
 
           <section className="jlpt" aria-label={tr("Tiến độ JLPT {0}", target)}>
             <FujiBackdrop />

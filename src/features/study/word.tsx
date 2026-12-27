@@ -7,7 +7,7 @@ import { Japanese } from "./workspace";
 import { search } from "./text";
 import type { Library } from "./model";
 import { Editor, type Source } from "@/features/cards/editor";
-import { VoiceCredit } from "@/features/lesson/voice-credit";
+import { VoiceCreditFooter } from "@/features/lesson/voice-credit";
 import { ReportContentButton } from "@/features/reports/report-dialog";
 
 const parts: Record<string, string> = {
@@ -69,7 +69,6 @@ export function Definition({
         <div className="mt-4">
           <p className="mb-2 text-sm text-muted">{tr("Nghe câu chứa từ")}</p>
           <audio controls preload="none" aria-label={tr("Nghe câu chứa từ")} src={"/am-thanh/" + audio} />
-          <VoiceCredit asset={audio} />
         </div>
       )}
     </div>
@@ -129,6 +128,7 @@ export function Dictionary({ books }: { books: Library }) {
           </div>
         </div>
       )}
+      <VoiceCreditFooter assets={books.flatMap((b) => b.lines.map((l) => l.audio_asset_id))} />
     </>
   );
 }

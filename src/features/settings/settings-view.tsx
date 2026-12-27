@@ -84,16 +84,16 @@ export async function SettingsView({
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted">
               <li>{tr("Hồ sơ, mục tiêu và múi giờ")}</li>
               <li>{tr("Tiến độ bài học và thời gian học")}</li>
-              <li>{tr("Bộ thẻ, Flashcard và lịch ôn FSRS")}</li>
+              <li>{tr("Bộ thẻ, Flashcard và lịch ôn tập")}</li>
               <li>{tr("Lượt làm quiz, kết quả và sổ lỗi")}</li>
-              <li>{tr("Định danh đăng nhập Firebase Auth")}</li>
+              <li>{tr("Thông tin đăng nhập tài khoản")}</li>
             </ul>
           </div>
           <div>
             <strong className="text-success">{tr("Không bị ảnh hưởng")}</strong>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted">
               <li>{tr("Kho học liệu, hội thoại và âm thanh dùng chung")}</li>
-              <li>{tr("Ngân hàng câu hỏi và phiên bản đã duyệt")}</li>
+              <li>{tr("Ngân hàng câu hỏi và bài luyện chung")}</li>
               <li>{tr("Báo lỗi học liệu đã ẩn danh (không kèm email)")}</li>
               <li>{tr("Mốc khóa xóa (dữ liệu hoạt động: tối đa 7 ngày; bản sao lưu hết vòng đời trong 30 ngày)")}</li>
             </ul>

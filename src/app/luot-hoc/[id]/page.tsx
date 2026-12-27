@@ -37,7 +37,7 @@ export default async function Study({ params }: { params: Promise<{ id: string }
   const lesson = parsed.data;
   return (
     <Frame role={role}>
-      <Workspace initial={prefs} title={lesson.title} eyebrow={lesson.level + (" " + tr("· Bản") + " ") + lesson.revision}>
+      <Workspace initial={prefs} title={lesson.title} eyebrow={lesson.level}>
         <Reader key={id + ":" + lesson.finished} id={id} lesson={lesson} timezone={prof.data?.timezone ?? "Asia/Ho_Chi_Minh"} />
       </Workspace>
     </Frame>

@@ -12,6 +12,7 @@ import { QuizResultView } from "@/features/quiz/result";
 import type { QuizItem, QuizResult } from "@/features/quiz/model";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
+import { VoiceCreditFooter } from "@/features/lesson/voice-credit";
 import { type Attempt, steps } from "./model";
 import { Dialogue } from "./dialogue";
 import { Quiz } from "./quiz";
@@ -307,6 +308,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
             </Button>
           </div>
         )}
+        {step < 3 && <VoiceCreditFooter assets={lesson.dialogue.map((l) => l.audio_asset_id)} />}
       </div>
     </>
   );

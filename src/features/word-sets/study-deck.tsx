@@ -239,7 +239,6 @@ export function WordSetStudyDeck({
                     <VolumeX size={14} aria-hidden="true" /> {tr("Chưa có âm thanh")}
                   </span>
                 )}
-                <span>{tr("Nguồn:")} {current.source}</span>
               </div>
             </div>
           </div>

@@ -68,7 +68,7 @@ function Calendar({ data, deckId, at }: { data: Library; deckId: string; at: str
   const selected = index < 0 ? overdue : days[index].cards;
   return (
     <div className="text-sm">
-      <p className="text-muted">{tr("Lịch đã hẹn lúc")} {due(at, data.timezone, tr.locale)} ({data.timezone}{tr("). Các lần chấm tiếp theo có thể thay đổi lịch.")}</p>
+      <p className="text-muted">{tr("Lịch đã hẹn lúc")} {due(at, data.timezone, tr.locale)}{tr(". Các lần chấm tiếp theo có thể thay đổi lịch.")}</p>
       <div className="my-3 flex flex-wrap gap-2">
         {([7, 30] as const).map((n) => <Button key={n} size="small" variant={n === span ? "ink" : "outline"}
           aria-pressed={span === n} onClick={() => { setSpan(n); setIndex(-1); }}>{n} {tr("ngày")}</Button>)}

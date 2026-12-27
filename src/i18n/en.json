@@ -1559,5 +1559,15 @@
   "Chưa thể kết thúc bài. Hãy kiểm tra các bước bắt buộc.": "Could not finish this lesson. Check the required steps.",
   "Mã bài không hợp lệ.": "Invalid lesson ID.",
   "Chưa thể tạo lượt kiểm tra mới. Vui lòng thử lại.": "Could not start a new quiz. Please try again.",
-  "Chọn ít nhất một hàng chữ để tạo bài luyện.": "Choose at least one kana row to practice."
+  "Chọn ít nhất một hàng chữ để tạo bài luyện.": "Choose at least one kana row to practice.",
+  "Âm thanh: VOICEVOX Nemo": "Audio: VOICEVOX Nemo",
+  "Bạn có {0} thẻ đã đến hạn ôn hôm nay.": "{0} cards are due for review today.",
+  "Chọn cấp độ, chủ đề và số câu để bắt đầu luyện tập.": "Choose a level, topic and question count to start practicing.",
+  "Chọn bảng chữ và các hàng bạn muốn ôn.": "Choose a script and the rows you want to review.",
+  "Luyện tự do không ảnh hưởng lịch ôn và giới hạn thẻ mới hôm nay.": "Free practice won’t affect your review schedule or today’s new card limit.",
+  ". Các lần chấm tiếp theo có thể thay đổi lịch.": ". Later ratings may change the schedule.",
+  "từ": "words",
+  "Bộ thẻ, Flashcard và lịch ôn tập": "Decks, flashcards and review schedules",
+  "Thông tin đăng nhập tài khoản": "Account sign-in credentials",
+  "Ngân hàng câu hỏi và bài luyện chung": "Shared question bank and practice exercises"
 }

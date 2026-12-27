@@ -21,7 +21,6 @@ export async function Frame({ children, role }: { children: React.ReactNode; rol
         <Link href="/" className="brand min-h-11" aria-label={tr("Hanami · Trang chủ")}>
           <Image src={mark} alt="" width={34} height={34} className="shrink-0" />
           <span>Hanami</span>
-          {!role && <span className="text-xs font-medium tracking-normal text-muted">Beta</span>}
         </Link>
         {role && <StudyNav />}
         <div className="site-actions">

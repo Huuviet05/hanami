@@ -267,7 +267,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
       <header>
         <h1 className="break-words">{title}</h1>
         <p className="mt-2 break-words text-sm text-muted">
-          {videoId ? "YouTube" : origin} · {guest ? tr("Chỉ xem") : tr("Thư viện cá nhân")} {tr("· Bản")} {version}
+          {videoId ? "YouTube" : origin} · {guest ? tr("Chỉ xem") : tr("Thư viện cá nhân")}
         </p>
       </header>
       <div className="private-workspace">

@@ -137,7 +137,7 @@ export function pickNextAction(input: {
       count: input.dueReview,
       label: `Ôn ${input.dueReview} thẻ`,
       href: "/on-the?all=1",
-      reason: `Bạn có ${input.dueReview} thẻ đã đến hạn ôn theo lịch FSRS.`,
+      reason: `Bạn có ${input.dueReview} thẻ đã đến hạn ôn hôm nay.`,
     };
   }
   if (input.needsReviewMistakes > 0) {

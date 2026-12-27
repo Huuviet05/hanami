@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/progress/store";
 import type { Lesson } from "./model";
 import { Waveform } from "@/components/ui/waveform";
-import { VoiceCredit } from "./voice-credit";
+import { VoiceCreditFooter } from "./voice-credit";
 import { usePreviewAudio } from "./preview-audio";
 import { WordDetail, WordPreview } from "./word";
 
@@ -108,7 +108,6 @@ export function Dialogue({ lesson }: { lesson: Lesson }) {
       <section className="surface reader-body">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
           <h2>{tr("Hội thoại")}</h2>
-          <VoiceCredit asset={lesson.dialogue[0].audio_asset_id} />
         </div>
         {lesson.dialogue.map((item) => (
           <Line
@@ -139,6 +138,7 @@ export function Dialogue({ lesson }: { lesson: Lesson }) {
       <Dialog open={detail === "dialog"} title={tr("Từ trong bài")} onClose={close}>
         <WordDetail word={lesson.word} />
       </Dialog>
+      <VoiceCreditFooter assets={lesson.dialogue.map((l) => l.audio_asset_id)} className="md:col-span-2 !mt-2" />
     </div>
   );
 }

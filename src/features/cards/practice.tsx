@@ -32,7 +32,7 @@ export function Practice({ cards }: { cards: Front[] }) {
   return (
     <div className="mx-auto max-w-3xl">
       <h1>{tr("Luyện tự do")}</h1>
-      <p className="my-4 text-sm text-muted">{tr("Phiên riêng · Giữ nguyên lịch FSRS và số thẻ mới hôm nay.")}</p>
+      <p className="my-4 text-sm text-muted">{tr("Luyện tự do không ảnh hưởng lịch ôn và giới hạn thẻ mới hôm nay.")}</p>
       {current ? <>
         <Flashcard cardKey={current.id} stacked={results.length + 1 < cards.length} flipped={!!back}
           canFlip={!busy} onFlip={() => void flip()} front={<>

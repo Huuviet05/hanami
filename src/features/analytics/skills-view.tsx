@@ -72,9 +72,6 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
         <div>
           <p className="kicker">{tr("Đánh giá tiến bộ")}</p>
           <h1>{tr("Thống kê theo kỹ năng")}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            {tr("Tỷ lệ đúng tính theo tổng trọng số (đúng / tổng câu hợp lệ), không lấy trung bình cộng từng nhóm. Mặc định tách riêng lượt luyện lại, câu dùng gợi ý, lượt lỗi kỹ thuật và câu đã hủy.")}
-          </p>
         </div>
         <Link href="/so-loi" className={buttonVariants({ variant: "outline" })}>
           <NotebookPen />
@@ -221,27 +218,36 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
             </div>
           </div>
 
-          <section className="analytics-cohorts surface grid gap-3 p-5" aria-label={tr("Phân tách nhóm dữ liệu")}>
-            <h2 className="text-base">{tr("Độ tin cậy số liệu")}</h2>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="status-badge" data-tone="correct">
-                {tr("Lần đầu:")} {data.cohorts.first_attempt_items} {tr("câu")}
-              </span>
-              <span className="status-badge" data-tone="consolidating">
-                {tr("Luyện lại:")} {data.cohorts.retry_items} {tr("câu (")}{includeRetry ? tr("đang tính") : tr("đã tách")})
-              </span>
-              <span className="status-badge" data-tone="blank">
-                {tr("Có gợi ý:")} {data.cohorts.hinted_items} {tr("câu (")}{includeHinted ? tr("đang tính") : tr("đã tách")})
-              </span>
-              {(data.cohorts.excluded_technical > 0 || data.cohorts.excluded_cancelled > 0) && (
-                <span className="status-badge" data-tone="wrong">
-                  <AlertCircle size={13} />
-                  {tr("Đã loại:")} {data.cohorts.excluded_technical} {tr("lỗi kỹ thuật ·")} {data.cohorts.excluded_cancelled}{" "}
-                  {tr("câu đã hủy")}
+          {(data.cohorts.retry_items > 0 ||
+            data.cohorts.hinted_items > 0 ||
+            data.cohorts.excluded_technical > 0 ||
+            data.cohorts.excluded_cancelled > 0) && (
+            <section className="analytics-cohorts surface grid gap-3 p-5" aria-label={tr("Phân tách nhóm dữ liệu")}>
+              <h2 className="text-base">{tr("Độ tin cậy số liệu")}</h2>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="status-badge" data-tone="correct">
+                  {tr("Lần đầu:")} {data.cohorts.first_attempt_items} {tr("câu")}
                 </span>
-              )}
-            </div>
-          </section>
+                {data.cohorts.retry_items > 0 && (
+                  <span className="status-badge" data-tone="consolidating">
+                    {tr("Luyện lại:")} {data.cohorts.retry_items} {tr("câu (")}{includeRetry ? tr("đang tính") : tr("đã tách")})
+                  </span>
+                )}
+                {data.cohorts.hinted_items > 0 && (
+                  <span className="status-badge" data-tone="blank">
+                    {tr("Có gợi ý:")} {data.cohorts.hinted_items} {tr("câu (")}{includeHinted ? tr("đang tính") : tr("đã tách")})
+                  </span>
+                )}
+                {(data.cohorts.excluded_technical > 0 || data.cohorts.excluded_cancelled > 0) && (
+                  <span className="status-badge" data-tone="wrong">
+                    <AlertCircle size={13} />
+                    {tr("Đã loại:")} {data.cohorts.excluded_technical} {tr("lỗi kỹ thuật ·")} {data.cohorts.excluded_cancelled}{" "}
+                    {tr("câu đã hủy")}
+                  </span>
+                )}
+              </div>
+            </section>
+          )}
 
           {data.summary.total === 0 ? (
             <section className="surface grid justify-items-center gap-3 p-10 text-center">

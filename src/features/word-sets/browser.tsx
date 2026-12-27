@@ -120,7 +120,7 @@ export function WordSetsBrowser({
           params.lesson_number,
           params.source_range,
         ),
-        subtitle: tr("{0} · {1} · Phiên bản {2}", params.collection_name, params.level, params.edition),
+        subtitle: `${params.collection_name} · ${params.level}`,
         cards: list,
         initialIndex: focusIdx >= 0 ? focusIdx : 0,
       });
@@ -160,20 +160,6 @@ export function WordSetsBrowser({
 
   return (
     <div className="grid min-w-0 gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-panel px-4 py-3 text-sm text-muted">
-        <div className="flex flex-wrap gap-x-5 gap-y-1 tabular">
-          <span>
-            <strong className="text-ink">{overview.counts.published_standalone_vocab}</strong> {tr("nghĩa độc lập đã xuất bản")}
-            {overview.counts.published_placements !== overview.counts.published_standalone_vocab && (
-              <> ({overview.counts.published_placements} {tr("vị trí trong bộ)")}</>
-            )}
-          </span>
-          <span>
-            <strong className="text-ink">{overview.counts.published_lesson_vocab}</strong> {tr("mục từ trong bài học đã xuất bản")}
-          </span>
-        </div>
-      </div>
-
       {resume && (
         <section className="surface flex flex-wrap items-center justify-between gap-4 p-5" aria-label={tr("Tiếp tục học")}>
           <div className="grid gap-1">
@@ -338,8 +324,7 @@ export function WordSetsBrowser({
                         {set.collection_name} · {set.level}
                       </h2>
                       <p className="mt-1 text-sm text-muted tabular">
-                        {tr("Ấn bản")} {set.edition} · {set.unique_senses} {tr("nghĩa duy nhất")}
-                        {set.total_placements !== set.unique_senses ? (" " + tr("· {0} vị trí", set.total_placements)) : ""}
+                        {set.total_placements} {tr("từ")}
                       </p>
                     </div>
                     <p className="text-sm text-muted tabular">

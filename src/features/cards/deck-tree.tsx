@@ -307,12 +307,12 @@ export function DeckTree({
           <ul>{curriculum(units).map((b) => row(b.id, 0, "", b))}</ul>
         </section>
       </div>
-      <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-        <LockKeyhole size={15} className="shrink-0" />
-        {owner
-          ? tr("Giáo trình N5–N1 được khóa. Lịch ôn lưu theo tài khoản.")
-          : tr("Bạn có thể học ngay. Lịch ôn lưu trên trình duyệt này.")}
-      </p>
+      {!owner && (
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+          <LockKeyhole size={15} className="shrink-0" />
+          {tr("Bạn có thể học ngay. Lịch ôn lưu trên trình duyệt này.")}
+        </p>
+      )}
       <Dialog open={!!selected} title={tr("Phạm vi ôn")} onClose={() => select(undefined)}>
         {selected && (
           <div className="grid gap-4">
