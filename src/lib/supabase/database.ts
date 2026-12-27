@@ -276,6 +276,8 @@ export type Database = {
       card_history: { Args: { payload: Json }; Returns: Json }
       card_resources: { Args: { payload: Json }; Returns: Json }
       subtitle_clip: { Args: { payload: Json }; Returns: Json }
+      manage_library: { Args: { payload: Json }; Returns: Json }
+      read_share: { Args: { payload: Json }; Returns: Json }
       library_action: { Args: { payload: Json }; Returns: Json }
       catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       change_deck: { Args: { payload: Json }; Returns: Json }

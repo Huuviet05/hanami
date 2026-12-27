@@ -604,3 +604,74 @@ if (process.env.HANAMI_SPEECH_TEST === "1")
     await shot("mobile");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
+
+test("Thư mục · nhập nhiều, khách chỉ xem, thu hồi độc lập và chặn liên kết cũ", async ({ page, browser }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const fit = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await by("Tạo thư mục").press("Enter");
+  const field = page.getByLabel("Tên thư mục");
+  await field.fill("会話");
+  await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(field).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Tạo thư mục" }).click();
+  await page.getByRole("link", { name: /会話/ }).click();
+  await expect(by("Chia sẻ thư mục")).toBeVisible();
+  await fit();
+  await by("Tải nhiều tệp").click();
+  const srt = (name: string, line: string) => ({
+    name: name + ".srt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("1\n00:00:00,000 --> 00:00:04,000\n" + line + "\n"),
+  });
+  await page.getByLabel("Chọn nhiều tệp").setInputFiles([srt("Gió", "風です。"), srt("Nắng", "晴れです。")]);
+  await page.getByLabel(/Tất cả do/).check();
+  await page.getByLabel(/Tôi có quyền sử dụng/).check();
+  await fit();
+  await by("Nhập 2 nguồn").click();
+  await expect(page.getByText(/Đã xử lý 2\/2/)).toBeVisible();
+  await by("Xong").click();
+  const share = async (name: string) => {
+    await by("Chia sẻ " + name).click();
+    await page.getByLabel(/Tôi có quyền chia sẻ/).check();
+    await by("Tạo liên kết").click();
+    const link = await page.getByLabel("Liên kết chia sẻ").inputValue();
+    await expect(by("Thu hồi liên kết")).toBeVisible();
+    await page.keyboard.press("Escape");
+    return link;
+  };
+  await page.setViewportSize({ width: 1280, height: 850 });
+  const folder = await share("thư mục");
+  const direct = await share("Gió");
+  await page.getByRole("button", { name: /Đã chia sẻ · 2/ }).click();
+  await expect(page.getByRole("link", { name: /Nắng/ })).toHaveCount(0);
+  await by("Xem tất cả").click();
+  await page.locator("html").evaluate((node) => (node.style.zoom = "200%"));
+  await fit();
+  await page.locator("html").evaluate((node) => (node.style.zoom = ""));
+  const guest = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  try {
+    await guest.goto(folder);
+    await guest.getByRole("button", { name: /Gió/ }).click();
+    await expect(guest.locator(".private-lines")).toContainText("風");
+    await expect(guest.getByRole("button", { name: /Chỉnh sửa|Sửa lời|Xuất|Đánh dấu|Lưu thẻ/ })).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Về thư mục" })).toBeVisible();
+    expect(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await by("Chia sẻ thư mục").click();
+    await by("Thu hồi liên kết").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await guest.reload();
+    await expect(guest.getByText("Chưa mở được học liệu")).toBeVisible();
+    await guest.goto(direct);
+    await expect(guest.locator(".private-lines")).toContainText("風");
+    await expect(guest.getByRole("button", { name: "Về thư mục" })).toHaveCount(0);
+    await by("Chia sẻ Gió").click();
+    await by("Thu hồi liên kết").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await guest.reload();
+    await expect(guest.getByText("Chưa mở được học liệu")).toBeVisible();
+  } finally {
+    await guest.close();
+  }
+});

@@ -18,8 +18,12 @@ import { Japanese, useReadings } from "./reading";
 import { VideoPlayer, type Playback } from "./youtube-player";
 import type { Source } from "./model";
 
-export function Player({ initial, seek }: { initial: Source; seek?: number }) {
+function Activity() {
   useActivity();
+  return null;
+}
+export function Player({ initial, seek, guestPath }: { initial: Source; seek?: number; guestPath?: string }) {
+  const guest = !!guestPath;
   const [source, setSource] = useState(initial);
   const [position, setPosition] = useState(seek ?? initial.position_ms);
   const [query, setQuery] = useState("");
@@ -65,6 +69,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   }, [active?.id, query]);
 
   useEffect(() => {
+    if (guest) return;
     function leave() {
       if (!confirming.current && last.current !== persisted.current)
         void send({ action: "position", id, version, position: last.current }, undefined, true).catch(() => {});
@@ -74,9 +79,10 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       window.removeEventListener("pagehide", leave);
       leave();
     };
-  }, [id, version]);
+  }, [id, version, guest]);
 
   async function savePosition(at: number, bookmark?: string | null) {
+    if (guest) return false;
     const seq = ++savedAt.current;
     try {
       await send({ action: "position", ...key, position: at, bookmark }, undefined, confirming.current);
@@ -183,7 +189,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     }
   }
   const controls = {
-    src: "/api/v1/library/" + id + "?v=" + version,
+    src: (guestPath ?? "/api/v1/library/") + id + "?v=" + version,
     "aria-label": title,
     controls: true,
     preload: "metadata",
@@ -240,7 +246,9 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       ) : (
         <p className="my-6 text-muted">
           {!cues.length
-            ? "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
+            ? guest
+              ? "Nguồn này chưa có phụ đề."
+              : "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
             : position === 0 || !videoId
               ? "Chọn một câu trong phụ đề."
               : position >= cues[cues.length - 1].end
@@ -253,10 +261,11 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const marked = cues.find((c) => c.id === source.bookmark);
   return (
     <div className="space-y-5">
+      {!guest && <Activity />}
       <header>
         <h1 className="break-words">{title}</h1>
         <p className="mt-2 break-words text-sm text-muted">
-          {videoId ? "YouTube" : origin} · Riêng tư · Bản {version}
+          {videoId ? "YouTube" : origin} · {guest ? "Chỉ xem" : "Thư viện cá nhân"} · Bản {version}
         </p>
       </header>
       <div className="private-workspace">
@@ -293,7 +302,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               active={active}
               showVi={showVi}
               reading={active ? readings?.get(active.id) : undefined}
-              save={() => void confirmPosition()}
+              save={guest ? undefined : () => void confirmPosition()}
               saving={savingMoment}
               status={status}
             />
@@ -386,37 +395,44 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                 />
               </>
             )}
-            <Button
-              variant="outline"
-              disabled={!active || savingMoment}
-              aria-pressed={!!active && active.id === source.bookmark}
-              onClick={() =>
-                active &&
-                void savePosition(videoId ? last.current : position, active.id === source.bookmark ? null : active.id)
-              }
-            >
-              <Bookmark /> {active && active.id === source.bookmark ? "Bỏ đánh dấu" : "Đánh dấu"}
-            </Button>
-            <Button
-              disabled={savingCard || !active?.vi.trim() || active.ja.length > 300 || active.vi.length > 500}
-              onClick={async () => {
-                if (!active || savingCard) return;
-                setSavingCard(true);
-                try {
-                  await send({ action: "card", line: active.id, ...key });
-                  setStatus("Câu đã có trong bộ thẻ mặc định.");
-                } catch (e) {
-                  setStatus((e as Error).message);
-                } finally {
-                  setSavingCard(false);
-                }
-              }}
-            >
-              <BookmarkPlus />
-              {savingCard ? "Đang lưu…" : "Lưu thẻ"}
-            </Button>
+            {!guest && (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={!active || savingMoment}
+                  aria-pressed={!!active && active.id === source.bookmark}
+                  onClick={() =>
+                    active &&
+                    void savePosition(
+                      videoId ? last.current : position,
+                      active.id === source.bookmark ? null : active.id,
+                    )
+                  }
+                >
+                  <Bookmark /> {active && active.id === source.bookmark ? "Bỏ đánh dấu" : "Đánh dấu"}
+                </Button>
+                <Button
+                  disabled={savingCard || !active?.vi.trim() || active.ja.length > 300 || active.vi.length > 500}
+                  onClick={async () => {
+                    if (!active || savingCard) return;
+                    setSavingCard(true);
+                    try {
+                      await send({ action: "card", line: active.id, ...key });
+                      setStatus("Câu đã có trong bộ thẻ mặc định.");
+                    } catch (e) {
+                      setStatus((e as Error).message);
+                    } finally {
+                      setSavingCard(false);
+                    }
+                  }}
+                >
+                  <BookmarkPlus />
+                  {savingCard ? "Đang lưu…" : "Lưu thẻ"}
+                </Button>
+              </>
+            )}
           </div>
-          {active && !active.vi && <p className="text-sm text-muted">Thêm bản dịch để lưu câu thành thẻ.</p>}
+          {!guest && active && !active.vi && <p className="text-sm text-muted">Thêm bản dịch để lưu câu thành thẻ.</p>}
           {marked && (
             <Button variant="ghost" onClick={() => jump(marked)}>
               Về dấu trang · {time(marked.start)}
@@ -431,7 +447,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
         <section className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Phụ đề · {cues.length}</h2>
-            {!study.enabled && (
+            {!guest && !study.enabled && (
               <>
                 <Generate
                   source={source}
@@ -492,16 +508,18 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                   </li>
                 ))}
               </ol>
-              <div className="mt-3 flex flex-wrap gap-1">
-                <Button variant="ghost" onClick={() => void download(false)}>
-                  <Download />
-                  WebVTT
-                </Button>
-                <Button variant="ghost" onClick={() => void download(true)}>
-                  <Download />
-                  SRT
-                </Button>
-              </div>
+              {!guest && (
+                <div className="mt-3 flex flex-wrap gap-1">
+                  <Button variant="ghost" onClick={() => void download(false)}>
+                    <Download />
+                    WebVTT
+                  </Button>
+                  <Button variant="ghost" onClick={() => void download(true)}>
+                    <Download />
+                    SRT
+                  </Button>
+                </div>
+              )}
             </>
           )}
         </section>

@@ -22,7 +22,7 @@ type Props = {
   active?: Cue;
   reading?: Reading[];
   showVi: boolean;
-  save: () => void;
+  save?: () => void;
   saving: boolean;
   status: string;
 };
@@ -210,14 +210,18 @@ export function ParallelPanel({
             Căn giờ thủ công
           </Button>
         )}
-        <Button variant="ghost" size="small" onClick={save} disabled={saving}>
-          Lưu mốc này
-        </Button>
+        {save && (
+          <Button variant="ghost" size="small" onClick={save} disabled={saving}>
+            Lưu mốc này
+          </Button>
+        )}
         <FloatingCaption cue={active} reading={reading} showVi={showVi} controls={navigation} position={position} />
       </div>
-      <p role="status" className="text-sm leading-5 text-muted">
-        {status || "Chọn Lưu mốc này để lần sau học tiếp từ đây."}
-      </p>
+      {save && (
+        <p role="status" className="text-sm leading-5 text-muted">
+          {status || "Chọn Lưu mốc này để lần sau học tiếp từ đây."}
+        </p>
+      )}
       {!study.linked && (
         <details className="text-sm leading-6">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold text-accent">

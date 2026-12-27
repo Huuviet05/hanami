@@ -8,14 +8,26 @@ import { Button } from "@/components/ui/button";
 import { checkTrack, time } from "./captions";
 import { prepare, type Preview } from "./client";
 import { asMp3, transcribe, translateMissing } from "./local-ai";
+import { placeUpload } from "./manage";
 import { storeSource } from "./import-job";
 import { VideoImport, type Execute } from "./video-import";
 
 export const localNotice =
   "Xử lý ngay trên thiết bị, không cần khóa hoặc phí AI. Lần đầu máy tải mô hình từ Hugging Face (khoảng 310 MB). Giữ trang mở. Tệp và phụ đề được lưu riêng trong Hanami.";
-export function Importer({ close, initial }: { close: () => void; initial?: string }) {
+export function Importer({
+  close,
+  initial,
+  parent = null,
+  shared,
+}: {
+  close: () => void;
+  initial?: string;
+  parent?: string | null;
+  shared?: boolean;
+}) {
   const router = useRouter();
   const [video, setVideo] = useState(false);
+  const [own, setOwn] = useState(false);
   const [title, setTitle] = useState("");
   const [files, setFiles] = useState<{ media?: File; subtitles?: File }>({});
   const [preview, setPreview] = useState<Preview>();
@@ -74,6 +86,7 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
     setError("");
     try {
       const path = await job({ signal: controller.signal, status: setProgress });
+      if (!initial) await placeUpload(path, parent);
       if (!controller.signal.aborted) {
         close();
         router.push(path);
@@ -129,7 +142,11 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
     <Dialog
       open
       title={initial ? "Tiếp tục nhập" : "Thêm học liệu"}
-      description="Riêng tư trong tài khoản của bạn."
+      description={
+        shared
+          ? "Thư mục có liên kết. Nguồn tự tạo sẽ hiện với người có liên kết. Nguồn chỉ học cá nhân vẫn được ẩn."
+          : "Nguồn mới chỉ bạn xem được cho đến khi chia sẻ."
+      }
       onClose={() => {
         if (!busy) close();
       }}
@@ -232,7 +249,7 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
               <div className="grid gap-3 sm:grid-cols-2">
                 <label>
                   Quyền sử dụng
-                  <select name="rights">
+                  <select name="rights" onChange={(e) => setOwn(e.target.value === "own")}>
                     <option value="personal">Chỉ học cá nhân</option>
                     <option value="own">Tự biên soạn</option>
                     <option value="licensed">Được cấp phép</option>
@@ -266,20 +283,18 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
                 )}
                 {!!preview.warnings.length && (
                   <label className="library-check">
-                    <input
-                      type="checkbox"
-                      checked={overlap}
-                      onChange={(e) => setOverlap(e.target.checked)}
-                      required
-                    />
+                    <input type="checkbox" checked={overlap} onChange={(e) => setOverlap(e.target.checked)} required />
                     {preview.warnings[0]} Tôi muốn giữ mốc.
                   </label>
                 )}
               </div>
             )}
             <label className="library-check">
-              <input type="checkbox" key={String(!!generate)} required />
-              Tôi có quyền dùng tệp để học riêng{generate ? " và đồng ý xử lý tự động tại máy" : ""}.
+              <input type="checkbox" key={String(!!generate) + String(own)} required />
+              {own
+                ? "Tôi có quyền chia sẻ cả tệp và phụ đề" + (shared ? " với người có liên kết thư mục" : "")
+                : "Tôi có quyền dùng tệp để học riêng"}
+              {generate ? " và đồng ý xử lý tự động tại máy" : ""}.
             </label>
           </fieldset>
           <Button type="submit" disabled={!preview || busy || !title.trim()}>

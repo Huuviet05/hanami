@@ -1087,11 +1087,13 @@ Chọn cụm bằng chạm hoặc bàn phím để tạm dừng, xem dạng gố
 
 ### MED-10 · Thư viện riêng và chỉnh mốc phụ đề (P1)
 
-Lưu nguồn riêng cùng phiên bản văn bản Nhật, bản dịch, mốc mili giây và vị trí nghe cuối. Cho sửa mốc, xem thử trước khi xác nhận, tìm đoạn theo chữ và tiếp tục trên thiết bị khác. Không công khai tệp. Đổi phiên bản phải xử lý con trỏ từ thẻ cũ.
+Lưu nguồn riêng cùng phiên bản văn bản Nhật, bản dịch, mốc mili giây và vị trí nghe cuối. Cho sửa mốc, xem thử trước khi xác nhận, tìm đoạn theo chữ và tiếp tục trên thiết bị khác. Giữ tệp riêng tư theo mặc định. Đổi phiên bản phải xử lý con trỏ từ thẻ cũ.
 
 **Nghiệm thu** — Chặn khoảng âm, đảo mốc hoặc vượt độ dài. Cảnh báo chồng lấn. Sửa cùng phiên bản trên hai thiết bị báo xung đột và giữ bản chưa gửi. Không tự chuyển thẻ sang đoạn khác.
 
 **Cần trước** — [MED-02](#med-02), [MED-03](#med-03).
+
+**Bổ sung 12.7 và 12.8** — Tạo, đổi tên, di chuyển thư mục lồng nhau và chỉ xóa khi trống. Nhập nhiều nguồn, ghép SRT hoặc VTT với tệp cùng tên, cho thử lại theo kết quả từng nguồn. Chủ sở hữu có thể xác nhận quyền phân phối và tạo liên kết chỉ xem cho một tệp hoặc cả cây thư mục. Người có liên kết xem được khi chủ ngoại tuyến, không cần đăng nhập. Thư mục phản ánh nội dung đủ quyền tại thời điểm mở, gồm cả mục thêm sau. Luôn ẩn nội dung chỉ dùng cá nhân. Không cung cấp quyền ghi, lịch sử học hoặc quyền duyệt kho lưu trữ. Khi hết hạn hay thu hồi, chặn lượt đọc mới qua liên kết đó. Các liên kết khác hoạt động độc lập.
 
 > Trong bài nghe thi thử, tắt lặp, chỉnh tốc độ, phụ đề, tra cứu và thu âm. Chỉ bật các trợ giúp này khi người học chuyển sang chữa bài.
 

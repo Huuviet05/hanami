@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { session } from "@/features/account/session";
 import { settings } from "@/lib/supabase/client";
-import { byteRange, partBytes } from "@/features/private-library/captions";
+import { mediaResponse } from "@/features/private-library/media-response";
+import { partBytes } from "@/features/private-library/captions";
 import { bucket, getSource, library, part } from "@/features/private-library/repository";
 import { pathFor, uploadInfo } from "@/features/private-library/model";
 
@@ -45,31 +46,5 @@ export async function GET(req: Request, { params }: Context) {
   const item = await getSource(user, id);
   const revision = new URL(req.url).searchParams.get("v");
   if (!item || item.kind === "text" || revision !== String(item.version)) return missing();
-  const size = item.bytes;
-  const header = req.headers.get("range");
-  const range = byteRange(header, size);
-  if (!range) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
-  let position = range.start;
-  const stream = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (position > range.end) return controller.close();
-      const index = Math.floor(position / partBytes);
-      const data = await part(user, id, index);
-      if (data.length !== Math.min(size - index * partBytes, partBytes)) throw Error("Thiếu dữ liệu phát.");
-      const bytes = data.subarray(position % partBytes, range.end - index * partBytes + 1);
-      position += bytes.length;
-      controller.enqueue(bytes);
-    },
-  });
-  return new Response(stream, {
-    status: header ? 206 : 200,
-    headers: {
-      "Content-Type": item.kind === "mp4" ? "video/mp4" : "audio/mpeg",
-      "Cache-Control": "private, no-store",
-      "Accept-Ranges": "bytes",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Length": String(range.end - range.start + 1),
-      ...(header ? { "Content-Range": "bytes " + range.start + "-" + range.end + "/" + size } : {}),
-    },
-  });
+  return mediaResponse(req, item, (index) => part(user, id, index));
 }

@@ -18,8 +18,10 @@ export default defineConfig({
           ...(accounts
             ? [
                 {
+                  // Avoid EPIPE on Windows without printing emulator sign-in links in the test output.
                   command:
-                    "pnpm dlx firebase-tools@16.0.1 emulators:start --only auth --project demo-hanami --config tests/firebase.json --non-interactive",
+                    "pnpm dlx firebase-tools@16.0.1 emulators:start --only auth --project demo-hanami --config tests/firebase.json --non-interactive" +
+                    (process.platform === "win32" ? " >NUL" : ""),
                   port: 9099,
                   timeout: 120000,
                   stdout: "ignore" as const,

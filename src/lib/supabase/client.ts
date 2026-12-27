@@ -39,11 +39,11 @@ export function cookieOptions(config: Settings, maxAge: number) {
     maxAge,
   };
 }
-export function client(config: Settings, token?: string) {
+export function client(config: Settings, token?: string, storageHeaders: Record<string, string> = {}) {
   return createClient<Database>(config.url, config.key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     global: {
-      headers: token ? { "x-hanami-session": token } : {},
+      headers: token ? { "x-hanami-session": token } : storageHeaders,
       fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }),
     },
   });

@@ -8,12 +8,14 @@ import { book } from "./study";
 import { cardFixture } from "./cards";
 import { quizFixture } from "./quiz";
 import { createContentLibraryStore } from "./content-library-store";
+import { mockCatalog } from "./share";
 import { libraryFixture } from "./library";
 import { courseStore } from "./course-progress";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
 export function fixture() {
   const library = libraryFixture();
+  const sharing = mockCatalog(library);
   let courseProgress = courseStore();
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const otherUser = { id: randomUUID(), email: "other@example.invalid" };
@@ -211,6 +213,7 @@ export function fixture() {
         return send("d".repeat(64));
       }
     }
+    if (path === "/rest/v1/rpc/read_share") return send(sharing.read(input.payload));
     const token = req.headers["x-hanami-session"];
     const actor =
       state.active && token === "c".repeat(64)
@@ -221,6 +224,7 @@ export function fixture() {
     if (!actor) return send(null);
     if (path === "/rest/v1/rpc/sync_course_progress") return send(courseProgress(actor.id, input.payload));
     const activeProfile = actor.id === user.id ? state.profile : state.otherProfile;
+    if (path === "/rest/v1/rpc/manage_library") return send(sharing.owner(input.payload));
     if (path === "/rest/v1/rpc/library_action") return send(library(input.payload));
     const tz = String(activeProfile?.timezone ?? "Asia/Ho_Chi_Minh");
 

@@ -67,6 +67,11 @@ try {
         insert into hanami_private.personal_media(id,owner_id,title,origin,rights,kind,bytes,duration_ms,cues,fingerprint,state)
         select '77000000-0000-4000-8000-000000000002',id,'deleted title','recording','own','mp3',4,3000,
           '[]',repeat('b',64),'done' from hanami_private.accounts where firebase_uid='drill-2';
+        insert into hanami_private.media_folders(id,owner_id,title) select id,owner_id,title from hanami_private.personal_media;
+        insert into hanami_private.media_folders(owner_id,parent_id,title)
+          select owner_id,id,'Child' from hanami_private.media_folders;
+        insert into hanami_private.media_items(media_id,folder_id) select parent_id,id from hanami_private.media_folders where parent_id is not null;
+        insert into hanami_private.media_shares(id,folder_id,verifier) select id,id,fingerprint from hanami_private.personal_media;
         insert into storage.objects(bucket_id,name,metadata)
           values ('private-library','77000000-0000-4000-8000-000000000002_0.bin',
           jsonb_build_object('size',4,'mimetype','application/octet-stream','eTag','"part"'));
@@ -140,6 +145,10 @@ try {
       assert.equal(after.row_counts.review_log, 2);
       assert.equal(after.row_counts.review_presets, 1);
       assert.equal(before.row_counts.course_progress, 2);
+      for (const table of ["media_folders","media_items","media_shares"]) {
+        assert.equal(before.row_counts[table],table==="media_folders"?4:2);
+        assert.equal(after.row_counts[table],table==="media_folders"?2:1);
+      }
       assert.equal(before.row_counts.personal_media, 2);
       assert.equal(after.row_counts.personal_media, 1);
       assert.equal(await db.sql("select cues#>>'{0,ja}' from hanami_private.personal_media"), "水");
