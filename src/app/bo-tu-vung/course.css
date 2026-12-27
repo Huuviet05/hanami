@@ -54,10 +54,13 @@
 .tree-name, .tree-head h2 { display: flex; align-items: center; gap: 8px; text-align: left; }
 .tree-head { position: sticky; top: -6px; z-index: 1; background: var(--panel); font-size: .76rem; min-height: 52px; }
 .tree-head h2 { font-size: 1rem; }
+.tree-head > :not(h2) { padding-inline: 3px; }
 .tree-book { border-top: 1px solid var(--line); padding: 3px 0; }
 .tree-level { font-weight: 700; font-size: .96rem; }
 .tree-name small { color: var(--muted); font-size: .8rem; font-weight: 500; }
 .tree-unit .tree-name, .tree-leaf .tree-name { padding-left: 16px; }
+.tree-leaf .tree-name small { flex: none; white-space: nowrap; }
+.tree-leaf .tree-name small:first-child { min-width: 2ch; }
 .tree-unit[aria-expanded="true"] .tree-name, .tree-toggle svg:first-child, .tree-head svg { color: var(--accent); }
 .tree-level[aria-expanded="true"] svg, .tree-unit[aria-expanded="true"] svg { transform: rotate(90deg); }
 .tree-group {
@@ -109,7 +112,6 @@
   .vocab-menu button svg { transition: transform var(--dur-hover) var(--ease-out); }
   .vocab-menu nav, .vocab-study .flash-face { transition: background-color var(--dur-hover) var(--ease-out); }
 }
-.vocab-lesson { scroll-margin-top: 14px; }
 .vocab-lesson:focus { outline: 0; }
 .vocab-overview {
   background: var(--panel);
@@ -289,7 +291,6 @@
 @media (max-width: 900px) {
   .vocab-layout { grid-template-columns: minmax(0,1fr); gap: 18px; margin-top: 18px; }
   .vocab-menu { position: static; }
-  .vocab-lesson { scroll-margin-top: 0; }
   .vocab-menu nav[data-open="false"] { display: none; }
   .vocab-menu nav { margin-top: 8px; max-height: none; }
   .vocab-menu nav { padding-inline: 6px; }

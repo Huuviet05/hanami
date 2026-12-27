@@ -388,6 +388,13 @@ test("Thanh logo và menu cố định khi cuộn, nhớ thu gọn và chuyển 
   const rail = page.locator(".sidebar");
   const up = page.locator(".back-to-top");
   await expect(rail).toHaveCSS("width", "244px");
+  const index = page.locator(".tree-leaf .tree-name small:first-child").first();
+  await expect(index).toHaveText("01");
+  expect(await index.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  })).toBe(1);
   await page.locator(".rail-toggle").click();
   await expect(rail).toHaveCSS("width", "76px");
   await page.reload();

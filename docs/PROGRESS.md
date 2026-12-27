@@ -828,3 +828,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Giảm số lá phong nền trên trang Hôm nay còn sáu trên máy tính và ba trên điện thoại. Người dùng bật giảm chuyển động sẽ không thấy lá rơi hay hiệu ứng trượt menu.
 - Đã kiểm tra vị trí thanh logo khi cuộn, ghi nhớ trạng thái menu khi tải lại, chuyển giữa máy tính và điện thoại, bàn phím, IME tiếng Nhật, sáng/tối và bố cục tương đương phóng to 200%. Đã sửa khoảng trống dưới thẻ và độ rộng ô chọn tệp ẩn ở trang quản trị tài nguyên.
 - Bản dựng, lint, kiểm tra kiểu, 175 kiểm thử Node và 28 ca Chrome công khai đều đạt. Trong lượt đầy đủ, 72/73 ca tài khoản giả lập đạt. Sau khi sửa lỗi tràn ngang, đã kiểm tra lại 29 màn hình ở 360, 640, 901, 1101 và 1366 px ba lần liên tiếp. Ca mở bảng chuỗi ngày sau đăng nhập đạt năm lần liên tiếp sau khi kiểm tra cả nhấp chuột và mở lại bằng phím Enter.
+
+### Xác minh Beta · Thanh điều hướng
+
+- [Giao diện 38dadfc](https://github.com/Huuviet05/hanami/commit/38dadfc12234beba1ef2283490ded947fd05fdb6) đã lên [Hanami Beta](https://hanami-nihongo.vercel.app/bo-tu-vung). Đã qua 25 kiểm tra công khai. Ở 1366 px, xác nhận thanh logo cố định, nút lên đầu trang và trạng thái thu gọn được giữ sau tải lại. Ở 360 px, xác nhận chế độ tập trung, nhập tìm kiếm và đổi ngôn ngữ khi đang mở thẻ N3 số 880. Chữ つまり, nghĩa và ví dụ giữ nguyên.
+- Sau khi xem ảnh trên Beta, đã giữ số bài như 01, 06 trên cùng một dòng trong mục lục và bỏ khoảng cuộn trên bị tính hai lần. Đã rà lại ở 320, 360, 390, 640, 901, 1101 và 1366 px. Cả 13 ca từ vựng và ngôn ngữ đều qua.
