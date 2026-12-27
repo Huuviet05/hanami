@@ -725,3 +725,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Khi bấm nhanh, chỉ xác nhận câu mới nhất sau khi video phát. Căn lại mốc một lần nếu YouTube trả về khung hình cũ. Khi đứng hình lâu hoặc gặp lỗi trình phát số 5, thử nối lại một lần, giữ tốc độ và cho mở YouTube tại giây đã chọn. Hiển thị hướng dẫn riêng nếu trình duyệt chặn tự phát. Xem [cách xác nhận mốc](./ARCHITECTURE.md#phát-youtube-dài--124).
 - Trên Chrome kiểm thử, phát liên tục từ giây 9 tới 00:59.877 thì khung nhúng dừng. Đã thử cả nút Phát gốc. Mở trực tiếp YouTube từ Beta ở 13:55 và nhấn Phát thì chạy tới 14:12. Đã kiểm tra liên kết tại giây 1560. Không lấy thời gian học từ trang YouTube. Chưa đủ bằng chứng kết luận nguyên nhân phía dịch vụ hay trình duyệt.
 - Đạt lint, typecheck, build, 151 kiểm thử Node, 5 ca Playwright thư viện. Ca giả lập lỗi 5 phục hồi đúng câu, giữ 1,25× và bỏ qua sự kiện cũ. Kiểm tra hiện trường ở trên dùng video và IFrame thật. Không đánh đồng kết quả giả lập với việc đã khắc phục được lỗi nguồn phát.
+
+### Xác minh sau phát hành 12.4
+
+- Vercel đã gắn [bản ứng dụng 3b04ce8](https://github.com/Huuviet05/hanami/commit/3b04ce8b9e0ec4aa15d850510b7c42466fc8ae69) vào [Beta](https://hanami-nihongo.vercel.app/thu-vien). Đạt 22 kiểm tra công khai, kiểm tra từ điển và chặn yêu cầu từ nguồn khác.
+- Khi chọn 13:55.250 rồi gặp lỗi tải, bản phát hành lưu 00:37.978 là vị trí cuối đã phát. Tải lại trang và truy vấn Supabase đều xác nhận đúng 37.978 ms. Chọn mốc 26:00.500 rồi mở trên YouTube, nhấn Phát và quan sát đồng hồ chạy tới 26:08. Vị trí trên Hanami vẫn là 00:37.978.
+- Đã xóa đúng bài thử, học viên kỹ thuật và xác nhận không còn hồ sơ hoặc phiên của tài khoản này. Số tài khoản và học liệu riêng trên Supabase trở lại mức ban đầu, 2 tài khoản và 3 nguồn.
