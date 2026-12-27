@@ -745,73 +745,81 @@
     100% { transform: scale(0.98) rotate(-2deg); opacity: 0.92; }
   }
 
-  /* Hiệu ứng Loading Hanami: thanh ánh sáng anh đào, hoa 5 cánh nở xoay tuần tự & shimmer GPU */
+  /* Hiệu ứng Loading Hanami (Ensō + Hoa anh đào tinh giản theo animate, emil-design-eng & choreograph) */
+  .hanami-loading-center {
+    animation: hanami-load-enter 220ms var(--ease-out) 120ms both;
+  }
+  @keyframes hanami-load-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
   .hanami-loading-beam {
-    animation: hanami-beam-glide 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: hanami-beam-glide 1.8s var(--ease-soft) infinite;
   }
   @keyframes hanami-beam-glide {
     0% {
       transform: translate3d(-110%, 0, 0) scaleX(0.45);
     }
     55% {
-      transform: translate3d(55%, 0, 0) scaleX(0.95);
+      transform: translate3d(70%, 0, 0) scaleX(0.95);
     }
     100% {
-      transform: translate3d(210%, 0, 0) scaleX(0.5);
+      transform: translate3d(240%, 0, 0) scaleX(0.5);
     }
   }
-  .hanami-load-blossom {
-    transform-origin: 22px 22px;
-    animation: hanami-blossom-turn 8.5s linear infinite;
+  .hanami-enso-svg {
+    animation: hanami-enso-orbit 2.4s linear infinite;
   }
-  @keyframes hanami-blossom-turn {
+  @keyframes hanami-enso-orbit {
     to {
       transform: rotate(360deg);
     }
   }
+  .hanami-enso-arc {
+    stroke-dasharray: 0.14 0.86;
+    animation: hanami-enso-draw 2s var(--ease-soft) infinite;
+  }
+  @keyframes hanami-enso-draw {
+    0% {
+      stroke-dasharray: 0.08 0.92;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 0.54 0.46;
+      stroke-dashoffset: -0.2;
+    }
+    100% {
+      stroke-dasharray: 0.08 0.92;
+      stroke-dashoffset: -1;
+    }
+  }
   .hanami-load-petal {
-    transform-origin: 22px 22px;
-    animation: hanami-petal-wave 1.35s ease-in-out infinite;
-    animation-delay: calc(var(--p, 0) * 145ms);
+    animation: hanami-petal-glow 1.8s var(--ease-soft) infinite;
+    animation-delay: calc(var(--p, 0) * 140ms);
   }
-  @keyframes hanami-petal-wave {
+  @keyframes hanami-petal-glow {
     0%, 100% {
-      opacity: 0.44;
-      transform: scale(0.84);
+      opacity: 0.34;
     }
-    38% {
+    36% {
       opacity: 1;
-      transform: scale(1.07);
     }
-    70% {
-      opacity: 0.58;
-      transform: scale(0.92);
-    }
-  }
-  .hanami-loading-dots i {
-    animation: hanami-dot-pulse 1.2s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * 180ms);
-  }
-  @keyframes hanami-dot-pulse {
-    0%, 100% {
-      opacity: 0.3;
-      transform: scale(0.82);
-    }
-    45% {
-      opacity: 1;
-      transform: scale(1.22);
+    72% {
+      opacity: 0.48;
     }
   }
   .hanami-skeleton::after {
-    animation: hanami-skel-shimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: hanami-skel-shimmer 1.8s var(--ease-soft) infinite;
     animation-delay: var(--skel-d, 0ms);
   }
   @keyframes hanami-skel-shimmer {
     0% {
-      transform: translate3d(-120%, 0, 0);
+      transform: translate3d(-110%, 0, 0);
     }
     100% {
-      transform: translate3d(120%, 0, 0);
+      transform: translate3d(110%, 0, 0);
     }
   }
 
