@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import { stagger } from "@/lib/motion";
 
@@ -36,6 +37,7 @@ export function sakuraOpenCount(percent: number) {
 }
 
 export function SakuraProgress({ percent, dayKey }: { percent: number; dayKey: string }) {
+  const tr = useI18n();
   const gradient = useId();
   const [mode, setMode] = useState<Mode>("pending");
   const [from, setFrom] = useState(percent);
@@ -68,8 +70,8 @@ export function SakuraProgress({ percent, dayKey }: { percent: number; dayKey: s
   const full = percent >= 100;
   const count = Math.floor(target);
   const label = full
-    ? `Cành hoa nở đủ ${BLOSSOMS.length}/${BLOSSOMS.length} bông`
-    : `${count}/${BLOSSOMS.length} bông hoa đã nở theo mục tiêu hôm nay`;
+    ? tr("Cành hoa nở đủ {0}/{1} bông", BLOSSOMS.length, BLOSSOMS.length)
+    : tr("{0}/{1} bông hoa đã nở theo mục tiêu hôm nay", count, BLOSSOMS.length);
 
   return (
     <div className="sakura-progress" data-state={full ? "full" : count > 0 ? "growing" : "buds"}>

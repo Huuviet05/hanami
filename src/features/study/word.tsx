@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { usePointerMotion } from "@/components/ui/motion-provider";
@@ -26,6 +27,7 @@ export function Definition({
   lessonRevisionId,
   contentVersion,
 }: Source & { lessonId?: string | null; lessonRevisionId?: string | null; contentVersion?: number }) {
+  const tr = useI18n();
   const audio = line?.audio_asset_id;
   const pointer = usePointerMotion();
   const [ripple, setRipple] = useState(pointer ? 1 : 0);
@@ -65,8 +67,8 @@ export function Definition({
       </div>
       {audio && (
         <div className="mt-4">
-          <p className="mb-2 text-sm text-muted">Nghe câu chứa từ</p>
-          <audio controls preload="none" aria-label="Nghe câu chứa từ" src={"/am-thanh/" + audio} />
+          <p className="mb-2 text-sm text-muted">{tr("Nghe câu chứa từ")}</p>
+          <audio controls preload="none" aria-label={tr("Nghe câu chứa từ")} src={"/am-thanh/" + audio} />
           <VoiceCredit asset={audio} />
         </div>
       )}
@@ -74,6 +76,7 @@ export function Definition({
   );
 }
 export function Dictionary({ books }: { books: Library }) {
+  const tr = useI18n();
   const words = books.flatMap((b) =>
     b.words.map((w) => ({
       ...w,
@@ -90,12 +93,12 @@ export function Dictionary({ books }: { books: Library }) {
   return (
     <>
       <label className="relative">
-        <span className="sr-only">Tìm từ</span>
+        <span className="sr-only">{tr("Tìm từ")}</span>
         <Search className="absolute top-4 left-3 text-muted" size={20} />
         <input
           type="search"
           className="!pl-11"
-          placeholder="Nhập kanji, kana hoặc nghĩa tiếng Việt"
+          placeholder={tr("Nhập kanji, kana hoặc nghĩa tiếng Việt")}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -105,10 +108,10 @@ export function Dictionary({ books }: { books: Library }) {
       </label>
       <p role="status" className="my-4 text-sm text-muted">
         {results.length
-          ? results.length + " mục từ"
+          ? results.length + (" " + tr("mục từ"))
           : words.length
-            ? "Không tìm thấy từ phù hợp."
-            : "Chưa có từ vựng đã xuất bản."}
+            ? tr("Không tìm thấy từ phù hợp.")
+            : tr("Chưa có từ vựng đã xuất bản.")}
       </p>
       {selected && (
         <div className="dictionary-layout">
@@ -122,7 +125,7 @@ export function Dictionary({ books }: { books: Library }) {
           </div>
           <div aria-live="polite" className="surface min-w-0 p-6 sm:p-8">
             <Definition key={selected.key} word={selected} line={selected.line} code={selected.code} />
-            <p className="mt-5 text-sm text-muted">Bài học · {selected.source}</p>
+            <p className="mt-5 text-sm text-muted">{tr("Bài học ·")} {selected.source}</p>
           </div>
         </div>
       )}

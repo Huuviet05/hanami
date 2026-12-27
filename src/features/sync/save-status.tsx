@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { AlertTriangle, CloudCheck, CloudOff, Loader2, RefreshCw, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -40,6 +41,7 @@ export function SaveStatusBadge({
   onReload?: () => void;
   reloadLabel?: string;
 }) {
+  const tr = useI18n();
   const isAlert =
     status === "offline" || status === "unconfirmed" || status === "conflict" || status === "error";
   const tone =
@@ -66,21 +68,21 @@ export function SaveStatusBadge({
       {(status === "offline" || status === "error") && <CloudOff size={15} />}
       {(status === "unconfirmed" || status === "conflict") && <AlertTriangle size={15} />}
       <span>
-        {labels[status]}
-        {detail ? (detail.startsWith("(") ? ` ${detail}` : ` · ${detail}`) : ""}
-        {incidentCode ? ` (Mã hỗ trợ: ${incidentCode})` : ""}
+        {tr(labels[status])}
+        {detail ? (detail.startsWith("(") ? ` ${tr(detail)}` : ` · ${tr(detail)}`) : ""}
+        {incidentCode ? (" " + tr("(Mã hỗ trợ: {0})", incidentCode)) : ""}
       </span>
       {onRetry &&
         (status === "unsaved" || status === "offline" || status === "unconfirmed" || status === "error") && (
           <Button type="button" size="small" variant="outline" onClick={onRetry}>
             <RotateCcw size={14} />
-            {retryLabel}
+            {tr(retryLabel)}
           </Button>
         )}
       {onReload && status === "conflict" && (
         <Button type="button" size="small" variant="outline" onClick={onReload}>
           <RefreshCw size={14} />
-          {reloadLabel}
+          {tr(reloadLabel)}
         </Button>
       )}
     </span>

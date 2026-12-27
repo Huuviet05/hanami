@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { cookies } from "next/headers";
 import { Frame } from "@/features/account/frame";
 import { profile, requireAccount } from "@/features/account/session";
@@ -9,13 +10,17 @@ import {
 import { settings } from "@/lib/supabase/client";
 import { SettingsView } from "@/features/settings/settings-view";
 
-export const metadata = { title: "Cài đặt tài khoản" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Cài đặt tài khoản") };
+}
 
 export default async function SettingsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const tr = await getI18n();
   const user = await requireAccount();
   const [goal, jar, query] = await Promise.all([profile(user), cookies(), searchParams]);
   const config = settings();
@@ -27,9 +32,9 @@ export default async function SettingsPage({
   const reauthState = validReauth ? "ready" : pendingLink ? "sent" : "none";
   const notice =
     query.loi === "xac-thuc-xoa"
-      ? "Liên kết xác thực lại không hợp lệ, đã hết hạn hoặc mở trên trình duyệt khác."
+      ? tr("Liên kết xác thực lại không hợp lệ, đã hết hạn hoặc mở trên trình duyệt khác.")
       : query["xac-thuc-xoa"] === "huy"
-        ? "Đã hủy yêu cầu xóa tài khoản. Dữ liệu của bạn vẫn được giữ nguyên."
+        ? tr("Đã hủy yêu cầu xóa tài khoản. Dữ liệu của bạn vẫn được giữ nguyên.")
         : null;
 
   return (

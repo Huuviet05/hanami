@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Flag, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ export function ReportContentButton({
   defaultReason?: ReportReason;
   className?: string;
 }) {
+  const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason>(defaultReason);
   const [description, setDescription] = useState("");
@@ -65,7 +67,7 @@ export function ReportContentButton({
         | null;
       if (!res.ok || !body?.report_code) {
         setStatus(res.status === 429 ? "error" : "unconfirmed");
-        setErrorMsg(body?.message_vi ?? "Chưa gửi được báo lỗi. Bạn có thể thử lại.");
+        setErrorMsg(body?.message_vi ?? tr("Chưa gửi được báo lỗi. Bạn có thể thử lại."));
         return;
       }
       setStatus("saved");
@@ -93,11 +95,11 @@ export function ReportContentButton({
         }}
       >
         <Flag size={15} />
-        {label}
+        {tr(label)}
       </Button>
       <Dialog
         open={open}
-        title="Báo lỗi học liệu"
+        title={tr("Báo lỗi học liệu")}
         onClose={() => {
           if (status !== "saving") setOpen(false);
         }}
@@ -109,31 +111,31 @@ export function ReportContentButton({
               <div className="grid gap-1 text-sm">
                 <strong>
                   {result.duplicate
-                    ? "Báo lỗi này đã được ghi nhận trước đó"
-                    : "Đã tiếp nhận báo lỗi học liệu"}
+                    ? tr("Báo lỗi này đã được ghi nhận trước đó")
+                    : tr("Đã tiếp nhận báo lỗi học liệu")}
                 </strong>
                 <p>
-                  Mã theo dõi: <strong className="tabular">{result.code}</strong>
+                  {tr("Mã theo dõi:")} <strong className="tabular">{result.code}</strong>
                 </p>
                 <p className="text-muted">
-                  Ban biên tập sẽ kiểm tra đúng phiên bản {contentVersion} của{" "}
-                  {contentTypeLabels[contentType].toLowerCase()} ({contentId}).
+                  {tr("Ban biên tập sẽ kiểm tra đúng phiên bản")} {contentVersion} {tr("của")}{" "}
+                  {tr(contentTypeLabels[contentType]).toLowerCase()} ({contentId}).
                 </p>
               </div>
             </div>
             <Button type="button" onClick={() => setOpen(false)}>
-              Đóng
+              {tr("Đóng")}
             </Button>
           </div>
         ) : (
           <form className="account grid gap-4" onSubmit={submit}>
             <p className="text-sm text-muted">
-              Nội dung: <strong className="text-foreground">{contentTypeLabels[contentType]}</strong> · Mã{" "}
-              <code>{contentId}</code> · Bản {contentVersion}
+              {tr("Nội dung:")} <strong className="text-foreground">{tr(contentTypeLabels[contentType])}</strong> {tr("· Mã")}{" "}
+              <code>{contentId}</code> {tr("· Bản")} {contentVersion}
               {lessonId ? ` · ${lessonId}` : ""}
             </p>
             <label className="setup-field">
-              Lý do báo lỗi
+              {tr("Lý do báo lỗi")}
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value as ReportReason)}
@@ -141,35 +143,35 @@ export function ReportContentButton({
               >
                 {reportReasons.map((r) => (
                   <option key={r} value={r}>
-                    {reasonLabels[r]}
+                    {tr(reasonLabels[r])}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Mô tả bổ sung (tùy chọn)
+              {tr("Mô tả bổ sung (tùy chọn)")}
               <textarea
                 className="ops-textarea"
                 rows={3}
                 maxLength={1000}
-                placeholder="Ghi ngắn gọn chỗ sai bạn thấy…"
+                placeholder={tr("Ghi ngắn gọn chỗ sai bạn thấy…")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </label>
             <p className="flex items-start gap-2 rounded-xl bg-sky p-3 text-xs leading-5 text-ink-blue">
               <ShieldCheck size={16} className="mt-0.5" />
-              Hệ thống không tự động đính kèm email, ghi chú riêng, đáp án cá nhân, token hoặc bản ghi âm.
+              {tr("Hệ thống không tự động đính kèm email, ghi chú riêng, đáp án cá nhân, token hoặc bản ghi âm.")}
             </p>
             {status && status !== "saved" && (
               <SaveStatusBadge status={status} detail={errorMsg || undefined} />
             )}
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="outline" disabled={status === "saving"} onClick={() => setOpen(false)}>
-                Hủy
+                {tr("Hủy")}
               </Button>
               <Button type="submit" disabled={status === "saving"}>
-                {status === "saving" ? "Đang gửi…" : "Gửi báo lỗi"}
+                {status === "saving" ? tr("Đang gửi…") : tr("Gửi báo lỗi")}
               </Button>
             </div>
           </form>

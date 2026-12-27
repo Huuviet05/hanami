@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -39,6 +40,7 @@ export function QuizRunner({
   onSubmitted: (result: QuizResult) => void;
   onIndexChange?: (index: number) => void;
 }) {
+  const tr = useI18n();
   const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), Math.max(0, items.length - 1)));
   const [dir, setDir] = useState<"next" | "prev" | "none">("none");
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
@@ -83,7 +85,7 @@ export function QuizRunner({
   if (!current) {
     return (
       <div className="surface p-6 text-center">
-        <p className="text-muted">Chưa có câu hỏi trong lượt làm này.</p>
+        <p className="text-muted">{tr("Chưa có câu hỏi trong lượt làm này.")}</p>
       </div>
     );
   }
@@ -103,8 +105,7 @@ export function QuizRunner({
           <p className="flex items-start gap-2">
             <Info size={18} className="mt-0.5 text-ink-blue" />
             <span>
-              <strong>Bài luyện tập rút gọn JLPT N5.</strong> Không phải đề thi JLPT chính thức. Kết quả chỉ
-              báo số câu đúng và tỷ lệ luyện tập nội bộ.
+              <strong>{tr("Bài luyện tập rút gọn JLPT N5.")}</strong> {tr("Không phải đề thi JLPT chính thức. Kết quả chỉ báo số câu đúng và tỷ lệ luyện tập nội bộ.")}
             </span>
           </p>
         </div>
@@ -119,8 +120,8 @@ export function QuizRunner({
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold">
-            {modeLabels[mode]} · Câu {safeIndex + 1}/{items.length}
-            {typeof passMin === "number" ? ` · Đạt từ ${passMin}/${items.length}` : ""}
+            {tr(modeLabels[mode])} {tr("· Câu")} {safeIndex + 1}/{items.length}
+            {typeof passMin === "number" ? (" " + tr("· Đạt từ {0}/{1}", passMin, items.length)) : ""}
           </span>
           <SaveStatusBadge
             status={
@@ -138,9 +139,9 @@ export function QuizRunner({
             }
             detail={
               sync.status === "ok" && !sync.submitUnconfirmed
-                ? `(${answeredCount}/${items.length} câu)`
+                ? tr("({0}/{1} câu)", answeredCount, items.length)
                 : sync.status === "stale"
-                  ? "Lượt đã thay đổi trên thiết bị khác."
+                  ? tr("Lượt đã thay đổi trên thiết bị khác.")
                   : undefined
             }
             incidentCode={sync.incidentCode}
@@ -155,7 +156,7 @@ export function QuizRunner({
           <div className="quiz-progress-fill" style={{ transform: `scaleX(${progressRatio})` }} />
         </div>
 
-        <nav className="quiz-nav-grid" aria-label="Điều hướng câu hỏi">
+        <nav className="quiz-nav-grid" aria-label={tr("Điều hướng câu hỏi")}>
           {items.map((item, i) => {
             const answered = sync.choices[item.item_id] != null;
             return (
@@ -165,7 +166,7 @@ export function QuizRunner({
                 className="quiz-pill"
                 aria-current={i === safeIndex ? "step" : undefined}
                 data-answered={answered ? "true" : "false"}
-                aria-label={`Câu ${i + 1}${answered ? ", đã chọn" : ", chưa làm"}`}
+                aria-label={tr("Câu {0}{1}", i + 1, answered ? tr(", đã chọn") : tr(", chưa làm"))}
                 onClick={() => goTo(i)}
               >
                 {i + 1}
@@ -175,7 +176,7 @@ export function QuizRunner({
         </nav>
       </div>
 
-      <section className="surface quiz-card" aria-label={`Câu hỏi ${safeIndex + 1}`}>
+      <section className="surface quiz-card" aria-label={tr("Câu hỏi {0}", safeIndex + 1)}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-lg bg-soft px-2.5 py-1 font-semibold text-foreground">
@@ -192,7 +193,7 @@ export function QuizRunner({
             questionRevisionId={current.question_revision_id ?? null}
             contentVersion={current.content_version ?? 1}
             defaultReason="wrong_answer"
-            label="Báo lỗi câu hỏi"
+            label={tr("Báo lỗi câu hỏi")}
           />
         </div>
 
@@ -217,31 +218,31 @@ export function QuizRunner({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={"/hinh-anh/" + current.image_asset_id}
-              alt="Hình minh họa cho câu hỏi"
+              alt={tr("Hình minh họa cho câu hỏi")}
               className="quiz-media-img"
               onError={() => setImgError((prev) => ({ ...prev, [current.item_id]: true }))}
             />
           )}
           {current.image_asset_id && imgError[current.item_id] && (
-            <p className="mt-3 text-sm text-accent">Không tải được hình minh họa. Bạn vẫn có thể chọn đáp án.</p>
+            <p className="mt-3 text-sm text-accent">{tr("Không tải được hình minh họa. Bạn vẫn có thể chọn đáp án.")}</p>
           )}
 
           {current.audio_asset_id && (
             <div className="mt-4 rounded-xl bg-soft p-3">
               <p className="mb-2 flex items-center gap-2 text-sm font-medium">
                 <Volume2 size={17} className="text-accent" />
-                Nghe câu hỏi
+                {tr("Nghe câu hỏi")}
               </p>
               <audio
                 controls
                 preload="none"
-                aria-label={"Nghe âm thanh câu " + (safeIndex + 1)}
+                aria-label={(tr("Nghe âm thanh câu") + " ") + (safeIndex + 1)}
                 src={"/am-thanh/" + current.audio_asset_id}
                 onError={() => setAudioError((prev) => ({ ...prev, [current.item_id]: true }))}
               />
               <VoiceCredit asset={current.audio_asset_id} />
               {audioError[current.item_id] && (
-                <p className="mt-2 text-sm text-accent">Chưa phát được tệp âm thanh. Thử tải lại trang.</p>
+                <p className="mt-2 text-sm text-accent">{tr("Chưa phát được tệp âm thanh. Thử tải lại trang.")}</p>
               )}
             </div>
           )}
@@ -284,7 +285,7 @@ export function QuizRunner({
               disabled={sync.submitting || sync.status === "stale"}
               onClick={() => sync.select(current.item_id, null)}
             >
-              Bỏ chọn câu này
+              {tr("Bỏ chọn câu này")}
             </Button>
           </div>
         )}
@@ -294,7 +295,7 @@ export function QuizRunner({
         <div role="alert" className="rounded-xl bg-tint p-4 text-sm text-accent">
           {sync.submitError}
           {sync.incidentCode && (
-            <span className="ml-2 font-semibold tabular">(Mã hỗ trợ: {sync.incidentCode})</span>
+            <span className="ml-2 font-semibold tabular">{tr("(Mã hỗ trợ:")} {sync.incidentCode})</span>
           )}
         </div>
       )}
@@ -307,13 +308,13 @@ export function QuizRunner({
           onClick={() => goTo(safeIndex - 1)}
         >
           <ArrowLeft />
-          Câu trước
+          {tr("Câu trước")}
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
           {!isLast && (
             <Button type="button" variant="soft" disabled={sync.submitting} onClick={() => goTo(safeIndex + 1)}>
-              Câu tiếp
+              {tr("Câu tiếp")}
               <ArrowRight />
             </Button>
           )}
@@ -326,17 +327,17 @@ export function QuizRunner({
             {sync.submitting ? (
               <>
                 <Loader2 size={17} className="motion-safe:animate-spin" />
-                Đang chấm…
+                {tr("Đang chấm…")}
               </>
             ) : sync.hasPendingRequest() ? (
               <>
                 <RotateCcw />
-                Gửi lại
+                {tr("Gửi lại")}
               </>
             ) : (
               <>
                 <Send />
-                Nộp bài
+                {tr("Nộp bài")}
               </>
             )}
           </Button>
@@ -344,8 +345,7 @@ export function QuizRunner({
       </div>
 
       <p className="text-sm text-muted">
-        Đã chọn {answeredCount}/{items.length} câu. Lựa chọn mới nhất được lưu tự động; câu không chọn sẽ ghi
-        nhận là Bỏ trống.
+        {tr("Đã chọn")} {answeredCount}/{items.length} {tr("câu. Lựa chọn mới nhất được lưu tự động; câu không chọn sẽ ghi nhận là Bỏ trống.")}
       </p>
     </div>
   );

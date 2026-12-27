@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { Dialog } from "@/components/ui/dialog";
 import { cueName } from "./cue";
 import { manage } from "./manage";
@@ -30,6 +31,7 @@ export function NoteList({
   initial?: "import" | "export";
   root?: boolean;
 }) {
+  const tr = useI18n();
   const [batch, setBatch] = useState("");
   const [target, setTarget] = useState<{
     action: "trash" | "trash_note";
@@ -50,7 +52,7 @@ export function NoteList({
     setBusy(true);
     const { id, action, revision } = target;
     const result = await manage({ id, action, revision }).catch(() => ({
-      error: "Chưa xác nhận được thay đổi. Hãy tải lại.",
+      error: tr("Chưa xác nhận được thay đổi. Hãy tải lại."),
     }));
     lock.current = false;
     setBusy(false);
@@ -91,13 +93,13 @@ export function NoteList({
           />
           {canTrash && !!trash.length && data.collection && (
             <details className="my-2 rounded-xl bg-soft px-4 text-sm">
-              <summary className="cursor-pointer py-3">Thùng rác · {trash.length} thẻ</summary>
+              <summary className="cursor-pointer py-3">{tr("Thùng rác ·")} {trash.length} {tr("thẻ")}</summary>
               <TrashList rows={trash} revision={data.collection} deck={{ id: deck.id, name: deck.name }} />
             </details>
           )}
           <Dialog
             open={!!target}
-            title={target?.action === "trash_note" ? "Xóa cả ghi chú" : "Xóa thẻ này"}
+            title={target?.action === "trash_note" ? tr("Xóa cả ghi chú") : tr("Xóa thẻ này")}
             onClose={() => {
               if (!busy) {
                 setTarget(undefined);
@@ -108,14 +110,14 @@ export function NoteList({
             {target && (
               <div className="grid gap-4">
                 <p className="wrap-anywhere">{target.label}</p>
-                <p>Đưa các chiều đã nêu vào thùng rác. Có thể khôi phục từng thẻ với lịch và lịch sử cũ.</p>
+                <p>{tr("Đưa các chiều đã nêu vào thùng rác. Có thể khôi phục từng thẻ với lịch và lịch sử cũ.")}</p>
                 {error && (
                   <p role="alert" className="text-accent">
-                    {error}
+                    {tr(error)}
                   </p>
                 )}
                 <Button disabled={busy} onClick={confirm}>
-                  Đưa vào thùng rác
+                  {tr("Đưa vào thùng rác")}
                 </Button>
               </div>
             )}
@@ -124,23 +126,23 @@ export function NoteList({
             <div className="mt-3 grid gap-2 border-t pt-3">
               <div className="flex items-end gap-2">
                 <label className="flex-1">
-                  Tìm trong bộ
+                  {tr("Tìm trong bộ")}
                   <input
                     type="search"
-                    placeholder="Từ, cách đọc, nghĩa hoặc nhãn"
+                    placeholder={tr("Từ, cách đọc, nghĩa hoặc nhãn")}
                     value={filters.q}
                     onChange={(e) => filter("q", e.target.value)}
                   />
                 </label>
                 <Button variant="outline" size="small" aria-expanded={expand} onClick={() => setExpand(!expand)}>
-                  <SlidersHorizontal /> Lọc
+                  <SlidersHorizontal /> {tr("Lọc")}
                 </Button>
               </div>
               {expand && (
                 <div className="grid gap-2 lg:grid-cols-3">
                   {!!batches.length && (
                     <label>
-                      Đợt nhập
+                      {tr("Đợt nhập")}
                       <select
                         value={batch}
                         onChange={(e) => {
@@ -149,7 +151,7 @@ export function NoteList({
                           setBatch(e.target.value);
                         }}
                       >
-                        <option value="">Mọi đợt</option>
+                        <option value="">{tr("Mọi đợt")}</option>
                         {batches.map((b) => (
                           <option key={b} value={b}>
                             {b.slice(0, 8)} · {notes.find((n) => n.import_batch === b)?.surface}
@@ -159,27 +161,27 @@ export function NoteList({
                     </label>
                   )}
                   <label>
-                    Nhãn
+                    {tr("Nhãn")}
                     <select value={filters.tag} onChange={(e) => filter("tag", e.target.value)}>
-                      <option value="">Mọi nhãn</option>
+                      <option value="">{tr("Mọi nhãn")}</option>
                       {tags.map((t) => (
                         <option key={t}>{t}</option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    Trạng thái
+                    {tr("Trạng thái")}
                     <select value={filters.state} onChange={(e) => filter("state", e.target.value)}>
-                      <option value="">Tất cả</option>
+                      <option value="">{tr("Tất cả")}</option>
                       {Object.entries({ ...phases, suspended: "Tạm ngưng", buried: "Đang hoãn" }).map(([id, label]) => (
                         <option value={id} key={id}>
-                          {label}
+                          {tr(label)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    Ngày đến hạn
+                    {tr("Ngày đến hạn")}
                     <input type="date" value={filters.date} onChange={(e) => filter("date", e.target.value)} />
                   </label>
                 </div>
@@ -191,12 +193,12 @@ export function NoteList({
                   disabled={!filtered.length}
                   onClick={() => setIds(ids.length ? [] : filtered.slice(0, 1000).map((n) => n.id))}
                 >
-                  {ids.length ? "Bỏ chọn" : filtered.length > 1000 ? "Chọn 1.000 mục đầu" : "Chọn tất cả"}
+                  {ids.length ? tr("Bỏ chọn") : filtered.length > 1000 ? tr("Chọn 1.000 mục đầu") : tr("Chọn tất cả")}
                 </Button>
                 <span role="status">
                   {selected.length
-                    ? "Đã chọn " + selected.length + " ghi chú · " + totalCards(selected) + " thẻ"
-                    : filtered.length + " ghi chú"}
+                    ? (tr("Đã chọn") + " ") + selected.length + (" " + tr("ghi chú ·") + " ") + totalCards(selected) + (" " + tr("thẻ"))
+                    : filtered.length + (" " + tr("ghi chú"))}
                 </span>
                 {(batch || Object.values(filters).some(Boolean)) && (
                   <Button
@@ -208,7 +210,7 @@ export function NoteList({
                       setIds([]);
                     }}
                   >
-                    Xóa lọc
+                    {tr("Xóa lọc")}
                   </Button>
                 )}
               </div>
@@ -218,19 +220,19 @@ export function NoteList({
       )}
       <div className="mt-4 divide-y border-t">
         {!!notes.length && !filtered.length && (
-          <p className="py-6 text-sm">Không có ghi chú phù hợp. Thử đổi bộ lọc.</p>
+          <p className="py-6 text-sm">{tr("Không có ghi chú phù hợp. Thử đổi bộ lọc.")}</p>
         )}
         {!notes.length && !trash.length && (
           <div className="py-8 text-center">
             <Layers className="mx-auto mb-4 text-accent" size={32} />
             <h3 className="font-semibold">
               {data.decks.some((d) => d.parent_id === deck.id)
-                ? "Chưa có thẻ trực tiếp trong bộ này"
-                : "Bộ này chưa có thẻ"}
+                ? tr("Chưa có thẻ trực tiếp trong bộ này")
+                : tr("Bộ này chưa có thẻ")}
             </h3>
-            <p className="mt-2 text-sm text-muted">Tạo thẻ đầu tiên hoặc lưu từ khi đọc hội thoại.</p>
+            <p className="mt-2 text-sm text-muted">{tr("Tạo thẻ đầu tiên hoặc lưu từ khi đọc hội thoại.")}</p>
             <Link className={buttonVariants({ variant: "soft", className: "mt-5" })} href="/tra-tu">
-              Tra từ <ArrowRight />
+              {tr("Tra từ")} <ArrowRight />
             </Link>
           </div>
         )}
@@ -244,7 +246,7 @@ export function NoteList({
                     className="note-check"
                     checked={ids.includes(n.id)}
                     onChange={(e) => setIds(e.target.checked ? [...ids, n.id] : ids.filter((id) => id !== n.id))}
-                    aria-label={"Chọn " + n.surface}
+                    aria-label={(tr("Chọn") + " ") + n.surface}
                     disabled={!ids.includes(n.id) && ids.length >= 1000}
                   />
                 </label>
@@ -257,7 +259,7 @@ export function NoteList({
                   </span>
                 </h3>
                 <p>{n.gloss}</p>
-                {n.kind === "audio" && !n.audio && <p className="text-sm text-accent">Bản thu không còn khả dụng.</p>}
+                {n.kind === "audio" && !n.audio && <p className="text-sm text-accent">{tr("Bản thu không còn khả dụng.")}</p>}
                 {!!n.tags?.length && (
                   <p className="my-2 text-xs font-semibold text-ink-blue">{n.tags.map((t) => "#" + t).join("  ")}</p>
                 )}
@@ -286,12 +288,12 @@ export function NoteList({
                         action: "trash",
                         id: c.id!,
                         revision: data.collection,
-                        label: n.surface + " · " + cueName(n.kind, c.direction),
+                        label: n.surface + " · " + tr(cueName(n.kind, c.direction)),
                       })
                     }
                   >
                     <Trash2 />
-                    Xóa thẻ này
+                    {tr("Xóa thẻ này")}
                   </Button>
                 )}
               </div>
@@ -306,12 +308,12 @@ export function NoteList({
                     action: "trash_note",
                     id: n.id,
                     revision: data.collection,
-                    label: n.surface + " · " + n.cards.map((c) => cueName(n.kind, c.direction)).join(", "),
+                    label: n.surface + " · " + n.cards.map((c) => tr(cueName(n.kind, c.direction))).join(", "),
                   })
                 }
               >
                 <Trash2 />
-                Xóa cả ghi chú
+                {tr("Xóa cả ghi chú")}
               </Button>
             )}
             {n.question_sources.length > 0 && (
@@ -321,7 +323,7 @@ export function NoteList({
                     key={qs.question_code + idx}
                     className="rounded-lg bg-sky px-2.5 py-1 text-xs font-medium text-ink-blue"
                   >
-                    Câu {qs.question_code} · {qs.source_label}
+                    {tr("Câu")} {qs.question_code} · {qs.source_label}
                   </span>
                 ))}
               </div>
@@ -331,12 +333,12 @@ export function NoteList({
             ))}
             {n.source_removed && (
               <p className="removed-notice mt-3">
-                Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.
+                {tr("Nguồn học liệu gốc của từ này đã được gỡ. Dữ liệu cá nhân và lịch ôn của bạn vẫn được giữ.")}
               </p>
             )}
             {n.source && !n.source_removed && (
               <div className="mt-4">
-                <Start code={n.source} label={"Về bài " + n.source} />
+                <Start code={n.source} label={(tr("Về bài") + " ") + n.source} />
               </div>
             )}
           </article>
@@ -345,7 +347,7 @@ export function NoteList({
 
       {filtered.length > shown && (
         <Button variant="outline" onClick={() => setShown(shown + 30)}>
-          Xem thêm ghi chú
+          {tr("Xem thêm ghi chú")}
         </Button>
       )}
     </>

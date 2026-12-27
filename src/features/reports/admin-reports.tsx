@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Flag } from "lucide-react";
@@ -16,6 +17,7 @@ import {
 } from "./model";
 
 export function AdminReportsView({ initial }: { initial: ContentReportList }) {
+  const tr = useI18n();
   const [data, setData] = useState(initial);
   const [filterStatus, setFilterStatus] = useState("");
   const [filterReason, setFilterReason] = useState("");
@@ -76,7 +78,7 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
       setNotice({ id, tone: "saved" });
       await applyFilter(filterStatus, filterReason);
     } catch {
-      setNotice({ id, tone: "error", text: "Chưa lưu được phản hồi." });
+      setNotice({ id, tone: "error", text: tr("Chưa lưu được phản hồi.") });
     } finally {
       setSavingId(null);
     }
@@ -87,42 +89,42 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
       <div className="result-metrics">
         <div className="result-metric" data-tone="accent">
           <strong>{data.counts.open}</strong>
-          <span>Chờ xử lý</span>
+          <span>{tr("Chờ xử lý")}</span>
         </div>
         <div className="result-metric" data-tone="blue">
           <strong>{data.counts.triaged}</strong>
-          <span>Đang phân loại</span>
+          <span>{tr("Đang phân loại")}</span>
         </div>
         <div className="result-metric" data-tone="success">
           <strong>{data.counts.resolved}</strong>
-          <span>Đã xử lý</span>
+          <span>{tr("Đã xử lý")}</span>
         </div>
         <div className="result-metric">
           <strong>{data.counts.dismissed}</strong>
-          <span>Bỏ qua</span>
+          <span>{tr("Bỏ qua")}</span>
         </div>
       </div>
 
       <section className="surface grid gap-4 p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="setup-field">
-            Trạng thái
+            {tr("Trạng thái")}
             <select value={filterStatus} onChange={(e) => void applyFilter(e.target.value, filterReason)}>
-              <option value="">Tất cả trạng thái</option>
+              <option value="">{tr("Tất cả trạng thái")}</option>
               {reportStatuses.map((s) => (
                 <option key={s} value={s}>
-                  {statusLabels[s]}
+                  {tr(statusLabels[s])}
                 </option>
               ))}
             </select>
           </label>
           <label className="setup-field">
-            Lý do
+            {tr("Lý do")}
             <select value={filterReason} onChange={(e) => void applyFilter(filterStatus, e.target.value)}>
-              <option value="">Tất cả lý do</option>
+              <option value="">{tr("Tất cả lý do")}</option>
               {reportReasons.map((r) => (
                 <option key={r} value={r}>
-                  {reasonLabels[r]}
+                  {tr(reasonLabels[r])}
                 </option>
               ))}
             </select>
@@ -131,15 +133,14 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
 
         {loading ? (
           <p role="status" className="py-8 text-center text-sm text-muted">
-            Đang tải báo lỗi…
+            {tr("Đang tải báo lỗi…")}
           </p>
         ) : data.items.length === 0 ? (
           <div className="grid justify-items-center gap-2 py-10 text-center">
             <Flag className="text-accent" size={28} />
-            <p className="font-semibold">Chưa có báo lỗi học liệu khớp bộ lọc</p>
+            <p className="font-semibold">{tr("Chưa có báo lỗi học liệu khớp bộ lọc")}</p>
             <p className="text-sm text-muted">
-              Báo lỗi từ người học chỉ chứa mã nội dung, phiên bản, lý do và mô tả tự nhập — không có email
-              hay ghi chú riêng.
+              {tr("Báo lỗi từ người học chỉ chứa mã nội dung, phiên bản, lý do và mô tả tự nhập — không có email hay ghi chú riêng.")}
             </p>
           </div>
         ) : (
@@ -166,35 +167,35 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
                                 : "wrong"
                         }
                       >
-                        {statusLabels[item.status]}
+                        {tr(statusLabels[item.status])}
                       </span>
                       <strong className="tabular text-sm">{item.report_code}</strong>
                       <span className="text-xs text-muted">
-                        {contentTypeLabels[item.content_type]} · {item.content_id} · Bản {item.content_version}
+                        {tr(contentTypeLabels[item.content_type])} · {item.content_id} {tr("· Bản")} {item.content_version}
                       </span>
                     </div>
                     <span className="text-xs text-muted">
-                      {formatDateTime(item.created_at, "Asia/Ho_Chi_Minh")}
+                      {formatDateTime(item.created_at, "Asia/Ho_Chi_Minh", tr.locale)}
                     </span>
                   </div>
                   <p className="text-sm">
-                    <strong>{reasonLabels[item.reason]}</strong>
+                    <strong>{tr(reasonLabels[item.reason])}</strong>
                     {item.description ? ` — ${item.description}` : ""}
                   </p>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-                    {item.lesson_id && <span>Bài: {item.lesson_title ?? item.lesson_id}</span>}
+                    {item.lesson_id && <span>{tr("Bài:")} {item.lesson_title ?? item.lesson_id}</span>}
                     {item.lesson_revision_id && (
                       <Link
                         href={"/quan-tri/hoc-lieu/" + item.lesson_revision_id}
                         className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent underline"
                       >
-                        Mở đúng phiên bản <ExternalLink size={13} />
+                        {tr("Mở đúng phiên bản")} <ExternalLink size={13} />
                       </Link>
                     )}
                   </div>
                   <div className="grid gap-3 rounded-xl bg-soft p-4 sm:grid-cols-3">
                     <label className="setup-field">
-                      Cập nhật trạng thái
+                      {tr("Cập nhật trạng thái")}
                       <select
                         value={draft.status}
                         onChange={(e) =>
@@ -206,17 +207,17 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
                       >
                         {reportStatuses.map((s) => (
                           <option key={s} value={s}>
-                            {statusLabels[s]}
+                            {tr(statusLabels[s])}
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="setup-field">
-                      Phân loại nội bộ
+                      {tr("Phân loại nội bộ")}
                       <input
                         className="ops-input"
                         maxLength={80}
-                        placeholder="ví dụ: audio_reading"
+                        placeholder={tr("ví dụ: audio_reading")}
                         value={draft.category}
                         onChange={(e) =>
                           setFeedback((prev) => ({
@@ -227,11 +228,11 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
                       />
                     </label>
                     <label className="setup-field">
-                      Phản hồi xử lý
+                      {tr("Phản hồi xử lý")}
                       <input
                         className="ops-input"
                         maxLength={1000}
-                        placeholder="Ghi chú cách xử lý…"
+                        placeholder={tr("Ghi chú cách xử lý…")}
                         value={draft.note}
                         onChange={(e) =>
                           setFeedback((prev) => ({
@@ -248,7 +249,7 @@ export function AdminReportsView({ initial }: { initial: ContentReportList }) {
                         disabled={savingId === item.id}
                         onClick={() => void save(item.id)}
                       >
-                        {savingId === item.id ? "Đang lưu…" : "Lưu xử lý"}
+                        {savingId === item.id ? tr("Đang lưu…") : tr("Lưu xử lý")}
                       </Button>
                       {notice?.id === item.id && (
                         <SaveStatusBadge status={notice.tone} detail={notice.text} />

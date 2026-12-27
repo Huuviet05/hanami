@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -42,6 +43,7 @@ export function CmsCatalog({
   loadFailed?: boolean;
   audioReportCounts: { revision: string; line: string; total: number }[];
 }) {
+  const tr = useI18n();
   const [items, setItems] = useState(initialItems);
   const [assets, setAssets] = useState(initialAssets);
   const [overview, setOverview] = useState<ContentLibraryOverview | null>(initialOverview);
@@ -128,11 +130,11 @@ export function CmsCatalog({
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/quan-tri/hoc-lieu/tao-moi" className={buttonVariants()}>
           <FilePlus2 size={17} />
-          Tạo bài nháp mới
+          {tr("Tạo bài nháp mới")}
         </Link>
         <Link href="/quan-tri/hoc-lieu/nhap" className={buttonVariants({ variant: "soft" })}>
           <FileSpreadsheet size={16} />
-          Nhập hàng loạt
+          {tr("Nhập hàng loạt")}
         </Link>
         <Button
           type="button"
@@ -141,7 +143,7 @@ export function CmsCatalog({
           onClick={() => setPanel((p) => (p === "import" ? "none" : "import"))}
         >
           <FileUp size={16} />
-          Nhập tệp JSON
+          {tr("Nhập tệp JSON")}
         </Button>
         <Button
           type="button"
@@ -150,57 +152,57 @@ export function CmsCatalog({
           onClick={() => setPanel((p) => (p === "assets" ? "none" : "assets"))}
         >
           <FolderOpen size={16} />
-          Quản lý tài nguyên ({assets.length})
+          {tr("Quản lý tài nguyên (")}{assets.length})
         </Button>
         <Button type="button" variant="ghost" disabled={refreshing} onClick={() => void refresh()}>
           <RefreshCw size={16} />
-          {refreshing ? "Đang tải…" : "Làm mới"}
+          {refreshing ? tr("Đang tải…") : tr("Làm mới")}
         </Button>
       </div>
 
       {overview && (
-        <section className="surface lib-overview" aria-label="Tổng quan Kho học liệu">
+        <section className="surface lib-overview" aria-label={tr("Tổng quan Kho học liệu")}>
           <div className="lib-overview-counts">
             <div>
-              <span className="text-xs text-muted">Bài học</span>
+              <span className="text-xs text-muted">{tr("Bài học")}</span>
               <strong className="tabular">{overview.lessons_total}</strong>
               <span className="text-xs text-muted">
-                {overview.lessons_published} xuất bản · {overview.lessons_draft} nháp
+                {overview.lessons_published} {tr("xuất bản ·")} {overview.lessons_draft} {tr("nháp")}
               </span>
             </div>
             <div>
-              <span className="text-xs text-muted">Từ vựng</span>
+              <span className="text-xs text-muted">{tr("Từ vựng")}</span>
               <strong className="tabular">{overview.by_type.vocabulary ?? 0}</strong>
               <Link href="/quan-tri/hoc-lieu/thu-vien?type=vocabulary" className="text-xs text-accent hover:underline">
-                Mở danh sách
+                {tr("Mở danh sách")}
               </Link>
             </div>
             <div>
-              <span className="text-xs text-muted">Kanji</span>
+              <span className="text-xs text-muted">{tr("Kanji")}</span>
               <strong className="tabular">{overview.by_type.kanji ?? 0}</strong>
               <Link href="/quan-tri/hoc-lieu/thu-vien?type=kanji" className="text-xs text-accent hover:underline">
-                Mở danh sách
+                {tr("Mở danh sách")}
               </Link>
             </div>
             <div>
-              <span className="text-xs text-muted">Ngữ pháp</span>
+              <span className="text-xs text-muted">{tr("Ngữ pháp")}</span>
               <strong className="tabular">{overview.by_type.grammar ?? 0}</strong>
               <Link href="/quan-tri/hoc-lieu/thu-vien?type=grammar" className="text-xs text-accent hover:underline">
-                Mở danh sách
+                {tr("Mở danh sách")}
               </Link>
             </div>
             <div>
-              <span className="text-xs text-muted">Câu hỏi</span>
+              <span className="text-xs text-muted">{tr("Câu hỏi")}</span>
               <strong className="tabular">{overview.by_type.question ?? 0}</strong>
               <Link href="/quan-tri/hoc-lieu/thu-vien?type=question" className="text-xs text-accent hover:underline">
-                Mở danh sách
+                {tr("Mở danh sách")}
               </Link>
             </div>
             <div>
-              <span className="text-xs text-muted">Hội thoại</span>
+              <span className="text-xs text-muted">{tr("Hội thoại")}</span>
               <strong className="tabular">{overview.by_type.dialogue ?? 0}</strong>
               <Link href="/quan-tri/hoc-lieu/thu-vien?type=dialogue" className="text-xs text-accent hover:underline">
-                Mở danh sách
+                {tr("Mở danh sách")}
               </Link>
             </div>
           </div>
@@ -208,11 +210,11 @@ export function CmsCatalog({
           <div className="lib-overview-meta">
             <div className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>Phân bổ học liệu độc lập theo JLPT</span>
+                <span>{tr("Phân bổ học liệu độc lập theo JLPT")}</span>
                 <span className="tabular">
-                  {overview.draft_count} nháp · {overview.published_count} xuất bản · {overview.pending_review_count} chờ duyệt quyền ·{" "}
+                  {overview.draft_count} {tr("nháp ·")} {overview.published_count} {tr("xuất bản ·")} {overview.pending_review_count} {tr("chờ duyệt quyền ·")}{" "}
                   <span className={overview.missing_audio_count > 0 ? "text-accent font-semibold" : "text-success"}>
-                    {overview.missing_audio_count} thiếu âm thanh
+                    {overview.missing_audio_count} {tr("thiếu âm thanh")}
                   </span>
                 </span>
               </div>
@@ -242,10 +244,10 @@ export function CmsCatalog({
               <div className="grid gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                    <History size={14} /> Lần nhập gần đây
+                    <History size={14} /> {tr("Lần nhập gần đây")}
                   </span>
                   <Link href="/quan-tri/hoc-lieu/lich-su-nhap" className="text-xs text-accent hover:underline">
-                    Xem tất cả
+                    {tr("Xem tất cả")}
                   </Link>
                 </div>
                 <ul className="lib-recent-imports">
@@ -253,10 +255,10 @@ export function CmsCatalog({
                     <li key={b.id}>
                       <span className="font-semibold tabular">{b.batch_code}</span>
                       <span className="text-muted">
-                        {ENTITY_LABELS_VI[b.entity_type as ImportEntityType] ?? b.entity_type} · {b.file_name}
+                        {tr(ENTITY_LABELS_VI[b.entity_type as ImportEntityType] ?? b.entity_type)} · {b.file_name}
                       </span>
                       <span className="tabular text-xs text-muted">
-                        +{b.created_count} mới · {b.updated_count} cập nhật · {b.error_count} lỗi
+                        +{b.created_count} {tr("mới ·")} {b.updated_count} {tr("cập nhật ·")} {b.error_count} {tr("lỗi")}
                       </span>
                     </li>
                   ))}
@@ -267,21 +269,21 @@ export function CmsCatalog({
         </section>
       )}
 
-      <section className="cms-metrics" aria-label="Chỉ số phiên bản bài học">
+      <section className="cms-metrics" aria-label={tr("Chỉ số phiên bản bài học")}>
         <div className="surface p-4">
-          <span className="text-xs text-muted">Tổng phiên bản</span>
+          <span className="text-xs text-muted">{tr("Tổng phiên bản")}</span>
           <strong className="mt-1 block text-2xl tabular">{items.length}</strong>
         </div>
         <div className="surface p-4">
-          <span className="text-xs text-muted">Đã xuất bản</span>
+          <span className="text-xs text-muted">{tr("Đã xuất bản")}</span>
           <strong className="mt-1 block text-2xl text-success tabular">{publishedCount}</strong>
         </div>
         <div className="surface p-4">
-          <span className="text-xs text-muted">Sẵn sàng duyệt</span>
+          <span className="text-xs text-muted">{tr("Sẵn sàng duyệt")}</span>
           <strong className="mt-1 block text-2xl text-ink-blue tabular">{readyCount}</strong>
         </div>
         <div className="surface p-4">
-          <span className="text-xs text-muted">Câu thoại thiếu âm thanh</span>
+          <span className="text-xs text-muted">{tr("Câu thoại thiếu âm thanh")}</span>
           <strong className={`mt-1 block text-2xl tabular ${totalMissingAudio > 0 ? "text-accent" : "text-success"}`}>
             {totalMissingAudio}
           </strong>
@@ -289,27 +291,26 @@ export function CmsCatalog({
       </section>
 
       {panel === "import" && (
-        <section className="surface grid gap-5 p-5 sm:p-6" aria-label="Nhập bản nháp JSON">
+        <section className="surface grid gap-5 p-5 sm:p-6" aria-label={tr("Nhập bản nháp JSON")}>
           <h2 className="flex items-center gap-2">
             <FileUp className="text-accent" size={20} />
-            Nhập gói bản nháp JSON
+            {tr("Nhập gói bản nháp JSON")}
           </h2>
           <div className="grid gap-5 md:grid-cols-2">
             <ActionForm action={importDraft} className="grid gap-3">
               <label>
-                Tệp JSON · tối đa 25 bài, 512 KB
+                {tr("Tệp JSON · tối đa 25 bài, 512 KB")}
                 <input type="file" name="package" accept=".json" required className="ops-input" />
               </label>
-              <Submit>Kiểm tra và nhập</Submit>
+              <Submit>{tr("Kiểm tra và nhập")}</Submit>
             </ActionForm>
             <div className="grid content-start gap-3">
               <p className="text-sm text-muted">
-                Hoặc nạp nhanh bản nháp mẫu <strong>LES-N5-001 (Gọi món)</strong> để thử quy trình duyệt (vẫn ở
-                trạng thái chờ xác nhận quyền và thiếu bản thu).
+                {tr("Hoặc nạp nhanh bản nháp mẫu")} <strong>LES-N5-001 (Gọi món)</strong> {tr("để thử quy trình duyệt (vẫn ở trạng thái chờ xác nhận quyền và thiếu bản thu).")}
               </p>
               <ActionForm action={importDraft}>
                 <input type="hidden" name="seed" value="1" />
-                <Submit skip>Nhập mẫu Gọi món</Submit>
+                <Submit skip>{tr("Nhập mẫu Gọi món")}</Submit>
               </ActionForm>
             </div>
           </div>
@@ -317,10 +318,10 @@ export function CmsCatalog({
       )}
 
       {panel === "assets" && (
-        <section className="surface grid gap-4 p-5 sm:p-6" aria-label="Trình quản lý âm thanh và hình ảnh">
+        <section className="surface grid gap-4 p-5 sm:p-6" aria-label={tr("Trình quản lý âm thanh và hình ảnh")}>
           <h2 className="flex items-center gap-2">
             <FolderOpen className="text-accent" size={20} />
-            Âm thanh và hình ảnh (Supabase Storage)
+            {tr("Âm thanh và hình ảnh (Supabase Storage)")}
           </h2>
           <AssetManager
             initialAssets={assets}
@@ -329,22 +330,22 @@ export function CmsCatalog({
         </section>
       )}
 
-      <section className="surface grid gap-4 p-5 sm:p-6" aria-label="Bộ lọc kho học liệu">
+      <section className="surface grid gap-4 p-5 sm:p-6" aria-label={tr("Bộ lọc kho học liệu")}>
         <div className="cms-filter-bar">
           <label className="relative min-w-52 flex-1">
-            <span className="sr-only">Tìm theo tên hoặc mã bài học</span>
+            <span className="sr-only">{tr("Tìm theo tên hoặc mã bài học")}</span>
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <input
               className="ops-input !mt-0 !pl-9"
-              placeholder="Tìm tên hoặc mã bài (vd: LES-N5-001)…"
+              placeholder={tr("Tìm tên hoặc mã bài (vd: LES-N5-001)…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label className="setup-field">
-            <span>Cấp độ</span>
+            <span>{tr("Cấp độ")}</span>
             <select value={level} onChange={(e) => setLevel(e.target.value)}>
-              <option value="all">Tất cả cấp</option>
+              <option value="all">{tr("Tất cả cấp")}</option>
               {["N5", "N4", "N3", "N2", "N1"].map((lv) => (
                 <option key={lv} value={lv}>
                   {lv}
@@ -353,9 +354,9 @@ export function CmsCatalog({
             </select>
           </label>
           <label className="setup-field">
-            <span>Chủ đề</span>
+            <span>{tr("Chủ đề")}</span>
             <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-              <option value="all">Tất cả chủ đề</option>
+              <option value="all">{tr("Tất cả chủ đề")}</option>
               {topics.map((tp) => (
                 <option key={tp} value={tp}>
                   {tp}
@@ -364,14 +365,14 @@ export function CmsCatalog({
             </select>
           </label>
           <label className="setup-field">
-            <span>Trạng thái</span>
+            <span>{tr("Trạng thái")}</span>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="all">Mọi trạng thái</option>
-              <option value="draft">Bản nháp (còn chặn)</option>
-              <option value="ready">Sẵn sàng duyệt</option>
-              <option value="published">Đã xuất bản</option>
-              <option value="hidden">Đã ẩn khẩn cấp</option>
-              <option value="purged">Đã gỡ hoàn toàn</option>
+              <option value="all">{tr("Mọi trạng thái")}</option>
+              <option value="draft">{tr("Bản nháp (còn chặn)")}</option>
+              <option value="ready">{tr("Sẵn sàng duyệt")}</option>
+              <option value="published">{tr("Đã xuất bản")}</option>
+              <option value="hidden">{tr("Đã ẩn khẩn cấp")}</option>
+              <option value="purged">{tr("Đã gỡ hoàn toàn")}</option>
             </select>
           </label>
         </div>
@@ -379,10 +380,10 @@ export function CmsCatalog({
         {error && (
           <div role="alert" className="danger-zone flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
             <span className="flex items-center gap-2 text-accent">
-              <AlertTriangle size={16} /> Chưa tải được danh sách học liệu.
+              <AlertTriangle size={16} /> {tr("Chưa tải được danh sách học liệu.")}
             </span>
             <Button type="button" variant="outline" size="small" onClick={() => void refresh()}>
-              Thử lại
+              {tr("Thử lại")}
             </Button>
           </div>
         )}
@@ -391,27 +392,27 @@ export function CmsCatalog({
           <div className="grid justify-items-center gap-3 rounded-xl border border-dashed px-5 py-10 text-center">
             <FolderOpen size={28} className="text-muted" />
             <h3 className="font-semibold">
-              {items.length === 0 ? "Kho học liệu đang trống" : "Không có phiên bản khớp bộ lọc"}
+              {items.length === 0 ? tr("Kho học liệu đang trống") : tr("Không có phiên bản khớp bộ lọc")}
             </h3>
             <p className="max-w-md text-sm text-muted">
               {items.length === 0
-                ? "Tạo bài nháp mới bằng trình biên tập trực quan hoặc nhập gói JSON mẫu để bắt đầu quy trình kiểm duyệt."
-                : "Thử đổi từ khóa hoặc xóa bộ lọc hiện tại để xem toàn bộ danh sách."}
+                ? tr("Tạo bài nháp mới bằng trình biên tập trực quan hoặc nhập gói JSON mẫu để bắt đầu quy trình kiểm duyệt.")
+                : tr("Thử đổi từ khóa hoặc xóa bộ lọc hiện tại để xem toàn bộ danh sách.")}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {items.length === 0 ? (
                 <>
                   <Link href="/quan-tri/hoc-lieu/tao-moi" className={buttonVariants({ size: "small" })}>
                     <FilePlus2 size={15} />
-                    Tạo bài nháp đầu tiên
+                    {tr("Tạo bài nháp đầu tiên")}
                   </Link>
                   <Button type="button" variant="outline" size="small" onClick={() => setPanel("import")}>
-                    Nhập tệp JSON
+                    {tr("Nhập tệp JSON")}
                   </Button>
                 </>
               ) : (
                 <Button type="button" variant="outline" size="small" onClick={clearFilters}>
-                  Xóa bộ lọc
+                  {tr("Xóa bộ lọc")}
                 </Button>
               )}
             </div>
@@ -434,18 +435,18 @@ export function CmsCatalog({
                           {draft.title_vi}
                         </Link>
                         <span className="status-badge" data-tone={meta.tone}>
-                          {meta.label}
+                          {tr(meta.label)}
                         </span>
                       </div>
                       <p className="text-sm text-muted tabular">
-                        {draft.lesson_id} · {draft.level} · {draft.topic} · Bản {draft.revision} (lưu #{draft.edit_version})
+                        {draft.lesson_id} · {draft.level} · {draft.topic} {tr("· Bản")} {draft.revision} {tr("(lưu #")}{draft.edit_version})
                       </p>
                       <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted tabular">
-                        <span>{draft.dialogue_count} câu thoại</span>
-                        <span>{draft.vocabulary_count} từ vựng</span>
-                        <span>{draft.grammar_count} ngữ pháp</span>
-                        <span>{draft.question_count} câu hỏi</span>
-                        <span>Cập nhật {formatDateTime(draft.updated_at, "Asia/Ho_Chi_Minh")}</span>
+                        <span>{draft.dialogue_count} {tr("câu thoại")}</span>
+                        <span>{draft.vocabulary_count} {tr("từ vựng")}</span>
+                        <span>{draft.grammar_count} {tr("ngữ pháp")}</span>
+                        <span>{draft.question_count} {tr("câu hỏi")}</span>
+                        <span>{tr("Cập nhật")} {formatDateTime(draft.updated_at, "Asia/Ho_Chi_Minh")}</span>
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -455,7 +456,7 @@ export function CmsCatalog({
                           className={buttonVariants({ variant: "soft", size: "small" })}
                         >
                           <Pencil size={14} />
-                          Chỉnh sửa
+                          {tr("Chỉnh sửa")}
                         </Link>
                       )}
                       <Link
@@ -463,13 +464,13 @@ export function CmsCatalog({
                         className={buttonVariants({ variant: "outline", size: "small" })}
                       >
                         <Eye size={14} />
-                        Xem trước
+                        {tr("Xem trước")}
                       </Link>
                       <Button
                         type="button"
                         variant="ghost"
                         size="small"
-                        aria-label={`Xuất Excel ${draft.lesson_id}`}
+                        aria-label={tr("Xuất Excel {0}", draft.lesson_id)}
                         onClick={() => void exportLesson(draft, "xlsx")}
                       >
                         <Download size={14} />
@@ -478,7 +479,7 @@ export function CmsCatalog({
                         href={`/quan-tri/hoc-lieu/${draft.id}`}
                         className={buttonVariants({ variant: "ghost", size: "small" })}
                       >
-                        Duyệt
+                        {tr("Duyệt")}
                         <ChevronRight size={15} />
                       </Link>
                     </div>
@@ -488,7 +489,7 @@ export function CmsCatalog({
                     <div className="flex flex-wrap gap-2 text-xs">
                       {draft.missing_audio_count > 0 && !draft.withdrawn_at && (
                         <span className="status-badge" data-tone="wrong">
-                          <VolumeX size={13} /> Thiếu {draft.missing_audio_count} âm thanh
+                          <VolumeX size={13} /> {tr("Thiếu")} {draft.missing_audio_count} {tr("âm thanh")}
                         </span>
                       )}
                       {draft.issues.slice(0, 2).map((issue) => (
@@ -497,16 +498,16 @@ export function CmsCatalog({
                         </span>
                       ))}
                       {draft.issues.length > 2 && (
-                        <span className="text-muted self-center">+{draft.issues.length - 2} điều kiện chặn khác</span>
+                        <span className="text-muted self-center">+{draft.issues.length - 2} {tr("điều kiện chặn khác")}</span>
                       )}
                       {draft.report_count > 0 && (
                         <span className="status-badge" data-tone="wrong">
-                          {draft.report_count} báo lỗi đang mở
+                          {draft.report_count} {tr("báo lỗi đang mở")}
                         </span>
                       )}
                       {reports.map((r) => (
                         <span key={r.line} className="status-badge" data-tone="wrong">
-                          {r.total} báo lỗi âm thanh câu {r.line}
+                          {r.total} {tr("báo lỗi âm thanh câu")} {r.line}
                         </span>
                       ))}
                     </div>

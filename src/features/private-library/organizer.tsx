@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Link2, Link2Off, ShieldCheck } from "lucide-react";
@@ -30,6 +31,7 @@ export type Panel = { mode: keyof typeof headings; target: Target; dest?: string
 type Props = { data: Catalog; panel: Panel; sources: Summary[]; close: () => void; change: (p: Panel) => void };
 
 export function Organizer({ data, panel, sources, close, change }: Props) {
+  const tr = useI18n();
   const router = useRouter();
   const { target, mode } = panel;
   const { id, kind, title } = target;
@@ -78,36 +80,35 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
           <>
             {inherited && eligible && (
               <p className="text-sm text-muted">
-                Đã có thể xem qua thư mục “{inherited.title}”. Các liên kết riêng và thư mục hoạt động độc lập.
+                {tr("Đã có thể xem qua thư mục “")}{inherited.title}{tr("”. Các liên kết riêng và thư mục hoạt động độc lập.")}
               </p>
             )}
             {!eligible && file ? (
               <>
-                <p>Chỉ bạn được xem nguồn này. Để chia sẻ, hãy kiểm tra quyền với cả tệp gốc, lời Nhật và bản dịch.</p>
+                <p>{tr("Chỉ bạn được xem nguồn này. Để chia sẻ, hãy kiểm tra quyền với cả tệp gốc, lời Nhật và bản dịch.")}</p>
                 <Button variant="outline" onClick={() => change({ target, mode: "permission" })}>
                   <ShieldCheck />
-                  Xác nhận quyền phân phối
+                  {tr("Xác nhận quyền phân phối")}
                 </Button>
               </>
             ) : (
               <>
                 {kind === "folder" && (
                   <p className="text-sm leading-6 text-muted">
-                    {count}/{included.length} học liệu đủ quyền. Người nhận thấy tên các thư mục con và học liệu đủ
-                    quyền, kể cả những mục thêm sau này. Nguồn chỉ học cá nhân được ẩn.
+                    {count}/{included.length} {tr("học liệu đủ quyền. Người nhận thấy tên các thư mục con và học liệu đủ quyền, kể cả những mục thêm sau này. Nguồn chỉ học cá nhân được ẩn.")}
                   </p>
                 )}
                 {token ? (
                   <>
                     <div className="space-y-1">
-                      <p className="font-medium">Bất kỳ ai có liên kết · Chỉ xem</p>
+                      <p className="font-medium">{tr("Bất kỳ ai có liên kết · Chỉ xem")}</p>
                       <p className="text-sm text-muted">
                         {direct?.expires_at
-                          ? "Hết hạn " + new Date(direct.expires_at).toLocaleString("vi-VN")
-                          : "Có hiệu lực đến khi thu hồi hoặc hết quyền."}
+                          ? (tr("Hết hạn") + " ") + new Date(direct.expires_at).toLocaleString(tr.locale)
+                          : tr("Có hiệu lực đến khi thu hồi hoặc hết quyền.")}
                       </p>
                     </div>
-                    <input aria-label="Liên kết chia sẻ" readOnly value={url} onFocus={(e) => e.target.select()} />
+                    <input aria-label={tr("Liên kết chia sẻ")} readOnly value={url} onFocus={(e) => e.target.select()} />
                     <Button
                       onClick={async () => {
                         try {
@@ -119,7 +120,7 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
                       }}
                     >
                       <Copy />
-                      Sao chép liên kết
+                      {tr("Sao chép liên kết")}
                     </Button>
                     {direct && (
                       <Button
@@ -128,7 +129,7 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
                         onClick={() => void submit({ action: "revoke", id, kind, link: direct.id })}
                       >
                         <Link2Off />
-                        Thu hồi liên kết
+                        {tr("Thu hồi liên kết")}
                       </Button>
                     )}
                     {note && <p role="status">{note}</p>}
@@ -148,22 +149,22 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
                       });
                     }}
                   >
-                    <p>Bất kỳ ai có liên kết đều xem được mà không cần đăng nhập. Họ có thể chuyển tiếp liên kết.</p>
+                    <p>{tr("Bất kỳ ai có liên kết đều xem được mà không cần đăng nhập. Họ có thể chuyển tiếp liên kết.")}</p>
                     <label>
-                      Thời hạn
+                      {tr("Thời hạn")}
                       <select name="days">
-                        <option value="0">Đến khi thu hồi</option>
-                        <option value="7">7 ngày</option>
-                        <option value="30">30 ngày</option>
+                        <option value="0">{tr("Đến khi thu hồi")}</option>
+                        <option value="7">{tr("7 ngày")}</option>
+                        <option value="30">{tr("30 ngày")}</option>
                       </select>
                     </label>
                     <label className="library-check">
                       <input type="checkbox" required />
-                      Tôi có quyền chia sẻ nội dung này, gồm tệp và phụ đề. Người nhận sẽ thấy tên và thông tin nguồn.
+                      {tr("Tôi có quyền chia sẻ nội dung này, gồm tệp và phụ đề. Người nhận sẽ thấy tên và thông tin nguồn.")}
                     </label>
                     <Button disabled={pending} type="submit">
                       <Link2 />
-                      Tạo liên kết
+                      {tr("Tạo liên kết")}
                     </Button>
                   </form>
                 )}
@@ -192,7 +193,7 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
           >
             {(mode === "rename" || mode === "create") && (
               <label>
-                Tên {kind === "folder" ? "thư mục" : "học liệu"}
+                {tr("Tên")} {kind === "folder" ? tr("thư mục") : tr("học liệu")}
                 <input
                   autoFocus
                   required
@@ -208,9 +209,9 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
             {mode === "move" && (
               <>
                 <label>
-                  Thư mục đích
+                  {tr("Thư mục đích")}
                   <select value={dest ?? ""} onChange={(e) => setDest(e.target.value || null)}>
-                    <option value="">Học liệu của tôi</option>
+                    <option value="">{tr("Học liệu của tôi")}</option>
                     {paths.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.path.map((a) => a.title).join(" / ")}
@@ -219,48 +220,47 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
                   </select>
                 </label>
                 <p className="text-sm leading-6 text-muted">
-                  Liên kết riêng vẫn giữ nguyên. Quyền xem qua thư mục sẽ theo vị trí mới.
+                  {tr("Liên kết riêng vẫn giữ nguyên. Quyền xem qua thư mục sẽ theo vị trí mới.")}
                 </p>
               </>
             )}
             {(mode === "create" || mode === "move") && sharedParent(data, dest) && (
               <p className="text-accent">
-                Thư mục đích có liên kết. Người nhận sẽ thấy tên thư mục con và học liệu đủ quyền.
+                {tr("Thư mục đích có liên kết. Người nhận sẽ thấy tên thư mục con và học liệu đủ quyền.")}
               </p>
             )}
-            {mode === "remove" && <p>Chỉ xóa được thư mục trống. Liên kết của thư mục này cũng sẽ bị thu hồi.</p>}
+            {mode === "remove" && <p>{tr("Chỉ xóa được thư mục trống. Liên kết của thư mục này cũng sẽ bị thu hồi.")}</p>}
             {mode === "permission" && (
               <>
                 <label>
-                  Phạm vi sử dụng
+                  {tr("Phạm vi sử dụng")}
                   <select value={permission} onChange={(e) => setPermission(e.target.value as typeof permission)}>
-                    <option value="personal">Chỉ học cá nhân</option>
-                    <option value="own">Tôi sở hữu nội dung và được chia sẻ</option>
-                    <option value="licensed">Được cấp phép phân phối</option>
+                    <option value="personal">{tr("Chỉ học cá nhân")}</option>
+                    <option value="own">{tr("Tôi sở hữu nội dung và được chia sẻ")}</option>
+                    <option value="licensed">{tr("Được cấp phép phân phối")}</option>
                   </select>
                 </label>
                 {permission === "licensed" && (
                   <label>
-                    Căn cứ cấp phép
+                    {tr("Căn cứ cấp phép")}
                     <input
                       name="evidence"
                       required
                       maxLength={240}
-                      placeholder="Tên giấy phép hoặc tài liệu xác nhận"
+                      placeholder={tr("Tên giấy phép hoặc tài liệu xác nhận")}
                     />
                   </label>
                 )}
                 {permission === "personal" ? (
-                  <p>Ẩn khỏi các thư mục chia sẻ và thu hồi liên kết riêng.</p>
+                  <p>{tr("Ẩn khỏi các thư mục chia sẻ và thu hồi liên kết riêng.")}</p>
                 ) : (
                   <>
                     {inherited && (
-                      <p className="text-accent">Mục này sẽ hiện ngay trong thư mục đã chia sẻ “{inherited.title}”.</p>
+                      <p className="text-accent">{tr("Mục này sẽ hiện ngay trong thư mục đã chia sẻ “")}{inherited.title}”.</p>
                     )}
                     <label className="library-check">
                       <input type="checkbox" required />
-                      Tôi xác nhận quyền phân phối cả nội dung và phụ đề. Nếu chỉ được học riêng, tôi sẽ giữ chế độ cá
-                      nhân.
+                      {tr("Tôi xác nhận quyền phân phối cả nội dung và phụ đề. Nếu chỉ được học riêng, tôi sẽ giữ chế độ cá nhân.")}
                     </label>
                   </>
                 )}
@@ -268,7 +268,7 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
             )}
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" disabled={pending} onClick={exit}>
-                Hủy
+                {tr("Hủy")}
               </Button>
               <Button
                 type="submit"
@@ -279,19 +279,19 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
                 }
               >
                 {mode === "create"
-                  ? "Tạo thư mục"
+                  ? tr("Tạo thư mục")
                   : mode === "remove"
-                    ? "Xóa thư mục"
+                    ? tr("Xóa thư mục")
                     : mode === "move"
-                      ? "Chuyển đến đây"
-                      : "Lưu thay đổi"}
+                      ? tr("Chuyển đến đây")
+                      : tr("Lưu thay đổi")}
               </Button>
             </div>
           </form>
         )}
         {error && (
           <p className="text-accent" role="alert">
-            {error}
+            {tr(error)}
           </p>
         )}
       </div>

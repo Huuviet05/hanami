@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, BarChart3, Clock3, Layers, NotebookPen, RotateCcw } from "lucide-react";
@@ -16,6 +17,7 @@ const dayOptions = [
 ];
 
 export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
+  const tr = useI18n();
   useActivity();
   const [data, setData] = useState(initial);
   const [days, setDays] = useState(initial.filters.days ? String(initial.filters.days) : "");
@@ -68,21 +70,20 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
     <div className="analytics-layout grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="kicker">Đánh giá tiến bộ</p>
-          <h1>Thống kê theo kỹ năng</h1>
+          <p className="kicker">{tr("Đánh giá tiến bộ")}</p>
+          <h1>{tr("Thống kê theo kỹ năng")}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Tỷ lệ đúng tính theo tổng trọng số (đúng / tổng câu hợp lệ), không lấy trung bình cộng từng nhóm.
-            Mặc định tách riêng lượt luyện lại, câu dùng gợi ý, lượt lỗi kỹ thuật và câu đã hủy.
+            {tr("Tỷ lệ đúng tính theo tổng trọng số (đúng / tổng câu hợp lệ), không lấy trung bình cộng từng nhóm. Mặc định tách riêng lượt luyện lại, câu dùng gợi ý, lượt lỗi kỹ thuật và câu đã hủy.")}
           </p>
         </div>
         <Link href="/so-loi" className={buttonVariants({ variant: "outline" })}>
           <NotebookPen />
-          Mở sổ lỗi
+          {tr("Mở sổ lỗi")}
         </Link>
       </div>
 
-      <section className="analytics-filters surface grid gap-4 p-4 sm:p-6" aria-label="Bộ lọc thống kê">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Khoảng ngày">
+      <section className="analytics-filters surface grid gap-4 p-4 sm:p-6" aria-label={tr("Bộ lọc thống kê")}>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("Khoảng ngày")}>
           {dayOptions.map((opt) => (
             <button
               key={opt.value || "all"}
@@ -91,37 +92,37 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
               aria-pressed={days === opt.value}
               onClick={() => void apply({ days: opt.value, skill, topic, mode, includeRetry, includeHinted })}
             >
-              {opt.label}
+              {tr(opt.label)}
             </button>
           ))}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="setup-field">
-            Kỹ năng
+            {tr("Kỹ năng")}
             <select
               value={skill}
               onChange={(e) =>
                 void apply({ days, skill: e.target.value, topic, mode, includeRetry, includeHinted })
               }
             >
-              <option value="">Tất cả kỹ năng</option>
+              <option value="">{tr("Tất cả kỹ năng")}</option>
               {data.available_filters.skills.map((s) => (
                 <option key={s} value={s}>
-                  {skillLabel(s)}
+                  {tr(skillLabel(s))}
                 </option>
               ))}
             </select>
           </label>
           <label className="setup-field">
-            Chủ đề
+            {tr("Chủ đề")}
             <select
               value={topic}
               onChange={(e) =>
                 void apply({ days, skill, topic: e.target.value, mode, includeRetry, includeHinted })
               }
             >
-              <option value="">Tất cả chủ đề</option>
+              <option value="">{tr("Tất cả chủ đề")}</option>
               {data.available_filters.topics.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -130,17 +131,17 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
             </select>
           </label>
           <label className="setup-field">
-            Loại hoạt động
+            {tr("Loại hoạt động")}
             <select
               value={mode}
               onChange={(e) =>
                 void apply({ days, skill, topic, mode: e.target.value, includeRetry, includeHinted })
               }
             >
-              <option value="">Tất cả hoạt động</option>
+              <option value="">{tr("Tất cả hoạt động")}</option>
               {Object.entries(modeLabels).map(([k, v]) => (
                 <option key={k} value={k}>
-                  {v}
+                  {tr(v)}
                 </option>
               ))}
             </select>
@@ -157,7 +158,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                 void apply({ days, skill, topic, mode, includeRetry: e.target.checked, includeHinted })
               }
             />
-            <span>Gộp lượt luyện lại ({data.cohorts.retry_items} câu)</span>
+            <span>{tr("Gộp lượt luyện lại (")}{data.cohorts.retry_items} {tr("câu)")}</span>
           </label>
           <label className="ops-check">
             <input
@@ -168,7 +169,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                 void apply({ days, skill, topic, mode, includeRetry, includeHinted: e.target.checked })
               }
             />
-            <span>Gộp câu dùng gợi ý ({data.cohorts.hinted_items} câu)</span>
+            <span>{tr("Gộp câu dùng gợi ý (")}{data.cohorts.hinted_items} {tr("câu)")}</span>
           </label>
           {hasFilters && (
             <Button
@@ -181,7 +182,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
               }
             >
               <RotateCcw size={14} />
-              Đặt lại bộ lọc
+              {tr("Đặt lại bộ lọc")}
             </Button>
           )}
         </div>
@@ -189,54 +190,54 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
 
       {error && (
         <p role="alert" className="rounded-xl bg-tint p-4 text-sm text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
 
       {loading ? (
         <p role="status" className="surface p-8 text-center text-sm text-muted">
-          Đang tổng hợp số liệu…
+          {tr("Đang tổng hợp số liệu…")}
         </p>
       ) : (
         <>
-          <div className="result-metrics" aria-label="Tổng quan kết quả">
+          <div className="result-metrics" aria-label={tr("Tổng quan kết quả")}>
             <div className="result-metric" data-tone="blue">
               <strong>{formatAccuracy(data.summary.percent, data.summary.total)}</strong>
               <span>
-                Tỷ lệ chính xác ({data.summary.correct}/{data.summary.total})
+                {tr("Tỷ lệ chính xác (")}{data.summary.correct}/{data.summary.total})
               </span>
             </div>
             <div className="result-metric" data-tone="success">
               <strong>{data.summary.correct}</strong>
-              <span>Câu đúng</span>
+              <span>{tr("Câu đúng")}</span>
             </div>
             <div className="result-metric" data-tone="accent">
               <strong>{data.summary.wrong}</strong>
-              <span>Câu sai</span>
+              <span>{tr("Câu sai")}</span>
             </div>
             <div className="result-metric">
               <strong>{data.summary.blank}</strong>
-              <span>Bỏ trống</span>
+              <span>{tr("Bỏ trống")}</span>
             </div>
           </div>
 
-          <section className="analytics-cohorts surface grid gap-3 p-5" aria-label="Phân tách nhóm dữ liệu">
-            <h2 className="text-base">Độ tin cậy số liệu</h2>
+          <section className="analytics-cohorts surface grid gap-3 p-5" aria-label={tr("Phân tách nhóm dữ liệu")}>
+            <h2 className="text-base">{tr("Độ tin cậy số liệu")}</h2>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="status-badge" data-tone="correct">
-                Lần đầu: {data.cohorts.first_attempt_items} câu
+                {tr("Lần đầu:")} {data.cohorts.first_attempt_items} {tr("câu")}
               </span>
               <span className="status-badge" data-tone="consolidating">
-                Luyện lại: {data.cohorts.retry_items} câu ({includeRetry ? "đang tính" : "đã tách"})
+                {tr("Luyện lại:")} {data.cohorts.retry_items} {tr("câu (")}{includeRetry ? tr("đang tính") : tr("đã tách")})
               </span>
               <span className="status-badge" data-tone="blank">
-                Có gợi ý: {data.cohorts.hinted_items} câu ({includeHinted ? "đang tính" : "đã tách"})
+                {tr("Có gợi ý:")} {data.cohorts.hinted_items} {tr("câu (")}{includeHinted ? tr("đang tính") : tr("đã tách")})
               </span>
               {(data.cohorts.excluded_technical > 0 || data.cohorts.excluded_cancelled > 0) && (
                 <span className="status-badge" data-tone="wrong">
                   <AlertCircle size={13} />
-                  Đã loại: {data.cohorts.excluded_technical} lỗi kỹ thuật · {data.cohorts.excluded_cancelled}{" "}
-                  câu đã hủy
+                  {tr("Đã loại:")} {data.cohorts.excluded_technical} {tr("lỗi kỹ thuật ·")} {data.cohorts.excluded_cancelled}{" "}
+                  {tr("câu đã hủy")}
                 </span>
               )}
             </div>
@@ -245,22 +246,21 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
           {data.summary.total === 0 ? (
             <section className="surface grid justify-items-center gap-3 p-10 text-center">
               <BarChart3 className="text-accent" size={32} />
-              <h2>Chưa có dữ liệu</h2>
+              <h2>{tr("Chưa có dữ liệu")}</h2>
               <p className="max-w-md text-sm text-muted">
-                Chưa có câu hỏi hợp lệ trong bộ lọc hiện tại. Hoàn thành một bài kiểm tra hoặc luyện nhanh để
-                hệ thống tổng hợp theo kỹ năng.
+                {tr("Chưa có câu hỏi hợp lệ trong bộ lọc hiện tại. Hoàn thành một bài kiểm tra hoặc luyện nhanh để hệ thống tổng hợp theo kỹ năng.")}
               </p>
               <Link href="/luyen-tap" className={buttonVariants({ variant: "soft" })}>
-                Bắt đầu luyện tập <ArrowRight />
+                {tr("Bắt đầu luyện tập")} <ArrowRight />
               </Link>
             </section>
           ) : (
             <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
               <section className="surface grid content-start gap-4 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2>Độ chính xác theo kỹ năng</h2>
+                  <h2>{tr("Độ chính xác theo kỹ năng")}</h2>
                   {weakest && weakest.total > 0 && (
-                    <span className="text-xs text-muted">Xếp từ kỹ năng cần cải thiện nhất</span>
+                    <span className="text-xs text-muted">{tr("Xếp từ kỹ năng cần cải thiện nhất")}</span>
                   )}
                 </div>
                 <div className="grid gap-4">
@@ -270,7 +270,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                     return (
                       <div key={row.skill} className="grid gap-1.5">
                         <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                          <strong>{skillLabel(row.skill)}</strong>
+                          <strong>{tr(skillLabel(row.skill))}</strong>
                           <span className="tabular text-muted">
                             <b className="text-foreground">
                               {row.correct}/{row.total}
@@ -286,7 +286,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                           />
                         </div>
                         <p className="text-xs text-muted tabular">
-                          Đúng {row.correct} · Sai {row.wrong} · Bỏ trống {row.blank}
+                          {tr("Đúng")} {row.correct} · Sai {row.wrong} {tr("· Bỏ trống")} {row.blank}
                         </p>
                       </div>
                     );
@@ -295,12 +295,12 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                 {weakest && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky p-4 text-sm">
                     <p>
-                      <strong>Gợi ý hành động:</strong> Ưu tiên luyện thêm{" "}
-                      <strong>{skillLabel(weakest.skill)}</strong> ({weakest.correct}/{weakest.total} ·{" "}
+                      <strong>{tr("Gợi ý hành động:")}</strong> {tr("Ưu tiên luyện thêm")}{" "}
+                      <strong>{tr(skillLabel(weakest.skill))}</strong> ({weakest.correct}/{weakest.total} ·{" "}
                       {formatAccuracy(weakest.percent, weakest.total)}).
                     </p>
                     <Link href="/so-loi" className={buttonVariants({ variant: "soft", size: "small" })}>
-                      Ôn lại lỗi <ArrowRight size={14} />
+                      {tr("Ôn lại lỗi")} <ArrowRight size={14} />
                     </Link>
                   </div>
                 )}
@@ -308,7 +308,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
 
               <div className="grid content-start gap-6">
                 <section className="surface grid gap-3 p-5">
-                  <h2>Chủ đề đã luyện</h2>
+                  <h2>{tr("Chủ đề đã luyện")}</h2>
                   <div className="divide-y">
                     {data.by_topic.map((t) => (
                       <div key={t.topic} className="flex items-center justify-between gap-2 py-2.5 text-sm">
@@ -325,12 +325,12 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                 </section>
 
                 <section className="surface grid gap-3 p-5">
-                  <h2>Theo loại bài</h2>
+                  <h2>{tr("Theo loại bài")}</h2>
                   <div className="divide-y">
                     {data.by_mode.map((m) => (
                       <div key={m.mode} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                         <span className="font-medium">
-                          {modeLabels[m.mode as keyof typeof modeLabels] ?? m.mode}
+                          {tr(modeLabels[m.mode as keyof typeof modeLabels] ?? m.mode)}
                         </span>
                         <span className="tabular text-muted">
                           <strong className="text-foreground">
@@ -348,8 +348,8 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
 
           {data.trend_days.length >= 2 && (
             <section className="surface grid gap-4 p-5 sm:p-6">
-              <h2>Xu hướng theo ngày</h2>
-              <div className="trend-grid" role="group" aria-label="Xu hướng tỷ lệ đúng theo ngày">
+              <h2>{tr("Xu hướng theo ngày")}</h2>
+              <div className="trend-grid" role="group" aria-label={tr("Xu hướng tỷ lệ đúng theo ngày")}>
                 {data.trend_days.map((d) => (
                   <div key={d.day} className="trend-col">
                     <span className="tabular text-xs font-semibold">
@@ -362,7 +362,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
                       />
                     </div>
                     <small className="text-xs text-muted">
-                      {new Date(d.day + "T12:00:00Z").toLocaleDateString("vi-VN", {
+                      {new Date(d.day + "T12:00:00Z").toLocaleDateString(tr.locale, {
                         day: "2-digit",
                         month: "2-digit",
                       })}
@@ -380,19 +380,19 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
             <section className="surface flex items-center gap-4 p-5">
               <Layers className="text-ink-blue" size={24} />
               <div>
-                <p className="text-sm text-muted">Ôn thẻ Flashcard</p>
+                <p className="text-sm text-muted">{tr("Ôn thẻ Flashcard")}</p>
                 <p className="text-lg font-bold tabular">
                   {data.flashcards.reviews_in_range === 0
-                    ? "Chưa có dữ liệu"
-                    : `${data.flashcards.remembered_in_range}/${data.flashcards.reviews_in_range} lượt nhớ (${formatAccuracy(data.flashcards.retention_percent, data.flashcards.reviews_in_range)})`}
+                    ? tr("Chưa có dữ liệu")
+                    : tr("{0}/{1} lượt nhớ ({2})", data.flashcards.remembered_in_range, data.flashcards.reviews_in_range, formatAccuracy(data.flashcards.retention_percent, data.flashcards.reviews_in_range))}
                 </p>
               </div>
             </section>
             <section className="surface flex items-center gap-4 p-5">
               <Clock3 className="text-accent" size={24} />
               <div>
-                <p className="text-sm text-muted">Thời gian học chủ động</p>
-                <p className="text-lg font-bold tabular">{formatDurationVi(data.study_seconds)}</p>
+                <p className="text-sm text-muted">{tr("Thời gian học chủ động")}</p>
+                <p className="text-lg font-bold tabular">{tr.duration(formatDurationVi(data.study_seconds))}</p>
               </div>
             </section>
           </div>

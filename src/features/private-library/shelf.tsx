@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,6 +40,7 @@ const status = {
 const icon = { mp3: FileAudio, mp4: Film, text: Captions };
 
 export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Catalog; folder?: string }) {
+  const tr = useI18n();
   const [panel, setPanel] = useState<Panel>();
   const [batch, setBatch] = useState<File[]>();
   const here = data.folders.find((f) => f.id === folder);
@@ -98,22 +100,22 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
       }}
     >
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <h1>Thư viện cá nhân</h1>
+        <h1>{tr("Thư viện cá nhân")}</h1>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={() => setPanel({ mode: "create", target: { id: "", kind: "folder", title: "" }, dest: current })}
           >
             <FolderPlus />
-            Tạo thư mục
+            {tr("Tạo thư mục")}
           </Button>
           <Button variant="outline" onClick={() => setBatch([])}>
             <Upload />
-            Tải nhiều tệp
+            {tr("Tải nhiều tệp")}
           </Button>
           <Button onClick={() => setUpload("")}>
             <Plus />
-            Thêm học liệu
+            {tr("Thêm học liệu")}
           </Button>
         </div>
       </header>
@@ -122,23 +124,23 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
           <div className="relative z-10 max-w-lg">
             {item ? (
               <>
-                <p className="text-sm font-medium text-muted">Nghe tiếp từ {time(item.position_ms).slice(0, 8)}</p>
+                <p className="text-sm font-medium text-muted">{tr("Nghe tiếp từ")} {time(item.position_ms).slice(0, 8)}</p>
                 <h2 className="mt-2 break-words">{item.title}</h2>
                 <Link
                   className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-accent"
                   prefetch={false}
                   href={"/thu-vien/" + item.id}
                 >
-                  Học tiếp <ArrowUpRight size={18} />
+                  {tr("Học tiếp")} <ArrowUpRight size={18} />
                 </Link>
               </>
             ) : (
               <>
-                <h2>Nghe theo từng câu</h2>
+                <h2>{tr("Nghe theo từng câu")}</h2>
                 <p className="mt-2 max-w-sm leading-7 text-muted">
-                  Chọn tệp để tự tạo lời Nhật, furigana và bản dịch Việt. Bạn cũng có thể học từ video YouTube.
+                  {tr("Chọn tệp để tự tạo lời Nhật, furigana và bản dịch Việt. Bạn cũng có thể học từ video YouTube.")}
                 </p>
-                <p className="mt-2 text-sm text-muted">Tối đa 100 MB và 30 phút mỗi nguồn.</p>
+                <p className="mt-2 text-sm text-muted">{tr("Tối đa 100 MB và 30 phút mỗi nguồn.")}</p>
               </>
             )}
           </div>
@@ -161,8 +163,8 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
         </div>
       )}
       {here && (
-        <nav className="shelf-path my-4" aria-label="Vị trí thư mục">
-          <Link href="/thu-vien">Học liệu của tôi</Link>
+        <nav className="shelf-path my-4" aria-label={tr("Vị trí thư mục")}>
+          <Link href="/thu-vien">{tr("Học liệu của tôi")}</Link>
           {path.map((f) => (
             <Link key={f.id} href={folderUrl(f.id)} aria-current={f.id === current ? "page" : undefined}>
               <ChevronRight size={16} />
@@ -174,7 +176,7 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
         <div>
           <h2 className="break-words">
-            {linksOnly ? "Liên kết đang mở" : term ? "Kết quả toàn thư viện" : (here?.title ?? "Học liệu của tôi")}
+            {linksOnly ? tr("Liên kết đang mở") : term ? tr("Kết quả toàn thư viện") : (here?.title ?? tr("Học liệu của tôi"))}
           </h2>
           {here && !linksOnly && !term && (
             <Button
@@ -183,11 +185,11 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
               onClick={() => setPanel({ mode: "share", target: folderTarget(here) })}
             >
               <Share2 />
-              Chia sẻ thư mục
+              {tr("Chia sẻ thư mục")}
             </Button>
           )}
           <p className="mt-1 text-sm text-muted">
-            {sources.length}/100 nguồn · {(used / 1048576).toFixed(1)} / 200 MB
+            {sources.length}{tr("/100 nguồn ·")} {(used / 1048576).toFixed(1)} / 200 MB
           </p>
         </div>
         <div className="flex max-w-full flex-wrap gap-2">
@@ -198,16 +200,16 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
               onClick={() => setLinksOnly(!linksOnly)}
             >
               <Share2 />
-              {linksOnly ? "Xem tất cả" : "Đã chia sẻ · " + activeLinks}
+              {linksOnly ? tr("Xem tất cả") : (tr("Đã chia sẻ ·") + " ") + activeLinks}
             </Button>
           )}
           <label className="library-search flex min-h-11 max-w-full items-center gap-2 rounded-xl border bg-panel px-3">
             <Search size={18} className="shrink-0 text-muted" />
             <input
               type="search"
-              aria-label="Tìm học liệu"
+              aria-label={tr("Tìm học liệu")}
               value={query}
-              placeholder="Tìm tên hoặc nguồn"
+              placeholder={tr("Tìm tên hoặc nguồn")}
               className="min-w-0 bg-transparent"
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -216,22 +218,22 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
       </div>
       {linksOnly && (
         <p className="mt-3 text-sm leading-6 text-muted">
-          Chỉ liệt kê liên kết trực tiếp trong toàn thư viện. Mở mục Chia sẻ để sao chép hoặc thu hồi.
+          {tr("Chỉ liệt kê liên kết trực tiếp trong toàn thư viện. Mở mục Chia sẻ để sao chép hoặc thu hồi.")}
         </p>
       )}
       {shared && !linksOnly && (
         <p className="mt-3 text-sm leading-6 text-muted">
-          Thư mục đang được chia sẻ. Người có liên kết chỉ thấy học liệu đủ quyền phân phối.
+          {tr("Thư mục đang được chia sẻ. Người có liên kết chỉ thấy học liệu đủ quyền phân phối.")}
         </p>
       )}
       <Folders rows={folders} data={data} open={setPanel} drag={drop} />
       {!results.length && !folders.length && (
         <p className="py-7 text-muted">
           {query
-            ? "Không tìm thấy học liệu."
+            ? tr("Không tìm thấy học liệu.")
             : linksOnly
-              ? "Chưa có liên kết nào đang mở."
-              : "Chưa có tệp. Chọn Thêm học liệu để bắt đầu."}
+              ? tr("Chưa có liên kết nào đang mở.")
+              : tr("Chưa có tệp. Chọn Thêm học liệu để bắt đầu.")}
         </p>
       )}
       <ul className="divide-y">
@@ -259,18 +261,18 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
                   <p className="break-all font-semibold">{s.title}</p>
                 )}
                 <p className="text-sm leading-6 text-muted">
-                  {linkedVideo(s) ? "YouTube" : s.kind === "text" ? "Phụ đề" : s.kind.toUpperCase()} ·{" "}
-                  {time(s.duration_ms).slice(0, 8)} · {s.count} câu ·{" "}
-                  {s.expired ? "Hết quyền" : ready ? visibility(data, s) : status[s.state]}
+                  {linkedVideo(s) ? "YouTube" : s.kind === "text" ? tr("Phụ đề") : s.kind.toUpperCase()} ·{" "}
+                  {time(s.duration_ms).slice(0, 8)} · {s.count} {tr("câu ·")}{" "}
+                  {s.expired ? tr("Hết quyền") : ready ? visibility(data, s) : status[s.state]}
                 </p>
                 {!ready && (
                   <p className="break-all text-sm text-muted">
-                    Mã {s.id.slice(0, 8)} · {s.failure ?? s.origin}
+                    {tr("Mã")} {s.id.slice(0, 8)} · {s.failure ?? s.origin}
                   </p>
                 )}
                 {!s.expired && ["processing", "queued", "failed"].includes(s.state) && (
                   <Button variant="outline" size="small" onClick={() => setUpload(s.id)}>
-                    Thử lại
+                    {tr("Thử lại")}
                   </Button>
                 )}
               </div>
@@ -303,22 +305,21 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
       )}
       <Dialog
         open={!!discard}
-        title="Xóa học liệu?"
+        title={tr("Xóa học liệu?")}
         onClose={() => {
           if (!busy) setDiscard(undefined);
         }}
       >
         <p className="mb-4 break-words">
-          Xóa “{discard?.title}” cùng tệp và phụ đề trên mọi thiết bị. Thẻ đã lưu giữ phần chữ và lịch ôn, mất liên kết
-          phát.
+          {tr("Xóa “")}{discard?.title}{tr("” cùng tệp và phụ đề trên mọi thiết bị. Thẻ đã lưu giữ phần chữ và lịch ôn, mất liên kết phát.")}
         </p>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{tr(error)}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setDiscard(undefined)}>
-            Giữ lại
+            {tr("Giữ lại")}
           </Button>
           <Button disabled={busy} onClick={() => void remove()}>
-            Xóa học liệu
+            {tr("Xóa học liệu")}
           </Button>
         </div>
       </Dialog>

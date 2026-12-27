@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Workspace } from "@/features/study/workspace";
@@ -8,6 +9,7 @@ import { QuizResultView } from "./result";
 import type { QuizAttempt, QuizResult } from "./model";
 
 export function QuizSession({ initial, prefs }: { initial: QuizAttempt; prefs: Preferences }) {
+  const tr = useI18n();
   const router = useRouter();
   const [attempt, setAttempt] = useState(initial);
 
@@ -41,16 +43,16 @@ export function QuizSession({ initial, prefs }: { initial: QuizAttempt; prefs: P
       initial={prefs}
       title={
         attempt.mode === "jlpt"
-          ? "Luyện tập N5 rút gọn"
+          ? tr("Luyện tập N5 rút gọn")
           : attempt.mode === "particle"
-            ? "Bài tập trợ từ"
+            ? tr("Bài tập trợ từ")
             : attempt.mode === "kana"
-              ? "Luyện nhận mặt chữ"
+              ? tr("Luyện nhận mặt chữ")
               : attempt.mode === "mistake"
-                ? "Luyện lại câu sai"
-                : "Luyện nhanh"
+                ? tr("Luyện lại câu sai")
+                : tr("Luyện nhanh")
       }
-      eyebrow={attempt.finished ? "Kết quả và lời giải" : `${attempt.items.length} câu hỏi`}
+      eyebrow={attempt.finished ? tr("Kết quả và lời giải") : tr("{0} câu hỏi", attempt.items.length)}
     >
       {attempt.finished && attempt.result ? (
         <QuizResultView

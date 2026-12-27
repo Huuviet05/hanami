@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Layers, Play, Search } from "lucide-react";
@@ -27,6 +28,7 @@ export function WordSetsBrowser({
   initialOverview: WordSetOverview;
   initialLevel?: (typeof WORD_SET_LEVEL_ORDER)[number];
 }) {
+  const tr = useI18n();
   const [overview, setOverview] = useState(initialOverview);
   const [level, setLevel] = useState<(typeof WORD_SET_LEVEL_ORDER)[number]>(initialLevel);
   const [query, setQuery] = useState("");
@@ -118,7 +120,7 @@ export function WordSetsBrowser({
           params.lesson_number,
           params.source_range,
         ),
-        subtitle: `${params.collection_name} · ${params.level} · Phiên bản ${params.edition}`,
+        subtitle: tr("{0} · {1} · Phiên bản {2}", params.collection_name, params.level, params.edition),
         cards: list,
         initialIndex: focusIdx >= 0 ? focusIdx : 0,
       });
@@ -161,27 +163,27 @@ export function WordSetsBrowser({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-panel px-4 py-3 text-sm text-muted">
         <div className="flex flex-wrap gap-x-5 gap-y-1 tabular">
           <span>
-            <strong className="text-ink">{overview.counts.published_standalone_vocab}</strong> nghĩa độc lập đã xuất bản
+            <strong className="text-ink">{overview.counts.published_standalone_vocab}</strong> {tr("nghĩa độc lập đã xuất bản")}
             {overview.counts.published_placements !== overview.counts.published_standalone_vocab && (
-              <> ({overview.counts.published_placements} vị trí trong bộ)</>
+              <> ({overview.counts.published_placements} {tr("vị trí trong bộ)")}</>
             )}
           </span>
           <span>
-            <strong className="text-ink">{overview.counts.published_lesson_vocab}</strong> mục từ trong bài học đã xuất bản
+            <strong className="text-ink">{overview.counts.published_lesson_vocab}</strong> {tr("mục từ trong bài học đã xuất bản")}
           </span>
         </div>
       </div>
 
       {resume && (
-        <section className="surface flex flex-wrap items-center justify-between gap-4 p-5" aria-label="Tiếp tục học">
+        <section className="surface flex flex-wrap items-center justify-between gap-4 p-5" aria-label={tr("Tiếp tục học")}>
           <div className="grid gap-1">
-            <p className="text-xs font-semibold text-accent">Học tiếp vị trí gần nhất</p>
+            <p className="text-xs font-semibold text-accent">{tr("Học tiếp vị trí gần nhất")}</p>
             <h2 className="text-lg font-semibold">
               {resume.collection_name} · {resume.level} ·{" "}
               {formatUnitLessonTitle(resume.unit_number, resume.group_name, resume.lesson_number)}
             </h2>
             <p className="text-sm text-muted">
-              Từ gần nhất: <span lang="ja" className="font-medium text-ink">{resume.surface}</span> (#{resume.source_order})
+              {tr("Từ gần nhất:")} <span lang="ja" className="font-medium text-ink">{resume.surface}</span> (#{resume.source_order})
             </p>
           </div>
           <Button
@@ -199,19 +201,19 @@ export function WordSetsBrowser({
               })
             }
           >
-            <Play size={16} fill="currentColor" /> Học tiếp
+            <Play size={16} fill="currentColor" /> {tr("Học tiếp")}
           </Button>
         </section>
       )}
 
       <div className="grid gap-3">
         <label className="relative">
-          <span className="sr-only">Tìm từ trong bộ từ vựng đã xuất bản</span>
+          <span className="sr-only">{tr("Tìm từ trong bộ từ vựng đã xuất bản")}</span>
           <Search className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" size={18} />
           <input
             type="search"
             className="!pl-11"
-            placeholder="Tìm theo Kanji, hiragana, katakana hoặc nghĩa tiếng Việt…"
+            placeholder={tr("Tìm theo Kanji, hiragana, katakana hoặc nghĩa tiếng Việt…")}
             value={query}
             onChange={(e) => updateQuery(e.target.value)}
           />
@@ -220,23 +222,23 @@ export function WordSetsBrowser({
 
       {error && (
         <p role="alert" className="rounded-xl border border-line bg-tint p-3.5 text-sm text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
 
       {searchResults !== null ? (
-        <section className="surface grid gap-3 p-5" aria-label="Kết quả tìm kiếm">
+        <section className="surface grid gap-3 p-5" aria-label={tr("Kết quả tìm kiếm")}>
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">
-              {searchBusy ? "Đang tìm…" : `${searchResults.length} kết quả cho “${query.trim()}”`}
+              {searchBusy ? tr("Đang tìm…") : tr("{0} kết quả cho “{1}”", searchResults.length, query.trim())}
             </h2>
             <Button variant="ghost" size="small" onClick={() => updateQuery("")}>
-              Xóa tìm kiếm
+              {tr("Xóa tìm kiếm")}
             </Button>
           </div>
           {searchResults.length === 0 ? (
             <p className="text-sm text-muted">
-              Không tìm thấy từ đã xuất bản phù hợp. Thử từ khóa khác hoặc tra trong <Link href="/tra-tu" className="text-accent underline">từ điển bài học</Link>.
+              {tr("Không tìm thấy từ đã xuất bản phù hợp. Thử từ khóa khác hoặc tra trong")} <Link href="/tra-tu" className="text-accent underline">{tr("từ điển bài học")}</Link>.
             </p>
           ) : (
             <ul className="divide-y divide-line">
@@ -247,7 +249,7 @@ export function WordSetsBrowser({
                     className="flex min-h-11 w-full flex-wrap items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-soft"
                     onClick={() =>
                       setDeck({
-                        title: `Kết quả tìm “${query.trim()}”`,
+                        title: tr("Kết quả tìm “{0}”", query.trim()),
                         cards: searchResults,
                         initialIndex: idx,
                       })
@@ -277,7 +279,7 @@ export function WordSetsBrowser({
         <>
           <div
             role="tablist"
-            aria-label="Cấp độ JLPT"
+            aria-label={tr("Cấp độ JLPT")}
             className="flex flex-wrap gap-2"
           >
             {WORD_SET_LEVEL_ORDER.map((lv) => {
@@ -309,17 +311,17 @@ export function WordSetsBrowser({
             <section className="surface grid justify-items-start gap-3 p-6">
               <div className="flex items-center gap-2 text-muted">
                 <Layers size={20} />
-                <h2 className="text-lg font-semibold text-ink">Chưa có bộ từ vựng {level} đã xuất bản</h2>
+                <h2 className="text-lg font-semibold text-ink">{tr("Chưa có bộ từ vựng")} {level} {tr("đã xuất bản")}</h2>
               </div>
               <p className="max-w-xl text-sm leading-6 text-muted">
-                Trong lúc chờ, bạn có thể học theo giáo trình hoặc tra từ trong bài học.
+                {tr("Trong lúc chờ, bạn có thể học theo giáo trình hoặc tra từ trong bài học.")}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link href="/bo-tu-vung" className={buttonVariants({ variant: "soft" })}>
-                  <BookOpen size={16} /> Học theo giáo trình
+                  <BookOpen size={16} /> {tr("Học theo giáo trình")}
                 </Link>
                 <Link href="/tra-tu" className={buttonVariants({ variant: "outline" })}>
-                  Tra từ điển
+                  {tr("Tra từ điển")}
                 </Link>
               </div>
             </section>
@@ -336,12 +338,12 @@ export function WordSetsBrowser({
                         {set.collection_name} · {set.level}
                       </h2>
                       <p className="mt-1 text-sm text-muted tabular">
-                        Ấn bản {set.edition} · {set.unique_senses} nghĩa duy nhất
-                        {set.total_placements !== set.unique_senses ? ` · ${set.total_placements} vị trí` : ""}
+                        {tr("Ấn bản")} {set.edition} · {set.unique_senses} {tr("nghĩa duy nhất")}
+                        {set.total_placements !== set.unique_senses ? (" " + tr("· {0} vị trí", set.total_placements)) : ""}
                       </p>
                     </div>
                     <p className="text-sm text-muted tabular">
-                      Đã xem {set.seen_count}/{set.total_placements} · Đã lưu {set.saved_count}
+                      {tr("Đã xem")} {set.seen_count}/{set.total_placements} {tr("· Đã lưu")} {set.saved_count}
                     </p>
                   </div>
 
@@ -359,7 +361,7 @@ export function WordSetsBrowser({
                             )}
                           </h3>
                           <span className="text-xs text-muted tabular">
-                            {unit.seen_count}/{unit.total_placements} đã xem
+                            {unit.seen_count}/{unit.total_placements} {tr("đã xem")}
                           </span>
                         </div>
                         <div className="divide-y divide-line rounded-xl border border-line">
@@ -370,13 +372,13 @@ export function WordSetsBrowser({
                             >
                               <div className="min-w-0">
                                 <p className="font-medium">
-                                  {ls.lesson_number !== null ? `Bài ${ls.lesson_number}` : "Toàn bộ Unit"}
+                                  {ls.lesson_number !== null ? tr("Bài {0}", ls.lesson_number) : tr("Toàn bộ Unit")}
                                   <span className="ml-2 text-xs font-normal text-muted tabular">
                                     #{ls.min_order}–#{ls.max_order}
                                   </span>
                                 </p>
                                 <p className="text-xs text-muted tabular">
-                                  {ls.total_placements} từ · Đã xem {ls.seen_count}/{ls.total_placements} · Đã lưu {ls.saved_count}
+                                  {ls.total_placements} {tr("từ · Đã xem")} {ls.seen_count}/{ls.total_placements} {tr("· Đã lưu")} {ls.saved_count}
                                 </p>
                               </div>
                               <Button
@@ -398,10 +400,10 @@ export function WordSetsBrowser({
                                 }
                               >
                                 {ls.seen_count > 0 && ls.seen_count < ls.total_placements
-                                  ? "Học tiếp"
+                                  ? tr("Học tiếp")
                                   : ls.seen_count === ls.total_placements && ls.total_placements > 0
-                                    ? "Xem lại"
-                                    : "Học ngay"}
+                                    ? tr("Xem lại")
+                                    : tr("Học ngay")}
                                 <ArrowRight size={15} />
                               </Button>
                             </div>

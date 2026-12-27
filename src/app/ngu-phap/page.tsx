@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { ChevronRight, PenLine } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -6,36 +7,40 @@ import { Workspace } from "@/features/study/workspace";
 import { resources } from "@/features/study/repository";
 import { Grammar } from "@/features/study/grammar";
 import { Start } from "@/features/study/catalog";
-export const metadata = { title: "Ngữ pháp" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Ngữ pháp") };
+}
 export default async function Patterns({ searchParams }: { searchParams: Promise<{ mau?: string }> }) {
+  const tr = await getI18n();
   const { role, prefs, books } = await resources();
   const { mau } = await searchParams;
   const patterns = books?.flatMap((b) => b.grammar.map((item) => ({ item }))) ?? [];
   const current = patterns.find((p) => p.item.id === mau);
   return (
     <Frame role={role}>
-      <Workspace initial={prefs} title="Ngữ pháp" eyebrow="Mẫu câu theo bài học">
+      <Workspace initial={prefs} title={tr("Ngữ pháp")} eyebrow="Mẫu câu theo bài học">
         <div className="mb-5 flex flex-wrap gap-2">
           <Link href="/luyen-tap/tro-tu" className={buttonVariants({ variant: "soft", size: "small" })}>
             <PenLine />
-            Bài tập trợ từ
+            {tr("Bài tập trợ từ")}
           </Link>
         </div>
         {!books ? (
-          <p role="alert">Chưa tải được ngữ pháp.</p>
+          <p role="alert">{tr("Chưa tải được ngữ pháp.")}</p>
         ) : current ? (
           <>
             <Link href="/ngu-phap" className="inline-flex min-h-11 text-accent">
-              Tất cả mẫu câu
+              {tr("Tất cả mẫu câu")}
             </Link>
             <Grammar {...current} />
-            <h2 className="mt-7 mb-4">Bài sử dụng mẫu này</h2>
+            <h2 className="mt-7 mb-4">{tr("Bài sử dụng mẫu này")}</h2>
             {books
               .filter((b) => b.grammar.some((g) => g.id === mau || g.pattern === current.item.pattern))
               .map((b) => (
                 <div key={b.code} className="flex flex-wrap items-center justify-between gap-3 border-t py-4">
                   <b>{b.title}</b>
-                  <Start code={b.code} label="Mở bài" />
+                  <Start code={b.code} label={tr("Mở bài")} />
                 </div>
               ))}
           </>
@@ -56,7 +61,7 @@ export default async function Patterns({ searchParams }: { searchParams: Promise
               </Link>
             ))
         ) : (
-          <p>Chưa có mẫu ngữ pháp đã xuất bản.</p>
+          <p>{tr("Chưa có mẫu ngữ pháp đã xuất bản.")}</p>
         )}
       </Workspace>
     </Frame>

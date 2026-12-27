@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import Link from "next/link";
 import { z } from "zod";
 import { Frame } from "@/features/account/frame";
@@ -9,13 +10,17 @@ import { CmsCatalog } from "@/features/content/cms-catalog";
 import { cmsAssetSchema, cmsRevisionSummarySchema } from "@/features/content/cms-types";
 import { contentLibraryOverviewSchema } from "@/features/content/shared/types";
 
-export const metadata = { title: "Kho học liệu" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Kho học liệu") };
+}
 
 export default async function Library({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const tr = await getAdminI18n();
   const { role, db } = await requireAccount("staff");
   const [query, revisionsRes, assetsRes, reportsRes, overviewRes] = await Promise.all([
     searchParams,
@@ -33,26 +38,25 @@ export default async function Library({
   const overview = contentLibraryOverviewSchema.safeParse(overviewRes.data);
 
   const message = query["da-duyet"]
-    ? "Đã duyệt và xuất bản."
+    ? tr("Đã duyệt và xuất bản.")
     : query["am-thanh"]
-      ? "Đã thêm bản thu."
+      ? tr("Đã thêm bản thu.")
       : query["hinh-anh"]
-        ? "Đã thêm hình ảnh minh họa."
+        ? tr("Đã thêm hình ảnh minh họa.")
         : query.nhap && /^\d{1,2}$/.test(query.nhap)
-          ? "Đã nhập " + query.nhap + " bản nháp."
+          ? (tr("Đã nhập") + " ") + query.nhap + (" " + tr("bản nháp."))
           : null;
 
   return (
     <Frame role={role}>
       <AdminSubnav />
-      <p className="kicker">{roles[role]}</p>
-      <h1>Kho học liệu</h1>
+      <p className="kicker">{tr(roles[role])}</p>
+      <h1>{tr("Kho học liệu")}</h1>
       <p className="my-3 text-sm leading-6 text-muted">
-        Quản lý tập trung bài học, từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại; nhập hàng loạt bằng
-        Excel/CSV/JSON, gắn tài nguyên media và kiểm duyệt từng phiên bản trước khi xuất bản.
+        {tr("Quản lý tập trung bài học, từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại; nhập hàng loạt bằng Excel/CSV/JSON, gắn tài nguyên media và kiểm duyệt từng phiên bản trước khi xuất bản.")}
       </p>
       <ContentSubnav />
-      {role === "admin" && <Link href="/quan-tri/hoc-lieu/luyen-n3" className="inline-flex min-h-11 items-center font-medium text-accent">Duyệt câu luyện N3</Link>}
+      {role === "admin" && <Link href="/quan-tri/hoc-lieu/luyen-n3" className="inline-flex min-h-11 items-center font-medium text-accent">{tr("Duyệt câu luyện N3")}</Link>}
       {message && (
         <p role="status" className="mb-4 rounded-xl bg-sky p-3.5 text-sm font-semibold text-ink-blue">
           {message}

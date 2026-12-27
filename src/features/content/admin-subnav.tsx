@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, Flag, LibraryBig } from "lucide-react";
@@ -10,15 +11,16 @@ const items = [
 ];
 
 export function AdminSubnav() {
+  const tr = useI18n();
   const path = usePathname();
   return (
-    <nav className="admin-subnav" aria-label="Khu vực quản trị">
+    <nav className="admin-subnav" aria-label={tr("Khu vực quản trị")}>
       {items.map(({ href, label, Icon }) => {
         const active = path === href || path.startsWith(href + "/");
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}>
             <Icon size={17} />
-            {label}
+            {tr(label)}
           </Link>
         );
       })}

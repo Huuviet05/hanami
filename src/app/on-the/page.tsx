@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { z } from "zod";
 import { getDeck } from "@/features/lesson/repository";
 import { Review } from "@/features/review/review";
@@ -28,9 +29,13 @@ import "./tree.css";
 
 const examples = { N1, N2, N3, N4, N5 };
 const levels: CourseBranch[] = curriculum(course.contents);
-export const metadata = { title: "Ôn thẻ" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Ôn thẻ") };
+}
 
 export default async function ReviewPage({ searchParams }: PageProps<"/on-the">) {
+  const tr = await getI18n();
   const [user, params] = await Promise.all([session(), searchParams]);
   const { practice, forgotten, tag, deck: requestedDeck, cap, bai, phan, all } = params;
   const storage = "hanami:vocab:v1:" + (user?.id ?? "guest");
@@ -44,7 +49,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/on-the">)
     const units = course.contents.filter((u) => u.level === cap && (!unit || u.unit === unit.unit));
     const words = units.flatMap((u) => course.wordsFor(u)).filter((w) => w.stt >= scope.from && w.stt <= scope.to);
     const section = { ...sectionsFor(units[0])[0], from: scope.from, to: scope.to };
-    const title = [level.name, unit?.name, part?.name].filter(Boolean).join(" · ");
+    const title = [level.name, unit?.name, part?.name].filter(Boolean).map(name => tr.section(name!)).join(" · ");
     return (
       <Frame role={user?.role}>
         {sync}
@@ -77,7 +82,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/on-the">)
               cards={practiceSet(data, practice, forgotten === "1", typeof tag === "string" ? tag : undefined)}
             />
           ) : (
-            <p role="alert">Chưa tải được thẻ. Hãy thử lại.</p>
+            <p role="alert">{tr("Chưa tải được thẻ. Hãy thử lại.")}</p>
           )}
         </Frame>
       );
@@ -89,7 +94,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/on-the">)
         {batch ? (
           <StudyCards initial={batch} key={deckId ?? "all"} deckId={deckId} />
         ) : (
-          <p role="alert">Chưa tải được thẻ ôn. Hãy tải lại trang.</p>
+          <p role="alert">{tr("Chưa tải được thẻ ôn. Hãy tải lại trang.")}</p>
         )}
       </Frame>
     );

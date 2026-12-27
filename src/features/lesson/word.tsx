@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Bookmark, BookmarkCheck, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { Speech } from "./speech";
 import type { Lesson } from "./model";
 
 export function WordDetail({ word }: { word: Lesson["word"] }) {
+  const tr = useI18n();
   const { data, update } = useSession();
   const pointer = usePointerMotion();
   const [ripple, setRipple] = useState(0);
@@ -38,10 +40,10 @@ export function WordDetail({ word }: { word: Lesson["word"] }) {
             <b>{word.meaning}</b>
           </div>
         </div>
-        <Speech text={word.reading} label="cách đọc" />
+        <Speech text={word.reading} label={tr("cách đọc")} />
       </div>
       <div className="example">
-        <div className="text-sm font-medium text-muted">Ví dụ</div>
+        <div className="text-sm font-medium text-muted">{tr("Ví dụ")}</div>
         <p lang="ja" className="mt-1 text-xl">
           {word.example}
         </p>
@@ -56,12 +58,12 @@ export function WordDetail({ word }: { word: Lesson["word"] }) {
         {data.saved ? (
           <>
             <BookmarkCheck key="saved" className="check-pop" />
-            Đã lưu vào bộ thẻ
+            {tr("Đã lưu vào bộ thẻ")}
           </>
         ) : (
           <>
             <Bookmark key="plain" />
-            Lưu vào bộ thẻ
+            {tr("Lưu vào bộ thẻ")}
           </>
         )}
       </Button>
@@ -70,17 +72,18 @@ export function WordDetail({ word }: { word: Lesson["word"] }) {
 }
 
 export function WordPreview({ word, onOpen }: { word: Lesson["word"]; onOpen: () => void }) {
+  const tr = useI18n();
   return (
     <div>
       <button className="flex w-full items-center gap-4 py-4 text-left hover:text-accent" onClick={onOpen}>
         <span className="kanji" lang="ja">
           {word.word}
         </span>
-        <span className="flex-1 text-sm font-medium">Xem nghĩa</span>
+        <span className="flex-1 text-sm font-medium">{tr("Xem nghĩa")}</span>
         <ChevronRight size={20} />
       </button>
       <p className="text-sm leading-6 text-muted">
-        Chạm vào từ gạch chân trong câu để xem cách đọc và ví dụ.
+        {tr("Chạm vào từ gạch chân trong câu để xem cách đọc và ví dụ.")}
       </p>
     </div>
   );

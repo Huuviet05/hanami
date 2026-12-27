@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { learner } from "@/features/study/repository";
 import { getPracticeOverview } from "@/features/quiz/repository";
@@ -5,8 +6,12 @@ import { PracticeSetup } from "@/features/quiz/setup";
 import { ActivityTracker } from "@/features/study/activity-tracker";
 import { jlptGroup, jlptLevel, type JlptLevel } from "@/features/quiz/model";
 
-export const metadata = { title: "Luyện tập" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Luyện tập") };
+}
 export default async function PracticePage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const tr = await getI18n();
   const query = await searchParams;
   const group = jlptGroup.safeParse(query.group).data;
   const user = await learner();
@@ -15,8 +20,8 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   return (
     <Frame role={user.role}>
       <ActivityTracker />
-      <p className="kicker">Làm bài và kiểm tra</p>
-      <h1 className="mb-6">Luyện tập</h1>
+      <p className="kicker">{tr("Làm bài và kiểm tra")}</p>
+      <h1 className="mb-6">{tr("Luyện tập")}</h1>
       {overview ? (
         <PracticeSetup
           overview={overview}
@@ -28,7 +33,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
           mode="quick"
         />
       ) : (
-        <p role="alert">Chưa tải được ngân hàng câu hỏi. Hãy tải lại trang.</p>
+        <p role="alert">{tr("Chưa tải được ngân hàng câu hỏi. Hãy tải lại trang.")}</p>
       )}
     </Frame>
   );

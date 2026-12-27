@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, CheckCircle2, Layers, RotateCw } from "lucide-react";
@@ -13,6 +14,7 @@ const ratings = ["Quên", "Khó", "Nhớ", "Dễ"];
 type Front = Pick<Card, "id" | "word">;
 
 export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) {
+  const tr = useI18n();
   const { data, update, ready, due } = useSession();
   const [back, setBack] = useState<Card>();
   const [busy, setBusy] = useState(false);
@@ -63,13 +65,13 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
       setBusy(false);
     }
   }
-  if (!ready) return <p role="status">Đang tải thẻ…</p>;
+  if (!ready) return <p role="status">{tr("Đang tải thẻ…")}</p>;
   return (
     <div className="review mx-auto max-w-2xl">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Ôn thẻ</h1>
+        <h1 className="text-3xl font-bold">{tr("Ôn thẻ")}</h1>
         <span className="tabular text-sm text-muted" role="status">
-          {total - due}/{total} thẻ đã ôn
+          {total - due}/{total} {tr("thẻ đã ôn")}
         </span>
       </div>
       <section className="review-sheet text-center">
@@ -78,7 +80,7 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
             <div className="review-top">
               <span>
                 <Layers size={18} />
-                Từ vựng
+                {tr("Từ vựng")}
               </span>
               <div aria-hidden="true" className="deck-progress">
                 {cards.slice(0, total).map((c, i) => (
@@ -111,11 +113,11 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
             />
             <div className="my-4 grid min-h-12 place-items-center">
               {visible ? (
-                <p>Bạn nhớ từ này đến đâu?</p>
+                <p>{tr("Bạn nhớ từ này đến đâu?")}</p>
               ) : (
                 <Button variant="ink" onClick={() => flip(current.id)} disabled={busy}>
                   <RotateCw />
-                  {busy ? "Đang mở…" : "Xem đáp án"}
+                  {busy ? tr("Đang mở…") : tr("Xem đáp án")}
                 </Button>
               )}
             </div>
@@ -129,29 +131,29 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
                   className="flex-col px-0 sm:flex-row"
                   onClick={() => rate(n + 1)}
                 >
-                  {label}
+                  {tr(label)}
                   <kbd className="text-xs text-muted">{n + 1}</kbd>
                 </Button>
               ))}
             </div>
             {error && (
               <p role="alert" className="mt-3 text-accent">
-                Không tải được thẻ. Hãy thử mở lại.
+                {tr("Không tải được thẻ. Hãy thử mở lại.")}
               </p>
             )}
           </>
         ) : (
           <div className="grid justify-items-center gap-5 py-10">
             <CheckCircle2 size={44} className="text-success" />
-            <h2>Đã ôn hết {total} thẻ hôm nay</h2>
+            <h2>{tr("Đã ôn hết")} {total} {tr("thẻ hôm nay")}</h2>
             {data.attempts.at(-1)?.missed.length ? (
               <Link href={stepLinks[3]} className={buttonVariants()}>
-                Xem lại lỗi
+                {tr("Xem lại lỗi")}
                 <ArrowRight />
               </Link>
             ) : (
               <Link href={lessonPath} className={buttonVariants()}>
-                Tiếp tục học
+                {tr("Tiếp tục học")}
                 <ArrowRight />
               </Link>
             )}
@@ -159,7 +161,7 @@ export function Review({ cards, savedId }: { cards: Front[]; savedId: string }) 
         )}
       </section>
       <p className="mt-7 text-center text-sm leading-6 text-muted">
-        Kết quả lưu trên thiết bị này. Bộ thẻ mẫu chưa có lịch ôn tự động.
+        {tr("Kết quả lưu trên thiết bị này. Bộ thẻ mẫu chưa có lịch ôn tự động.")}
       </p>
     </div>
   );

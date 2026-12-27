@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ContentItem } from "../shared/types";
 import Link from "next/link";
@@ -45,6 +46,7 @@ export function LessonEditor({
   initialIssues?: string[];
   initialAssets: CmsAsset[];
 }) {
+  const tr = useI18n();
   const router = useRouter();
   const [lesson, setLesson] = useState<LessonFile>(initialLesson);
   const [editVersion, setEditVersion] = useState(initialEditVersion);
@@ -135,7 +137,7 @@ export function LessonEditor({
         } | null;
         if (!res.ok || !data?.id) {
           setSaveState(res.status === 409 ? "conflict" : "error");
-          setMessage(data?.message_vi ?? "Chưa tạo được bản nháp. Kiểm tra lại thông tin.");
+          setMessage(data?.message_vi ?? tr("Chưa tạo được bản nháp. Kiểm tra lại thông tin."));
           return;
         }
         setDirty(false);
@@ -160,13 +162,13 @@ export function LessonEditor({
         setSaveState("conflict");
         setMessage(
           data?.message_vi ??
-            `Phiên khác đã cập nhật lên bản lưu #${data?.current_edit_version ?? "?"}. Hãy tải lại để không ghi đè.`,
+            tr("Phiên khác đã cập nhật lên bản lưu #{0}. Hãy tải lại để không ghi đè.", data?.current_edit_version ?? "?"),
         );
         return;
       }
       if (!res.ok) {
         setSaveState("error");
-        setMessage(data?.message_vi ?? "Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại.");
+        setMessage(data?.message_vi ?? tr("Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại."));
         return;
       }
       setPicked([]);
@@ -174,10 +176,10 @@ export function LessonEditor({
       if (Array.isArray(data?.issues)) setServerIssues(data.issues);
       setDirty(false);
       setSaveState("saved");
-      setMessage(`Đã lưu bản nháp (bản lưu #${data?.edit_version ?? editVersion + 1}).`);
+      setMessage(tr("Đã lưu bản nháp (bản lưu #{0}).", data?.edit_version ?? editVersion + 1));
     } catch {
       setSaveState("offline");
-      setMessage("Mất kết nối khi lưu. Thay đổi vẫn được giữ trên màn hình để bạn thử lại.");
+      setMessage(tr("Mất kết nối khi lưu. Thay đổi vẫn được giữ trên màn hình để bạn thử lại."));
     } finally {
       savingRef.current = false;
     }
@@ -199,10 +201,10 @@ export function LessonEditor({
       setServerIssues(data.issues ?? []);
       setDirty(false);
       setSaveState("saved");
-      setMessage(`Đã tải lại phiên bản mới nhất (bản lưu #${data.edit_version}).`);
+      setMessage(tr("Đã tải lại phiên bản mới nhất (bản lưu #{0}).", data.edit_version));
     } catch {
       setSaveState("error");
-      setMessage("Chưa tải lại được phiên bản mới nhất.");
+      setMessage(tr("Chưa tải lại được phiên bản mới nhất."));
     }
   }
 
@@ -212,10 +214,10 @@ export function LessonEditor({
         <div className="min-w-0 grid gap-1">
           <p className="kicker">
             {mode === "create"
-              ? "Tạo bài nháp mới"
-              : `${lesson.id} · Bản ${lesson.revision} · Lưu #${editVersion}`}
+              ? tr("Tạo bài nháp mới")
+              : tr("{0} · Bản {1} · Lưu #{2}", lesson.id, lesson.revision, editVersion)}
           </p>
-          <h1 className="truncate !text-2xl">{lesson.title_vi || "Bài học chưa đặt tên"}</h1>
+          <h1 className="truncate !text-2xl">{lesson.title_vi || tr("Bài học chưa đặt tên")}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SaveStatusBadge
@@ -229,12 +231,12 @@ export function LessonEditor({
               className={buttonVariants({ variant: "outline", size: "small" })}
             >
               <Eye size={15} />
-              Xem trước
+              {tr("Xem trước")}
             </Link>
           )}
           <Button type="button" disabled={saveState === "saving"} onClick={() => void handleSave()}>
             <Save size={16} />
-            {mode === "create" ? "Tạo bản nháp" : "Lưu bản nháp"}
+            {mode === "create" ? tr("Tạo bản nháp") : tr("Lưu bản nháp")}
           </Button>
         </div>
       </div>
@@ -249,12 +251,12 @@ export function LessonEditor({
           }`}
         >
           {saveState === "saved" ? <ShieldCheck size={17} className="mt-0.5 shrink-0" /> : <AlertTriangle size={17} className="mt-0.5 shrink-0" />}
-          <span>{message}</span>
+          <span>{tr(message)}</span>
         </p>
       )}
 
       <div className="cms-editor-layout">
-        <nav className="cms-editor-nav" aria-label="Khu vực biên tập">
+        <nav className="cms-editor-nav" aria-label={tr("Khu vực biên tập")}>
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -262,7 +264,7 @@ export function LessonEditor({
               aria-current={section === item.id ? "true" : undefined}
               onClick={() => setSection(item.id)}
             >
-              <span>{item.label}</span>
+              <span>{tr(item.label)}</span>
               {item.id === "checklist" && issueCount > 0 && (
                 <span className="status-badge !py-0.5 !text-xs" data-tone="wrong">
                   {issueCount}
@@ -301,7 +303,7 @@ export function LessonEditor({
           )}
           {section === "assets" && (
             <section className="surface grid gap-4 p-5 sm:p-6">
-              <h2>Quản lý âm thanh và hình ảnh</h2>
+              <h2>{tr("Quản lý âm thanh và hình ảnh")}</h2>
               <AssetManager
                 initialAssets={assets}
                 onUploaded={(asset) =>

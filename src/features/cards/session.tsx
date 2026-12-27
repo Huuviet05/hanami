@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useJapaneseSpeech } from "../lesson/speech";
@@ -19,6 +20,7 @@ import { speechKey, gradeKey, isUndoKey } from "./shortcuts";
 type Rating = ReviewEvent["rating"];
 type Problem = "stale" | "retry" | "load" | "flip";
 export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: string }) {
+  const tr = useI18n();
   const [batch, setBatch] = useState(initial);
   const [back, setBack] = useState<(Answer & { intervals: string[] }) | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -107,7 +109,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         setRecent(result);
         requestId.current = null;
         setUndoProblem("");
-        setLast("Đã lưu · Ôn lại lúc " + due(result.due_at, batch.timezone));
+        setLast((tr("Đã lưu · Ôn lại lúc") + " ") + due(result.due_at, batch.timezone, tr.locale));
         await reload();
       } catch {
         setProblem("retry");
@@ -134,7 +136,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
             return;
           }
         }
-        setLast(suspend ? "Đã tạm ngưng thẻ. Bật lại trong Bộ thẻ." : "Đã hoàn tác và khôi phục lịch ôn.");
+        setLast(suspend ? tr("Đã tạm ngưng thẻ. Bật lại trong Bộ thẻ.") : tr("Đã hoàn tác và khôi phục lịch ôn."));
         setRecent(null);
         setUndoProblem("");
         await reload();
@@ -169,32 +171,32 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
     <div className="mx-auto max-w-3xl">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="kicker max-sm:hidden">Ghi nhớ mỗi ngày</p>
-          <h1>Ôn thẻ</h1>
+          <p className="kicker max-sm:hidden">{tr("Ghi nhớ mỗi ngày")}</p>
+          <h1>{tr("Ôn thẻ")}</h1>
           <Link href="/on-the" className="inline-flex min-h-11 items-center text-sm text-accent">
-            Về cây bộ thẻ
+            {tr("Về cây bộ thẻ")}
           </Link>
         </div>
         <Link prefetch={false} href={deckId ? "/bo-the?deck=" + deckId : "/bo-the"} className={buttonVariants({ variant: "outline" })}>
           <Layers />
-          Bộ thẻ
+          {tr("Bộ thẻ")}
         </Link>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-        <b>{batch.total - batch.new - (batch.learning ?? 0)} đến hạn</b>
-        {!!batch.learning && <span className="text-accent">{batch.learning} đang học</span>}
-        <span className="text-ink-blue">{batch.new} mới</span>
+        <b>{batch.total - batch.new - (batch.learning ?? 0)} {tr("đến hạn")}</b>
+        {!!batch.learning && <span className="text-accent">{batch.learning} {tr("đang học")}</span>}
+        <span className="text-ink-blue">{batch.new} {tr("mới")}</span>
         <Link
           prefetch={false}
           href="/bo-the#moi"
           className="ml-auto inline-flex min-h-11 items-center gap-2 text-muted hover:text-accent"
         >
           <Settings2 size={16} />
-          {batch.used}/{batch.limit} thẻ mới hôm nay
+          {batch.used}/{batch.limit} {tr("thẻ mới hôm nay")}
         </Link>
       </div>
       {card ? (
-        <section className="flash-section personal-study" aria-label="Thẻ hiện tại">
+        <section className="flash-section personal-study" aria-label={tr("Thẻ hiện tại")}>
           <Flashcard
             cardKey={card.id}
             flipped={!!back}
@@ -206,7 +208,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
                 <div className="flash-meta">
                   <span className="font-semibold text-muted">{card.deck}</span>
                   <span className="shrink-0 rounded-lg bg-tint px-3 py-1 font-medium text-accent">
-                    {phases[card.state]}
+                    {tr(phases[card.state])}
                   </span>
                 </div>
                 <div className="flash-main overflow-auto">
@@ -214,14 +216,14 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
                 </div>
                 <div className="flash-foot">
                   <p className="mb-3 text-sm text-muted">
-                    {card.kind === "cloze" ? "Điền phần còn thiếu trước khi lật." :
-                      card.kind === "audio" ? "Nghe và nhắc lại câu trước khi lật." :
-                        "Thử nhớ " + (card.direction === "ja" && card.kind !== "image" ? "nghĩa tiếng Việt" : "từ tiếng Nhật") + " trước khi lật."}
+                    {card.kind === "cloze" ? tr("Điền phần còn thiếu trước khi lật.") :
+                      card.kind === "audio" ? tr("Nghe và nhắc lại câu trước khi lật.") :
+                        (tr("Thử nhớ") + " ") + (card.direction === "ja" && card.kind !== "image" ? tr("nghĩa tiếng Việt") : tr("từ tiếng Nhật")) + (" " + tr("trước khi lật."))}
                   </p>
                   <Button ref={focus} disabled={working || !!problem} onClick={flip}>
-                    Xem đáp án <ArrowRight />
+                    {tr("Xem đáp án")} <ArrowRight />
                   </Button>
-                  <p className="flash-hint">Hoặc vuốt thẻ sang trái hay phải để lật.</p>
+                  <p className="flash-hint">{tr("Hoặc vuốt thẻ sang trái hay phải để lật.")}</p>
                 </div>
               </>
             }
@@ -231,7 +233,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
                   <div className="flash-meta">
                     <span className="font-semibold text-muted">{card.deck}</span>
                     <span className="shrink-0 rounded-lg bg-tint px-3 py-1 font-medium text-accent">
-                      {phases[card.state]}
+                      {tr(phases[card.state])}
                     </span>
                   </div>
                   <div className="flash-scroll" tabIndex={0}>
@@ -274,7 +276,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
               )
             }
           />
-          <div className="grade-strip timed-grades" aria-label="Tự đánh giá">
+          <div className="grade-strip timed-grades" aria-label={tr("Tự đánh giá")}>
             {labels.map((name, i) => (
               <Button
                 key={name}
@@ -285,14 +287,14 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
                 aria-describedby={"interval-" + i}
                 onClick={() => grade((i + 1) as Rating)}
               >
-                <span id={"interval-" + i} className="grade-time" aria-hidden="true">{back?.intervals[i] ?? " "}</span>
-                <span className="flex items-center gap-1"><kbd aria-hidden="true">{i + 1}</kbd>{name}</span>
+                <span id={"interval-" + i} className="grade-time" aria-hidden="true">{tr.duration(back?.intervals[i] ?? " ")}</span>
+                <span className="flex items-center gap-1"><kbd aria-hidden="true">{i + 1}</kbd>{tr(name)}</span>
               </Button>
             ))}
           </div>
           <div className="flex min-h-12 flex-wrap items-center justify-center gap-1">
-            {word && <Button size="small" variant="ghost" aria-keyshortcuts="R" onClick={() => speech.play(word)}><Volume2 /> Nghe từ · R</Button>}
-            {example && <Button size="small" variant="ghost" aria-keyshortcuts="Shift+R" onClick={() => speech.play(example)}><Volume2 /> Nghe ví dụ · Shift + R</Button>}
+            {word && <Button size="small" variant="ghost" aria-keyshortcuts="R" onClick={() => speech.play(word)}><Volume2 /> {tr("Nghe từ · R")}</Button>}
+            {example && <Button size="small" variant="ghost" aria-keyshortcuts="Shift+R" onClick={() => speech.play(example)}><Volume2 /> {tr("Nghe ví dụ · Shift + R")}</Button>}
             {speech.error && <p role="status" className="text-sm text-accent">{speech.error}</p>}
           </div>
         </section>
@@ -305,48 +307,48 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
             </span>
           )}
           <h2>{batch.next && batch.server_now && Date.parse(batch.next) - Date.parse(batch.server_now) <= 3600000 ?
-            "Đang chờ lượt ôn tiếp theo" : batch.waiting ? "Đã đạt giới hạn thẻ mới" : "Bạn đã ôn hết thẻ đến hạn"}</h2>
+            tr("Đang chờ lượt ôn tiếp theo") : batch.waiting ? tr("Đã đạt giới hạn thẻ mới") : tr("Bạn đã ôn hết thẻ đến hạn")}</h2>
           <p className="mt-2 max-w-sm text-sm">
             {batch.next
-              ? "Lần ôn tiếp theo lúc " + due(batch.next, batch.timezone) + "."
+              ? (tr("Lần ôn tiếp theo lúc") + " ") + due(batch.next, batch.timezone, tr.locale) + "."
               : batch.waiting
-                ? "Còn " + batch.waiting + " thẻ mới. Bạn có thể điều chỉnh giới hạn trong Bộ thẻ."
-                : "Thêm từ khi tra cứu hoặc tự tạo thẻ trong bộ của bạn."}
+                ? (tr("Còn") + " ") + batch.waiting + (" " + tr("thẻ mới. Bạn có thể điều chỉnh giới hạn trong Bộ thẻ."))
+                : tr("Thêm từ khi tra cứu hoặc tự tạo thẻ trong bộ của bạn.")}
           </p>
           <Waiting key={batch.server_now ?? batch.next} batch={batch} paused={working || !!problem || !!undoProblem} resume={() => void run(reload)} />
           <div className="mt-6 flex flex-wrap gap-2">
             <Link prefetch={false} href={deckId ? "/bo-the?deck=" + deckId : "/bo-the"} className={buttonVariants()}>
               <Layers />
-              Quản lý bộ thẻ
+              {tr("Quản lý bộ thẻ")}
             </Link>
             <Button disabled={working} variant="outline" onClick={() => run(reload)}>
               <RefreshCw />
-              Cập nhật
+              {tr("Cập nhật")}
             </Button>
           </div>
         </section>
       )}
       <p className="mt-4 text-center text-sm text-success" role="status">
-        {working ? "Đang cập nhật…" : last}
+        {working ? tr("Đang cập nhật…") : last}
       </p>
       {canCorrect && (
         <div className="mt-2 text-center text-sm">
           {recent.leech && (
             <div className="mb-2 rounded-xl bg-soft p-3">
-              <p>Bạn vừa chọn Quên 4 lần liên tiếp cho thẻ này. Thử đổi ví dụ, tách nghĩa hoặc tạm ngưng thẻ.</p>
+              <p>{tr("Bạn vừa chọn Quên 4 lần liên tiếp cho thẻ này. Thử đổi ví dụ, tách nghĩa hoặc tạm ngưng thẻ.")}</p>
               <Button variant="ghost" disabled={working || !!undoProblem} onClick={() => correct(true)}>
-                <Pause /> Tạm ngưng thẻ vừa chấm
+                <Pause /> {tr("Tạm ngưng thẻ vừa chấm")}
               </Button>
-              <Button variant="ghost" disabled={working} onClick={() => setRecent({ ...recent, leech: false })}>Bỏ qua</Button>
+              <Button variant="ghost" disabled={working} onClick={() => setRecent({ ...recent, leech: false })}>{tr("Bỏ qua")}</Button>
             </div>
           )}
           <Button variant="outline" disabled={working} onClick={() => correct()}
-            aria-keyshortcuts="Control+Z" title="Hoàn tác lần chấm vừa rồi (Ctrl + Z)">
-            <Undo2 /> Hoàn tác lần chấm
+            aria-keyshortcuts="Control+Z" title={tr("Hoàn tác lần chấm vừa rồi (Ctrl + Z)")}>
+            <Undo2 /> {tr("Hoàn tác lần chấm")}
             <kbd aria-hidden="true" className="hidden text-xs sm:inline">Ctrl + Z</kbd>
           </Button>
           {undoProblem && <p role="alert">{undoProblem} <button className="min-h-11 underline"
-            onClick={() => window.location.reload()}>Tải lại</button></p>}
+            onClick={() => window.location.reload()}>{tr("Tải lại")}</button></p>}
         </div>
       )}
       {problem && (
@@ -378,7 +380,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
           {(problem === "load" || problem === "flip") && (
             <Button variant="soft" disabled={working} onClick={() => run(reload)}>
               <RotateCcw />
-              Cập nhật
+              {tr("Cập nhật")}
             </Button>
           )}
         </div>

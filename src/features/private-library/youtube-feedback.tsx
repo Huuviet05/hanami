@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/client";
 import { time } from "./captions";
 
 export type Phase = "ready" | "waiting" | "playing" | "blocked" | "recovering" | "failed" | "unavailable";
@@ -27,16 +28,17 @@ export function YouTubeFeedback({
   onParallel,
   onRestore,
 }: Props) {
+  const tr = useI18n();
   const failed = phase === "failed" || phase === "unavailable";
   return (
     <>
       {(phase === "waiting" || phase === "recovering" || phase === "blocked") && (
         <p role="status" className="mt-2 text-sm text-muted">
           {phase === "waiting"
-            ? "YouTube đang tải đoạn đã chọn…"
+            ? tr("YouTube đang tải đoạn đã chọn…")
             : phase === "recovering"
-              ? "Đang nạp lại video tại mốc đã chọn…"
-              : "Nhấn Phát trong video để tiếp tục."}
+              ? tr("Đang nạp lại video tại mốc đã chọn…")
+              : tr("Nhấn Phát trong video để tiếp tục.")}
         </p>
       )}
       {(failed || phase === "waiting" || phase === "recovering") && (
@@ -45,18 +47,18 @@ export function YouTubeFeedback({
             <>
               <p role="alert" className="w-full pt-2">
                 {phase === "unavailable"
-                  ? "Video không khả dụng trong trình phát nhúng."
-                  : "YouTube chưa phát được đoạn này. Vị trí đã lưu được giữ nguyên."}
-                {code ? " (Lỗi YouTube " + code + ")" : null}
+                  ? tr("Video không khả dụng trong trình phát nhúng.")
+                  : tr("YouTube chưa phát được đoạn này. Vị trí đã lưu được giữ nguyên.")}
+                {code ? (" " + tr("(Lỗi YouTube") + " ") + code + ")" : null}
               </p>
               <button className="min-h-11 px-2 font-semibold text-accent" type="button" onClick={() => restart()}>
-                Tải lại trình phát
+                {tr("Tải lại trình phát")}
               </button>
             </>
           )}
           {onRestore && phase !== "unavailable" && Math.abs(start - last) > 1000 && (
             <button type="button" className="min-h-11 px-2 font-semibold text-accent" onClick={onRestore}>
-              {last === 0 ? "Phát từ đầu" : "Về mốc đã nghe · " + time(last).slice(3, 8)}
+              {last === 0 ? tr("Phát từ đầu") : (tr("Về mốc đã nghe ·") + " ") + time(last).slice(3, 8)}
             </button>
           )}
           {onParallel && (
@@ -65,7 +67,7 @@ export function YouTubeFeedback({
               className="min-h-11 rounded-lg bg-tint px-3 font-semibold text-accent"
               onClick={onParallel}
             >
-              Chuyển sang học song song
+              {tr("Chuyển sang học song song")}
             </button>
           )}
           <a
@@ -77,7 +79,7 @@ export function YouTubeFeedback({
             target="_blank"
             rel="noreferrer"
           >
-            Mở trên YouTube
+            {tr("Mở trên YouTube")}
           </a>
         </div>
       )}
@@ -85,22 +87,22 @@ export function YouTubeFeedback({
         <details className="text-sm leading-6 text-muted">
           <summary className="min-h-11 w-fit cursor-pointer py-2.5 font-medium text-accent">
             {standard
-              ? "Đang dùng YouTube tiêu chuẩn"
+              ? tr("Đang dùng YouTube tiêu chuẩn")
               : failed
-                ? "Thử trình phát khác trong Hanami"
-                : "Tùy chọn trình phát"}
+                ? tr("Thử trình phát khác trong Hanami")
+                : tr("Tùy chọn trình phát")}
           </summary>
           <p>
             {standard
-              ? "Chuyển về chế độ tăng cường quyền riêng tư cho video này."
-              : "Hanami mặc định dùng chế độ tăng cường quyền riêng tư. Nếu video không tải được, bạn có thể thử trình phát tiêu chuẩn. YouTube có thể dùng cookie và ghi lịch sử xem."}
+              ? tr("Chuyển về chế độ tăng cường quyền riêng tư cho video này.")
+              : tr("Hanami mặc định dùng chế độ tăng cường quyền riêng tư. Nếu video không tải được, bạn có thể thử trình phát tiêu chuẩn. YouTube có thể dùng cookie và ghi lịch sử xem.")}
           </p>
           <button
             type="button"
             className="min-h-11 text-left font-semibold text-accent underline underline-offset-4"
             onClick={() => restart(true)}
           >
-            {standard ? "Dùng chế độ riêng tư" : "Dùng YouTube tiêu chuẩn"}
+            {standard ? tr("Dùng chế độ riêng tư") : tr("Dùng YouTube tiêu chuẩn")}
           </button>
         </details>
       )}

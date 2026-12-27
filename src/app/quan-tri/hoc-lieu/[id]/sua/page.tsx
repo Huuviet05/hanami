@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -10,7 +11,10 @@ import { lessonSchema } from "@/features/content/schema";
 import { cmsAssetSchema } from "@/features/content/cms-types";
 import { LessonEditor } from "@/features/content/editor/lesson-editor";
 
-export const metadata = { title: "Chỉnh sửa bản nháp" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Chỉnh sửa bản nháp") };
+}
 
 export default async function EditLessonPage({
   params,
@@ -19,6 +23,7 @@ export default async function EditLessonPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string>>;
 }) {
+  const tr = await getAdminI18n();
   const { role, db } = await requireAccount("staff");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
@@ -42,17 +47,16 @@ export default async function EditLessonPage({
           <p className="removed-notice">
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-accent" />
             <span>
-              Phiên bản {record.data.lesson_id} (Bản {record.data.revision}) đã{" "}
-              {record.data.withdrawn_at ? "thu hồi" : "xuất bản"} nên không thể sửa trực tiếp. Hãy tạo bản
-              nháp đính chính mới ở trang chi tiết phiên bản.
+              {tr("Phiên bản")} {record.data.lesson_id} {tr("(Bản")} {record.data.revision}{tr(") đã")}{" "}
+              {record.data.withdrawn_at ? tr("thu hồi") : tr("xuất bản")} {tr("nên không thể sửa trực tiếp. Hãy tạo bản nháp đính chính mới ở trang chi tiết phiên bản.")}
             </span>
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href={`/quan-tri/hoc-lieu/${id}`} className={buttonVariants()}>
-              Mở trang chi tiết để tạo bản sửa
+              {tr("Mở trang chi tiết để tạo bản sửa")}
             </Link>
             <Link href="/quan-tri/hoc-lieu" className={buttonVariants({ variant: "outline" })}>
-              Về kho học liệu
+              {tr("Về kho học liệu")}
             </Link>
           </div>
         </section>
@@ -67,11 +71,11 @@ export default async function EditLessonPage({
     <Frame role={role}>
       <AdminSubnav />
       <Link href="/quan-tri/hoc-lieu" className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-accent">
-        <ArrowLeft size={16} /> Về kho học liệu
+        <ArrowLeft size={16} /> {tr("Về kho học liệu")}
       </Link>
       {query.tao === "1" && (
         <p role="status" className="mb-4 rounded-xl bg-sky p-3.5 text-sm font-semibold text-ink-blue">
-          Đã tạo bản nháp mới. Bạn có thể tiếp tục hoàn thiện nội dung và tài nguyên bên dưới.
+          {tr("Đã tạo bản nháp mới. Bạn có thể tiếp tục hoàn thiện nội dung và tài nguyên bên dưới.")}
         </p>
       )}
       <LessonEditor

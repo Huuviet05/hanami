@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import Image from "next/image";
 import { Activity, LibraryBig, Settings } from "lucide-react";
@@ -7,15 +8,17 @@ import { LogoutButton } from "./logout-button";
 import { ThemeSwitch } from "./theme";
 import { editorial, type Role } from "./model";
 import { StudyNav } from "@/features/study/navigation";
+import { LanguageMenu } from "@/i18n/language-menu";
 
-export function Frame({ children, role }: { children: React.ReactNode; role?: Role }) {
+export async function Frame({ children, role }: { children: React.ReactNode; role?: Role }) {
+  const tr = await getI18n();
   return (
     <div className="account hanami-frame mx-auto pb-16">
       <a className="sr-only focus:not-sr-only" href="#main">
-        Đến nội dung
+        {tr("Đến nội dung")}
       </a>
       <header className="site-header">
-        <Link href="/" className="brand min-h-11" aria-label="Hanami · Trang chủ">
+        <Link href="/" className="brand min-h-11" aria-label={tr("Hanami · Trang chủ")}>
           <Image src={mark} alt="" width={34} height={34} className="shrink-0" />
           <span>Hanami</span>
           {!role && <span className="text-xs font-medium tracking-normal text-muted">Beta</span>}
@@ -27,20 +30,20 @@ export function Frame({ children, role }: { children: React.ReactNode; role?: Ro
               <Link
                 className={buttonVariants({ variant: "ghost", size: "small" })}
                 href="/quan-tri/hoc-lieu"
-                title="Quản lý học liệu"
-                aria-label="Quản lý học liệu"
+                title={tr("Quản lý học liệu")}
+                aria-label={tr("Quản lý học liệu")}
               >
                 <LibraryBig />
-                <span className="max-md:hidden">Học liệu</span>
+                <span className="max-md:hidden">{tr("Học liệu")}</span>
               </Link>
               <Link
                 className={buttonVariants({ variant: "ghost", size: "small" })}
                 href="/quan-tri/he-thong"
-                title="Giám sát hệ thống"
-                aria-label="Giám sát hệ thống"
+                title={tr("Giám sát hệ thống")}
+                aria-label={tr("Giám sát hệ thống")}
               >
                 <Activity />
-                <span className="max-md:hidden">Hệ thống</span>
+                <span className="max-md:hidden">{tr("Hệ thống")}</span>
               </Link>
             </>
           )}
@@ -48,12 +51,13 @@ export function Frame({ children, role }: { children: React.ReactNode; role?: Ro
             <Link
               className={buttonVariants({ variant: "ghost", size: "icon" })}
               href="/cai-dat"
-              title="Cài đặt tài khoản"
-              aria-label="Cài đặt tài khoản"
+              title={tr("Cài đặt tài khoản")}
+              aria-label={tr("Cài đặt tài khoản")}
             >
               <Settings />
             </Link>
           )}
+          <LanguageMenu />
           <ThemeSwitch />
           {role && <LogoutButton />}
         </div>

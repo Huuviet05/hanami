@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import {
@@ -43,13 +44,14 @@ const icons = {
 };
 
 function SearchForm() {
+  const tr = useI18n();
   const [results, setResults] = useState<Card[] | null>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
     <>
       <label className="mb-1.5 block font-medium" htmlFor="dictionary-word">
-        Từ tiếng Nhật hoặc tiếng Việt
+        {tr("Từ tiếng Nhật hoặc tiếng Việt")}
       </label>
       <form
         className="flex gap-2"
@@ -72,8 +74,8 @@ function SearchForm() {
           className={field}
           id="dictionary-word"
           name="word"
-          aria-label="Từ tiếng Nhật hoặc Việt"
-          placeholder="Nhập từ cần tra"
+          aria-label={tr("Từ tiếng Nhật hoặc Việt")}
+          placeholder={tr("Nhập từ cần tra")}
           maxLength={80}
           required
           onKeyDown={(e) => {
@@ -81,14 +83,14 @@ function SearchForm() {
           }}
         />
         <Button type="submit" disabled={pending}>
-          {pending ? "Đang tra…" : "Tra"}
+          {pending ? tr("Đang tra…") : tr("Tra")}
         </Button>
       </form>
       <div className="mt-4 divide-y" aria-live="polite">
         {failed ? (
-          <p>Chưa tra được từ. Thử lại khi có mạng.</p>
+          <p>{tr("Chưa tra được từ. Thử lại khi có mạng.")}</p>
         ) : results === null ? (
-          <p>Tra trong bộ từ mẫu của bài học và thẻ ôn.</p>
+          <p>{tr("Tra trong bộ từ mẫu của bài học và thẻ ôn.")}</p>
         ) : results.length ? (
           results.map((card) => (
             <div key={card.id} className="flex items-center justify-between gap-2 py-3">
@@ -99,7 +101,7 @@ function SearchForm() {
             </div>
           ))
         ) : (
-          "Không tìm thấy từ này trong bộ mẫu."
+          tr("Không tìm thấy từ này trong bộ mẫu.")
         )}
       </div>
     </>
@@ -107,6 +109,7 @@ function SearchForm() {
 }
 
 function GoalForm() {
+  const tr = useI18n();
   const { data, update, open } = useSession();
   return (
     <form
@@ -118,7 +121,7 @@ function GoalForm() {
       }}
     >
       <label>
-        Thời gian học mỗi ngày (5–120 phút)
+        {tr("Thời gian học mỗi ngày (5–120 phút)")}
         <input
           className={field + " mt-2"}
           type="number"
@@ -129,16 +132,17 @@ function GoalForm() {
           defaultValue={data.goal}
         />
       </label>
-      <Button type="submit">Lưu mục tiêu</Button>
+      <Button type="submit">{tr("Lưu mục tiêu")}</Button>
     </form>
   );
 }
 
 function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
+  const tr = useI18n();
   const { data, due, open, update } = useSession();
   const link = (to: string, text: string) => (
     <Link className={buttonVariants({ className: "w-full mt-4" })} href={to} onClick={() => open(null)}>
-      {text}
+      {tr(text)}
     </Link>
   );
   const menu = (...items: (keyof typeof icons)[]) =>
@@ -151,14 +155,14 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
           onClick={() => open(item)}
         >
           <Icon size={18} className="text-ink-blue" />
-          {titles[item]}
+          {tr(titles[item])}
           <ChevronRight size={16} className="ml-auto text-muted" />
         </button>
       );
     });
   const line = (title: string, content: ReactNode) => (
     <div className="flex min-h-12 items-center justify-between gap-4 border-b">
-      {title}
+      {tr(title)}
       {content}
     </div>
   );
@@ -173,10 +177,10 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
             <p>
               <b>{learner.fullName}</b>
               <br />
-              JLPT {learner.level} · Hồ sơ mẫu
+              JLPT {learner.level} {tr("· Hồ sơ mẫu")}
             </p>
           </div>
-          <Link href="/dang-nhap" className={buttonVariants({variant:"soft",className:"mb-2 w-full"})}>Đăng nhập Hanami</Link>
+          <Link href="/dang-nhap" className={buttonVariants({variant:"soft",className:"mb-2 w-full"})}>{tr("Đăng nhập Hanami")}</Link>
           {menu("goal", "search", "saved", "mistakes", "stats", "settings", "help")}
         </>
       );
@@ -190,7 +194,7 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex min-h-12 items-center justify-between border-b">
-              {label}
+              {tr(label)}
               <input
                 type="checkbox"
                 checked={data[key]}
@@ -201,7 +205,7 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
           ))}
           {menu("goal")}
           <p className="mt-4 text-muted">
-            Tùy chọn được lưu trên trình duyệt này. Câu kiểm tra luôn ẩn gợi ý cách đọc.
+            {tr("Tùy chọn được lưu trên trình duyệt này. Câu kiểm tra luôn ẩn gợi ý cách đọc.")}
           </p>
         </>
       );
@@ -212,27 +216,26 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
     case "exam":
       return (
         <>
-          <p>Đề thi thử JLPT đang được chuẩn bị. Bạn có thể làm 5 câu kiểm tra cuối bài trước.</p>
+          <p>{tr("Đề thi thử JLPT đang được chuẩn bị. Bạn có thể làm 5 câu kiểm tra cuối bài trước.")}</p>
           {link(stepLinks[3], "Mở bài kiểm tra")}
         </>
       );
     case "saved":
       return data.saved ? (
         <>
-          <p>Đã lưu một từ kèm câu gốc vào bộ thẻ mẫu.</p>
+          <p>{tr("Đã lưu một từ kèm câu gốc vào bộ thẻ mẫu.")}</p>
           {link(stepLinks[1], "Xem từ đã lưu")}
         </>
       ) : (
         <>
-          <p>Bạn chưa lưu từ nào.</p>
+          <p>{tr("Bạn chưa lưu từ nào.")}</p>
           {link(stepLinks[1], "Mở từ vựng")}
         </>
       );
     case "help":
       return (
         <p>
-          Đọc hai lượt thoại, chạm từ được gạch chân rồi làm bài kiểm tra. Khi ôn thẻ, hãy lật thẻ trước khi
-          dùng phím 1–4 để chấm. Đây là bản học thử với dữ liệu mẫu, tiến độ chỉ lưu trong trình duyệt này.
+          {tr("Đọc hai lượt thoại, chạm từ được gạch chân rồi làm bài kiểm tra. Khi ôn thẻ, hãy lật thẻ trước khi dùng phím 1–4 để chấm. Đây là bản học thử với dữ liệu mẫu, tiến độ chỉ lưu trong trình duyệt này.")}
         </p>
       );
     case "mistakes":
@@ -240,12 +243,12 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
         <>
           <p>
             {last?.missed.length
-              ? `Cần ôn lại ${last.missed.length} câu ở lượt gần nhất.`
-              : "Bạn chưa có câu cần ôn lại."}
+              ? tr("Cần ôn lại {0} câu ở lượt gần nhất.", last.missed.length)
+              : tr("Bạn chưa có câu cần ôn lại.")}
           </p>
           {last?.missed.map((id) => (
             <p key={id} className="mt-2">
-              Câu {id.split("-").at(-1)}
+              {tr("Câu")} {id.split("-").at(-1)}
             </p>
           ))}
           {last && link(stepLinks[3], "Xem lại bài kiểm tra")}
@@ -254,31 +257,32 @@ function PanelBody({ panel }: { panel: NonNullable<Panel> }) {
     case "updates":
       return due ? (
         <>
-          <p>Bạn còn {due} thẻ cần ôn hôm nay.</p>
+          <p>{tr("Bạn còn")} {due} {tr("thẻ cần ôn hôm nay.")}</p>
           {link("/on-the", `Ôn ${due} thẻ`)}
         </>
       ) : (
-        <p>Bạn đã ôn hết thẻ. Không còn thông báo mới.</p>
+        <p>{tr("Bạn đã ôn hết thẻ. Không còn thông báo mới.")}</p>
       );
     case "stats":
       return (
         <>
-          {line("Chuỗi ngày học", <b>{learner.streak} ngày</b>)}
+          {line("Chuỗi ngày học", <b>{learner.streak} {tr("ngày")}</b>)}
           {line(
             "Thời gian hôm nay",
             <b>
-              {learner.minutes}/{data.goal} phút
+              {learner.minutes}/{data.goal} {tr("phút")}
             </b>,
           )}
           {line("Thẻ đã tự chấm", <b>{Object.keys(data.ratings).length}</b>)}
           {line("Lượt kiểm tra", <b>{data.attempts.length}</b>)}
-          <p className="mt-4 text-muted">Thời gian và chuỗi ngày học là dữ liệu mẫu.</p>
+          <p className="mt-4 text-muted">{tr("Thời gian và chuỗi ngày học là dữ liệu mẫu.")}</p>
         </>
       );
   }
 }
 
 export function Panels() {
+  const tr = useI18n();
   const { panel, open, panelHistory, back } = useSession();
   // Keep the same content until Base UI unmounts the closing portal.
   const [content, setContent] = useState<NonNullable<Panel>>("personal");
@@ -286,7 +290,7 @@ export function Panels() {
   return (
     <Dialog
       open={panel !== null}
-      title={titles[content]}
+      title={tr(titles[content])}
       onClose={() => open(null)}
       onBack={panelHistory.length ? back : undefined}
     >

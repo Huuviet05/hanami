@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Headphones, ListRestart } from "lucide-react";
@@ -29,13 +30,14 @@ function Filter({
   value: string;
   change: (s: string) => void;
 }) {
+  const tr = useI18n();
   return (
     <label>
       {label}
       <select value={value} onChange={(e) => change(e.target.value)}>
-        <option value="">Tất cả</option>
+        <option value="">{tr("Tất cả")}</option>
         {options.map((v) => (
-          <option key={v}>{v}</option>
+          <option key={v} value={v}>{options === states ? tr(v) : v}</option>
         ))}
       </select>
     </label>
@@ -43,6 +45,7 @@ function Filter({
 }
 const states = ["Chưa học", "Đang học", "Đã hoàn thành"];
 export function Catalog({ items, target }: { items: Entry[]; target: string }) {
+  const tr = useI18n();
   const [level, setLevel] = useState(target);
   const [topic, setTopic] = useState("");
   const [state, setState] = useState("");
@@ -58,37 +61,37 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
   return (
     <>
       {items.some(x => isCourse(x.lesson_id)) && <Link href="/lo-trinh/n3" className="mb-6 flex min-h-14 items-center gap-3 rounded-xl bg-tint px-4 py-3 font-semibold text-accent">
-        <Headphones size={21} /> Lộ trình N3 · Nghe và shadowing <ArrowRight className="ml-auto" size={18} />
+        <Headphones size={21} /> {tr("Lộ trình N3 · Nghe và shadowing")} <ArrowRight className="ml-auto" size={18} />
       </Link>}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Filter label="Cấp độ" value={level} options={["N5", "N4", "N3", "N2", "N1"]} change={setLevel} />
+        <Filter label={tr("Cấp độ")} value={level} options={["N5", "N4", "N3", "N2", "N1"]} change={setLevel} />
         <Filter
-          label="Chủ đề"
+          label={tr("Chủ đề")}
           value={topic}
           options={[...new Set(items.map((x) => x.topic))]}
           change={setTopic}
         />
-        <Filter label="Trạng thái" value={state} options={states} change={setState} />
+        <Filter label={tr("Trạng thái")} value={state} options={states} change={setState} />
       </div>
       <div className="mt-4 flex min-h-12 items-center justify-between text-sm text-muted">
-        <p role="status">{visible.length} bài học</p>
+        <p role="status">{visible.length} {tr("bài học")}</p>
         <Button variant="ghost" onClick={reset} size="small">
           <ListRestart />
-          Xóa bộ lọc
+          {tr("Xóa bộ lọc")}
         </Button>
       </div>
       {!visible.length && (
         <div className="surface mt-4 flex flex-col items-center gap-3 px-5 py-10 text-center">
           <BookOpen className="text-accent" size={30} />
-          <h2>{items.length ? "Không có bài phù hợp" : "Chưa có bài được xuất bản"}</h2>
+          <h2>{items.length ? tr("Không có bài phù hợp") : tr("Chưa có bài được xuất bản")}</h2>
           <p className="text-sm text-muted">
             {items.length
-              ? "Xóa bộ lọc để xem các cấp độ khác."
-              : "Trong lúc chờ bài mới, bạn có thể luyện bảng chữ."}
+              ? tr("Xóa bộ lọc để xem các cấp độ khác.")
+              : tr("Trong lúc chờ bài mới, bạn có thể luyện bảng chữ.")}
           </p>
           {!items.length && (
             <Link className={buttonVariants({ variant: "soft" })} href="/bang-chu">
-              Mở bảng chữ
+              {tr("Mở bảng chữ")}
             </Link>
           )}
         </div>
@@ -106,8 +109,8 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
               </p>
               <h2>{item.title}</h2>
               <p className="mt-2 text-sm text-muted">
-                {status(item)}
-                {item.active && " · " + steps[item.step ?? 0]}
+                {tr(status(item))}
+                {item.active && " · " + tr.step(steps[item.step ?? 0])}
               </p>
               {item.before
                 .map((code) => items.find((x) => x.lesson_id === code))
@@ -115,7 +118,7 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
                   (x) =>
                     x && (
                       <p key={x.lesson_id} className="mt-2 text-sm">
-                        Nên học trước ·{" "}
+                        {tr("Nên học trước ·")}{" "}
                         <button
                           className="min-h-11 font-medium text-accent underline"
                           onClick={() => {
@@ -132,14 +135,14 @@ export function Catalog({ items, target }: { items: Entry[]; target: string }) {
                 )}
             </div>
             {isCourse(item.lesson_id) && <Link className={buttonVariants({variant: "soft"})} href={"/luyen-nghe/" + item.lesson_id}>
-              <Headphones /> Nghe và nhại
+              <Headphones /> {tr("Nghe và nhại")}
             </Link>}
             {item.active ? (
               <Link className={buttonVariants()} href={"/luot-hoc/" + item.active}>
-                Học tiếp <ArrowRight />
+                {tr("Học tiếp")} <ArrowRight />
               </Link>
             ) : (
-              <Start code={item.lesson_id} label={item.completed ? "Học lại" : "Bắt đầu"} />
+              <Start code={item.lesson_id} label={item.completed ? tr("Học lại") : tr("Bắt đầu")} />
             )}
           </article>
         ))}

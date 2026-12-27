@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import { BookmarkPlus, Search } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -17,6 +18,7 @@ type Props = {
   start?: number; pause: () => void;
 };
 export function Subtitle({ code, revision, line, words, pattern, start, pause }: Props) {
+  const tr = useI18n();
   const [selected, setSelected] = useState<Selection>();
   const [query, setQuery] = useState("");
   const [decks, setDecks] = useState<Deck[]>();
@@ -47,7 +49,7 @@ export function Subtitle({ code, revision, line, words, pattern, start, pause }:
     setStatus("");
     const message = await saveClip({ code, deck, revision, line: line.id,
       at_ms: Math.round(start * 1000), ...(sense ? { sense } : {}) }).catch(() => null);
-    setStatus(message ?? "Chưa lưu được. Hãy kiểm tra lại nguồn và bộ thẻ.");
+    setStatus(message ?? tr("Chưa lưu được. Hãy kiểm tra lại nguồn và bộ thẻ."));
     lock.current = false;
     setBusy(false);
   }
@@ -63,8 +65,8 @@ export function Subtitle({ code, revision, line, words, pattern, start, pause }:
       })}
     </p>
     <Button variant="ghost" size="small" aria-haspopup="dialog"
-      onClick={e => open(e.currentTarget, { text: "" })}><Search />Tra từ và lưu câu</Button>
-    <Dialog title={word ? "Từ trong câu" : "Tra từ và lưu câu"} open={!!selected}
+      onClick={e => open(e.currentTarget, { text: "" })}><Search />{tr("Tra từ và lưu câu")}</Button>
+    <Dialog title={word ? tr("Từ trong câu") : tr("Tra từ và lưu câu")} open={!!selected}
       onClose={() => { if (!busy) { setSelected(undefined); requestAnimationFrame(() => trigger.current?.focus()); } }}>
       <div className="grid gap-4">
         <div>
@@ -79,28 +81,28 @@ export function Subtitle({ code, revision, line, words, pattern, start, pause }:
           <p className="font-semibold" lang="ja">{pattern.pattern}</p>
           <p>{pattern.explanation_vi}</p>
         </div>}
-        <label className="text-sm font-semibold">Tra trong bài
-          <input type="search" placeholder="Từ, cách đọc hoặc nghĩa" value={query}
+        <label className="text-sm font-semibold">{tr("Tra trong bài")}
+          <input type="search" placeholder={tr("Từ, cách đọc hoặc nghĩa")} value={query}
             className="mt-1 min-h-11 w-full rounded-lg border bg-panel px-3" onChange={e => setQuery(e.target.value)} />
         </label>
         {query.trim() && <div className="max-h-40 overflow-auto">
           {results.map(w => <p key={w.sense_id} className="py-1 text-sm leading-6">
             <span lang="ja">{w.surface}（{w.reading}）</span> · {w.gloss_vi}
           </p>)}
-          {!results.length && <p className="text-sm">Chưa thấy từ này trong bài.</p>}
+          {!results.length && <p className="text-sm">{tr("Chưa thấy từ này trong bài.")}</p>}
         </div>}
-        {decks?.length ? <label className="text-sm font-semibold">Bộ thẻ
+        {decks?.length ? <label className="text-sm font-semibold">{tr("Bộ thẻ")}
           <select className="mt-1 min-h-11 w-full rounded-lg border bg-panel px-2" disabled={busy}
             value={deck} onChange={e => setDeck(e.target.value)}>
             {decks.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
-        </label> : <p className="text-sm">{decks ? "Chưa có bộ khả dụng." : "Đang tải bộ thẻ…"}</p>}
+        </label> : <p className="text-sm">{decks ? tr("Chưa có bộ khả dụng.") : tr("Đang tải bộ thẻ…")}</p>}
         <div className="flex flex-wrap gap-2">
-          {word && <Button disabled={disabled} onClick={() => void save(word.sense_id)}><BookmarkPlus />Lưu từ</Button>}
-          <Button disabled={disabled} variant={word ? "outline" : "ink"} onClick={() => void save()}>Lưu cả câu</Button>
+          {word && <Button disabled={disabled} onClick={() => void save(word.sense_id)}><BookmarkPlus />{tr("Lưu từ")}</Button>}
+          <Button disabled={disabled} variant={word ? "outline" : "ink"} onClick={() => void save()}>{tr("Lưu cả câu")}</Button>
         </div>
-        {start == null && <p className="text-sm text-muted">Cần tải được bản thu để lưu đoạn nghe.</p>}
-        <p role="status" className="text-sm">{busy ? "Đang lưu…" : status}</p>
+        {start == null && <p className="text-sm text-muted">{tr("Cần tải được bản thu để lưu đoạn nghe.")}</p>}
+        <p role="status" className="text-sm">{busy ? tr("Đang lưu…") : status}</p>
       </div>
     </Dialog>
   </>;

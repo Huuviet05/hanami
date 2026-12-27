@@ -171,7 +171,9 @@ test("Nghe đúng WAV khi máy thiếu giọng Nhật, ẩn furigana và đổi 
 test("Vùng chạm và nút chuyển câu nằm trên thanh điều hướng ở 360 px", async ({ browser }) => {
   const p = await browser.newPage({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
   await p.goto("/");
-  for (const control of await p.locator(".shortcut, .tools button, .mobile-nav .nav-item").all()) {
+  await expect(link(p, "Quiz nhanh")).toBeVisible();
+  for (const control of await p.locator(".shortcut, .tools button, .mobile-nav .nav-item, .language-trigger").all()) {
+    await expect(control).toBeVisible();
     const rect = await control.boundingBox();
     expect(rect?.height).toBeGreaterThanOrEqual(44);
     expect(rect?.width).toBeGreaterThanOrEqual(44);

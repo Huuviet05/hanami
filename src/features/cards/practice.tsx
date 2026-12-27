@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import type { Front } from "./plan";
 import { revealPractice } from "./actions";
 
 export function Practice({ cards }: { cards: Front[] }) {
+  const tr = useI18n();
   const [results, setResults] = useState<number[]>([]);
   const [back, setBack] = useState<Answer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,15 +31,15 @@ export function Practice({ cards }: { cards: Front[] }) {
   }
   return (
     <div className="mx-auto max-w-3xl">
-      <h1>Luyện tự do</h1>
-      <p className="my-4 text-sm text-muted">Phiên riêng · Giữ nguyên lịch FSRS và số thẻ mới hôm nay.</p>
+      <h1>{tr("Luyện tự do")}</h1>
+      <p className="my-4 text-sm text-muted">{tr("Phiên riêng · Giữ nguyên lịch FSRS và số thẻ mới hôm nay.")}</p>
       {current ? <>
         <Flashcard cardKey={current.id} stacked={results.length + 1 < cards.length} flipped={!!back}
           canFlip={!busy} onFlip={() => void flip()} front={<>
-            <div className="flash-meta">{cueName(current.kind, current.direction)} · {results.length + 1}/{cards.length}</div>
+            <div className="flash-meta">{tr(cueName(current.kind, current.direction))} · {results.length + 1}/{cards.length}</div>
             <div className="flash-main">
               <div className="mb-4 max-h-44 overflow-auto"><Cue card={current} /></div>
-              <Button disabled={busy} onClick={flip}>Xem đáp án</Button>
+              <Button disabled={busy} onClick={flip}>{tr("Xem đáp án")}</Button>
             </div>
           </>} back={back && <div className="flash-scroll">
             <div className="card-answer">
@@ -46,23 +48,23 @@ export function Practice({ cards }: { cards: Front[] }) {
               {back.examples.map((ex, i) => <div key={i} className="mt-3"><p lang="ja">{ex.ja}</p><p>{ex.vi}</p></div>)}
             </div>
           </div>} />
-        {failed && <p role="alert">Chưa mở được thẻ. Thử lại hoặc chọn lại bộ thẻ.</p>}
+        {failed && <p role="alert">{tr("Chưa mở được thẻ. Thử lại hoặc chọn lại bộ thẻ.")}</p>}
         <div className="grade-strip">
           {ratings.map((label, i) => <Button key={label} variant="outline" className={"grade grade-" + i}
             disabled={!back || busy} onClick={() => {
               if (!back) return;
               setBack(null);
               setResults([...results, i]);
-            }}>{label}</Button>)}
+            }}>{tr(label)}</Button>)}
         </div>
       </> : <section className="goal-view">
         <FujiBackdrop className="fuji-goal-view" />
-        <h2>{cards.length ? "Đã luyện " + results.length + " thẻ" : "Chưa có thẻ phù hợp"}</h2>
+        <h2>{cards.length ? (tr("Đã luyện") + " ") + results.length + (" " + tr("thẻ")) : tr("Chưa có thẻ phù hợp")}</h2>
         {cards.length > 0 && <div className="my-4 flex flex-wrap gap-4">
-          {ratings.map((label, i) => <span key={label}>{label} · {results.filter((r) => r === i).length}</span>)}
+          {ratings.map((label, i) => <span key={label}>{tr(label)} · {results.filter((r) => r === i).length}</span>)}
         </div>}
       </section>}
-      <Link className={buttonVariants({ variant: "outline", className: "mt-5" })} href="/bo-the">Về bộ thẻ</Link>
+      <Link className={buttonVariants({ variant: "outline", className: "mt-5" })} href="/bo-the">{tr("Về bộ thẻ")}</Link>
     </div>
   );
 }

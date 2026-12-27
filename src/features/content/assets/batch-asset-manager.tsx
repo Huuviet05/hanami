@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import {
   AlertTriangle,
@@ -57,6 +58,7 @@ function detectBucket(fileName: string): "lesson-audio" | "lesson-media" {
 }
 
 export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[] }) {
+  const tr = useI18n();
   const [assets, setAssets] = useState<CmsAsset[]>(initialAssets);
   const [queue, setQueue] = useState<QueueEntry[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -151,7 +153,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         setQueue((prev) =>
           prev.map((q) =>
             q.id === entry.id
-              ? { ...q, status: "duplicate", message: json.message_vi || "Tệp đã tồn tại, không ghi đè." }
+              ? { ...q, status: "duplicate", message: json.message_vi || tr("Tệp đã tồn tại, không ghi đè.") }
               : q,
           ),
         );
@@ -161,7 +163,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         setQueue((prev) =>
           prev.map((q) =>
             q.id === entry.id
-              ? { ...q, status: "error", message: json.message_vi || "Tải tệp thất bại." }
+              ? { ...q, status: "error", message: json.message_vi || tr("Tải tệp thất bại.") }
               : q,
           ),
         );
@@ -169,12 +171,12 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
       }
       setAssets((prev) => [json, ...prev.filter((a) => !(a.bucket === json.bucket && a.name === json.name))]);
       setQueue((prev) =>
-        prev.map((q) => (q.id === entry.id ? { ...q, status: "done", message: "Đã tải lên kho Storage." } : q)),
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "done", message: tr("Đã tải lên kho Storage.") } : q)),
       );
       return true;
     } catch {
       setQueue((prev) =>
-        prev.map((q) => (q.id === entry.id ? { ...q, status: "error", message: "Lỗi kết nối mạng." } : q)),
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "error", message: tr("Lỗi kết nối mạng.") } : q)),
       );
       return false;
     }
@@ -193,7 +195,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     setUploading(false);
     if (ok > 0) {
       await loadMatches();
-      setNotice(`Đã tải lên ${ok}/${targets.length} tệp và đối chiếu với Kho học liệu.`);
+      setNotice(tr("Đã tải lên {0}/{1} tệp và đối chiếu với Kho học liệu.", ok, targets.length));
     }
   }
 
@@ -227,11 +229,11 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     });
     const json = (await res.json().catch(() => ({}))) as { linked?: number; errors?: { reason_vi: string }[]; message_vi?: string };
     if (!res.ok) {
-      setError(json.message_vi || "Không gắn được tài nguyên.");
+      setError(json.message_vi || tr("Không gắn được tài nguyên."));
       return;
     }
     setSelectedLinks(new Set());
-    setNotice(`Đã gắn ${json.linked ?? 0} tài nguyên vào học liệu bản nháp.`);
+    setNotice(tr("Đã gắn {0} tài nguyên vào học liệu bản nháp.", json.linked ?? 0));
     await loadMatches();
   }
 
@@ -241,28 +243,27 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     <div className="grid gap-6">
       {notice && (
         <p role="status" className="rounded-xl bg-sky p-3.5 text-sm font-semibold text-ink-blue">
-          {notice}
+          {tr(notice)}
         </p>
       )}
       {error && (
         <div role="alert" className="danger-zone flex items-center gap-2 p-3.5 text-sm text-accent">
           <AlertTriangle size={16} />
-          {error}
+          {tr(error)}
         </div>
       )}
 
       <section className="surface grid gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2>Tải lên hàng loạt âm thanh & hình ảnh</h2>
+            <h2>{tr("Tải lên hàng loạt âm thanh & hình ảnh")}</h2>
             <p className="mt-1 text-sm text-muted">
-              Đặt tên tệp theo mã học liệu (vd: <code>VOC-N5-001.mp3</code>) để hệ thống gợi ý gắn tự động.
-              Không tự ghi đè tệp đã có.
+              {tr("Đặt tên tệp theo mã học liệu (vd:")} <code>VOC-N5-001.mp3</code>{tr(") để hệ thống gợi ý gắn tự động. Không tự ghi đè tệp đã có.")}
             </p>
           </div>
           {pendingCount > 0 && (
             <Button type="button" disabled={uploading} onClick={() => void runQueue()}>
-              <Upload size={16} /> {uploading ? "Đang tải…" : `Tải lên (${pendingCount} tệp)`}
+              <Upload size={16} /> {uploading ? tr("Đang tải…") : tr("Tải lên ({0} tệp)", pendingCount)}
             </Button>
           )}
         </div>
@@ -284,8 +285,8 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
           }}
         >
           <Upload size={26} className="text-accent" />
-          <p className="font-semibold">Kéo thả nhiều tệp MP3/WAV/PNG/JPEG/WebP hoặc nhấn để chọn</p>
-          <p className="text-xs text-muted">Âm thanh tối đa {uploadMB.audio} MB · Hình ảnh tối đa {uploadMB.image} MB · Kiểm tra định dạng từng tệp</p>
+          <p className="font-semibold">{tr("Kéo thả nhiều tệp MP3/WAV/PNG/JPEG/WebP hoặc nhấn để chọn")}</p>
+          <p className="text-xs text-muted">{tr("Âm thanh tối đa")} {uploadMB.audio} {tr("MB · Hình ảnh tối đa")} {uploadMB.image} {tr("MB · Kiểm tra định dạng từng tệp")}</p>
           <input
             ref={inputRef}
             type="file"
@@ -314,9 +315,9 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
                       <span className="text-xs text-muted tabular">
                         {q.bucket} · {formatAssetSize(q.file.size)}
                       </span>
-                      <span className="status-badge" data-tone={meta.tone}>{meta.label}</span>
+                      <span className="status-badge" data-tone={meta.tone}>{tr(meta.label)}</span>
                     </div>
-                    {q.message && <p className="text-xs text-muted">{q.message}</p>}
+                    {q.message && <p className="text-xs text-muted">{tr(q.message)}</p>}
                     {q.bucket === "lesson-audio" ? (
                       <audio controls preload="none" src={q.previewUrl} className="h-8 max-w-xs" />
                     ) : (
@@ -327,11 +328,11 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
                   <div className="flex gap-1">
                     {q.status === "error" && (
                       <Button type="button" variant="outline" size="small" onClick={() => void uploadSingle(q)}>
-                        <RotateCcw size={14} /> Thử lại
+                        <RotateCcw size={14} /> {tr("Thử lại")}
                       </Button>
                     )}
                     {q.status === "pending" && (
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Hủy ${q.file.name}`} onClick={() => cancelItem(q.id)}>
+                      <Button type="button" variant="ghost" size="icon" aria-label={tr("Hủy {0}", q.file.name)} onClick={() => cancelItem(q.id)}>
                         <X size={16} />
                       </Button>
                     )}
@@ -346,18 +347,18 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
       <section className="surface grid gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2>Đối chiếu & gắn tệp với Kho học liệu</h2>
+            <h2>{tr("Đối chiếu & gắn tệp với Kho học liệu")}</h2>
             <p className="mt-1 text-sm text-muted">
-              Xác nhận trước khi gắn tệp vào các mục bản nháp khớp tên mã. Không tự sửa mục đã xuất bản.
+              {tr("Xác nhận trước khi gắn tệp vào các mục bản nháp khớp tên mã. Không tự sửa mục đã xuất bản.")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="ghost" size="small" disabled={matching} onClick={() => void loadMatches()}>
-              <RefreshCw size={15} /> {matching ? "Đang quét…" : "Quét lại"}
+              <RefreshCw size={15} /> {matching ? tr("Đang quét…") : tr("Quét lại")}
             </Button>
             {selectedLinks.size > 0 && (
               <Button type="button" size="small" onClick={() => void confirmLinks()}>
-                <Link2 size={15} /> Gắn đã chọn ({selectedLinks.size})
+                <Link2 size={15} /> {tr("Gắn đã chọn (")}{selectedLinks.size})
               </Button>
             )}
           </div>
@@ -365,7 +366,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
 
         {(matchData.suggestions?.length ?? 0) > 0 && (
           <div className="grid gap-2">
-            <h3 className="text-sm font-semibold">Gợi ý khớp theo mã học liệu</h3>
+            <h3 className="text-sm font-semibold">{tr("Gợi ý khớp theo mã học liệu")}</h3>
             {matchData.suggestions!.map((s) => {
               const key = `${s.item_id}:${s.bucket}:${s.asset_name}`;
               return (
@@ -376,7 +377,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
                     onChange={() => toggleSuggestion(s)}
                   />
                   <span className="min-w-0 text-sm">
-                    <strong>{s.asset_name}</strong> → {ENTITY_LABELS_VI[s.item_type]} <strong>{s.code}</strong>{" "}
+                    <strong>{s.asset_name}</strong> → {tr(ENTITY_LABELS_VI[s.item_type])} <strong>{s.code}</strong>{" "}
                     <span lang="ja" className="text-muted">({s.primary_text})</span>
                   </span>
                 </label>
@@ -388,10 +389,10 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         <div className="grid gap-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold">
             <CheckCircle2 size={15} className="text-success" />
-            Đã khớp hợp lệ ({matchData.matches.length})
+            {tr("Đã khớp hợp lệ (")}{matchData.matches.length})
           </h3>
           {matchData.matches.length === 0 ? (
-            <p className="text-sm text-muted">Chưa có tệp nào khớp với học liệu trong Kho.</p>
+            <p className="text-sm text-muted">{tr("Chưa có tệp nào khớp với học liệu trong Kho.")}</p>
           ) : (
             <ul className="divide-y rounded-xl border border-line text-sm">
               {matchData.matches.slice(0, 40).map((m, idx) => (
@@ -405,9 +406,9 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         </div>
 
         <div className="grid gap-2">
-          <h3 className="text-sm font-semibold">Tệp chưa gắn vào mục nào ({matchData.orphans.length})</h3>
+          <h3 className="text-sm font-semibold">{tr("Tệp chưa gắn vào mục nào (")}{matchData.orphans.length})</h3>
           {matchData.orphans.length === 0 ? (
-            <p className="text-sm text-muted">Tất cả tệp trên Storage đều đang được tham chiếu.</p>
+            <p className="text-sm text-muted">{tr("Tất cả tệp trên Storage đều đang được tham chiếu.")}</p>
           ) : (
             <ul className="divide-y rounded-xl border border-line text-xs">
               {matchData.orphans.slice(0, 50).map((o) => (
@@ -422,18 +423,18 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
       </section>
 
       <section className="surface grid gap-3 p-5 sm:p-6">
-        <h2>Toàn bộ tệp trên Storage ({assets.length})</h2>
+        <h2>{tr("Toàn bộ tệp trên Storage (")}{assets.length})</h2>
         {assets.length === 0 ? (
-          <p className="text-sm text-muted">Kho Storage hiện đang trống.</p>
+          <p className="text-sm text-muted">{tr("Kho Storage hiện đang trống.")}</p>
         ) : (
           <div className="lib-table-wrap">
             <table className="lib-table">
               <thead>
                 <tr>
-                  <th>Tên tệp</th>
+                  <th>{tr("Tên tệp")}</th>
                   <th>Kho</th>
-                  <th>Định dạng</th>
-                  <th>Dung lượng</th>
+                  <th>{tr("Định dạng")}</th>
+                  <th>{tr("Dung lượng")}</th>
                 </tr>
               </thead>
               <tbody>

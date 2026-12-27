@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { Languages, Subtitles } from "lucide-react";
 import { useRef, useState } from "react";
 import { collectVideo, videoDraft, type VideoDraft } from "./video-job";
@@ -32,6 +33,7 @@ export function VideoImport({
   execute: Execute;
   resetError: () => void;
 }) {
+  const tr = useI18n();
   const [url, setUrl] = useState("");
   const [manual, setManual] = useState(false);
   const id = youtubeId(url);
@@ -61,7 +63,7 @@ export function VideoImport({
   return (
     <fieldset className="private-fields mt-3 grid min-w-0 gap-4" disabled={busy}>
       <label>
-        Liên kết YouTube
+        {tr("Liên kết YouTube")}
         <input
           type="url"
           required
@@ -75,32 +77,28 @@ export function VideoImport({
           aria-invalid={!!url && !id}
         />
       </label>
-      {url && !id && <p role="alert">Dán liên kết HTTPS dẫn đến một video YouTube.</p>}
+      {url && !id && <p role="alert">{tr("Dán liên kết HTTPS dẫn đến một video YouTube.")}</p>}
       {!manual ? (
         <>
           <div className="border-l-2 border-accent pl-4">
-            <p className="font-semibold">Lời Nhật, furigana và bản dịch Việt</p>
+            <p className="font-semibold">{tr("Lời Nhật, furigana và bản dịch Việt")}</p>
             <p className="mt-1 text-sm leading-6 text-muted">
-              Miễn phí trong hạn mức chung. Chọn video công khai cho phép nhúng, tối đa 30 phút. Video dài được chia
-              nhỏ, dùng nhiều lượt miễn phí. Giữ trang mở để có thể tiếp tục nếu bị gián đoạn. Hanami lưu lời theo từng
-              câu và liên kết, không tải video.
+              {tr("Miễn phí trong hạn mức chung. Chọn video công khai cho phép nhúng, tối đa 30 phút. Video dài được chia nhỏ, dùng nhiều lượt miễn phí. Giữ trang mở để có thể tiếp tục nếu bị gián đoạn. Hanami lưu lời theo từng câu và liên kết, không tải video.")}
             </p>
           </div>
           <p className="text-sm leading-6 text-muted" id="video-consent">
-            Khi đồng ý, bạn xác nhận đã đủ 18 tuổi và có quyền gửi liên kết cho Google (YouTube và Gemini) để tạo phụ
-            đề. Google có thể dùng dữ liệu để cải thiện dịch vụ và giữ nhật ký chống lạm dụng đến 55 ngày. Tránh nội
-            dung nhạy cảm.
+            {tr("Khi đồng ý, bạn xác nhận đã đủ 18 tuổi và có quyền gửi liên kết cho Google (YouTube và Gemini) để tạo phụ đề. Google có thể dùng dữ liệu để cải thiện dịch vụ và giữ nhật ký chống lạm dụng đến 55 ngày. Tránh nội dung nhạy cảm.")}
           </p>
           <div>
             <Button type="button" disabled={!id || busy} aria-describedby="video-consent" onClick={start}>
-              <Languages /> {resume ? "Tiếp tục phần đang dở" : "Đồng ý và tạo phụ đề"}
+              <Languages /> {resume ? tr("Tiếp tục phần đang dở") : tr("Đồng ý và tạo phụ đề")}
             </Button>
           </div>
         </>
       ) : id ? (
         <ManualTranscript key={id} id={id} execute={execute} />
       ) : (
-        <p className="text-sm text-muted">Dán liên kết để mở trình phát và nhập lời kèm mốc thời gian.</p>
+        <p className="text-sm text-muted">{tr("Dán liên kết để mở trình phát và nhập lời kèm mốc thời gian.")}</p>
       )}
       <div>
         <Button
@@ -111,7 +109,7 @@ export function VideoImport({
             setManual(!manual);
           }}
         >
-          <Subtitles /> {manual ? "Quay lại tạo tự động" : "Dán bản chép lời có sẵn"}
+          <Subtitles /> {manual ? tr("Quay lại tạo tự động") : tr("Dán bản chép lời có sẵn")}
         </Button>
       </div>
     </fieldset>
@@ -119,6 +117,7 @@ export function VideoImport({
 }
 
 function ManualTranscript({ id, execute }: { id: string; execute: Execute }) {
+  const tr = useI18n();
   const [duration, setDuration] = useState(0);
   const [translate, setTranslate] = useState(true);
   return (
@@ -147,11 +146,11 @@ function ManualTranscript({ id, execute }: { id: string; execute: Execute }) {
         <VideoPlayer id={id} onDuration={setDuration} />
         <div>
           <label>
-            Tên học liệu
+            {tr("Tên học liệu")}
             <input name="title" maxLength={140} placeholder={"YouTube · " + id} />
           </label>
           <label className="mt-3 block">
-            Bản chép lời có mốc
+            {tr("Bản chép lời có mốc")}
             <textarea
               name="transcript"
               rows={5}
@@ -162,18 +161,18 @@ function ManualTranscript({ id, execute }: { id: string; execute: Execute }) {
           </label>
         </div>
       </div>
-      {!duration && <p role="status">Đang kiểm tra thời lượng. Thử phát video nếu cần.</p>}
-      {duration > maxDuration && <p role="alert">Chọn video không quá 30 phút.</p>}
+      {!duration && <p role="status">{tr("Đang kiểm tra thời lượng. Thử phát video nếu cần.")}</p>}
+      {duration > maxDuration && <p role="alert">{tr("Chọn video không quá 30 phút.")}</p>}
       <label className="library-check">
         <input type="checkbox" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />
-        Dịch Việt trên máy (lần đầu có thể tải khoảng 230 MB)
+        {tr("Dịch Việt trên máy (lần đầu có thể tải khoảng 230 MB)")}
       </label>
       <label className="library-check">
         <input type="checkbox" required />
-        Tôi có quyền dùng bản chép lời để học riêng.
+        {tr("Tôi có quyền dùng bản chép lời để học riêng.")}
       </label>
       <Button type="submit" disabled={!duration || duration > maxDuration}>
-        Nhập bản chép lời
+        {tr("Nhập bản chép lời")}
       </Button>
     </form>
   );

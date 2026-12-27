@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleX, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ type Props = { lesson: Lesson; go: (i: number) => void };
 type Attempt = { result: Result; answers: Selection };
 
 function Feedback({ result, answers, lesson, go, reset }: Attempt & Props & { reset: () => void }) {
+  const tr = useI18n();
   const { data } = useSession();
   const pass = result.correct >= lesson.passMark;
   return (
@@ -29,28 +31,28 @@ function Feedback({ result, answers, lesson, go, reset }: Attempt & Props & { re
       <div className="score">
         <div role="status">
           <h2>
-            {result.correct}/{result.total} câu đúng ({result.percent}%)
+            {result.correct}/{result.total} {tr("câu đúng (")}{result.percent}%)
           </h2>
           <p className="text-sm text-muted">
-            {result.wrong} sai · {result.blank} bỏ trống
+            {result.wrong} sai · {result.blank} {tr("bỏ trống")}
           </p>
         </div>
         <Button variant={pass ? "outline" : "ink"} onClick={reset}>
           <RotateCcw />
-          Luyện lại
+          {tr("Luyện lại")}
         </Button>
       </div>
       <div className="score-note">
         {!pass ? (
-          `Bạn cần đúng ít nhất ${lesson.passMark}/${result.total} câu. Xem lời giải rồi thử lại nhé.`
+          tr("Bạn cần đúng ít nhất {0}/{1} câu. Xem lời giải rồi thử lại nhé.", lesson.passMark, result.total)
         ) : !data.read ? (
-          <Button onClick={() => go(0)}>Đọc hội thoại để hoàn thành bài</Button>
+          <Button onClick={() => go(0)}>{tr("Đọc hội thoại để hoàn thành bài")}</Button>
         ) : !data.opened ? (
-          <Button onClick={() => go(1)}>Tra từ để hoàn thành bài</Button>
+          <Button onClick={() => go(1)}>{tr("Tra từ để hoàn thành bài")}</Button>
         ) : (
           <p className="flex items-center gap-2 font-semibold text-success">
             <CheckCircle2 size={20} />
-            Đã hoàn thành bài {lesson.title}
+            {tr("Đã hoàn thành bài")} {lesson.title}
           </p>
         )}
       </div>
@@ -66,16 +68,16 @@ function Feedback({ result, answers, lesson, go, reset }: Attempt & Props & { re
             <p className={correct ? "result-line text-success" : "result-line text-accent"}>
               {correct ? <CheckCircle2 size={16} /> : <CircleX size={16} />}
               {!selected ? (
-                "Bỏ trống"
+                tr("Bỏ trống")
               ) : (
                 <>
-                  {correct ? "Đúng" : "Sai"} · <Text value={item.choices[selected]} />
+                  {correct ? tr("Đúng") : tr("Sai")} · <Text value={item.choices[selected]} />
                 </>
               )}
             </p>
             {!correct && (
               <p>
-                Đáp án đúng là <Text value={item.choices[answer]} />
+                {tr("Đáp án đúng là")} <Text value={item.choices[answer]} />
               </p>
             )}
             <p className="text-sm leading-6 text-muted">
@@ -89,6 +91,7 @@ function Feedback({ result, answers, lesson, go, reset }: Attempt & Props & { re
 }
 
 export function Quiz({ lesson, go }: Props) {
+  const tr = useI18n();
   const { data, update, record } = useSession();
   const [feedback, setFeedback] = useState<Attempt>();
   const [busy, setBusy] = useState(false);
@@ -135,14 +138,14 @@ export function Quiz({ lesson, go }: Props) {
         <>
           <div className="quiz-head">
             <h2 aria-live="polite">
-              Câu {index + 1}/{questions.length}
+              {tr("Câu")} {index + 1}/{questions.length}
             </h2>
             <div className="question-picker">
               {questions.map((q, i) => (
                 <Button
                   key={q.id}
                   size="icon"
-                  aria-label={`Câu ${i + 1}${draft[q.id] ? ", đã chọn" : ""}`}
+                  aria-label={tr("Câu {0}{1}", i + 1, draft[q.id] ? tr(", đã chọn") : "")}
                   aria-current={i === index ? "step" : undefined}
                   disabled={busy}
                   variant={i === index ? "default" : draft[q.id] ? "soft" : "outline"}
@@ -186,34 +189,33 @@ export function Quiz({ lesson, go }: Props) {
               onClick={() => (index ? update({ question: index - 1 }) : go(2))}
             >
               <ArrowLeft />
-              Quay lại
+              {tr("Quay lại")}
             </Button>
             {index < questions.length - 1 ? (
               <Button disabled={busy} onClick={() => update({ question: index + 1 })}>
-                Câu tiếp
+                {tr("Câu tiếp")}
                 <ArrowRight />
               </Button>
             ) : (
               <Button disabled={busy} onClick={() => submit(draft)}>
-                {busy ? "Đang chấm…" : "Nộp bài"}
+                {busy ? tr("Đang chấm…") : tr("Nộp bài")}
               </Button>
             )}
           </div>
           <p className="mt-4 text-sm text-muted">
-            Đã chọn {Object.keys(draft).length}/{questions.length} câu. Cần đúng ít nhất {lesson.passMark} câu
-            để đạt.
+            {tr("Đã chọn")} {Object.keys(draft).length}/{questions.length} {tr("câu. Cần đúng ít nhất")} {lesson.passMark} {tr("câu để đạt.")}
           </p>
         </>
       )}
       {error && (
         <p role="alert" className="mt-4 text-accent">
-          Chưa chấm được bài. Kiểm tra kết nối rồi thử lại.
+          {tr("Chưa chấm được bài. Kiểm tra kết nối rồi thử lại.")}
         </p>
       )}
       {!!attempts.length && (
         <details className="mt-5 border-t pt-3" open={!submitted && !Object.keys(draft).length}>
           <summary className="min-h-11 py-3 text-sm font-semibold">
-            Lịch sử kiểm tra ({attempts.length})
+            {tr("Lịch sử kiểm tra (")}{attempts.length})
           </summary>
           {attempts
             .map((a, n) => (
@@ -224,7 +226,7 @@ export function Quiz({ lesson, go }: Props) {
                 disabled={busy}
                 onClick={() => submit(a.answers, true)}
               >
-                Lượt {n + 1} · {a.correct}/{a.total} <span>Xem lời giải</span>
+                {tr("Lượt")} {n + 1} · {a.correct}/{a.total} <span>{tr("Xem lời giải")}</span>
               </Button>
             ))
             .reverse()}

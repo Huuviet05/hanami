@@ -1,9 +1,11 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import type { Deck } from "./model";
 import { deckPath } from "./tree";
 
 export function useDestination(decks: Deck[], initialParent = "", exclude?: string) {
+  const tr = useI18n();
   const nested = decks[0]?.parent_id !== undefined;
   const [to, setTo] = useState(nested ? "new" : "");
   const [name, setName] = useState("");
@@ -25,25 +27,25 @@ export function useDestination(decks: Deck[], initialParent = "", exclude?: stri
   const fields = (
     <div className="account grid min-w-0 gap-3">
       <label>
-        Bộ nhận thẻ
+        {tr("Bộ nhận thẻ")}
         <select value={to} onChange={(e) => setTo(e.target.value)}>
-          {nested && <option value="new">Tạo bộ mới</option>}
+          {nested && <option value="new">{tr("Tạo bộ mới")}</option>}
           <option disabled value="">
-            Chọn bộ nhận thẻ
+            {tr("Chọn bộ nhận thẻ")}
           </option>
-          <optgroup label="Thêm vào bộ đã có">{options(exclude)}</optgroup>
+          <optgroup label={tr("Thêm vào bộ đã có")}>{options(exclude)}</optgroup>
         </select>
       </label>
       {create && (
         <div className="grid gap-3 sm:grid-cols-2">
           <label>
-            Tên bộ mới
+            {tr("Tên bộ mới")}
             <input required value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
           </label>
           <label>
-            Bộ cha
+            {tr("Bộ cha")}
             <select value={parent} onChange={(e) => setParent(e.target.value)}>
-              <option value="">Bộ của tôi</option>
+              <option value="">{tr("Bộ của tôi")}</option>
               {options(undefined, true)}
             </select>
           </label>
@@ -51,13 +53,13 @@ export function useDestination(decks: Deck[], initialParent = "", exclude?: stri
       )}
       {to && (
         <p className="wrap-anywhere rounded-xl bg-soft p-3">
-          Bộ của tôi{path && " / " + path}
+          {tr("Bộ của tôi")}{path && " / " + path}
           {create && " / " + (name.trim() || "…")}
         </p>
       )}
       {conflict && (
         <p className="text-accent" role="alert">
-          Đã có bộ cùng tên tại đây. Hãy đổi tên hoặc chọn bộ đã có.
+          {tr("Đã có bộ cùng tên tại đây. Hãy đổi tên hoặc chọn bộ đã có.")}
         </p>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { ArrowRight, Check, CircleCheck, Layers, Pencil } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -8,14 +9,15 @@ import { lessonPath, stepLinks } from "@/features/lesson/model";
 import { learner } from "./data";
 
 export function Goal({ complete }: { complete: boolean }) {
+  const tr = useI18n();
   const { data, due, open } = useSession();
   const fraction = Math.min(learner.minutes / data.goal, 1);
   const errors = data.attempts.at(-1)?.missed.length ?? 0;
   return (
     <section className="surface goal">
       <div className="goal-title">
-        <h2>Mục tiêu hôm nay</h2>
-        <Button variant="ghost" size="icon" aria-label="Sửa mục tiêu" onClick={() => open("goal")}>
+        <h2>{tr("Mục tiêu hôm nay")}</h2>
+        <Button variant="ghost" size="icon" aria-label={tr("Sửa mục tiêu")} onClick={() => open("goal")}>
           <Pencil />
         </Button>
       </div>
@@ -39,9 +41,9 @@ export function Goal({ complete }: { complete: boolean }) {
         </div>
         <div>
           <p>
-            <b>{learner.minutes}</b> / {data.goal} phút
+            <b>{learner.minutes}</b> / {data.goal} {tr("phút")}
           </p>
-          <p>{fraction === 1 ? "Đã đạt mục tiêu!" : `Còn ${data.goal - learner.minutes} phút nữa`}</p>
+          <p>{fraction === 1 ? tr("Đã đạt mục tiêu!") : tr("Còn {0} phút nữa", data.goal - learner.minutes)}</p>
         </div>
       </div>
       <SakuraProgress
@@ -51,13 +53,13 @@ export function Goal({ complete }: { complete: boolean }) {
       <div className="due-row">
         <p>
           {due ? <Layers size={20} /> : <CircleCheck size={20} className="text-success" />}
-          {due ? "Thẻ đến hạn" : "Đã ôn hết"}
+          {due ? tr("Thẻ đến hạn") : tr("Đã ôn hết")}
         </p>
         <Link
-          href={due ? "/on-the?all=1" : errors ? stepLinks[3] : lessonPath}
+          href={due ? "/on-the" : errors ? stepLinks[3] : lessonPath}
           className={buttonVariants({ variant: "ink", size: "small" })}
         >
-          {due ? `Ôn ${due} thẻ` : errors ? "Sửa lỗi" : complete ? "Xem lại" : "Học tiếp"}
+          {due ? tr("Ôn {0} thẻ", due) : errors ? tr("Sửa lỗi") : complete ? tr("Xem lại") : tr("Học tiếp")}
           <ArrowRight />
         </Link>
       </div>
@@ -66,16 +68,17 @@ export function Goal({ complete }: { complete: boolean }) {
 }
 
 export function Level({ complete, level }: { complete: boolean; level: string }) {
+  const tr = useI18n();
   const done = learner.completed + Number(complete);
   const percent = Math.round((done / learner.lessons) * 100);
   return (
     <section className="jlpt">
       <FujiBackdrop />
-      <h2>Tiến độ JLPT {level}</h2>
+      <h2>{tr("Tiến độ JLPT")} {level}</h2>
       <div className="level-progress tabular">
         <strong>{percent}%</strong>
         <p>
-          {done}/{learner.lessons} bài đã học
+          {done}/{learner.lessons} {tr("bài đã học")}
         </p>
       </div>
       <div className="track" aria-hidden="true">

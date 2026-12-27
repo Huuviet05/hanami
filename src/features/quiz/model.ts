@@ -331,8 +331,8 @@ export function formatPercent(percent: number | null | undefined, total: number)
   return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
 }
 
-export function formatDateTime(value: string, timezone: string) {
-  return new Intl.DateTimeFormat("vi-VN", {
+export function formatDateTime(value: string, timezone: string, locale = "vi-VN") {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     day: "2-digit",
     month: "2-digit",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { BookOpen, Check, Clock3, LockKeyhole, Play } from "lucide-react";
 import { completion, useSession } from "@/features/progress/store";
@@ -20,14 +21,15 @@ const shortcuts = [
 ];
 
 function Shortcuts() {
+  const tr = useI18n();
   return (
     <section className="shortcuts">
-      <h2>Truy cập nhanh</h2>
+      <h2>{tr("Truy cập nhanh")}</h2>
       <div className="practice-rail">
         {shortcuts.map(({ label, index }, i) => (
           <Link key={label} href={index === 1 ? "/bo-tu-vung" : stepLinks[index]} className="shortcut">
             <ShortcutArt index={i} />
-            {label}
+            {tr(label)}
           </Link>
         ))}
       </div>
@@ -36,9 +38,10 @@ function Shortcuts() {
 }
 
 function Suggestions() {
+  const tr = useI18n();
   return (
     <section className="suggestions">
-      <h2>Gợi ý cho bạn</h2>
+      <h2>{tr("Gợi ý cho bạn")}</h2>
       <div className="suggestion-list">
         {suggestions.map(({ title, tag, time, art, href }) => {
           const body = (
@@ -49,16 +52,16 @@ function Suggestions() {
               <span className="rec-caption">
                 <strong>{title}</strong>
                 <span className="rec-meta">
-                  {tag}
+                  {tr(tag)}
                   {href ? (
                     <span>
                       <Clock3 size={14} />
-                      {time} phút
+                      {time} {tr("phút")}
                     </span>
                   ) : (
                     <span>
                       <LockKeyhole size={14} />
-                      Sắp có
+                      {tr("Sắp có")}
                     </span>
                   )}
                 </span>
@@ -83,6 +86,7 @@ function Suggestions() {
 type Props = Pick<Lesson, "title" | "level" | "passMark"> & { example: string };
 
 export function Dashboard({ title, level, passMark, example }: Props) {
+  const tr = useI18n();
   const { data } = useSession();
   const { count, complete } = completion(data, passMark);
   return (
@@ -92,7 +96,7 @@ export function Dashboard({ title, level, passMark, example }: Props) {
       <HeroBanner>
         <div className="lesson-tag">
           {complete ? <Check size={17} /> : <BookOpen size={17} />}
-          {complete ? "Đã hoàn thành" : "Đang học"}
+          {complete ? tr("Đã hoàn thành") : tr("Đang học")}
           <span>JLPT {level}</span>
         </div>
         <h2>{title}</h2>
@@ -105,11 +109,11 @@ export function Dashboard({ title, level, passMark, example }: Props) {
               <i key={i} data-done={i < count} />
             ))}
           </div>
-          {count}/{featuredLesson.requiredSteps} bước
+          {count}/{featuredLesson.requiredSteps} {tr("bước")}
         </div>
         <Link className={buttonVariants()} href={complete ? stepLinks[0] : lessonPath}>
           <Play size={16} fill="currentColor" />
-          {complete ? "Học lại" : "Tiếp tục học"}
+          {complete ? tr("Học lại") : tr("Tiếp tục học")}
         </Link>
       </HeroBanner>
       <Goal complete={complete} />

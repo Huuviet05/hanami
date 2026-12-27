@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { deckPath } from "./tree";
 import { useRef, useState, type FormEvent } from "react";
 import { Check, Copy, SlidersHorizontal } from "lucide-react";
@@ -8,6 +9,7 @@ import type { Deck, Library, PresetCommand } from "./model";
 import { savePreset } from "./scheduling";
 
 export function Presets({ data, deck }: { data: Library; deck: Deck }) {
+  const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const busyRef = useRef(false);
@@ -15,11 +17,11 @@ export function Presets({ data, deck }: { data: Library; deck: Deck }) {
   return (
     <div className="my-2">
       <Button variant="soft" size="small" disabled={!data.revision} onClick={() => setOpen(true)}>
-        <SlidersHorizontal /> Cấu hình FSRS · {current?.retention ?? 90}%
+        <SlidersHorizontal /> {tr("Cấu hình FSRS ·")} {current?.retention ?? 90}%
       </Button>
-      {!data.revision && <p className="text-sm text-muted">Cấu hình riêng chưa khả dụng.</p>}
-      <p role="status" className="text-sm text-success">{message}</p>
-      <Dialog open={open} title="Cấu hình ôn thẻ" onClose={() => { if (!busyRef.current) setOpen(false); }}>
+      {!data.revision && <p className="text-sm text-muted">{tr("Cấu hình riêng chưa khả dụng.")}</p>}
+      <p role="status" className="text-sm text-success">{tr(message)}</p>
+      <Dialog open={open} title={tr("Cấu hình ôn thẻ")} onClose={() => { if (!busyRef.current) setOpen(false); }}>
         {open && <PresetEditor data={data} deck={deck} busyRef={busyRef} done={() => {
           setOpen(false);
           setMessage("Đã lưu. Lịch mới áp dụng từ lần chấm tiếp theo.");
@@ -32,6 +34,7 @@ export function Presets({ data, deck }: { data: Library; deck: Deck }) {
 function PresetEditor({ data, deck, busyRef, done }: {
   data: Library; deck: Deck; busyRef: React.RefObject<boolean>; done: () => void;
 }) {
+  const tr = useI18n();
   const [id, setId] = useState(deck.preset_id ?? "create");
   const [name, setName] = useState(data.presets.find((p) => p.id === id)?.name ?? deck.name.slice(0, 60));
   const [retention, setRetention] = useState(data.presets.find((p) => p.id === id)?.retention ?? 90);
@@ -48,7 +51,7 @@ function PresetEditor({ data, deck, busyRef, done }: {
     const p = data.presets.find((item) => item.id === next);
     setId(next);
     setError("");
-    setName(copy ? (name.slice(0, 48) + " (bản sao)") : (p?.name ?? deck.name.slice(0, 60)));
+    setName(copy ? (name.slice(0, 48) + (" " + tr("(bản sao)"))) : (p?.name ?? deck.name.slice(0, 60)));
     if (!copy) {
       setRetention(p?.retention ?? 90);
       setBury(p?.bury_siblings ?? next !== "default");
@@ -67,7 +70,7 @@ function PresetEditor({ data, deck, busyRef, done }: {
       : preset
         ? { ...scope, action: "edit", id, version: preset.version, ...values }
         : { ...scope, action: "create", ...values };
-    const issue = await savePreset(input).catch(() => "Chưa xác nhận được. Tải lại để kiểm tra.");
+    const issue = await savePreset(input).catch(() => tr("Chưa xác nhận được. Tải lại để kiểm tra."));
     busyRef.current = false;
     setSaving(false);
     if (issue) setError(issue);
@@ -77,53 +80,53 @@ function PresetEditor({ data, deck, busyRef, done }: {
     <form onSubmit={submit}>
       <fieldset disabled={saving} className="grid min-w-0 gap-4 text-sm">
         <div className="account flex items-end gap-2">
-          <label className="flex-1">Cấu hình của bộ {deck.name}
+          <label className="flex-1">{tr("Cấu hình của bộ")} {deck.name}
             <select value={id} onChange={(e) => choose(e.target.value)}>
-              <option value="create">Tạo cấu hình mới</option>
+              <option value="create">{tr("Tạo cấu hình mới")}</option>
               {data.presets.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.retention}%</option>)}
-              <option value="default">Mặc định · 90%</option>
+              <option value="default">{tr("Mặc định · 90%")}</option>
             </select>
           </label>
           {preset && <Button type="button" variant="outline" size="small" onClick={() => choose("create", true)}>
-            <Copy /> Sao chép
+            <Copy /> {tr("Sao chép")}
           </Button>}
         </div>
-        {reset ? <p>Ghi nhớ 90%, không hoãn thẻ cùng ghi chú.</p> : <>
-          <label className="account font-semibold">Tên cấu hình
+        {reset ? <p>{tr("Ghi nhớ 90%, không hoãn thẻ cùng ghi chú.")}</p> : <>
+          <label className="account font-semibold">{tr("Tên cấu hình")}
             <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <div>
             <label htmlFor="target-memory" className="flex items-baseline justify-between font-semibold">
-              Mục tiêu ghi nhớ <strong className="text-2xl text-accent tabular-nums">{retention}%</strong>
+              {tr("Mục tiêu ghi nhớ")} <strong className="text-2xl text-accent tabular-nums">{retention}%</strong>
             </label>
             <input id="target-memory" type="range" className="h-11 w-full accent-primary" min={70} max={97}
               value={retention} aria-valuetext={retention + "%"} onChange={(e) => setRetention(e.target.valueAsNumber)} />
             <div className="flex justify-between text-xs text-muted"><span>70%</span><span>97%</span></div>
-            <p className="mt-2 text-muted">Mục tiêu càng cao, bạn thường cần ôn nhiều lần hơn.</p>
+            <p className="mt-2 text-muted">{tr("Mục tiêu càng cao, bạn thường cần ôn nhiều lần hơn.")}</p>
           </div>
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={bury}
               onChange={(e) => setBury(e.target.checked)} />
-            Hoãn chiều còn lại đến ngày mai, trừ bước học ngắn trong ngày
+            {tr("Hoãn chiều còn lại đến ngày mai, trừ bước học ngắn trong ngày")}
           </label>
         </>}
         <section className="border-t pt-3">
-          <h3 className="font-semibold">Áp dụng cho bộ thẻ</h3>
+          <h3 className="font-semibold">{tr("Áp dụng cho bộ thẻ")}</h3>
           <div className="mt-2 max-h-36 overflow-auto">
             {data.decks.map((d) => <label key={d.id} className="flex min-h-11 items-center gap-3 wrap-anywhere">
               <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={selected.includes(d.id)}
                 disabled={d.id === deck.id} onChange={(e) => setSelected(e.target.checked
                   ? [...selected, d.id] : selected.filter((x) => x !== d.id))} />
-              {deckPath(data.decks,d.id)}{d.archived && " (lưu trữ)"}
+              {deckPath(data.decks,d.id)}{d.archived && (" " + tr("(lưu trữ)"))}
             </label>)}
           </div>
-          <p className="mt-2 wrap-anywhere text-muted">Bộ bị ảnh hưởng gồm {affected.map((d) =>
-            deckPath(data.decks,d.id) + (selected.includes(d.id) ? "" : " (về mặc định)")).join(", ")}.
-            {" "}Giữ nguyên hạn đã hẹn và giới hạn thẻ mới.</p>
+          <p className="mt-2 wrap-anywhere text-muted">{tr("Bộ bị ảnh hưởng gồm")} {affected.map((d) =>
+            deckPath(data.decks,d.id) + (selected.includes(d.id) ? "" : (" " + tr("(về mặc định)")))).join(", ")}.
+            {" "}{tr("Giữ nguyên hạn đã hẹn và giới hạn thẻ mới.")}</p>
         </section>
-        {error && <div role="alert">{error} <button type="button" className="min-h-11 text-accent underline"
-          onClick={() => window.location.reload()}>Tải lại</button></div>}
-        <Button type="submit"><Check />{saving ? "Đang lưu…" : "Lưu cấu hình"}</Button>
+        {error && <div role="alert">{tr(error)} <button type="button" className="min-h-11 text-accent underline"
+          onClick={() => window.location.reload()}>{tr("Tải lại")}</button></div>}
+        <Button type="submit"><Check />{saving ? tr("Đang lưu…") : tr("Lưu cấu hình")}</Button>
       </fieldset>
     </form>
   );

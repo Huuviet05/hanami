@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,7 @@ import {
 const statusTabs: ("" | MistakeStatus)[] = ["", "needs_review", "consolidating", "resolved"];
 
 export function MistakeBook({ initial }: { initial: MistakeList }) {
+  const tr = useI18n();
   const router = useRouter();
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState<"" | MistakeStatus>("");
@@ -73,7 +75,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
       });
       const body = (await res.json().catch(() => null)) as { attempt_id?: string; message_vi?: string } | null;
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? "Chưa tạo được lượt luyện lại.");
+        setError(body?.message_vi ?? tr("Chưa tạo được lượt luyện lại."));
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);
@@ -91,25 +93,25 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
       <div className="result-metrics">
         <div className="result-metric" data-tone="accent">
           <strong>{data.counts.needs_review}</strong>
-          <span>Cần ôn</span>
+          <span>{tr("Cần ôn")}</span>
         </div>
         <div className="result-metric" data-tone="blue">
           <strong>{data.counts.consolidating}</strong>
-          <span>Đang củng cố</span>
+          <span>{tr("Đang củng cố")}</span>
         </div>
         <div className="result-metric" data-tone="success">
           <strong>{data.counts.resolved}</strong>
-          <span>Đã khắc phục</span>
+          <span>{tr("Đã khắc phục")}</span>
         </div>
         <div className="result-metric">
           <strong>{totalAll}</strong>
-          <span>Tổng mục lỗi</span>
+          <span>{tr("Tổng mục lỗi")}</span>
         </div>
       </div>
 
       <section className="surface grid gap-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="filter-tabs" role="group" aria-label="Lọc theo trạng thái lỗi">
+          <div className="filter-tabs" role="group" aria-label={tr("Lọc theo trạng thái lỗi")}>
             {statusTabs.map((s) => (
               <button
                 key={s || "all"}
@@ -119,20 +121,20 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                 onClick={() => void applyFilter(s, skill)}
               >
                 {s === ""
-                  ? `Tất cả (${totalAll})`
-                  : `${mistakeStatusLabels[s]} (${data.counts[s]})`}
+                  ? tr("Tất cả ({0})", totalAll)
+                  : `${tr(mistakeStatusLabels[s])} (${data.counts[s]})`}
               </button>
             ))}
           </div>
 
           {data.skills.length > 0 && (
             <label className="setup-field min-w-44">
-              <span className="sr-only">Lọc theo kỹ năng</span>
+              <span className="sr-only">{tr("Lọc theo kỹ năng")}</span>
               <select value={skill} onChange={(e) => void applyFilter(status, e.target.value)}>
-                <option value="">Tất cả kỹ năng</option>
+                <option value="">{tr("Tất cả kỹ năng")}</option>
                 {data.skills.map((sk) => (
                   <option key={sk} value={sk}>
-                    {skillLabel(sk)}
+                    {tr(skillLabel(sk))}
                   </option>
                 ))}
               </select>
@@ -143,47 +145,47 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="small" onClick={selectNeedsReview}>
-              Chọn câu cần ôn
+              {tr("Chọn câu cần ôn")}
             </Button>
             {selected.length > 0 && (
               <Button type="button" variant="ghost" size="small" onClick={() => setSelected([])}>
-                Bỏ chọn ({selected.length})
+                {tr("Bỏ chọn (")}{selected.length})
               </Button>
             )}
           </div>
           <Button type="button" disabled={busy || selected.length === 0} onClick={() => void startRetry()}>
             <Play />
-            {busy ? "Đang tạo…" : `Luyện lại (${selected.length} câu)`}
+            {busy ? tr("Đang tạo…") : tr("Luyện lại ({0} câu)", selected.length)}
           </Button>
         </div>
 
         {error && (
           <p role="alert" className="text-sm text-accent">
-            {error}
+            {tr(error)}
           </p>
         )}
 
         {loading ? (
           <p role="status" className="py-8 text-center text-sm text-muted">
-            Đang tải sổ lỗi…
+            {tr("Đang tải sổ lỗi…")}
           </p>
         ) : data.items.length === 0 ? (
           <div className="grid justify-items-center gap-3 py-10 text-center">
             <NotebookPen className="text-accent" size={32} />
-            <h2>{totalAll === 0 ? "Sổ lỗi đang trống" : "Không có lỗi khớp bộ lọc"}</h2>
+            <h2>{totalAll === 0 ? tr("Sổ lỗi đang trống") : tr("Không có lỗi khớp bộ lọc")}</h2>
             <p className="max-w-md text-sm text-muted">
               {totalAll === 0
-                ? "Các câu trả lời sai hoặc bỏ trống khi nộp bài sẽ tự động xuất hiện tại đây để bạn xem lời giải và luyện lại."
-                : "Thử chuyển trạng thái khác hoặc xóa bộ lọc kỹ năng."}
+                ? tr("Các câu trả lời sai hoặc bỏ trống khi nộp bài sẽ tự động xuất hiện tại đây để bạn xem lời giải và luyện lại.")
+                : tr("Thử chuyển trạng thái khác hoặc xóa bộ lọc kỹ năng.")}
             </p>
             {totalAll === 0 ? (
               <Link href="/luyen-tap" className={buttonVariants({ variant: "soft" })}>
-                Bắt đầu luyện tập
+                {tr("Bắt đầu luyện tập")}
               </Link>
             ) : (
               <Button type="button" variant="outline" onClick={() => void applyFilter("", "")}>
                 <RotateCcw />
-                Xóa bộ lọc
+                {tr("Xóa bộ lọc")}
               </Button>
             )}
           </div>
@@ -200,7 +202,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                   <label className="mistake-check">
                     <input
                       type="checkbox"
-                      aria-label={`Chọn câu ${item.question_code} để luyện lại`}
+                      aria-label={tr("Chọn câu {0} để luyện lại", item.question_code)}
                       checked={checked}
                       onChange={() => toggle(item.id)}
                     />
@@ -215,16 +217,16 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                         ) : (
                           <CircleX size={14} />
                         )}
-                        {mistakeStatusLabels[item.status]} · {item.correct_day_streak}/2 ngày
+                        {tr(mistakeStatusLabels[item.status])} · {item.correct_day_streak}{tr("/2 ngày")}
                       </span>
                       {item.last_outcome === "blank" && (
                         <span className="status-badge" data-tone="blank">
                           <CircleMinus size={14} />
-                          Bỏ trống
+                          {tr("Bỏ trống")}
                         </span>
                       )}
                       <span className="text-xs text-muted">
-                        Sai {item.wrong_count} lần · {formatDateTime(item.last_wrong_at, data.timezone)}
+                        {tr("Sai")} {item.wrong_count} {tr("lần ·")} {formatDateTime(item.last_wrong_at, data.timezone, tr.locale)}
                       </span>
                     </div>
 
@@ -237,7 +239,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs text-muted">
-                        Nguồn: {item.source_label} · {item.level} · {skillLabel(item.skill)} · Mã{" "}
+                        {tr("Nguồn:")} {item.source_label} · {item.level} · {tr(skillLabel(item.skill))} {tr("· Mã")}{" "}
                         {item.question_code}
                       </p>
                       {!item.removed && (
@@ -249,7 +251,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                           questionRevisionId={item.question_revision_id ?? null}
                           contentVersion={item.content_version ?? 1}
                           defaultReason="wrong_explanation"
-                          label="Báo lỗi"
+                          label={tr("Báo lỗi")}
                         />
                       )}
                     </div>
@@ -257,24 +259,24 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                     {item.removed ? (
                       <p className="removed-notice">
                         {item.removed_notice_vi ??
-                          "Nội dung câu hỏi đã được gỡ khỏi hệ thống. Lịch sử khắc phục được bảo lưu."}
+                          tr("Nội dung câu hỏi đã được gỡ khỏi hệ thống. Lịch sử khắc phục được bảo lưu.")}
                       </p>
                     ) : (
                     <details className="mt-1 rounded-xl bg-soft p-3">
                       <summary className="min-h-11 py-2 text-sm font-semibold text-accent">
-                        Mở lại lời giải
+                        {tr("Mở lại lời giải")}
                       </summary>
                       <div className="grid gap-2 pt-2 text-sm">
                         <p>
-                          <span className="text-muted">Lựa chọn đã nộp: </span>
+                          <span className="text-muted">{tr("Lựa chọn đã nộp:")} </span>
                           {item.last_outcome === "blank" || !pickedLabel ? (
-                            <strong className="text-ink-blue">Bỏ trống</strong>
+                            <strong className="text-ink-blue">{tr("Bỏ trống")}</strong>
                           ) : (
                             <strong lang={isJapaneseText(pickedLabel) ? "ja" : "vi"}>{pickedLabel}</strong>
                           )}
                         </p>
                         <p>
-                          <span className="text-muted">Đáp án đúng: </span>
+                          <span className="text-muted">{tr("Đáp án đúng:")} </span>
                           <strong className="text-success" lang={isJapaneseText(correctLabel ?? "") ? "ja" : "vi"}>
                             {correctLabel}
                           </strong>
@@ -290,7 +292,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                         <p className="leading-6 text-muted">{item.explanation_vi}</p>
                         {item.sense_snapshot && (
                           <div className="mt-2 border-t pt-3">
-                            <p className="text-xs font-semibold text-muted">Từ vựng liên kết</p>
+                            <p className="text-xs font-semibold text-muted">{tr("Từ vựng liên kết")}</p>
                             <p className="mt-1">
                               <strong lang="ja">{item.sense_snapshot.surface}</strong>{" "}
                               <span lang="ja" className="text-accent">
@@ -316,7 +318,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
                             />
                             {item.saved_note_id && (
                               <Link href="/bo-the" className="ml-3 inline-flex min-h-11 items-center text-sm text-accent underline">
-                                Xem trong Bộ thẻ
+                                {tr("Xem trong Bộ thẻ")}
                               </Link>
                             )}
                           </div>

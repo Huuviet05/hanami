@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,16 +40,17 @@ type Selection = { path: string; href: string; counts: Counts; deck?: Deck; nest
 const outline = buttonVariants({ variant: "outline", size: "small" });
 
 function Numbers({ counts }: { counts?: Counts }) {
+  const tr = useI18n();
   return (
     <div className="deck-numbers">
       <span data-empty={!counts?.fresh}>
-        {counts?.fresh ?? "–"} <small>mới</small>
+        {counts?.fresh ?? "–"} <small>{tr("mới")}</small>
       </span>
       <span data-empty={!counts?.learning}>
-        {counts?.learning ?? "–"} <small>đang học</small>
+        {counts?.learning ?? "–"} <small>{tr("đang học")}</small>
       </span>
       <span data-empty={!counts?.due}>
-        {counts?.due ?? "–"} <small>đến hạn</small>
+        {counts?.due ?? "–"} <small>{tr("đến hạn")}</small>
       </span>
     </div>
   );
@@ -65,6 +67,7 @@ export function DeckTree({
   storage: string;
   units: Unit[];
 }) {
+  const tr = useI18n();
   const router = useRouter();
   const local = useCourseProgress(storage, !owner);
   const cloud = useAccountCourse(storage, owner);
@@ -122,7 +125,8 @@ export function DeckTree({
   function row(id: string, depth: number, path = "", course?: CourseBranch): React.ReactNode {
     const deck = rows.get(id);
     const item = deck ?? course!;
-    const full = path ? path + " / " + item.name : item.name;
+    const display = course ? tr.section(course.name) : item.name;
+    const full = path ? path + " / " + display : display;
     const children = item.children ?? [];
     const open = expanded.includes(id);
     const counts = deck ?? (course && ready ? count(course.level, course.from, course.to) : undefined);
@@ -139,7 +143,7 @@ export function DeckTree({
             {children.length ? (
               <button
                 className="deck-icon"
-                aria-label={(open ? "Thu gọn " : "Mở ") + item.name}
+                aria-label={(open ? (tr("Thu gọn") + " ") : (tr("Mở") + " ")) + display}
                 aria-expanded={open}
                 onClick={() => toggle(id)}
               >
@@ -163,7 +167,7 @@ export function DeckTree({
                 })
               }
             >
-              {item.name}
+              {display}
               {course?.hint && <small>{course.hint}</small>}
               {course?.part && (
                 <small>
@@ -174,12 +178,12 @@ export function DeckTree({
           </div>
           <Numbers counts={counts} />
           {deck ? (
-            <button className="deck-icon deck-more" aria-label={"Tùy chọn " + full} onClick={() => setMenu(deck)}>
+            <button className="deck-icon deck-more" aria-label={(tr("Tùy chọn") + " ") + full} onClick={() => setMenu(deck)}>
               <Ellipsis size={19} />
             </button>
           ) : (
-            <span className="deck-lock" title="Giáo trình chỉ dùng để học">
-              <LockKeyhole size={15} aria-label="Chỉ đọc" />
+            <span className="deck-lock" title={tr("Giáo trình chỉ dùng để học")}>
+              <LockKeyhole size={15} aria-label={tr("Chỉ đọc")} />
             </span>
           )}
         </div>
@@ -198,26 +202,26 @@ export function DeckTree({
     <div className="deck-browser">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1>Ôn thẻ</h1>
-          <p className="mt-1 text-sm text-muted">Chọn tên bộ để ôn, bấm mũi tên để mở bộ con.</p>
+          <h1>{tr("Ôn thẻ")}</h1>
+          <p className="mt-1 text-sm text-muted">{tr("Chọn tên bộ để ôn, bấm mũi tên để mở bộ con.")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {data ? (
             <>
               <Link prefetch={false} href="/bo-the?action=trash" className={outline}>
-                <Trash2 /> Thùng rác
+                <Trash2 /> {tr("Thùng rác")}
               </Link>
               <Link href="/bo-the?action=import" className={outline}>
-                <FileUp /> Nhập tệp
+                <FileUp /> {tr("Nhập tệp")}
               </Link>
               <Button size="small" onClick={() => start("create")}>
-                <FolderPlus /> Tạo bộ
+                <FolderPlus /> {tr("Tạo bộ")}
               </Button>
             </>
           ) : (
             !owner && (
               <Link className={outline} href="/dang-nhap">
-                Đăng nhập để tạo bộ
+                {tr("Đăng nhập để tạo bộ")}
               </Link>
             )
           )}
@@ -225,58 +229,58 @@ export function DeckTree({
       </header>
       {message && (
         <p className="mt-3 text-sm text-success" role="status">
-          {message}
+          {tr(message)}
         </p>
       )}
       <div className="surface mt-6 overflow-hidden">
         <div className="deck-row deck-heading">
-          <span>Bộ thẻ</span>
+          <span>{tr("Bộ thẻ")}</span>
           <div className="deck-numbers">
-            <span>Mới</span>
-            <span>Đang học</span>
-            <span>Đến hạn</span>
+            <span>{tr("Mới")}</span>
+            <span>{tr("Đang học")}</span>
+            <span>{tr("Đến hạn")}</span>
           </div>
         </div>
         {owner && (
-          <section aria-label="Bộ của tôi">
+          <section aria-label={tr("Bộ của tôi")}>
             <div className="deck-group">
               <FolderOpen size={18} />
-              <h2>Bộ của tôi</h2>
+              <h2>{tr("Bộ của tôi")}</h2>
               {data && (
                 <div className="deck-group-links">
                   {inbox && (
                     <Link href="/bo-the" prefetch={false}>
-                      Chưa phân bộ{inbox.due > 0 && <span className="ml-1 text-success"> · {inbox.due} đến hạn</span>}
+                      {tr("Chưa phân bộ")}{inbox.due > 0 && <span className="ml-1 text-success"> · {inbox.due} {tr("đến hạn")}</span>}
                     </Link>
                   )}
                   <Link href="/on-the?all=1" prefetch={false}>
-                    Ôn tất cả
+                    {tr("Ôn tất cả")}
                   </Link>
                 </div>
               )}
             </div>
             {!data ? (
               <p className="p-4" role="alert">
-                Chưa tải được bộ cá nhân.{" "}
+                {tr("Chưa tải được bộ cá nhân.")}{" "}
                 <Link href="/bo-the" className="text-accent">
-                  Mở quản lý thẻ
+                  {tr("Mở quản lý thẻ")}
                 </Link>
               </p>
             ) : roots.length ? (
               <ul>{roots.map((id) => row(id, 0))}</ul>
             ) : (
               <p className="px-5 py-4 text-sm leading-6 text-muted">
-                Chưa có bộ riêng. Tạo bộ để sắp xếp thẻ hoặc mở Chưa phân bộ để xem các thẻ đã lưu nhanh.
+                {tr("Chưa có bộ riêng. Tạo bộ để sắp xếp thẻ hoặc mở Chưa phân bộ để xem các thẻ đã lưu nhanh.")}
               </p>
             )}
             {!!archived.length && (
               <details className="px-5 pb-2 text-sm">
-                <summary className="cursor-pointer py-3">Đã lưu trữ ({archived.length})</summary>
+                <summary className="cursor-pointer py-3">{tr("Đã lưu trữ (")}{archived.length})</summary>
                 {archived.map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-1">
                     {deckPath(decks, d.id)}
                     <Button size="small" variant="outline" onClick={() => start("restore", d)}>
-                      Khôi phục
+                      {tr("Khôi phục")}
                     </Button>
                   </div>
                 ))}
@@ -284,18 +288,18 @@ export function DeckTree({
             )}
           </section>
         )}
-        <section aria-label="Giáo trình Hanami">
+        <section aria-label={tr("Giáo trình Hanami")}>
           <div className="deck-group">
             <BookOpen size={18} />
-            <h2>Giáo trình Hanami</h2>
-            <Link href="/bo-tu-vung">Tra từ vựng</Link>
+            <h2>{tr("Giáo trình Hanami")}</h2>
+            <Link href="/bo-tu-vung">{tr("Tra từ vựng")}</Link>
           </div>
           {owner && !ready && (
             <p className="px-4 py-2 text-sm" role="status">
-              {cloud.message}
+              {tr(cloud.message)}
               {cloud.status === "failed" && (
                 <button className="ml-2 min-h-11 underline" onClick={() => window.location.reload()}>
-                  Thử lại
+                  {tr("Thử lại")}
                 </button>
               )}
             </p>
@@ -306,10 +310,10 @@ export function DeckTree({
       <p className="mt-4 flex items-center gap-2 text-sm text-muted">
         <LockKeyhole size={15} className="shrink-0" />
         {owner
-          ? "Giáo trình N5–N1 được khóa. Lịch ôn lưu theo tài khoản."
-          : "Bạn có thể học ngay. Lịch ôn lưu trên trình duyệt này."}
+          ? tr("Giáo trình N5–N1 được khóa. Lịch ôn lưu theo tài khoản.")
+          : tr("Bạn có thể học ngay. Lịch ôn lưu trên trình duyệt này.")}
       </p>
-      <Dialog open={!!selected} title="Phạm vi ôn" onClose={() => select(undefined)}>
+      <Dialog open={!!selected} title={tr("Phạm vi ôn")} onClose={() => select(undefined)}>
         {selected && (
           <div className="grid gap-4">
             <h3 className="wrap-anywhere">{selected.path}</h3>
@@ -317,64 +321,64 @@ export function DeckTree({
               <Numbers counts={selected.counts} />
             </div>
             <p>
-              Học ngay được{" "}
+              {tr("Học ngay được")}{" "}
               <b>
                 {selected.counts.due +
                   Math.min(selected.counts.fresh, selected.deck && data ? data.remaining : Infinity)}
               </b>{" "}
-              thẻ{selected.nested ? ", tính cả các bộ con" : ""}.
+              {tr("thẻ")}{selected.nested ? tr(", tính cả các bộ con") : ""}.
               {selected.deck && data && (
                 <span className="block text-sm text-muted">
-                  Hôm nay còn tối đa {data.remaining} thẻ mới theo cài đặt cá nhân.
+                  {tr("Hôm nay còn tối đa")} {data.remaining} {tr("thẻ mới theo cài đặt cá nhân.")}
                 </span>
               )}
             </p>
             <div className="flex flex-wrap gap-2">
               <Link className={buttonVariants()} prefetch={false} href={selected.href}>
-                <Layers /> Bắt đầu ôn
+                <Layers /> {tr("Bắt đầu ôn")}
               </Link>
               <Link href={selected.browse ?? "/bo-the?deck=" + selected.deck?.id} className={outline}>
-                {selected.deck ? "Quản lý thẻ" : "Xem từ vựng"}
+                {selected.deck ? tr("Quản lý thẻ") : tr("Xem từ vựng")}
               </Link>
             </div>
           </div>
         )}
       </Dialog>
-      <Dialog open={!!menu} title="Tùy chọn bộ thẻ" onClose={() => setMenu(undefined)}>
+      <Dialog open={!!menu} title={tr("Tùy chọn bộ thẻ")} onClose={() => setMenu(undefined)}>
         {menu && (
           <div className="deck-options">
             <p className="mb-2 wrap-anywhere text-sm text-muted">{deckPath(decks, menu.id)}</p>
             <Link href={"/bo-the?deck=" + menu.id}>
               <Layers />
-              Quản lý thẻ
+              {tr("Quản lý thẻ")}
             </Link>
             {nested && (
               <button onClick={() => start("create", menu)}>
                 <FolderPlus />
-                Tạo bộ con
+                {tr("Tạo bộ con")}
               </button>
             )}
             <Link href={"/bo-the?deck=" + menu.id + "&action=import"}>
               <FileUp />
-              Nhập tệp
+              {tr("Nhập tệp")}
             </Link>
             <Link href={"/bo-the?deck=" + menu.id + "&action=export"}>
               <Download />
-              Xuất TSV
+              {tr("Xuất TSV")}
             </Link>
             {!menu.is_default && (
               <>
                 <button onClick={() => start("rename", menu)}>
                   <Pencil />
-                  {nested ? labels.rename : "Đổi tên"}
+                  {nested ? tr(labels.rename) : tr("Đổi tên")}
                 </button>
                 <button onClick={() => start("archive", menu)}>
                   <Archive />
-                  Lưu trữ
+                  {tr("Lưu trữ")}
                 </button>
                 <button className="text-accent" onClick={() => start("delete", menu)}>
                   <Trash2 />
-                  Xóa bộ
+                  {tr("Xóa bộ")}
                 </button>
               </>
             )}
@@ -421,6 +425,7 @@ function DeckDialog({
   close: () => void;
   saved: (parent: string | null) => void;
 }) {
+  const tr = useI18n();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -449,20 +454,20 @@ function DeckDialog({
             : { action: mode, id, revision };
     setBusy(true);
     lock.current = true;
-    const result = await editDeck(command).catch(() => ({ error: "Không thể lưu. Hãy tải lại và thử lại." }));
+    const result = await editDeck(command).catch(() => ({ error: tr("Không thể lưu. Hãy tải lại và thử lại.") }));
     lock.current = false;
     setBusy(false);
     if (result.error) setError(result.error);
     else saved("parent" in command ? (command.parent ?? null) : null);
   }
   return (
-    <Dialog open title={mode === "create" && deck ? "Tạo bộ con" : labels[mode]} onClose={() => !busy && close()}>
+    <Dialog open title={mode === "create" && deck ? tr("Tạo bộ con") : tr(labels[mode])} onClose={() => !busy && close()}>
       <form className="account grid gap-4" onSubmit={submit}>
         {deck && <p className="wrap-anywhere text-sm text-muted">{deckPath(decks, deck.id)}</p>}
         {(mode === "create" || mode === "rename") && (
           <>
             <label>
-              Tên bộ thẻ
+              {tr("Tên bộ thẻ")}
               <input
                 name="name"
                 onKeyDown={(e) => {
@@ -475,25 +480,24 @@ function DeckDialog({
             </label>
             {nested && (
               <label>
-                Bộ cha
+                {tr("Bộ cha")}
                 <select name="parent" defaultValue={(mode === "create" ? deck?.id : deck?.parent_id) ?? ""}>
-                  <option value="">Bộ của tôi</option>
+                  <option value="">{tr("Bộ của tôi")}</option>
                   {options}
                 </select>
               </label>
             )}
           </>
         )}
-        {mode === "archive" && <p>Tạm ẩn cả nhánh khỏi hàng đợi. Bạn có thể khôi phục theo lịch cũ.</p>}
-        {mode === "restore" && <p>Tiếp tục ôn nhánh này theo lịch đã lưu.</p>}
+        {mode === "archive" && <p>{tr("Tạm ẩn cả nhánh khỏi hàng đợi. Bạn có thể khôi phục theo lịch cũ.")}</p>}
+        {mode === "restore" && <p>{tr("Tiếp tục ôn nhánh này theo lịch đã lưu.")}</p>}
         {mode === "delete" && (
           <>
             <p>
-              Các bộ con sẽ được đưa lên một cấp. Chỉ xóa vỏ bộ sau khi chuyển các ghi chú và thẻ trực tiếp, kể cả thẻ
-              trong thùng rác. Lịch ôn được giữ nguyên.
+              {tr("Các bộ con sẽ được đưa lên một cấp. Chỉ xóa vỏ bộ sau khi chuyển các ghi chú và thẻ trực tiếp, kể cả thẻ trong thùng rác. Lịch ôn được giữ nguyên.")}
             </p>
             <label>
-              Chuyển thẻ sang
+              {tr("Chuyển thẻ sang")}
               <select required name="to" defaultValue={decks.find((d) => d.is_default)?.id}>
                 {options}
               </select>
@@ -502,11 +506,11 @@ function DeckDialog({
         )}
         {error && (
           <p role="alert" className="text-accent">
-            {error}
+            {tr(error)}
           </p>
         )}
         <Button type="submit" disabled={busy}>
-          {labels[mode]}
+          {tr(labels[mode])}
         </Button>
       </form>
     </Dialog>

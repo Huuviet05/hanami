@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -28,6 +29,7 @@ export function AssetManager({
   pickerBucket?: "lesson-audio" | "lesson-media";
   compact?: boolean;
 }) {
+  const tr = useI18n();
   const [assets, setAssets] = useState<CmsAsset[]>(initialAssets);
   const [bucket, setBucket] = useState<"lesson-audio" | "lesson-media">(pickerBucket ?? "lesson-audio");
   const [query, setQuery] = useState("");
@@ -105,12 +107,12 @@ export function AssetManager({
       const data = (await res.json().catch(() => null)) as (CmsAsset & { message_vi?: string }) | null;
       if (res.status === 409) {
         setUploadState("duplicate");
-        setUploadMsg(data?.message_vi ?? "Tệp đã tồn tại, không tự ghi đè.");
+        setUploadMsg(data?.message_vi ?? tr("Tệp đã tồn tại, không tự ghi đè."));
         return;
       }
       if (!res.ok || !data?.name) {
         setUploadState("error");
-        setUploadMsg(data?.message_vi ?? "Chưa tải tệp lên được. Nhấn Thử lại.");
+        setUploadMsg(data?.message_vi ?? tr("Chưa tải tệp lên được. Nhấn Thử lại."));
         return;
       }
       const created: CmsAsset = {
@@ -162,21 +164,21 @@ export function AssetManager({
           <div className="grid gap-1">
             <p className="flex items-center gap-2 font-semibold">
               <Upload size={18} className="text-accent" />
-              Kéo thả hoặc chọn tệp {pickerBucket === "lesson-audio" ? "âm thanh" : pickerBucket === "lesson-media" ? "hình ảnh" : "âm thanh / hình ảnh"}
+              {tr("Kéo thả hoặc chọn tệp")} {pickerBucket === "lesson-audio" ? tr("âm thanh") : pickerBucket === "lesson-media" ? tr("hình ảnh") : tr("âm thanh / hình ảnh")}
             </p>
             <p className="text-xs text-muted">
-              MP3/WAV tối đa {uploadMB.audio} MB · PNG/JPEG/WebP tối đa {uploadMB.image} MB · Không ghi đè tệp đã tồn tại.
+              {tr("MP3/WAV tối đa")} {uploadMB.audio} {tr("MB · PNG/JPEG/WebP tối đa")} {uploadMB.image} {tr("MB · Không ghi đè tệp đã tồn tại.")}
             </p>
           </div>
           {!pickerBucket && (
             <label className="setup-field !min-w-44">
-              <span className="sr-only">Kho đích</span>
+              <span className="sr-only">{tr("Kho đích")}</span>
               <select
                 value={bucket}
                 onChange={(e) => setBucket(e.target.value === "lesson-media" ? "lesson-media" : "lesson-audio")}
               >
-                <option value="lesson-audio">Kho âm thanh (lesson-audio)</option>
-                <option value="lesson-media">Kho hình ảnh (lesson-media)</option>
+                <option value="lesson-audio">{tr("Kho âm thanh (lesson-audio)")}</option>
+                <option value="lesson-media">{tr("Kho hình ảnh (lesson-media)")}</option>
               </select>
             </label>
           )}
@@ -203,25 +205,25 @@ export function AssetManager({
                 {targetBucket === "lesson-audio" ? <FileAudio size={17} className="text-ink-blue" /> : <ImageIcon size={17} className="text-ink-blue" />}
                 <strong className="break-all">{file.name}</strong>
                 <span className="text-xs text-muted tabular">
-                  {formatAssetSize(file.size)} · {file.type || "không rõ MIME"}
+                  {formatAssetSize(file.size)} · {file.type || tr("không rõ MIME")}
                 </span>
               </div>
               {duplicateLocal && (
                 <span className="status-badge" data-tone="wrong">
-                  <AlertTriangle size={14} /> Trùng tên tệp
+                  <AlertTriangle size={14} /> {tr("Trùng tên tệp")}
                 </span>
               )}
             </div>
 
             {previewUrl && targetBucket === "lesson-audio" && (
-              <audio src={previewUrl} controls preload="metadata" className="w-full" aria-label="Nghe thử tệp trước khi tải lên" />
+              <audio src={previewUrl} controls preload="metadata" className="w-full" aria-label={tr("Nghe thử tệp trước khi tải lên")} />
             )}
             {previewUrl && targetBucket === "lesson-media" && (
               // Local blob preview before upload; cannot use next/image for ephemeral object URLs.
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewUrl}
-                alt={`Xem trước ${file.name}`}
+                alt={tr("Xem trước {0}", file.name)}
                 className="max-h-48 w-auto rounded-lg border object-contain"
               />
             )}
@@ -233,10 +235,10 @@ export function AssetManager({
                 onClick={() => void handleUpload()}
               >
                 <Upload size={16} />
-                {uploadState === "uploading" ? "Đang tải lên…" : uploadState === "error" ? "Thử lại tải lên" : "Xác nhận tải lên"}
+                {uploadState === "uploading" ? tr("Đang tải lên…") : uploadState === "error" ? tr("Thử lại tải lên") : tr("Xác nhận tải lên")}
               </Button>
               <Button type="button" variant="outline" onClick={() => pickFile(null)}>
-                Bỏ chọn
+                {tr("Bỏ chọn")}
               </Button>
             </div>
           </div>
@@ -263,46 +265,46 @@ export function AssetManager({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-48">
-              <span className="sr-only">Tìm tên tệp</span>
+              <span className="sr-only">{tr("Tìm tên tệp")}</span>
               <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
               <input
                 className="ops-input !mt-0 !pl-9"
-                placeholder="Tìm tên tệp…"
+                placeholder={tr("Tìm tên tệp…")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
             {!pickerBucket && (
               <label className="setup-field">
-                <span className="sr-only">Lọc kho</span>
+                <span className="sr-only">{tr("Lọc kho")}</span>
                 <select
                   value={filterBucket}
                   onChange={(e) => setFilterBucket(e.target.value as "all" | "lesson-audio" | "lesson-media")}
                 >
-                  <option value="all">Tất cả kho ({assets.length})</option>
-                  <option value="lesson-audio">Âm thanh ({assets.filter((a) => a.bucket === "lesson-audio").length})</option>
-                  <option value="lesson-media">Hình ảnh ({assets.filter((a) => a.bucket === "lesson-media").length})</option>
+                  <option value="all">{tr("Tất cả kho (")}{assets.length})</option>
+                  <option value="lesson-audio">{tr("Âm thanh (")}{assets.filter((a) => a.bucket === "lesson-audio").length})</option>
+                  <option value="lesson-media">{tr("Hình ảnh (")}{assets.filter((a) => a.bucket === "lesson-media").length})</option>
                 </select>
               </label>
             )}
           </div>
           <Button type="button" variant="outline" size="small" disabled={loadingList} onClick={() => void refreshList()}>
             <RefreshCw size={15} />
-            {loadingList ? "Đang tải…" : "Làm mới"}
+            {loadingList ? tr("Đang tải…") : tr("Làm mới")}
           </Button>
         </div>
 
         {listError && (
           <p role="alert" className="text-sm text-accent">
-            Chưa làm mới được danh sách tài nguyên. Nhấn Làm mới để thử lại.
+            {tr("Chưa làm mới được danh sách tài nguyên. Nhấn Làm mới để thử lại.")}
           </p>
         )}
 
         {visible.length === 0 ? (
           <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted">
             {assets.length === 0
-              ? "Chưa có tệp nào trong kho lưu trữ."
-              : "Không tìm thấy tệp khớp từ khóa."}
+              ? tr("Chưa có tệp nào trong kho lưu trữ.")
+              : tr("Không tìm thấy tệp khớp từ khóa.")}
           </p>
         ) : (
           <div className={compact ? "grid gap-2" : "grid gap-3 md:grid-cols-2"}>
@@ -329,7 +331,7 @@ export function AssetManager({
                       variant="soft"
                       onClick={() => onSelect(asset.bucket, asset.name)}
                     >
-                      Chọn tệp
+                      {tr("Chọn tệp")}
                     </Button>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useId, useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { usePointerMotion } from "@/components/ui/motion-provider";
@@ -11,6 +12,7 @@ import { kana } from "./kana-data";
 import { normalize } from "./text";
 import type { Word } from "./model";
 export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTab?: "chart" | "practice" }) {
+  const tr = useI18n();
   const [tab, setTab] = useState<"chart" | "practice">(initialTab);
   const [script, setScript] = useState<"h" | "k">("h");
   const [active, setActive] = useState(kana[0]!);
@@ -23,12 +25,12 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
   const letter = active[script];
   return (
     <div className="grid gap-5">
-      <div className="mode-tabs" role="group" aria-label="Chế độ bảng chữ">
+      <div className="mode-tabs" role="group" aria-label={tr("Chế độ bảng chữ")}>
         <button type="button" aria-pressed={tab === "chart"} onClick={() => setTab("chart")}>
-          Bảng chữ tương tác
+          {tr("Bảng chữ tương tác")}
         </button>
         <button type="button" aria-pressed={tab === "practice"} onClick={() => setTab("practice")}>
-          Luyện nhận mặt chữ
+          {tr("Luyện nhận mặt chữ")}
         </button>
       </div>
       {tab === "practice" ? (
@@ -65,7 +67,7 @@ export function Kana({ words, initialTab = "chart" }: { words: Word[]; initialTa
             <p className="text-sm text-muted">{example.example_vi}</p>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-muted">Chưa có ví dụ đã duyệt cho âm này.</p>
+          <p className="mt-3 text-sm text-muted">{tr("Chưa có ví dụ đã duyệt cho âm này.")}</p>
         )}
       </div>
       <LayoutGroup id={groupId}>

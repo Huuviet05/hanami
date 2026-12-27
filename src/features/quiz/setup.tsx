@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ export function PracticeSetup({
   timezone: string;
   mode?: "quick" | "particle";
 }) {
+  const tr = useI18n();
   const router = useRouter();
   const [level, setLevel] = useState<string>(defaultLevel);
   const [topic, setTopic] = useState(overview.topics.some(t => t.level === defaultLevel && t.topic === defaultTopic) ? defaultTopic! : "");
@@ -102,7 +104,7 @@ export function PracticeSetup({
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? "Chưa tạo được bài luyện. Hãy thử lại.");
+        setError(body?.message_vi ?? tr("Chưa tạo được bài luyện. Hãy thử lại."));
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);
@@ -115,31 +117,31 @@ export function PracticeSetup({
 
   return (
     <div className="grid gap-8">
-      <div className="mode-tabs" role="navigation" aria-label="Chọn dạng luyện tập">
+      <div className="mode-tabs" role="navigation" aria-label={tr("Chọn dạng luyện tập")}>
         <Link href="/luyen-tap" aria-current={mode === "quick" ? "page" : undefined}>
-          Luyện nhanh
+          {tr("Luyện nhanh")}
         </Link>
         <Link href="/luyen-tap/tro-tu" aria-current={mode === "particle" ? "page" : undefined}>
-          Bài tập trợ từ
+          {tr("Bài tập trợ từ")}
         </Link>
-        <Link href="/lo-trinh/n3">Nghe và shadowing N3</Link>
-        <Link href="/jlpt">JLPT N5 rút gọn</Link>
-        <Link href="/bang-chu?tab=luyen">Luyện bảng chữ</Link>
+        <Link href="/lo-trinh/n3">{tr("Nghe và shadowing N3")}</Link>
+        <Link href="/jlpt">{tr("JLPT N5 rút gọn")}</Link>
+        <Link href="/bang-chu?tab=luyen">{tr("Luyện bảng chữ")}</Link>
       </div>
 
       <section className="surface grid gap-5 p-5 sm:p-7">
         <div>
-          <h2>{mode === "particle" ? "Thiết lập bài tập trợ từ" : "Tạo bài luyện nhanh"}</h2>
+          <h2>{mode === "particle" ? tr("Thiết lập bài tập trợ từ") : tr("Tạo bài luyện nhanh")}</h2>
           <p className="mt-1 text-sm text-muted">
             {mode === "particle"
-              ? "Điền trợ từ theo ngữ cảnh câu. Sau khi nộp, xem vai trò của trợ từ đúng và lý do loại phương án sai."
-              : "Chọn cấp độ, chủ đề và số câu. Câu hỏi lấy từ ngân hàng đã duyệt và không lặp trong cùng lượt."}
+              ? tr("Điền trợ từ theo ngữ cảnh câu. Sau khi nộp, xem vai trò của trợ từ đúng và lý do loại phương án sai.")
+              : tr("Chọn cấp độ, chủ đề và số câu. Câu hỏi lấy từ ngân hàng đã duyệt và không lặp trong cùng lượt.")}
           </p>
         </div>
 
         <div className={mode === "quick" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-4 sm:grid-cols-3"}>
           <label className="setup-field grid content-start gap-2">
-            Cấp độ
+            {tr("Cấp độ")}
             <select
               value={level}
               onChange={(e) => {
@@ -148,7 +150,7 @@ export function PracticeSetup({
                 setInsufficient(null);
               }}
             >
-              <option value="">Tất cả cấp độ</option>
+              <option value="">{tr("Tất cả cấp độ")}</option>
               {levels.map((lvl) => (
                 <option key={lvl} value={lvl}>
                   {lvl}
@@ -157,7 +159,7 @@ export function PracticeSetup({
             </select>
           </label>
           <label className="setup-field grid content-start gap-2">
-            Chủ đề
+            {tr("Chủ đề")}
             <select
               value={topic}
               onChange={(e) => {
@@ -165,7 +167,7 @@ export function PracticeSetup({
                 setInsufficient(null);
               }}
             >
-              <option value="">Tất cả chủ đề</option>
+              <option value="">{tr("Tất cả chủ đề")}</option>
               {topics.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -174,14 +176,14 @@ export function PracticeSetup({
             </select>
           </label>
           {mode === "quick" && <label className="setup-field grid content-start gap-2">
-            Kỹ năng
+            {tr("Kỹ năng")}
             <select value={group} onChange={e => { setGroup(e.target.value); setInsufficient(null); }}>
-              <option value="">Tất cả kỹ năng</option>
-              {Object.entries(jlptGroupLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+              <option value="">{tr("Tất cả kỹ năng")}</option>
+              {Object.entries(jlptGroupLabels).map(([key, name]) => <option key={key} value={key}>{tr(name)}</option>)}
             </select>
           </label>}
           <div className="grid content-start gap-2">
-            <p className="text-sm font-semibold">Số câu</p>
+            <p className="text-sm font-semibold">{tr("Số câu")}</p>
             <div className="grid grid-cols-3 gap-2">
               {counts.map((n) => (
                 <Button
@@ -203,9 +205,9 @@ export function PracticeSetup({
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p role="status" className="text-sm text-muted">
-            {failedKey === queryKey ? <Button variant="outline" onClick={() => retry(n => n + 1)}>Chưa đếm được câu hỏi · Thử lại</Button> : loadingCount
-              ? "Đang đếm câu hỏi…"
-              : `Hiện có ${available} câu hỏi đã duyệt phù hợp với bộ lọc.`}
+            {failedKey === queryKey ? <Button variant="outline" onClick={() => retry(n => n + 1)}>{tr("Chưa đếm được câu hỏi · Thử lại")}</Button> : loadingCount
+              ? tr("Đang đếm câu hỏi…")
+              : tr("Hiện có {0} câu hỏi đã duyệt phù hợp với bộ lọc.", available)}
           </p>
           <div className="flex flex-wrap gap-2">
             {(level !== "" || topic !== "" || group !== "") && (
@@ -221,7 +223,7 @@ export function PracticeSetup({
                 }}
               >
                 <Filter />
-                Xóa bộ lọc
+                {tr("Xóa bộ lọc")}
               </Button>
             )}
             <Button
@@ -230,7 +232,7 @@ export function PracticeSetup({
               onClick={() => void start(false)}
             >
               <Play />
-              {busy ? "Đang tạo…" : `Bắt đầu (${Math.min(count, available)} câu)`}
+              {busy ? tr("Đang tạo…") : tr("Bắt đầu ({0} câu)", Math.min(count, available))}
             </Button>
           </div>
         </div>
@@ -240,16 +242,15 @@ export function PracticeSetup({
             <p className="flex items-start gap-2 font-medium text-accent">
               <AlertCircle size={18} className="mt-0.5" />
               <span>
-                Chỉ có {insufficient.available} câu hợp lệ (bạn chọn {insufficient.requested} câu). Hệ thống
-                không lặp câu để bù đủ số lượng.
+                {tr("Chỉ có")} {insufficient.available} {tr("câu hợp lệ (bạn chọn")} {insufficient.requested} {tr("câu). Hệ thống không lặp câu để bù đủ số lượng.")}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" disabled={busy} onClick={() => void start(true)}>
-                Làm {insufficient.available} câu hiện có
+                {tr("Làm")} {insufficient.available} {tr("câu hiện có")}
               </Button>
               <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
-                Đổi bộ lọc
+                {tr("Đổi bộ lọc")}
               </Button>
             </div>
           </div>
@@ -257,7 +258,7 @@ export function PracticeSetup({
 
         {error && (
           <p role="alert" className="text-sm font-medium text-accent">
-            {error}
+            {tr(error)}
           </p>
         )}
 
@@ -265,17 +266,17 @@ export function PracticeSetup({
           <div className="rounded-xl bg-soft p-5">
             <p className="flex items-center gap-2 font-semibold">
               <BookOpen size={18} className="text-accent" />
-              Chưa đủ học liệu đã duyệt cho bộ lọc này
+              {tr("Chưa đủ học liệu đã duyệt cho bộ lọc này")}
             </p>
             <p className="mt-1 text-sm text-muted">
               {overview.total_questions === 0
-                ? "Kho chính thức chưa có câu hỏi được xuất bản. Bạn vẫn có thể luyện bảng chữ Hiragana và Katakana ngay bây giờ."
-                : "Hãy đổi cấp độ, xóa lọc chủ đề hoặc luyện bảng chữ trong lúc chờ thêm bài mới."}
+                ? tr("Kho chính thức chưa có câu hỏi được xuất bản. Bạn vẫn có thể luyện bảng chữ Hiragana và Katakana ngay bây giờ.")
+                : tr("Hãy đổi cấp độ, xóa lọc chủ đề hoặc luyện bảng chữ trong lúc chờ thêm bài mới.")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href="/bang-chu?tab=luyen" className={buttonVariants({ variant: "soft" })}>
                 <Grid2X2 />
-                Luyện bảng chữ ngay
+                {tr("Luyện bảng chữ ngay")}
               </Link>
               {overview.total_questions > 0 && (
                 <Button
@@ -288,7 +289,7 @@ export function PracticeSetup({
                     setTopic("");
                   }}
                 >
-                  Xem tất cả cấp độ
+                  {tr("Xem tất cả cấp độ")}
                 </Button>
               )}
             </div>
@@ -299,40 +300,40 @@ export function PracticeSetup({
       <section className="practice-grid">
         <Link href="/so-loi" className="surface grid gap-2 p-5 hover:border-accent">
           <NotebookPen className="text-accent" />
-          <strong>Sổ lỗi cá nhân</strong>
+          <strong>{tr("Sổ lỗi cá nhân")}</strong>
           <p className="text-sm text-muted">
-            {overview.mistakes.needs_review} cần ôn · {overview.mistakes.consolidating} đang củng cố ·{" "}
-            {overview.mistakes.resolved} đã khắc phục
+            {overview.mistakes.needs_review} {tr("cần ôn ·")} {overview.mistakes.consolidating} {tr("đang củng cố ·")}{" "}
+            {overview.mistakes.resolved} {tr("đã khắc phục")}
           </p>
         </Link>
         <Link href="/jlpt" className="surface grid gap-2 p-5 hover:border-accent">
           <Sparkles className="text-ink-blue" />
-          <strong>JLPT N5 rút gọn</strong>
+          <strong>{tr("JLPT N5 rút gọn")}</strong>
           <p className="text-sm text-muted">
-            {overview.jlpt_n5.total} câu N5 sẵn sàng · Từ vựng, ngữ pháp và đọc hiểu.
+            {overview.jlpt_n5.total} {tr("câu N5 sẵn sàng · Từ vựng, ngữ pháp và đọc hiểu.")}
           </p>
         </Link>
         <Link href="/bang-chu?tab=luyen" className="surface grid gap-2 p-5 hover:border-accent">
           <Grid2X2 className="text-accent" />
-          <strong>Luyện nhận mặt chữ</strong>
-          <p className="text-sm text-muted">Chọn hàng Hiragana hoặc Katakana, luyện chữ ↔ âm.</p>
+          <strong>{tr("Luyện nhận mặt chữ")}</strong>
+          <p className="text-sm text-muted">{tr("Chọn hàng Hiragana hoặc Katakana, luyện chữ ↔ âm.")}</p>
         </Link>
       </section>
 
       {overview.open_attempts.length > 0 && (
         <section>
-          <h2 className="mb-3">Lượt đang làm dở</h2>
+          <h2 className="mb-3">{tr("Lượt đang làm dở")}</h2>
           <div className="divide-y border-t">
             {overview.open_attempts.map((a) => (
               <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div>
-                  <strong>{modeLabels[a.mode]}</strong>
+                  <strong>{tr(modeLabels[a.mode])}</strong>
                   <p className="text-sm text-muted">
-                    Đã chọn {a.answered}/{a.total} câu · {formatDateTime(a.started_at, timezone)}
+                    {tr("Đã chọn")} {a.answered}/{a.total} {tr("câu ·")} {formatDateTime(a.started_at, timezone, tr.locale)}
                   </p>
                 </div>
                 <Link href={"/luyen-tap/" + a.id} className={buttonVariants({ size: "small" })}>
-                  Tiếp tục <ArrowRight />
+                  {tr("Tiếp tục")} <ArrowRight />
                 </Link>
               </div>
             ))}
@@ -342,20 +343,20 @@ export function PracticeSetup({
 
       {overview.recent_attempts.length > 0 && (
         <section>
-          <h2 className="mb-3">Lượt luyện gần đây</h2>
+          <h2 className="mb-3">{tr("Lượt luyện gần đây")}</h2>
           <div className="divide-y border-t">
             {overview.recent_attempts.map((a) => (
               <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
                 <div>
-                  <strong>{modeLabels[a.mode]}</strong>
-                  <p className="text-muted">{formatDateTime(a.submitted_at, timezone)}</p>
+                  <strong>{tr(modeLabels[a.mode])}</strong>
+                  <p className="text-muted">{formatDateTime(a.submitted_at, timezone, tr.locale)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <strong>
                     {a.correct ?? 0}/{a.total ?? 0} ({formatPercent(a.percent, a.total ?? 0)})
                   </strong>
                   <Link href={"/luyen-tap/" + a.id} className={buttonVariants({ variant: "outline", size: "small" })}>
-                    Xem lại
+                    {tr("Xem lại")}
                   </Link>
                 </div>
               </div>

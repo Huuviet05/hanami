@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkPlus, ChevronRight, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ function Activity() {
   return null;
 }
 export function Player({ initial, seek, guestPath }: { initial: Source; seek?: number; guestPath?: string }) {
+  const tr = useI18n();
   const guest = !!guestPath;
   const [source, setSource] = useState(initial);
   const [position, setPosition] = useState(seek ?? initial.position_ms);
@@ -91,10 +93,10 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
         persisted.current = at;
         setStatus(
           bookmark === null
-            ? "Đã bỏ đánh dấu."
+            ? tr("Đã bỏ đánh dấu.")
             : bookmark
-              ? "Đã đánh dấu câu."
-              : "Đã lưu vị trí " + time(at).slice(0, 8),
+              ? tr("Đã đánh dấu câu.")
+              : (tr("Đã lưu vị trí") + " ") + time(at).slice(0, 8),
         );
       }
       return seq === savedAt.current;
@@ -182,7 +184,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
       link.download = title + (srt ? ".srt" : ".vtt");
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus("Đã xuất phụ đề · " + job.current.slice(0, 8));
+      setStatus((tr("Đã xuất phụ đề ·") + " ") + job.current.slice(0, 8));
     } catch (e) {
       job.current = null;
       setStatus((e as Error).message);
@@ -247,13 +249,13 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
         <p className="my-6 text-muted">
           {!cues.length
             ? guest
-              ? "Nguồn này chưa có phụ đề."
-              : "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
+              ? tr("Nguồn này chưa có phụ đề.")
+              : tr("Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời.")
             : position === 0 || !videoId
-              ? "Chọn một câu trong phụ đề."
+              ? tr("Chọn một câu trong phụ đề.")
               : position >= cues[cues.length - 1].end
-                ? "Đã hết lời thoại."
-                : "Đang chờ câu tiếp theo…"}
+                ? tr("Đã hết lời thoại.")
+                : tr("Đang chờ câu tiếp theo…")}
         </p>
       )}
     </div>
@@ -265,13 +267,13 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
       <header>
         <h1 className="break-words">{title}</h1>
         <p className="mt-2 break-words text-sm text-muted">
-          {videoId ? "YouTube" : origin} · {guest ? "Chỉ xem" : "Thư viện cá nhân"} · Bản {version}
+          {videoId ? "YouTube" : origin} · {guest ? tr("Chỉ xem") : tr("Thư viện cá nhân")} {tr("· Bản")} {version}
         </p>
       </header>
       <div className="private-workspace">
         <section className="min-w-0">
           {videoId && (
-            <div role="group" aria-label="Chế độ xem" className="source-switch mb-2">
+            <div role="group" aria-label={tr("Chế độ xem")} className="source-switch mb-2">
               <button
                 type="button"
                 disabled={savingMoment}
@@ -287,7 +289,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                 Trong Hanami
               </button>
               <button type="button" aria-pressed={study.enabled} onClick={startParallel}>
-                Học song song
+                {tr("Học song song")}
               </button>
             </div>
           )}
@@ -332,7 +334,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
           ) : null}
           {error && (
             <p role="alert" className="mt-2 text-accent">
-              Chưa phát được tệp. Kiểm tra kết nối hoặc tải lại phiên bản mới nhất.
+              {tr("Chưa phát được tệp. Kiểm tra kết nối hoặc tải lại phiên bản mới nhất.")}
             </p>
           )}
           {!study.enabled && caption}
@@ -342,26 +344,26 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                 <span lang="ja">あ</span> Furigana
               </Button>
               <Button variant="ghost" aria-pressed={showVi} onClick={() => setShowVi(!showVi)}>
-                <Languages /> Dịch Việt
+                <Languages /> {tr("Dịch Việt")}
               </Button>
             </div>
           )}
           {pending && (
             <p className="text-sm text-muted" role="status">
-              Đang tra cách đọc…
+              {tr("Đang tra cách đọc…")}
             </p>
           )}
           {failed && (
             <p className="text-sm text-muted" role="alert">
-              Chưa tải được từ điển. Tải lại trang để thử lại.
+              {tr("Chưa tải được từ điển. Tải lại trang để thử lại.")}
             </p>
           )}
           {active && (active.autoVi || active.autoJa) && (
             <p className="text-sm text-muted">
-              {active.autoJa ? "Lời tự động" : ""}
+              {active.autoJa ? tr("Lời tự động") : ""}
               {active.autoJa && active.autoVi ? " · " : ""}
-              {active.autoVi ? "Dịch máy" : ""}
-              {active.estimated && " · Mốc ước tính"}
+              {active.autoVi ? tr("Dịch máy") : ""}
+              {active.estimated && (" " + tr("· Mốc ước tính"))}
             </p>
           )}
           <div className="library-controls my-3">
@@ -377,10 +379,10 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                   }}
                 >
                   <Repeat2 />
-                  Lặp câu
+                  {tr("Lặp câu")}
                 </Button>
                 <SelectMenu
-                  ariaLabel="Tốc độ"
+                  ariaLabel={tr("Tốc độ")}
                   className="min-w-[5.25rem]"
                   value={String(rate)}
                   options={[0.5, 0.75, 0.9, 1, 1.25, 1.5].map((n) => ({
@@ -409,7 +411,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                     )
                   }
                 >
-                  <Bookmark /> {active && active.id === source.bookmark ? "Bỏ đánh dấu" : "Đánh dấu"}
+                  <Bookmark /> {active && active.id === source.bookmark ? tr("Bỏ đánh dấu") : tr("Đánh dấu")}
                 </Button>
                 <Button
                   disabled={savingCard || !active?.vi.trim() || active.ja.length > 300 || active.vi.length > 500}
@@ -427,15 +429,15 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                   }}
                 >
                   <BookmarkPlus />
-                  {savingCard ? "Đang lưu…" : "Lưu thẻ"}
+                  {savingCard ? tr("Đang lưu…") : tr("Lưu thẻ")}
                 </Button>
               </>
             )}
           </div>
-          {!guest && active && !active.vi && <p className="text-sm text-muted">Thêm bản dịch để lưu câu thành thẻ.</p>}
+          {!guest && active && !active.vi && <p className="text-sm text-muted">{tr("Thêm bản dịch để lưu câu thành thẻ.")}</p>}
           {marked && (
             <Button variant="ghost" onClick={() => jump(marked)}>
-              Về dấu trang · {time(marked.start)}
+              {tr("Về dấu trang ·")} {time(marked.start)}
             </Button>
           )}
           {!study.enabled && (
@@ -446,7 +448,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
         </section>
         <section className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2>Phụ đề · {cues.length}</h2>
+            <h2>{tr("Phụ đề ·")} {cues.length}</h2>
             {!guest && !study.enabled && (
               <>
                 <Generate
@@ -466,7 +468,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                   }}
                 >
                   <Pencil />
-                  Chỉnh phụ đề
+                  {tr("Chỉnh phụ đề")}
                 </Button>
               </>
             )}
@@ -477,14 +479,14 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                 <Search size={18} />
                 <input
                   type="search"
-                  aria-label="Tìm câu"
+                  aria-label={tr("Tìm câu")}
                   className="min-h-11 min-w-0 flex-1 bg-transparent"
                   value={query}
-                  placeholder="Tìm câu Nhật hoặc Việt"
+                  placeholder={tr("Tìm câu Nhật hoặc Việt")}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
-              {!results.length && <p className="p-4">Không tìm thấy câu.</p>}
+              {!results.length && <p className="p-4">{tr("Không tìm thấy câu.")}</p>}
               <ol ref={list} className="private-lines">
                 {results.map((c) => (
                   <li key={c.id}>
@@ -498,7 +500,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                           <Play size={14} />
                         )}{" "}
                         {time(c.start)}
-                        {c.estimated && <span className="font-normal text-muted">Ước tính</span>}
+                        {c.estimated && <span className="font-normal text-muted">{tr("Ước tính")}</span>}
                       </span>
                       <span lang="ja" className="block text-lg leading-8">
                         <Japanese cue={c} parts={readings?.get(c.id)} />

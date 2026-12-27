@@ -160,8 +160,8 @@ export const save = z.union([
   }),
 ]);
 export const saved = z.object({ id: z.uuid(), duplicate: z.boolean(), added: z.int().optional() });
-export function due(value: string, timezone: string) {
-  return new Intl.DateTimeFormat("vi-VN", {
+export function due(value: string, timezone: string, locale = "vi-VN") {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     day: "2-digit",
     month: "2-digit",

@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { learner } from "@/features/study/repository";
 import { getLibrary } from "@/features/cards/repository";
@@ -6,8 +7,12 @@ import { trashRows } from "@/features/cards/tree";
 import { Decks } from "@/features/cards/decks";
 import { ActivityTracker } from "@/features/study/activity-tracker";
 
-export const metadata = { title: "Bộ thẻ" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Bộ thẻ") };
+}
 export default async function DeckPage({ searchParams }: PageProps<"/bo-the">) {
+  const tr = await getI18n();
   const { deck, action } = await searchParams;
   const user = await learner();
   const data = await getLibrary(user);
@@ -24,7 +29,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/bo-the">) {
           initial={action === "import" || action === "export" ? action : undefined}
         />
       ) : (
-        <p role="alert">Chưa tải được bộ thẻ. Hãy tải lại trang.</p>
+        <p role="alert">{tr("Chưa tải được bộ thẻ. Hãy tải lại trang.")}</p>
       )}
     </Frame>
   );

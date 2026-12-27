@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Database, RefreshCw, Search, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,7 @@ const backupStatusLabels: Record<string, { label: string; tone: string }> = {
 };
 
 export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
+  const tr = useI18n();
   const [data, setData] = useState(initial);
   const [hours, setHours] = useState(initial.health.window_hours);
   const [lookup, setLookup] = useState("");
@@ -94,7 +96,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="filter-tabs" role="group" aria-label="Cửa sổ thời gian">
+        <div className="filter-tabs" role="group" aria-label={tr("Cửa sổ thời gian")}>
           {[24, 72, 168].map((h) => (
             <button
               key={h}
@@ -104,32 +106,31 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
               aria-pressed={hours === h}
               onClick={() => void refresh(h)}
             >
-              {h === 24 ? "24 giờ" : h === 72 ? "3 ngày" : "7 ngày"}
+              {h === 24 ? tr("24 giờ") : h === 72 ? tr("3 ngày") : tr("7 ngày")}
             </button>
           ))}
         </div>
         <Button type="button" variant="outline" disabled={loading} onClick={() => void refresh()}>
           <RefreshCw size={16} />
-          {loading ? "Đang tải…" : "Làm mới"}
+          {loading ? tr("Đang tải…") : tr("Làm mới")}
         </Button>
       </div>
 
       {refreshFailed && (
         <p role="alert" className="text-sm text-accent">
-          Chưa làm mới được dữ liệu giám sát. Số liệu bên dưới thuộc lần tải trước.
+          {tr("Chưa làm mới được dữ liệu giám sát. Số liệu bên dưới thuộc lần tải trước.")}
         </p>
       )}
       {data.health.alerts.length > 0 ? (
         <section className="danger-zone grid gap-3" role="alert">
           <h2 className="flex items-center gap-2 text-accent">
             <AlertTriangle size={20} />
-            Cảnh báo vượt ngưỡng lỗi ({data.health.alerts.length})
+            {tr("Cảnh báo vượt ngưỡng lỗi (")}{data.health.alerts.length})
           </h2>
           <div className="grid gap-2 text-sm">
             {data.health.alerts.map((al) => (
               <p key={al.category}>
-                <strong>{categoryLabels[al.category] ?? al.category}</strong>: {al.errors}/{al.total} thao tác
-                lỗi ({al.error_rate}%) · Mức {al.level === "critical" ? "nghiêm trọng" : "cần theo dõi"}.
+                <strong>{tr(categoryLabels[al.category] ?? al.category)}</strong>: {al.errors}/{al.total} {tr("thao tác lỗi (")}{al.error_rate}{tr("%) · Mức")} {al.level === "critical" ? tr("nghiêm trọng") : tr("cần theo dõi")}.
               </p>
             ))}
           </div>
@@ -137,7 +138,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
       ) : !refreshFailed ? (
         <section className="surface flex items-center gap-3 p-4 text-sm">
           <CheckCircle2 className="text-success" size={20} />
-          <span>Không có cảnh báo vượt ngưỡng lỗi trong {data.health.window_hours} giờ qua.</span>
+          <span>{tr("Không có cảnh báo vượt ngưỡng lỗi trong")} {data.health.window_hours} {tr("giờ qua.")}</span>
         </section>
       ) : null}
 
@@ -145,27 +146,27 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2">
             <Database size={19} className="text-ink-blue" />
-            Tình trạng sao lưu (OPS-06)
+            {tr("Tình trạng sao lưu (OPS-06)")}
           </h2>
           <span
             className="status-badge"
             data-tone={!refreshFailed && !data.backup.stale ? "correct" : "wrong"}
           >
             {refreshFailed
-              ? "Chưa xác minh trạng thái mới nhất"
+              ? tr("Chưa xác minh trạng thái mới nhất")
               : !data.backup.last_success_at
-                ? "Chưa ghi nhận bản sao lưu tự động"
+                ? tr("Chưa ghi nhận bản sao lưu tự động")
                 : data.backup.stale
-                  ? "Bản đầy đủ đã quá 24 giờ"
-                  : "Có bản đầy đủ trong 24 giờ"}
+                  ? tr("Bản đầy đủ đã quá 24 giờ")
+                  : tr("Có bản đầy đủ trong 24 giờ")}
           </span>
         </div>
         <p className="text-sm text-muted">
           {data.backup.last_success_at
-            ? `Mốc dữ liệu PostgreSQL và Storage gần nhất là ${formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh")}.${data.backup.last_verified_at ? ` Diễn tập phục hồi gần nhất vào ${formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh")}.` : ""}`
-            : "Chưa có bản sao thành công gồm cả PostgreSQL và Storage. Kiểm tra lịch sao lưu và kho mã hóa ngoài GitHub."}
+            ? tr("Mốc dữ liệu PostgreSQL và Storage gần nhất là {0}.{1}", formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh"), data.backup.last_verified_at ? ` Diễn tập phục hồi gần nhất vào ${formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh")}.` : "")
+            : tr("Chưa có bản sao thành công gồm cả PostgreSQL và Storage. Kiểm tra lịch sao lưu và kho mã hóa ngoài GitHub.")}
           {data.backup.pending_deletions > 0
-            ? ` · Đang chờ hoàn tất ${data.backup.pending_deletions} yêu cầu xóa tài khoản.`
+            ? (" " + tr("· Đang chờ hoàn tất {0} yêu cầu xóa tài khoản.", data.backup.pending_deletions))
             : ""}
         </p>
 
@@ -173,7 +174,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
           <div className="danger-zone grid gap-2 p-4 text-sm" role="alert">
             <p className="flex items-center gap-2 font-semibold text-accent">
               <AlertTriangle size={16} />
-              Cảnh báo vận hành sao lưu ({diagnostics.warnings.length})
+              {tr("Cảnh báo vận hành sao lưu (")}{diagnostics.warnings.length})
             </p>
             <ul className="grid list-disc gap-1 pl-5 text-xs leading-5 text-ink">
               {diagnostics.warnings.map((warning) => (
@@ -187,7 +188,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
           <div className="grid gap-2.5 border-t pt-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Clock size={15} className="text-muted" />
-              Lịch sử chạy gần đây ({data.backup.recent_runs.length})
+              {tr("Lịch sử chạy gần đây (")}{data.backup.recent_runs.length})
             </h3>
             <div className="grid gap-2">
               {data.backup.recent_runs.map((run) => {
@@ -200,10 +201,10 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="status-badge" data-tone={statusInfo.tone}>
-                          {statusInfo.label}
+                          {tr(statusInfo.label)}
                         </span>
                         <span className="font-medium">
-                          {run.kind === "full" ? "Sao lưu đầy đủ" : run.kind === "deletions" ? "Danh sách xóa" : run.kind}
+                          {run.kind === "full" ? tr("Sao lưu đầy đủ") : run.kind === "deletions" ? tr("Danh sách xóa") : run.kind}
                         </span>
                       </div>
                       <span className="text-xs text-muted tabular">
@@ -211,16 +212,16 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                       </span>
                     </div>
                     <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted tabular">
-                      <span>Thời lượng: {formatDurationMs(run.started_at, run.finished_at)}</span>
-                      <span>Kích thước: {formatBytes(run.size_bytes)}</span>
+                      <span>{tr("Thời lượng:")} {formatDurationMs(run.started_at, run.finished_at)}</span>
+                      <span>{tr("Kích thước:")} {formatBytes(run.size_bytes)}</span>
                       {run.restore_verified_at ? (
                         <span>
-                          Xác minh: {formatDateTime(run.restore_verified_at, "Asia/Ho_Chi_Minh")}
+                          {tr("Xác minh:")} {formatDateTime(run.restore_verified_at, "Asia/Ho_Chi_Minh")}
                         </span>
                       ) : (
-                        <span>Chưa xác minh phục hồi</span>
+                        <span>{tr("Chưa xác minh phục hồi")}</span>
                       )}
-                      {run.error_summary && <span className="text-accent">Mã lỗi: {run.error_summary}</span>}
+                      {run.error_summary && <span className="text-accent">{tr("Mã lỗi:")} {run.error_summary}</span>}
                     </p>
                   </article>
                 );
@@ -232,7 +233,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
         <div className="flex flex-wrap items-start gap-2 rounded-xl bg-sky p-3 text-xs leading-5 text-ink-blue">
           <Terminal size={16} className="mt-0.5 shrink-0" />
           <div className="grid gap-1">
-            <span>Lệnh kiểm tra thủ công an toàn (chỉ đọc, không sửa dữ liệu thật):</span>
+            <span>{tr("Lệnh kiểm tra thủ công an toàn (chỉ đọc, không sửa dữ liệu thật):")}</span>
             <p className="flex flex-wrap gap-x-3 gap-y-1">
               <code>pnpm backup:preflight -- --mode=drill</code>
               <code>pnpm backup:retention -- --days=30</code>
@@ -242,20 +243,20 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
       </section>
 
       <section className="grid gap-3">
-        <h2>Tỷ lệ lỗi theo nhóm thao tác</h2>
+        <h2>{tr("Tỷ lệ lỗi theo nhóm thao tác")}</h2>
         {data.health.rates.length === 0 ? (
-          <p className="surface p-6 text-sm text-muted">Chưa có sự kiện vận hành trong cửa sổ thời gian này.</p>
+          <p className="surface p-6 text-sm text-muted">{tr("Chưa có sự kiện vận hành trong cửa sổ thời gian này.")}</p>
         ) : (
           <div className="health-grid">
             {data.health.rates.map((r) => (
               <div key={r.category} className="surface grid gap-1 p-4">
                 <span className="text-xs font-semibold text-muted">
-                  {categoryLabels[r.category] ?? r.category}
+                  {tr(categoryLabels[r.category] ?? r.category)}
                 </span>
                 <strong className="text-xl tabular">
                   {r.error_rate}%
                   <span className="ml-2 text-xs font-normal text-muted">
-                    ({r.errors}/{r.total} lỗi)
+                    ({r.errors}/{r.total} {tr("lỗi)")}
                   </span>
                 </strong>
               </div>
@@ -266,13 +267,13 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
 
       <section className="surface grid gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2>Tra cứu sự cố ({incidents.length})</h2>
+          <h2>{tr("Tra cứu sự cố (")}{incidents.length})</h2>
           <label className="relative min-w-56">
-            <span className="sr-only">Tìm mã sự cố</span>
+            <span className="sr-only">{tr("Tìm mã sự cố")}</span>
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <input
               className="ops-input !mt-0 !pl-9"
-              placeholder="Tìm mã INC-…"
+              placeholder={tr("Tìm mã INC-…")}
               value={lookup}
               onChange={(e) => setLookup(e.target.value)}
             />
@@ -280,10 +281,10 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
         </div>
         <p className="flex items-start gap-2 rounded-xl bg-sky p-3 text-xs text-ink-blue">
           <ShieldCheck size={16} className="mt-0.5" />
-          Nhật ký giám sát tự động lọc bỏ email, mật khẩu, token, cookie, đáp án, ghi chú riêng và bản ghi âm.
+          {tr("Nhật ký giám sát tự động lọc bỏ email, mật khẩu, token, cookie, đáp án, ghi chú riêng và bản ghi âm.")}
         </p>
         {incidents.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted">Không có sự cố phù hợp.</p>
+          <p className="py-6 text-center text-sm text-muted">{tr("Không có sự cố phù hợp.")}</p>
         ) : (
           <div className="grid gap-3">
             {incidents.map((it) => (
@@ -299,7 +300,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                       className="status-badge"
                       data-tone={it.severity === "critical" || it.severity === "error" ? "wrong" : "consolidating"}
                     >
-                      {categoryLabels[it.category] ?? it.category}
+                      {tr(categoryLabels[it.category] ?? it.category)}
                     </span>
                     <span className="text-xs text-muted">{it.operation}</span>
                   </div>
@@ -308,9 +309,9 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                   </span>
                 </div>
                 <p className="text-xs text-muted">
-                  {it.error_code ? `Mã: ${it.error_code}` : "Không rõ mã"}
+                  {it.error_code ? tr("Mã: {0}", it.error_code) : tr("Không rõ mã")}
                   {it.http_status ? ` · HTTP ${it.http_status}` : ""}
-                  {it.severity ? ` · Mức ${it.severity}` : ""}
+                  {it.severity ? (" " + tr("· Mức {0}", it.severity)) : ""}
                 </p>
               </article>
             ))}

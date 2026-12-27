@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useActionState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "./button";
@@ -13,13 +14,14 @@ export function ActionForm({
   children: ReactNode;
   className?: string;
 }) {
+  const tr = useI18n();
   const [error, onSubmit, busy] = useActionState(action, "");
   return (
     <form action={onSubmit} className={className} aria-busy={busy}>
       {children}
       {error && !busy && (
         <p role="alert" className="mt-3 text-sm font-medium text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
     </form>
@@ -38,6 +40,7 @@ export function Submit({
   variant?: "default" | "outline" | "soft" | "ghost" | "ink";
   size?: "default" | "small" | "icon";
 }) {
+  const tr = useI18n();
   const { pending } = useFormStatus();
   return (
     <Button
@@ -49,7 +52,7 @@ export function Submit({
       value={skip ? "1" : undefined}
       formNoValidate={skip}
     >
-      {pending && !skip ? "Đang xử lý…" : children}
+      {pending && !skip ? tr("Đang xử lý…") : children}
     </Button>
   );
 }

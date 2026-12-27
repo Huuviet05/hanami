@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, CheckCircle2, AlertCircle } from "lucide-react";
@@ -19,6 +20,7 @@ export function BatchUpload({
   initial: File[];
   close: () => void;
 }) {
+  const tr = useI18n();
   const [jobs, setJobs] = useState<Job[]>(() => groupFiles(initial));
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(false);
@@ -55,7 +57,7 @@ export function BatchUpload({
         } catch (e) {
           update({
             failed: true,
-            message: controller.signal.aborted ? "Đã dừng. Có thể thử lại." : (e as Error).message,
+            message: controller.signal.aborted ? tr("Đã dừng. Có thể thử lại.") : (e as Error).message,
           });
         }
       }
@@ -69,7 +71,7 @@ export function BatchUpload({
   return (
     <Dialog
       open
-      title="Tải nhiều tệp"
+      title={tr("Tải nhiều tệp")}
       onClose={() => {
         if (!busy) close();
       }}
@@ -92,28 +94,27 @@ export function BatchUpload({
           }}
         >
           <Upload size={20} />
-          Chọn hoặc thả tệp vào đây
+          {tr("Chọn hoặc thả tệp vào đây")}
           <small>
-            Ghép âm thanh hoặc video với SRT, VTT cùng tên. Ví dụ, bai01.mp3 đi cùng bai01.srt. Tệp phụ đề riêng vẫn
-            nhập được.
+            {tr("Ghép âm thanh hoặc video với SRT, VTT cùng tên. Ví dụ, bai01.mp3 đi cùng bai01.srt. Tệp phụ đề riêng vẫn nhập được.")}
           </small>
           <input
             disabled={busy}
             type="file"
             multiple
-            aria-label="Chọn nhiều tệp"
+            aria-label={tr("Chọn nhiều tệp")}
             accept=".mp3,.mp4,.wav,.m4a,.mov,.srt,.vtt"
             onChange={(e) => choose(Array.from(e.target.files ?? []))}
           />
         </label>
         <p className="text-sm text-muted">
-          Tối đa 100 nguồn mỗi lượt, 100 MB và 30 phút mỗi nguồn. WAV, M4A và MOV sẽ chuyển thành MP3.
+          {tr("Tối đa 100 nguồn mỗi lượt, 100 MB và 30 phút mỗi nguồn. WAV, M4A và MOV sẽ chuyển thành MP3.")}
         </p>
-        {jobs.length > 100 && <p role="alert">Vui lòng chia nhỏ danh sách để nhập tiếp.</p>}
+        {jobs.length > 100 && <p role="alert">{tr("Vui lòng chia nhỏ danh sách để nhập tiếp.")}</p>}
         {!!jobs.length && (
           <>
             <p role="status" className="font-semibold">
-              Đã xử lý {jobs.filter((r) => r.done).length}/{jobs.length} nguồn
+              {tr("Đã xử lý")} {jobs.filter((r) => r.done).length}/{jobs.length} {tr("nguồn")}
             </p>
             <ul className="max-h-56 divide-y overflow-y-auto">
               {jobs.map((job, index) => (
@@ -128,7 +129,7 @@ export function BatchUpload({
                     }
                   >
                     {job.done ? <CheckCircle2 size={17} /> : job.error || job.failed ? <AlertCircle size={17} /> : null}
-                    {job.error || job.message || "Chờ nhập"}
+                    {job.error || job.message || tr("Chờ nhập")}
                   </span>
                 </li>
               ))}
@@ -138,37 +139,37 @@ export function BatchUpload({
         <fieldset disabled={busy} className="min-w-0">
           <label className="library-check">
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-            Tự tạo lời và dịch phần còn thiếu trên thiết bị
+            {tr("Tự tạo lời và dịch phần còn thiếu trên thiết bị")}
           </label>
           {auto && <p className="text-sm leading-6 text-muted">{localNotice}</p>}
           <label className="library-check">
             <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} />
-            Tất cả do tôi tự tạo và có thể chia sẻ
+            {tr("Tất cả do tôi tự tạo và có thể chia sẻ")}
           </label>
           <p className="text-sm text-muted">
             {own
               ? shared
-                ? "Người có liên kết thư mục sẽ xem được các tệp mới."
-                : "Chỉ mở cho người xem sau khi chia sẻ."
-              : "Mặc định chỉ học cá nhân, kể cả trong thư mục đã chia sẻ."}
+                ? tr("Người có liên kết thư mục sẽ xem được các tệp mới.")
+                : tr("Chỉ mở cho người xem sau khi chia sẻ.")
+              : tr("Mặc định chỉ học cá nhân, kể cả trong thư mục đã chia sẻ.")}
           </p>
           <label className="library-check">
             <input type="checkbox" key={String(own) + String(auto) + jobs.map((j) => j.name).join("/")} required />
-            Tôi có quyền sử dụng các tệp này.
+            {tr("Tôi có quyền sử dụng các tệp này.")}
           </label>
         </fieldset>
         <div className="flex flex-wrap gap-2">
           {busy ? (
             <Button type="button" variant="outline" onClick={() => handle.current?.abort()}>
-              Dừng tải
+              {tr("Dừng tải")}
             </Button>
           ) : (
             <>
               <Button disabled={!remaining || jobs.length > 100} type="submit">
-                {jobs.some((j) => j.failed) ? "Thử lại" : "Nhập"} {remaining} nguồn
+                {jobs.some((j) => j.failed) ? tr("Thử lại") : tr("Nhập")} {remaining} {tr("nguồn")}
               </Button>
               <Button type="button" variant="outline" onClick={close}>
-                Xong
+                {tr("Xong")}
               </Button>
             </>
           )}

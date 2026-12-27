@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import { z } from "zod";
 import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
@@ -13,7 +14,10 @@ import {
 } from "@/features/content/shared/types";
 import type { Json } from "@/lib/supabase/database";
 
-export const metadata = { title: "Thư viện học liệu" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Thư viện học liệu") };
+}
 
 const listSchema = z.object({
   items: z.array(contentItemSchema),
@@ -26,6 +30,7 @@ export default async function LibraryBrowserPage({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
+  const tr = await getAdminI18n();
   const [{ role, db }, sp] = await Promise.all([requireAccount("staff"), searchParams]);
   const initialType: LibraryEntityType = (LIBRARY_ENTITY_TYPES as readonly string[]).includes(sp.type ?? "")
     ? (sp.type as LibraryEntityType)
@@ -45,11 +50,10 @@ export default async function LibraryBrowserPage({
   return (
     <Frame role={role}>
       <AdminSubnav />
-      <p className="kicker">{roles[role]}</p>
-      <h1>Thư viện học liệu</h1>
+      <p className="kicker">{tr(roles[role])}</p>
+      <h1>{tr("Thư viện học liệu")}</h1>
       <p className="my-3 text-sm leading-6 text-muted">
-        Quản lý từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại độc lập với bài học. Chỉnh sửa trong thư
-        viện không âm thầm thay đổi nội dung bài học đã xuất bản.
+        {tr("Quản lý từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại độc lập với bài học. Chỉnh sửa trong thư viện không âm thầm thay đổi nội dung bài học đã xuất bản.")}
       </p>
       <ContentSubnav />
       <LibraryTable

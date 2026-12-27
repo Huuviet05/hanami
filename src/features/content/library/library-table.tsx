@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -75,6 +76,7 @@ export function LibraryTable({
   initialTotal?: number;
   initialTopics?: string[];
 }) {
+  const tr = useI18n();
   const [type, setType] = useState<LibraryEntityType>(initialType);
   const [items, setItems] = useState<ContentItem[]>(initialItems);
   const [total, setTotal] = useState(initialTotal);
@@ -185,7 +187,7 @@ export function LibraryTable({
       setDetail({ open: true, loading: false, data });
     } catch {
       setDetail({ open: false, loading: false, data: null });
-      setError("Không tải được chi tiết mục học liệu.");
+      setError(tr("Không tải được chi tiết mục học liệu."));
     }
   }
 
@@ -205,14 +207,14 @@ export function LibraryTable({
       message_vi?: string;
     };
     if (!res.ok) {
-      setError(json.message_vi || "Không thể thay đổi trạng thái mục đã chọn.");
+      setError(json.message_vi || tr("Không thể thay đổi trạng thái mục đã chọn."));
       return;
     }
     const blockedMsg = json.blocked?.length
-      ? ` ${json.blocked.length} mục bị chặn (${json.blocked[0].code}: ${json.blocked[0].reason_vi}).`
+      ? (" " + tr("{0} mục bị chặn ({1}: {2}).", json.blocked.length, json.blocked[0].code, json.blocked[0].reason_vi))
       : "";
     setNotice(
-      `${action === "archive" ? "Đã lưu trữ" : "Đã khôi phục"} ${json.changed ?? 0} mục.${blockedMsg}`,
+      tr("{0} {1} mục.{2}", action === "archive" ? "Đã lưu trữ" : "Đã khôi phục", json.changed ?? 0, blockedMsg),
     );
     await fetchItems();
   }
@@ -240,34 +242,34 @@ export function LibraryTable({
         message_vi?: string;
       };
       if (!res.ok) {
-        setError(json.message_vi || "Không thể cập nhật trạng thái duyệt hoặc xuất bản.");
+        setError(json.message_vi || tr("Không thể cập nhật trạng thái duyệt hoặc xuất bản."));
         return;
       }
       if (json.blocked?.length) {
         setError(
-          `Chưa thể hoàn tất (${json.blocked.length} mục bị chặn): ${json.blocked[0].code} — ${json.blocked[0].reason_vi}`,
+          tr("Chưa thể hoàn tất ({0} mục bị chặn): {1} — {2}", json.blocked.length, json.blocked[0].code, json.blocked[0].reason_vi),
         );
       }
       if (action === "publish") {
         if ((json.published_count ?? 0) > 0 || (json.published_placements ?? 0) > 0) {
           setNotice(
-            `Đã xuất bản ${json.published_count ?? 0} mục (${json.published_placements ?? 0} vị trí bộ từ vựng).`,
+            tr("Đã xuất bản {0} mục ({1} vị trí bộ từ vựng).", json.published_count ?? 0, json.published_placements ?? 0),
           );
         }
       } else if ((json.changed ?? 0) > 0 || !json.blocked?.length) {
         const label =
           action === "mark_reviewed"
-            ? "Đã đánh dấu đã duyệt nội dung"
+            ? tr("Đã đánh dấu đã duyệt nội dung")
             : action === "approve_rights"
-              ? "Đã xác nhận quyền sử dụng"
-              : "Đã ẩn khỏi kho chung";
-        setNotice(`${label} cho ${json.changed ?? 0} mục.`);
+              ? tr("Đã xác nhận quyền sử dụng")
+              : tr("Đã ẩn khỏi kho chung");
+        setNotice(tr("{0} cho {1} mục.", label, json.changed ?? 0));
       }
       setRightsDialog({ open: false, ids: [], reason: "" });
       setDetail({ open: false, loading: false, data: null });
       await fetchItems();
     } catch {
-      setError("Không thể kết nối máy chủ để cập nhật trạng thái.");
+      setError(tr("Không thể kết nối máy chủ để cập nhật trạng thái."));
     } finally {
       setWorkflowBusy(false);
     }
@@ -300,7 +302,7 @@ export function LibraryTable({
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as { message_vi?: string };
-        setError(j.message_vi || "Chức năng xuất tệp chưa sẵn sàng hoặc có lỗi.");
+        setError(j.message_vi || tr("Chức năng xuất tệp chưa sẵn sàng hoặc có lỗi."));
         return;
       }
       const blob = await res.blob();
@@ -313,9 +315,9 @@ export function LibraryTable({
       a.click();
       URL.revokeObjectURL(a.href);
       setExportOpen(false);
-      setNotice(`Đã xuất ${name}.`);
+      setNotice(tr("Đã xuất {0}.", name));
     } catch {
-      setError("Không thể xuất tệp lúc này.");
+      setError(tr("Không thể xuất tệp lúc này."));
     } finally {
       setExportBusy(false);
     }
@@ -344,7 +346,7 @@ export function LibraryTable({
   return (
     <div className="grid min-w-0 gap-5">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Loại học liệu" className="lib-tabs">
+        <div role="tablist" aria-label={tr("Loại học liệu")} className="lib-tabs">
           {LIBRARY_ENTITY_TYPES.map((t) => (
             <button
               key={t}
@@ -357,94 +359,94 @@ export function LibraryTable({
                 setPage(1);
               }}
             >
-              {ENTITY_LABELS_VI[t]}
+              {tr(ENTITY_LABELS_VI[t])}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" onClick={() => setEditing({ open: true, item: null })}>
             <FilePlus2 size={16} />
-            Tạo {ENTITY_LABELS_VI[type].toLowerCase()}
+            {tr("Tạo")} {tr(ENTITY_LABELS_VI[type]).toLowerCase()}
           </Button>
           <Button type="button" variant="outline" onClick={() => setExportOpen(true)}>
             <Download size={16} />
-            Xuất dữ liệu
+            {tr("Xuất dữ liệu")}
           </Button>
           <Link href={`/quan-tri/hoc-lieu/nhap?type=${type}`} className={buttonVariants({ variant: "soft" })}>
-            Nhập hàng loạt
+            {tr("Nhập hàng loạt")}
           </Link>
         </div>
       </div>
 
       {notice && (
         <p role="status" className="rounded-xl bg-sky p-3 text-sm font-semibold text-ink-blue">
-          {notice}
+          {tr(notice)}
         </p>
       )}
       {error && (
         <div role="alert" className="danger-zone flex flex-wrap items-center justify-between gap-3 p-3.5 text-sm text-accent">
           <span className="flex items-center gap-2">
             <AlertTriangle size={16} />
-            {error}
+            {tr(error)}
           </span>
           <Button type="button" variant="outline" size="small" onClick={() => void fetchItems()}>
-            Thử lại
+            {tr("Thử lại")}
           </Button>
         </div>
       )}
 
-      <section className="surface grid min-w-0 gap-4 p-4 sm:p-5" aria-label="Danh sách thư viện học liệu">
+      <section className="surface grid min-w-0 gap-4 p-4 sm:p-5" aria-label={tr("Danh sách thư viện học liệu")}>
         <div className="cms-filter-bar">
           <label className="relative min-w-56 flex-1">
-            <span className="sr-only">Tìm Kanji, kana hoặc nghĩa tiếng Việt</span>
+            <span className="sr-only">{tr("Tìm Kanji, kana hoặc nghĩa tiếng Việt")}</span>
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <input
               className="ops-input !mt-0 !pl-9"
-              placeholder="Tìm Kanji, hiragana, katakana, nghĩa (vd: nuoc → nước)…"
+              placeholder={tr("Tìm Kanji, hiragana, katakana, nghĩa (vd: nuoc → nước)…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label className="setup-field">
-            <span>Cấp độ</span>
+            <span>{tr("Cấp độ")}</span>
             <select value={level} onChange={(e) => { setLevel(e.target.value); setPage(1); }}>
-              <option value="">Tất cả</option>
+              <option value="">{tr("Tất cả")}</option>
               {JLPT_LEVELS.map((lv) => (
                 <option key={lv} value={lv}>{lv}</option>
               ))}
             </select>
           </label>
           <label className="setup-field">
-            <span>Trạng thái</span>
+            <span>{tr("Trạng thái")}</span>
             <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-              <option value="">Đang dùng</option>
-              <option value="draft">Bản nháp</option>
-              <option value="reviewed">Đã kiểm duyệt</option>
-              <option value="published">Đã xuất bản</option>
-              <option value="archived">Đã lưu trữ</option>
-              <option value="all">Tất cả</option>
+              <option value="">{tr("Đang dùng")}</option>
+              <option value="draft">{tr("Bản nháp")}</option>
+              <option value="reviewed">{tr("Đã kiểm duyệt")}</option>
+              <option value="published">{tr("Đã xuất bản")}</option>
+              <option value="archived">{tr("Đã lưu trữ")}</option>
+              <option value="all">{tr("Tất cả")}</option>
             </select>
           </label>
           {topics.length > 0 && (
             <label className="setup-field">
-              <span>Chủ đề</span>
+              <span>{tr("Chủ đề")}</span>
               <select value={topic} onChange={(e) => { setTopic(e.target.value); setPage(1); }}>
-                <option value="">Tất cả chủ đề</option>
+                <option value="">{tr("Tất cả chủ đề")}</option>
                 {topics.map((tp) => <option key={tp} value={tp}>{tp}</option>)}
               </select>
             </label>
           )}
           <label className="setup-field">
-            <span>Sắp xếp</span>
+            <span>{tr("Sắp xếp")}</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as typeof sort)}
             >
-              <option value="updated_desc">Mới cập nhật</option>
-              <option value="updated_asc">Cũ cập nhật</option>
-              <option value="created_desc">Mới tạo</option>
-              <option value="created_asc">Cũ tạo</option>
-              <option value="code_asc">Mã A → Z</option>
+              <option value="updated_desc">{tr("Mới cập nhật")}</option>
+              <option value="updated_asc">{tr("Cũ cập nhật")}</option>
+              <option value="created_desc">{tr("Mới tạo")}</option>
+              <option value="created_asc">{tr("Cũ tạo")}</option>
+              <option value="code_asc">{tr("Mã A → Z")}</option>
             </select>
           </label>
           <label className="ops-check min-h-11 whitespace-nowrap">
@@ -453,17 +455,17 @@ export function LibraryTable({
               checked={missingMedia}
               onChange={(e) => { setMissingMedia(e.target.checked); setPage(1); }}
             />
-            <span>Thiếu media</span>
+            <span>{tr("Thiếu media")}</span>
           </label>
           <Button type="button" variant="ghost" size="small" disabled={loading} onClick={() => void fetchItems()}>
             <RefreshCw size={15} />
-            {loading ? "Đang tải…" : "Làm mới"}
+            {loading ? tr("Đang tải…") : tr("Làm mới")}
           </Button>
         </div>
 
         {selected.size > 0 && (
-          <div className="lib-bulk-bar" role="region" aria-label="Thao tác hàng loạt">
-            <span className="font-semibold tabular">Đã chọn {selected.size} mục</span>
+          <div className="lib-bulk-bar" role="region" aria-label={tr("Thao tác hàng loạt")}>
+            <span className="font-semibold tabular">{tr("Đã chọn")} {selected.size} {tr("mục")}</span>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -472,7 +474,7 @@ export function LibraryTable({
                 disabled={workflowBusy}
                 onClick={() => void runWorkflow("mark_reviewed", [...selected])}
               >
-                <CheckCircle2 size={14} /> Duyệt nội dung
+                <CheckCircle2 size={14} /> {tr("Duyệt nội dung")}
               </Button>
               <Button
                 type="button"
@@ -481,7 +483,7 @@ export function LibraryTable({
                 disabled={workflowBusy}
                 onClick={() => setRightsDialog({ open: true, ids: [...selected], reason: "" })}
               >
-                <ShieldCheck size={14} /> Xác nhận quyền
+                <ShieldCheck size={14} /> {tr("Xác nhận quyền")}
               </Button>
               {role === "admin" && (
                 <Button
@@ -490,18 +492,18 @@ export function LibraryTable({
                   disabled={workflowBusy}
                   onClick={() => void runWorkflow("publish", [...selected])}
                 >
-                  <Send size={14} /> Xuất bản
+                  <Send size={14} /> {tr("Xuất bản")}
                 </Button>
               )}
               <Button type="button" size="small" variant="outline" onClick={() => void handleExport("xlsx", "selected")}>
-                <Download size={14} /> Xuất đã chọn
+                <Download size={14} /> {tr("Xuất đã chọn")}
               </Button>
               <Button type="button" size="small" variant="outline" onClick={() => void bulkArchive("archive")}>
-                <Archive size={14} /> Lưu trữ
+                <Archive size={14} /> {tr("Lưu trữ")}
               </Button>
               {status === "archived" || status === "all" ? (
                 <Button type="button" size="small" variant="outline" onClick={() => void bulkArchive("restore")}>
-                  <ArchiveRestore size={14} /> Khôi phục
+                  <ArchiveRestore size={14} /> {tr("Khôi phục")}
                 </Button>
               ) : null}
             </div>
@@ -512,17 +514,17 @@ export function LibraryTable({
           <div className="grid justify-items-center gap-3 rounded-xl border border-dashed px-5 py-12 text-center">
             <FolderOpen size={28} className="text-muted" />
             <h2 className="text-lg font-semibold">
-              Chưa có {ENTITY_LABELS_VI[type].toLowerCase()} khớp bộ lọc
+              {tr("Chưa có")} {tr(ENTITY_LABELS_VI[type]).toLowerCase()} {tr("khớp bộ lọc")}
             </h2>
             <p className="max-w-md text-sm text-muted">
-              Tạo mới trực tiếp từng mục hoặc dùng Nhập hàng loạt từ tệp Excel, CSV, JSON mẫu của Hanami.
+              {tr("Tạo mới trực tiếp từng mục hoặc dùng Nhập hàng loạt từ tệp Excel, CSV, JSON mẫu của Hanami.")}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button type="button" size="small" onClick={() => setEditing({ open: true, item: null })}>
-                <FilePlus2 size={15} /> Tạo mục đầu tiên
+                <FilePlus2 size={15} /> {tr("Tạo mục đầu tiên")}
               </Button>
               <Link href={`/quan-tri/hoc-lieu/nhap?type=${type}`} className={buttonVariants({ variant: "outline", size: "small" })}>
-                Mở Nhập hàng loạt
+                {tr("Mở Nhập hàng loạt")}
               </Link>
             </div>
           </div>
@@ -534,19 +536,19 @@ export function LibraryTable({
                   <th style={{ width: 40 }}>
                     <input
                       type="checkbox"
-                      aria-label="Chọn tất cả dòng trên trang"
+                      aria-label={tr("Chọn tất cả dòng trên trang")}
                       checked={allChecked}
                       onChange={toggleAll}
                     />
                   </th>
-                  <th>Mã</th>
-                  <th>{type === "question" ? "Đề bài" : "Nội dung tiếng Nhật"}</th>
-                  <th>{type === "question" ? "Ngữ liệu" : "Cách đọc"}</th>
-                  <th>Nghĩa / lời giải</th>
+                  <th>{tr("Mã")}</th>
+                  <th>{type === "question" ? tr("Đề bài") : tr("Nội dung tiếng Nhật")}</th>
+                  <th>{type === "question" ? tr("Ngữ liệu") : tr("Cách đọc")}</th>
+                  <th>{tr("Nghĩa / lời giải")}</th>
                   <th>JLPT</th>
-                  <th>Trạng thái</th>
+                  <th>{tr("Trạng thái")}</th>
                   <th>Media</th>
-                  <th>Thao tác</th>
+                  <th>{tr("Thao tác")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -555,7 +557,7 @@ export function LibraryTable({
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={`Chọn ${row.code}`}
+                        aria-label={tr("Chọn {0}", row.code)}
                         checked={selected.has(row.id)}
                         onChange={() => toggleOne(row.id)}
                       />
@@ -583,11 +585,11 @@ export function LibraryTable({
                     </td>
                     <td>
                       <span className="status-badge" data-tone={statusTone(row.status)}>
-                        {CONTENT_STATUS_LABELS_VI[row.status]}
+                        {tr(CONTENT_STATUS_LABELS_VI[row.status])}
                       </span>
                       {(row.linked_lessons_count ?? 0) > 0 && (
                         <span className="mt-1 block text-xs text-muted tabular">
-                          {row.linked_lessons_count} bài dùng
+                          {row.linked_lessons_count} {tr("bài dùng")}
                         </span>
                       )}
                     </td>
@@ -595,10 +597,10 @@ export function LibraryTable({
                       {row.audio_asset_id ? (
                         <span className={row.audio_exists ? "text-success" : "text-accent inline-flex items-center gap-1"}>
                           {!row.audio_exists && <VolumeX size={13} />}
-                          {row.audio_exists ? "Có âm" : "Thiếu tệp"}
+                          {row.audio_exists ? tr("Có âm") : tr("Thiếu tệp")}
                         </span>
                       ) : type === "vocabulary" || type === "dialogue" ? (
-                        <span className="text-muted">Chưa gắn</span>
+                        <span className="text-muted">{tr("Chưa gắn")}</span>
                       ) : (
                         <span className="text-muted">—</span>
                       )}
@@ -609,7 +611,7 @@ export function LibraryTable({
                           type="button"
                           variant="ghost"
                           size="small"
-                          aria-label={`Xem chi tiết ${row.code}`}
+                          aria-label={tr("Xem chi tiết {0}", row.code)}
                           onClick={() => void openDetail(row.id)}
                         >
                           <Eye size={15} />
@@ -619,7 +621,7 @@ export function LibraryTable({
                             type="button"
                             variant="ghost"
                             size="small"
-                            aria-label={`Chỉnh sửa ${row.code}`}
+                            aria-label={tr("Chỉnh sửa {0}", row.code)}
                             onClick={() => setEditing({ open: true, item: row })}
                           >
                             <Pencil size={15} />
@@ -636,7 +638,7 @@ export function LibraryTable({
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted tabular">
           <span>
-            Tổng {total} mục · Trang {page}/{totalPages}
+            {tr("Tổng")} {total} {tr("mục · Trang")} {page}/{totalPages}
           </span>
           <div className="flex gap-2">
             <Button
@@ -646,7 +648,7 @@ export function LibraryTable({
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
-              <ChevronLeft size={15} /> Trước
+              <ChevronLeft size={15} /> {tr("Trước")}
             </Button>
             <Button
               type="button"
@@ -655,7 +657,7 @@ export function LibraryTable({
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >
-              Sau <ChevronRight size={15} />
+              {tr("Sau")} <ChevronRight size={15} />
             </Button>
           </div>
         </div>
@@ -679,10 +681,10 @@ export function LibraryTable({
       <Dialog
         open={detail.open}
         size="wide"
-        title={detail.data ? `${ENTITY_LABELS_VI[detail.data.item.item_type]} · ${detail.data.item.code}` : "Đang tải chi tiết…"}
+        title={detail.data ? `${tr(ENTITY_LABELS_VI[detail.data.item.item_type])} · ${detail.data.item.code}` : tr("Đang tải chi tiết…")}
         onClose={() => setDetail({ open: false, loading: false, data: null })}
       >
-        {detail.loading && <p className="text-sm text-muted">Đang tải thông tin và lịch sử phiên bản…</p>}
+        {detail.loading && <p className="text-sm text-muted">{tr("Đang tải thông tin và lịch sử phiên bản…")}</p>}
         {detail.data && (
           <div className="grid gap-5 text-sm">
             <div className="grid gap-2 rounded-xl border border-line bg-soft p-4">
@@ -692,12 +694,12 @@ export function LibraryTable({
                   <span lang="ja" className="text-muted">({detail.data.item.reading_text})</span>
                 )}
                 <span className="status-badge" data-tone={statusTone(detail.data.item.status)}>
-                  {CONTENT_STATUS_LABELS_VI[detail.data.item.status]}
+                  {tr(CONTENT_STATUS_LABELS_VI[detail.data.item.status])}
                 </span>
               </div>
               <p>{detail.data.item.meaning_vi || "—"}</p>
               <p className="text-xs text-muted tabular">
-                {detail.data.item.level} · {detail.data.item.topic} · Bản v{detail.data.item.version} · Nguồn: {detail.data.item.source} · Quyền: {detail.data.item.rights_status === "approved" ? "Đã xác nhận" : "Chờ duyệt"}
+                {detail.data.item.level} · {detail.data.item.topic} {tr("· Bản v")}{detail.data.item.version} {tr("· Nguồn:")} {detail.data.item.source} {tr("· Quyền:")} {detail.data.item.rights_status === "approved" ? tr("Đã xác nhận") : tr("Chờ duyệt")}
               </p>
               {detail.data.item.status !== "archived" && (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -709,7 +711,7 @@ export function LibraryTable({
                       disabled={workflowBusy}
                       onClick={() => void runWorkflow("mark_reviewed", [detail.data!.item.id])}
                     >
-                      <CheckCircle2 size={14} /> Đánh dấu đã duyệt nội dung
+                      <CheckCircle2 size={14} /> {tr("Đánh dấu đã duyệt nội dung")}
                     </Button>
                   )}
                   {detail.data.item.rights_status !== "approved" && detail.data.item.status !== "published" && (
@@ -722,7 +724,7 @@ export function LibraryTable({
                         setRightsDialog({ open: true, ids: [detail.data!.item.id], reason: "" })
                       }
                     >
-                      <ShieldCheck size={14} /> Xác nhận quyền sử dụng
+                      <ShieldCheck size={14} /> {tr("Xác nhận quyền sử dụng")}
                     </Button>
                   )}
                   {role === "admin" && detail.data.item.status === "reviewed" && (
@@ -732,7 +734,7 @@ export function LibraryTable({
                       disabled={workflowBusy}
                       onClick={() => void runWorkflow("publish", [detail.data!.item.id])}
                     >
-                      <Send size={14} /> Xuất bản lên kho chung
+                      <Send size={14} /> {tr("Xuất bản lên kho chung")}
                     </Button>
                   )}
                 </div>
@@ -741,13 +743,13 @@ export function LibraryTable({
 
             {detail.data.item.placements && detail.data.item.placements.length > 0 && (
               <div className="grid gap-2">
-                <h3 className="font-semibold">Vị trí trong bộ từ vựng ({detail.data.item.placements.length})</h3>
+                <h3 className="font-semibold">{tr("Vị trí trong bộ từ vựng (")}{detail.data.item.placements.length})</h3>
                 <ul className="divide-y rounded-xl border border-line">
                   {detail.data.item.placements.map((pl, idx) => (
                     <li key={pl.id ?? idx} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                       <span className="tabular">{formatPlacementLabel(pl)}</span>
                       <span className="text-muted">
-                        {pl.status === "published" ? "Đã xuất bản" : "Bản nháp"}
+                        {pl.status === "published" ? tr("Đã xuất bản") : tr("Bản nháp")}
                       </span>
                     </li>
                   ))}
@@ -757,15 +759,15 @@ export function LibraryTable({
 
             {detail.data.linked_lessons.length > 0 && (
               <div className="grid gap-2">
-                <h3 className="font-semibold">Bài học đang tham chiếu</h3>
+                <h3 className="font-semibold">{tr("Bài học đang tham chiếu")}</h3>
                 <ul className="divide-y rounded-xl border border-line">
                   {detail.data.linked_lessons.map((l) => (
                     <li key={l.lesson_revision_id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                       <Link href={`/quan-tri/hoc-lieu/${l.lesson_revision_id}`} className="font-medium text-accent hover:underline">
-                        {l.title_vi} ({l.lesson_id} · bản {l.revision})
+                        {l.title_vi} ({l.lesson_id} {tr("· bản")} {l.revision})
                       </Link>
                       <span className="text-xs text-muted">
-                        Liên kết từ v{l.linked_version} · {l.published_at ? "Đã xuất bản" : "Bản nháp"}
+                        {tr("Liên kết từ v")}{l.linked_version} · {l.published_at ? tr("Đã xuất bản") : tr("Bản nháp")}
                       </span>
                     </li>
                   ))}
@@ -775,7 +777,7 @@ export function LibraryTable({
 
             <div className="grid gap-2">
               <h3 className="flex items-center gap-1.5 font-semibold">
-                <History size={15} /> Lịch sử phiên bản ({detail.data.revisions.length})
+                <History size={15} /> {tr("Lịch sử phiên bản (")}{detail.data.revisions.length})
               </h3>
               <ul className="divide-y rounded-xl border border-line">
                 {detail.data.revisions.map((rv) => (
@@ -795,8 +797,8 @@ export function LibraryTable({
 
       <Dialog
         open={rightsDialog.open}
-        title="Xác nhận quyền sử dụng"
-        description={`Ghi rõ căn cứ bản quyền hoặc biên soạn cho ${rightsDialog.ids.length} mục học liệu đã chọn.`}
+        title={tr("Xác nhận quyền sử dụng")}
+        description={tr("Ghi rõ căn cứ bản quyền hoặc biên soạn cho {0} mục học liệu đã chọn.", rightsDialog.ids.length)}
         onClose={() => {
           if (!workflowBusy) setRightsDialog({ open: false, ids: [], reason: "" });
         }}
@@ -809,13 +811,13 @@ export function LibraryTable({
           }}
         >
           <label className="grid gap-1 text-sm font-medium">
-            Căn cứ quyền sử dụng
+            {tr("Căn cứ quyền sử dụng")}
             <textarea
               className="ops-input min-h-24"
               required
               minLength={5}
               maxLength={1000}
-              placeholder="Ví dụ: Nội dung và ví dụ tự biên soạn cho Hanami, đã đối chiếu JMdict."
+              placeholder={tr("Ví dụ: Nội dung và ví dụ tự biên soạn cho Hanami, đã đối chiếu JMdict.")}
               value={rightsDialog.reason}
               onChange={(e) => setRightsDialog((prev) => ({ ...prev, reason: e.target.value }))}
             />
@@ -827,10 +829,10 @@ export function LibraryTable({
               disabled={workflowBusy}
               onClick={() => setRightsDialog({ open: false, ids: [], reason: "" })}
             >
-              Hủy
+              {tr("Hủy")}
             </Button>
             <Button type="submit" disabled={workflowBusy || rightsDialog.reason.trim().length < 5}>
-              {workflowBusy ? "Đang lưu…" : "Xác nhận quyền"}
+              {workflowBusy ? tr("Đang lưu…") : tr("Xác nhận quyền")}
             </Button>
           </div>
         </form>
@@ -838,8 +840,8 @@ export function LibraryTable({
 
       <Dialog
         open={exportOpen}
-        title="Xuất dữ liệu học liệu"
-        description="Tệp Excel và CSV tự động vô hiệu hóa ký tự công thức (=, +, -, @) để an toàn khi mở trên Excel."
+        title={tr("Xuất dữ liệu học liệu")}
+        description={tr("Tệp Excel và CSV tự động vô hiệu hóa ký tự công thức (=, +, -, @) để an toàn khi mở trên Excel.")}
         onClose={() => setExportOpen(false)}
       >
         <div className="grid gap-3">
@@ -849,10 +851,10 @@ export function LibraryTable({
                 <strong className="uppercase">{fmt}</strong>
                 <p className="text-xs text-muted">
                   {fmt === "xlsx"
-                    ? "Bảng tính Excel chuẩn định dạng văn bản cho mã ổn định"
+                    ? tr("Bảng tính Excel chuẩn định dạng văn bản cho mã ổn định")
                     : fmt === "csv"
-                      ? "UTF-8 BOM hiển thị chuẩn tiếng Việt và tiếng Nhật"
-                      : "Cấu trúc dữ liệu gốc dễ kiểm tra và nhập lại"}
+                      ? tr("UTF-8 BOM hiển thị chuẩn tiếng Việt và tiếng Nhật")
+                      : tr("Cấu trúc dữ liệu gốc dễ kiểm tra và nhập lại")}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -863,7 +865,7 @@ export function LibraryTable({
                   disabled={exportBusy}
                   onClick={() => void handleExport(fmt, "filtered")}
                 >
-                  Bộ lọc hiện tại
+                  {tr("Bộ lọc hiện tại")}
                 </Button>
                 <Button
                   type="button"
@@ -871,7 +873,7 @@ export function LibraryTable({
                   disabled={exportBusy}
                   onClick={() => void handleExport(fmt, "type")}
                 >
-                  Toàn bộ {ENTITY_LABELS_VI[type].toLowerCase()}
+                  {tr("Toàn bộ")} {tr(ENTITY_LABELS_VI[type]).toLowerCase()}
                 </Button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -30,6 +31,7 @@ export function WordSetStudyDeck({
   onBack: () => void;
   onProgress?: () => void;
 }) {
+  const tr = useI18n();
   const [cards, setCards] = useState(initialCards);
   const [index, setIndex] = useState(Math.min(Math.max(0, initialIndex), Math.max(0, initialCards.length - 1)));
   const [flipped, setFlipped] = useState(false);
@@ -110,10 +112,10 @@ export function WordSetStudyDeck({
   if (!current) {
     return (
       <section className="surface grid gap-3 p-6">
-        <p>Không có thẻ từ vựng nào trong mục này.</p>
+        <p>{tr("Không có thẻ từ vựng nào trong mục này.")}</p>
         <div>
           <Button variant="outline" onClick={onBack}>
-            <ArrowLeft size={16} /> Quay lại danh sách
+            <ArrowLeft size={16} /> {tr("Quay lại danh sách")}
           </Button>
         </div>
       </section>
@@ -137,10 +139,10 @@ export function WordSetStudyDeck({
     <div className="mx-auto grid max-w-3xl gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" onClick={onBack}>
-          <ArrowLeft size={16} /> Danh sách bộ
+          <ArrowLeft size={16} /> {tr("Danh sách bộ")}
         </Button>
         <p className="text-sm text-muted tabular">
-          Thẻ {index + 1}/{cards.length} · Đã xem {seenCount}/{cards.length} · Đã lưu {savedCount}
+          {tr("Thẻ")} {index + 1}/{cards.length} {tr("· Đã xem")} {seenCount}/{cards.length} {tr("· Đã lưu")} {savedCount}
         </p>
       </div>
 
@@ -155,7 +157,7 @@ export function WordSetStudyDeck({
         flipped={flipped}
         canFlip
         onFlip={handleFlip}
-        label={`Thẻ từ vựng số ${current.source_order}: ${current.surface}`}
+        label={tr("Thẻ từ vựng số {0}: {1}", current.source_order, current.surface)}
         front={
           <>
             <div className="flash-meta tabular">
@@ -164,7 +166,7 @@ export function WordSetStudyDeck({
               </span>
               {current.saved_note_id && (
                 <span className="inline-flex items-center gap-1 text-success">
-                  <BookmarkCheck size={14} /> Đã lưu
+                  <BookmarkCheck size={14} /> {tr("Đã lưu")}
                 </span>
               )}
             </div>
@@ -173,7 +175,7 @@ export function WordSetStudyDeck({
                 {current.surface}
               </p>
               <Button type="button" onClick={handleFlip}>
-                <RotateCw size={16} /> Xem đáp án
+                <RotateCw size={16} /> {tr("Xem đáp án")}
               </Button>
             </div>
           </>
@@ -223,21 +225,21 @@ export function WordSetStudyDeck({
                 {current.has_audio && current.audio_asset_id ? (
                   <div className="grid gap-1">
                     <span className="inline-flex items-center gap-1 font-medium text-ink">
-                      <Volume2 size={14} /> Nghe phát âm
+                      <Volume2 size={14} /> {tr("Nghe phát âm")}
                     </span>
                     <audio
                       controls
                       preload="none"
-                      aria-label={`Nghe phát âm ${current.surface}`}
+                      aria-label={tr("Nghe phát âm {0}", current.surface)}
                       src={`/am-thanh/${current.audio_asset_id}`}
                     />
                   </div>
                 ) : (
                   <span className="inline-flex items-center gap-1.5">
-                    <VolumeX size={14} aria-hidden="true" /> Chưa có âm thanh
+                    <VolumeX size={14} aria-hidden="true" /> {tr("Chưa có âm thanh")}
                   </span>
                 )}
-                <span>Nguồn: {current.source}</span>
+                <span>{tr("Nguồn:")} {current.source}</span>
               </div>
             </div>
           </div>
@@ -259,7 +261,7 @@ export function WordSetStudyDeck({
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
-            <ArrowLeft size={16} /> Trước
+            <ArrowLeft size={16} /> {tr("Trước")}
           </Button>
           <Button
             type="button"
@@ -267,7 +269,7 @@ export function WordSetStudyDeck({
             className="min-h-11"
             onClick={handleFlip}
           >
-            <RotateCw size={16} /> {flipped ? "Úp thẻ" : "Lật thẻ"}
+            <RotateCw size={16} /> {flipped ? tr("Úp thẻ") : tr("Lật thẻ")}
           </Button>
           <Button
             type="button"
@@ -276,7 +278,7 @@ export function WordSetStudyDeck({
             disabled={index >= cards.length - 1}
             onClick={() => goTo(index + 1)}
           >
-            Sau <ArrowRight size={16} />
+            {tr("Sau")} <ArrowRight size={16} />
           </Button>
         </div>
         <div className="flex items-center justify-end gap-2">
@@ -315,11 +317,11 @@ export function WordSetStudyDeck({
       </div>
 
       <p className="text-xs text-muted">
-        Nhấn phím cách hoặc Enter để lật thẻ. Dùng phím mũi tên trái và phải để chuyển thẻ.
+        {tr("Nhấn phím cách hoặc Enter để lật thẻ. Dùng phím mũi tên trái và phải để chuyển thẻ.")}
       </p>
 
-      <section className="surface grid gap-2 p-4 sm:p-5" aria-label="Thứ tự từ trong bài">
-        <h3 className="text-sm font-semibold">Thứ tự từ gốc ({cards.length})</h3>
+      <section className="surface grid gap-2 p-4 sm:p-5" aria-label={tr("Thứ tự từ trong bài")}>
+        <h3 className="text-sm font-semibold">{tr("Thứ tự từ gốc (")}{cards.length})</h3>
         <ol className="divide-y divide-line">
           {cards.map((c, idx) => (
             <li key={c.placement_id}>
@@ -338,12 +340,12 @@ export function WordSetStudyDeck({
                 <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
                   {c.seen && (
                     <span className="inline-flex items-center gap-1 text-success">
-                      <Check size={13} aria-hidden="true" /> Đã xem
+                      <Check size={13} aria-hidden="true" /> {tr("Đã xem")}
                     </span>
                   )}
                   {c.saved_note_id && (
                     <span className="inline-flex items-center gap-1 text-ink-blue">
-                      <BookmarkCheck size={13} aria-hidden="true" /> Đã lưu
+                      <BookmarkCheck size={13} aria-hidden="true" /> {tr("Đã lưu")}
                     </span>
                   )}
                 </span>

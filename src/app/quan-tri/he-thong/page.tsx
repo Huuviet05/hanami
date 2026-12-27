@@ -1,12 +1,17 @@
+import { getAdminI18n } from "@/i18n/admin";
 import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
 import { roles } from "@/features/account/model";
 import { AdminSubnav } from "@/features/content/admin-subnav";
 import { HealthDashboardView, type HealthPayload } from "@/features/monitoring/health-view";
 
-export const metadata = { title: "Giám sát hệ thống" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Giám sát hệ thống") };
+}
 
 export default async function SystemHealthPage() {
+  const tr = await getAdminI18n();
   const { role, db } = await requireAccount("staff");
   const [health, backup] = await Promise.all([
     db.rpc("ops_health_summary", { hours: 24 }),
@@ -16,10 +21,10 @@ export default async function SystemHealthPage() {
   return (
     <Frame role={role}>
       <AdminSubnav />
-      <p className="kicker">{roles[role]}</p>
-      <h1>Giám sát hệ thống</h1>
+      <p className="kicker">{tr(roles[role])}</p>
+      <h1>{tr("Giám sát hệ thống")}</h1>
       <p className="my-3 text-sm text-muted">
-        Theo dõi tỷ lệ lỗi thao tác, cảnh báo vượt ngưỡng, tra cứu mã sự cố hỗ trợ và trạng thái sao lưu.
+        {tr("Theo dõi tỷ lệ lỗi thao tác, cảnh báo vượt ngưỡng, tra cứu mã sự cố hỗ trợ và trạng thái sao lưu.")}
       </p>
       {ready ? (
         <HealthDashboardView
@@ -27,7 +32,7 @@ export default async function SystemHealthPage() {
         />
       ) : (
         <p role="alert" className="surface p-6 text-accent">
-          Chưa tải được dữ liệu giám sát hệ thống.
+          {tr("Chưa tải được dữ liệu giám sát hệ thống.")}
         </p>
       )}
     </Frame>

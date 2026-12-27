@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Folder, Link2, Ellipsis, Share2, FolderInput, ShieldCheck, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -36,6 +37,7 @@ export function Actions({
   compact?: boolean;
   ready?: boolean;
 }) {
+  const tr = useI18n();
   const [show, setShow] = useState(false);
   const choose = (mode: Panel["mode"]) => {
     setShow(false);
@@ -47,8 +49,8 @@ export function Actions({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={"Chia sẻ " + target.title}
-          title="Chia sẻ"
+          aria-label={(tr("Chia sẻ") + " ") + target.title}
+          title={tr("Chia sẻ")}
           onClick={() => choose("share")}
         >
           <Share2 />
@@ -57,34 +59,34 @@ export function Actions({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={"Quản lý " + target.title}
-        title="Quản lý"
+        aria-label={(tr("Quản lý") + " ") + target.title}
+        title={tr("Quản lý")}
         onClick={() => setShow(true)}
       >
         <Ellipsis />
       </Button>
-      <Dialog open={show} onClose={() => setShow(false)} title="Quản lý">
+      <Dialog open={show} onClose={() => setShow(false)} title={tr("Quản lý")}>
         <p className="mb-2 break-words font-medium">{target.title}</p>
         <div className="shelf-options">
           {ready && (
             <Button variant="ghost" onClick={() => choose("share")}>
               <Share2 />
-              Chia sẻ
+              {tr("Chia sẻ")}
             </Button>
           )}
           {ready && target.kind === "file" && (
             <Button variant="ghost" onClick={() => choose("permission")}>
               <ShieldCheck />
-              Quyền phân phối
+              {tr("Quyền phân phối")}
             </Button>
           )}
           <Button variant="ghost" onClick={() => choose("rename")}>
             <Pencil />
-            Đổi tên
+            {tr("Đổi tên")}
           </Button>
           <Button variant="ghost" onClick={() => choose("move")}>
             <FolderInput />
-            Di chuyển
+            {tr("Di chuyển")}
           </Button>
           <Button
             variant="ghost"
@@ -97,7 +99,7 @@ export function Actions({
             }}
           >
             <Trash2 />
-            {remove ? "Xóa học liệu" : "Xóa thư mục"}
+            {remove ? tr("Xóa học liệu") : tr("Xóa thư mục")}
           </Button>
         </div>
       </Dialog>
@@ -115,6 +117,7 @@ export function Folders({
   open: (p: Panel) => void;
   drag: (from: string, to: string) => void;
 }) {
+  const tr = useI18n();
   return (
     <div className="shelf-folders">
       {rows.map((f) => {
@@ -142,7 +145,7 @@ export function Folders({
                 {shared && (
                   <small className="mt-1 flex items-center gap-1 text-xs font-normal text-muted">
                     <Link2 size={14} />
-                    {shared.id === f.id ? "Có liên kết" : "Qua thư mục"}
+                    {shared.id === f.id ? tr("Có liên kết") : tr("Qua thư mục")}
                   </small>
                 )}
               </span>

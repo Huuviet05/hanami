@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, ListTree, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -10,6 +11,7 @@ import { sectionLink, sectionsFor, type Section } from "./sections";
 export function CourseTree({ units, selected, progress, now, ready }: {
   units: Unit[]; selected: Section; progress: Progress; now: number; ready: boolean;
 }) {
+  const tr = useI18n();
   const count = useMemo(() => courseCounts(progress, now), [progress, now]);
   const [expanded, setExpanded] = useState<Level | null>(selected.level);
   const [branch, setBranch] = useState<Pick<Unit, "level" | "unit"> | null>(isMimikara(selected.level) ? selected : null);
@@ -38,9 +40,9 @@ export function CourseTree({ units, selected, progress, now, ready }: {
   function numbers(level: Level, from: number, to: number) {
     const { fresh, learning, due } = count(level, from, to);
     return <>
-      <span className="tree-new" data-empty={!fresh}>{ready ? fresh : "–"}<span className="sr-only"> thẻ mới</span></span>
-      <span className="tree-learning" data-empty={!learning}>{ready ? learning : "–"}<span className="sr-only"> đang học</span></span>
-      <span className="tree-due" data-empty={!due}>{ready ? due : "–"}<span className="sr-only"> đến hạn</span></span>
+      <span className="tree-new" data-empty={!fresh}>{ready ? fresh : "–"}<span className="sr-only"> {tr("thẻ mới")}</span></span>
+      <span className="tree-learning" data-empty={!learning}>{ready ? learning : "–"}<span className="sr-only"> {tr("đang học")}</span></span>
+      <span className="tree-due" data-empty={!due}>{ready ? due : "–"}<span className="sr-only"> {tr("đến hạn")}</span></span>
     </>;
   }
 
@@ -64,22 +66,22 @@ export function CourseTree({ units, selected, progress, now, ready }: {
       if (open && e.key === "Escape") { setOpen(false); toggle.current?.focus(); }
     }}>
       <button type="button" className="tree-collapse" onClick={togglePanel} aria-controls="vocab-tree"
-        aria-expanded={!collapsed} aria-label={collapsed ? "Hiện mục lục" : "Ẩn mục lục"}
-        title={collapsed ? "Hiện mục lục" : "Ẩn mục lục"}>
+        aria-expanded={!collapsed} aria-label={collapsed ? tr("Hiện mục lục") : tr("Ẩn mục lục")}
+        title={collapsed ? tr("Hiện mục lục") : tr("Ẩn mục lục")}>
         {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
       </button>
       <button ref={toggle} className="tree-toggle" aria-expanded={open} aria-controls="vocab-tree"
         onClick={() => setOpen(v => !v)}>
-        <ListTree size={20} /> <span>Mục lục</span>
+        <ListTree size={20} /> <span>{tr("Mục lục")}</span>
         <small>{units.find(u => u.level === selected.level)?.book}</small>
         <ChevronDown size={16} />
       </button>
-      <nav ref={nav} id="vocab-tree" data-open={open} aria-label="Mục lục">
+      <nav ref={nav} id="vocab-tree" data-open={open} aria-label={tr("Mục lục")}>
         <div className="tree-head">
-          <h2><ListTree size={18} /> Mục lục</h2>
-          <span className="tree-new">Mới</span>
-          <span className="tree-learning" title="Thẻ đang chờ bước học hoặc học lại">Đang học</span>
-          <span className="tree-due" title="Thẻ có thể ôn ngay">Đến hạn</span>
+          <h2><ListTree size={18} /> {tr("Mục lục")}</h2>
+          <span className="tree-new">{tr("Mới")}</span>
+          <span className="tree-learning" title={tr("Thẻ đang chờ bước học hoặc học lại")}>{tr("Đang học")}</span>
+          <span className="tree-due" title={tr("Thẻ có thể ôn ngay")}>{tr("Đến hạn")}</span>
         </div>
         {levels.map(level => {
           const items = units.filter(u => u.level === level);
@@ -105,12 +107,12 @@ export function CourseTree({ units, selected, progress, now, ready }: {
                         requestAnimationFrame(() => { if (group) group.scrollTop = button.offsetTop; });
                       }}>
                         <span className="tree-name"><ChevronRight size={15} />
-                          <span><b>{unitLabel(u)}</b> · {u.title_vi}</span>
+                          <span><b>{tr.section(unitLabel(u))}</b> · <span lang="vi">{u.title_vi}</span></span>
                         </span>
                         {numbers(level, u.stt_from, u.stt_to)}
                       </button>
                       {active && <div className="tree-parts">
-                        {parts.map(s => leaf(s, s.label))}
+                        {parts.map(s => leaf(s, tr.section(s.label)))}
                       </div>}
                     </div>
                   );

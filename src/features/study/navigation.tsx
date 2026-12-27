@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { usePointerMotion } from "@/components/ui/motion-provider";
@@ -66,6 +67,7 @@ const lastInk: Record<string, Ink | undefined> = {};
  * Thanh điều hướng được dựng lại ở mỗi trang nên vị trí cũ được nhớ ở cấp module.
  */
 function useNavInk(ref: RefObject<HTMLElement | null>, key: string, path: string) {
+  const { locale } = useI18n();
   useLayoutEffect(() => {
     const nav = ref.current;
     const ink = nav?.querySelector<HTMLElement>(".nav-ink");
@@ -97,7 +99,7 @@ function useNavInk(ref: RefObject<HTMLElement | null>, key: string, path: string
     const observer = new ResizeObserver(() => place(undefined));
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [ref, key, path]);
+  }, [ref, key, path, locale]);
 }
 const closed = { opacity: 0, y: -8, scale: 0.96 };
 
@@ -108,6 +110,7 @@ function menuItems(wrapper: HTMLDivElement) {
 }
 
 function ToolsPanel({ children }: { children: ReactNode }) {
+  const tr = useI18n();
   const present = useIsPresent();
   const animate = usePointerMotion();
   return (
@@ -115,7 +118,7 @@ function ToolsPanel({ children }: { children: ReactNode }) {
       id="nav-tools-menu"
       className="nav-menu-panel surface"
       role="menu"
-      aria-label="Công cụ học tập"
+      aria-label={tr("Công cụ học tập")}
       inert={!present}
       initial={animate ? closed : false}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -134,6 +137,7 @@ function ToolsPanel({ children }: { children: ReactNode }) {
 }
 
 export function StudyNav() {
+  const tr = useI18n();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(path);
@@ -198,11 +202,11 @@ export function StudyNav() {
 
   return (
     <div ref={wrapRef} className="learn-nav-wrap" onKeyDown={navigate}>
-      <nav ref={desktopRef} aria-label="Không gian học" className="learn-nav learn-nav-desktop">
+      <nav ref={desktopRef} aria-label={tr("Không gian học")} className="learn-nav learn-nav-desktop">
         {primaryDesktop.map(([href, title, Icon]) => (
           <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
             <Icon size={18} />
-            {title}
+            {tr(title)}
           </Link>
         ))}
         <button
@@ -215,17 +219,17 @@ export function StudyNav() {
           onClick={(e) => toggle(e.currentTarget)}
         >
           <LayoutGrid size={17} />
-          Công cụ
+          {tr("Công cụ")}
           <ChevronDown size={15} />
         </button>
         <span className="nav-ink" aria-hidden="true" />
       </nav>
 
-      <nav ref={mobileRef} aria-label="Điều hướng di động" className="learn-nav learn-nav-mobile">
+      <nav ref={mobileRef} aria-label={tr("Điều hướng di động")} className="learn-nav learn-nav-mobile">
         {mobilePrimary.map(([href, title, Icon]) => (
           <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
             <Icon size={18} />
-            <span>{title}</span>
+            <span>{tr(title)}</span>
           </Link>
         ))}
         <button
@@ -238,9 +242,12 @@ export function StudyNav() {
           onClick={(e) => toggle(e.currentTarget)}
         >
           {open ? <X size={18} /> : <Menu size={18} />}
-          <span>Thêm</span>
+          <span>{tr("Thêm")}</span>
         </button>
-        <span className="nav-ink" aria-hidden="true" />
+        {/* Keep the previous marker width inside the bar until ResizeObserver catches up. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip">
+          <span className="nav-ink" />
+        </span>
       </nav>
 
       <AnimatePresence initial={false} custom={animate}>
@@ -248,7 +255,7 @@ export function StudyNav() {
           <ToolsPanel key="tools">
             <div className="nav-menu-desktop-list">
               <div className="nav-menu-titles" aria-hidden="true">
-                <span>Học tập</span><span>Tra cứu &amp; luyện thi</span>
+                <span>{tr("Học tập")}</span><span>{tr("Tra cứu & luyện thi")}</span>
               </div>
               {secondaryItems.map(([href, title, Icon]) => (
                 <Link
@@ -259,7 +266,7 @@ export function StudyNav() {
                   onClick={() => setOpen(false)}
                 >
                   <span className="nav-tool-icon"><Icon size={18} /></span>
-                  {title}
+                  {tr(title)}
                 </Link>
               ))}
             </div>
@@ -273,7 +280,7 @@ export function StudyNav() {
                   onClick={() => setOpen(false)}
                 >
                   <Icon size={17} />
-                  {title}
+                  {tr(title)}
                 </Link>
               ))}
             </div>

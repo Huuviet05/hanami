@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useMemo, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import {
@@ -68,6 +69,7 @@ function makeIdempotencyKey(): string {
 }
 
 export function ImportWizard({ initialType = "vocabulary" }: { initialType?: ImportEntityType }) {
+  const tr = useI18n();
   const [step, setStep] = useState(1);
   const [entityType, setEntityType] = useState<ImportEntityType>(initialType);
   const [table, setTable] = useState<ParsedTable | null>(null);
@@ -135,7 +137,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok || !json.table) {
-        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không đọc được tệp đã chọn."));
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không đọc được tệp đã chọn.")));
         return;
       }
       setTable(json.table);
@@ -155,7 +157,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         await runValidation(json.table, json.default_sheet || "", nextMap);
       }
     } catch {
-      setError("Lỗi mạng khi tải tệp lên máy chủ.");
+      setError(tr("Lỗi mạng khi tải tệp lên máy chủ."));
     } finally {
       setBusy(false);
     }
@@ -195,12 +197,12 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
     });
     const json = (await res.json().catch(() => ({}))) as { preset?: MappingPreset; message_vi?: string };
     if (!res.ok || !json.preset) {
-      setError(json.message_vi || "Chưa lưu được cấu hình ánh xạ.");
+      setError(json.message_vi || tr("Chưa lưu được cấu hình ánh xạ."));
       return;
     }
     setPresets((prev) => [json.preset!, ...prev.filter((p) => p.id !== json.preset!.id)]);
     setPresetName("");
-    setNotice(`Đã lưu cấu hình ánh xạ "${json.preset.name}".`);
+    setNotice(tr("Đã lưu cấu hình ánh xạ \"{0}\".", json.preset.name));
   }
 
   function applyPreset(preset: MappingPreset) {
@@ -210,7 +212,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
     }
     setMapping(next);
     setDefaults((prev) => ({ ...prev, ...preset.defaults }));
-    setNotice(`Đã nạp cấu hình ánh xạ "${preset.name}".`);
+    setNotice(tr("Đã nạp cấu hình ánh xạ \"{0}\".", preset.name));
   }
 
   async function runValidation(
@@ -247,7 +249,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok) {
-        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không kiểm tra được dữ liệu."));
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không kiểm tra được dữ liệu.")));
         return;
       }
       setSummary(json.summary ?? EMPTY_SUMMARY);
@@ -260,7 +262,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       }
       setStep(4);
     } catch {
-      setError("Lỗi mạng khi kiểm tra dữ liệu.");
+      setError(tr("Lỗi mạng khi kiểm tra dữ liệu."));
     } finally {
       setBusy(false);
     }
@@ -307,7 +309,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         });
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
-          setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không nhập được gói bài học."));
+          setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không nhập được gói bài học.")));
           return;
         }
         setProgress({ done: lessonPackages.length, total: lessonPackages.length });
@@ -319,7 +321,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         .filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped")
         .map((r) => r.normalized!);
       if (committable.length === 0) {
-        setError("Không có dòng hợp lệ nào để nhập.");
+        setError(tr("Không có dòng hợp lệ nào để nhập."));
         return;
       }
       setProgress({ done: 0, total: committable.length });
@@ -351,7 +353,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
           setError(json.message_vi || (res.status === 413 ? importTooLarge :
-            `Lỗi ở lô ${i + 1}/${totalChunks}. Nhấn Xác nhận nhập để thử lại an toàn.`));
+            tr("Lỗi ở lô {0}/{1}. Nhấn Xác nhận nhập để thử lại an toàn.", i + 1, totalChunks)));
           return;
         }
         batchId = json.batch_id;
@@ -360,7 +362,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       }
       if (latest) setCommitResult(latest);
     } catch {
-      setError("Mất kết nối mạng khi lưu dữ liệu. Nhấn Xác nhận nhập để gửi lại (chống ghi trùng tự động).");
+      setError(tr("Mất kết nối mạng khi lưu dữ liệu. Nhấn Xác nhận nhập để gửi lại (chống ghi trùng tự động)."));
     } finally {
       setBusy(false);
     }
@@ -401,14 +403,14 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
   return (
     <div className="grid gap-6">
-      <ol className="wizard-steps" aria-label="Các bước nhập hàng loạt">
+      <ol className="wizard-steps" aria-label={tr("Các bước nhập hàng loạt")}>
         {STEP_LABELS.map((label, idx) => {
           const num = idx + 1;
           const state = step === num ? "active" : step > num ? "done" : "pending";
           return (
             <li key={label} className="wizard-step" data-state={state} aria-current={state === "active" ? "step" : undefined}>
               <span className="wizard-step-num tabular">{state === "done" ? "✓" : num}</span>
-              <span>{label}</span>
+              <span>{tr(label)}</span>
             </li>
           );
         })}
@@ -417,12 +419,12 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       {error && (
         <div role="alert" className="danger-zone flex items-start gap-2 p-4 text-sm text-accent">
           <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-          <span>{error}</span>
+          <span>{tr(error)}</span>
         </div>
       )}
       {notice && (
         <p role="status" className="rounded-xl bg-sky p-3.5 text-sm font-semibold text-ink-blue">
-          {notice}
+          {tr(notice)}
         </p>
       )}
 
@@ -430,9 +432,9 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       {step === 1 && (
         <section className="surface grid gap-5 p-5 sm:p-6">
           <div>
-            <h2>Chọn loại học liệu cần nhập</h2>
+            <h2>{tr("Chọn loại học liệu cần nhập")}</h2>
             <p className="mt-1 text-sm text-muted">
-              Mọi học liệu nhập vào đều tạo ở trạng thái bản nháp (draft) và chờ kiểm duyệt quyền sử dụng.
+              {tr("Mọi học liệu nhập vào đều tạo ở trạng thái bản nháp (draft) và chờ kiểm duyệt quyền sử dụng.")}
             </p>
           </div>
           <div className="wizard-entity-grid">
@@ -444,14 +446,14 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                 aria-pressed={entityType === t}
                 onClick={() => setEntityType(t)}
               >
-                <strong className="text-base">{ENTITY_LABELS_VI[t]}</strong>
-                <span className="text-xs leading-5 text-muted">{ENTITY_DESCRIPTIONS[t]}</span>
+                <strong className="text-base">{tr(ENTITY_LABELS_VI[t])}</strong>
+                <span className="text-xs leading-5 text-muted">{tr(ENTITY_DESCRIPTIONS[t])}</span>
               </button>
             ))}
           </div>
           <div className="flex justify-end">
             <Button type="button" onClick={() => setStep(2)}>
-              Tiếp tục tải tệp <ArrowRight size={16} />
+              {tr("Tiếp tục tải tệp")} <ArrowRight size={16} />
             </Button>
           </div>
         </section>
@@ -462,10 +464,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         <section className="surface grid gap-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2>Tải tệp dữ liệu: {ENTITY_LABELS_VI[entityType]}</h2>
+              <h2>{tr("Tải tệp dữ liệu:")} {tr(ENTITY_LABELS_VI[entityType])}</h2>
               <p className="mt-1 text-sm text-muted">
-                Tối đa {uploadMB.data} MB mỗi tệp.{" "}
-                {isLesson ? "Dùng Excel nhiều sheet hoặc JSON để giữ đủ các phần của bài học." : "Hỗ trợ .xlsx (tối đa 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm)."}
+                {tr("Tối đa")} {uploadMB.data} {tr("MB mỗi tệp.")}{" "}
+                {isLesson ? tr("Dùng Excel nhiều sheet hoặc JSON để giữ đủ các phần của bài học.") : tr("Hỗ trợ .xlsx (tối đa 12 sheet), .csv/.tsv (UTF-8 BOM) và .json. Không hỗ trợ macro (.xlsm).")}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -475,7 +477,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                   href={`/api/v1/admin/content/templates/${entityType}?format=${fmt}`}
                   className={buttonVariants({ variant: "outline", size: "small" })}
                 >
-                  <Download size={14} /> Mẫu .{fmt}
+                  <Download size={14} /> {tr("Mẫu .")}{fmt}
                 </a>
               ))}
             </div>
@@ -499,10 +501,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
           >
             <Upload size={28} className="text-accent" />
             <p className="font-semibold">
-              {busy ? "Đang đọc và kiểm tra chữ ký tệp…" : "Kéo thả tệp vào đây hoặc nhấn để chọn tệp"}
+              {busy ? tr("Đang đọc và kiểm tra chữ ký tệp…") : tr("Kéo thả tệp vào đây hoặc nhấn để chọn tệp")}
             </p>
             <p className="text-xs text-muted">
-              Mã ổn định được giữ nguyên số 0 ở đầu. Không chạy công thức Excel.
+              {tr("Mã ổn định được giữ nguyên số 0 ở đầu. Không chạy công thức Excel.")}
             </p>
             <input
               ref={fileInputRef}
@@ -521,11 +523,11 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-soft p-4 text-sm">
               <span className="flex items-center gap-2 font-semibold">
                 <FileSpreadsheet size={18} className="text-accent" />
-                {table.file_name} ({table.sheets.length} sheet · {activeSheet?.total_rows ?? 0} dòng)
+                {table.file_name} ({table.sheets.length} sheet · {activeSheet?.total_rows ?? 0} {tr("dòng)")}
               </span>
               {activeSheet && activeSheet.formula_cells > 0 && (
                 <span className="status-badge" data-tone="consolidating">
-                  Phát hiện {activeSheet.formula_cells} ô công thức (không thực thi)
+                  {tr("Phát hiện")} {activeSheet.formula_cells} {tr("ô công thức (không thực thi)")}
                 </span>
               )}
             </div>
@@ -533,11 +535,11 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
           <div className="flex justify-between">
             <Button type="button" variant="outline" onClick={() => setStep(1)}>
-              <ArrowLeft size={16} /> Đổi loại
+              <ArrowLeft size={16} /> {tr("Đổi loại")}
             </Button>
             {table && (
               <Button type="button" onClick={() => (isLesson ? void runValidation() : setStep(3))}>
-                {isLesson ? "Kiểm tra gói bài học" : "Tiếp tục ánh xạ cột"} <ArrowRight size={16} />
+                {isLesson ? tr("Kiểm tra gói bài học") : tr("Tiếp tục ánh xạ cột")} <ArrowRight size={16} />
               </Button>
             )}
           </div>
@@ -549,19 +551,18 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         <section className="surface grid gap-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2>Ánh xạ cột dữ liệu</h2>
+              <h2>{tr("Ánh xạ cột dữ liệu")}</h2>
               <p className="mt-1 text-sm text-muted">
-                Tệp <strong>{table?.file_name}</strong> · {activeSheet.total_rows} dòng dữ liệu.
-                Cột độ tin cậy thấp để trống để bạn tự chọn.
+                {tr("Tệp")} <strong>{table?.file_name}</strong> · {activeSheet.total_rows} {tr("dòng dữ liệu. Cột độ tin cậy thấp để trống để bạn tự chọn.")}
               </p>
             </div>
             {table && table.sheets.length > 1 && (
               <label className="setup-field">
-                <span>Chọn sheet</span>
+                <span>{tr("Chọn sheet")}</span>
                 <select value={sheetName} onChange={(e) => handleSheetChange(e.target.value)}>
                   {table.sheets.map((s) => (
                     <option key={s.name} value={s.name}>
-                      {s.name} ({s.total_rows} dòng)
+                      {s.name} ({s.total_rows} {tr("dòng)")}
                     </option>
                   ))}
                 </select>
@@ -571,7 +572,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
           {presets.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted">Cấu hình đã lưu:</span>
+              <span className="text-muted">{tr("Cấu hình đã lưu:")}</span>
               {presets.map((p) => (
                 <Button key={p.id} type="button" variant="outline" size="small" onClick={() => applyPreset(p)}>
                   <BookmarkCheck size={14} /> {p.name}
@@ -584,10 +585,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
             <table className="lib-table">
               <thead>
                 <tr>
-                  <th>Cột trong tệp</th>
-                  <th>Độ tin cậy</th>
-                  <th>Ánh xạ vào trường Hanami</th>
-                  <th>Ví dụ dòng đầu</th>
+                  <th>{tr("Cột trong tệp")}</th>
+                  <th>{tr("Độ tin cậy")}</th>
+                  <th>{tr("Ánh xạ vào trường Hanami")}</th>
+                  <th>{tr("Ví dụ dòng đầu")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -602,20 +603,20 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                           className="status-badge"
                           data-tone={conf === "high" ? "correct" : conf === "medium" ? "consolidating" : "wrong"}
                         >
-                          {conf === "high" ? "Cao" : conf === "medium" ? "Trung bình" : "Chưa ghép"}
+                          {conf === "high" ? tr("Cao") : conf === "medium" ? tr("Trung bình") : tr("Chưa ghép")}
                         </span>
                       </td>
                       <td>
                         <select
                           className="ops-input !mt-0"
-                          aria-label={`Ánh xạ cột ${header}`}
+                          aria-label={tr("Ánh xạ cột {0}", header)}
                           value={mapping[header] ?? ""}
                           onChange={(e) => setMapping((prev) => ({ ...prev, [header]: e.target.value }))}
                         >
-                          <option value="">— Bỏ qua cột này —</option>
+                          <option value="">{tr("— Bỏ qua cột này —")}</option>
                           {fieldSpecs.map((spec) => (
                             <option key={spec.key} value={spec.key}>
-                              {spec.label_vi}{spec.required ? " *" : ""} ({spec.key})
+                              {tr(spec.label_vi)}{spec.required ? " *" : ""} ({spec.key})
                             </option>
                           ))}
                         </select>
@@ -633,7 +634,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
           <div className="grid gap-3 rounded-xl border border-line bg-soft p-4 sm:grid-cols-3">
             {fieldSpecs.filter((s) => s.defaultable).map((spec) => (
               <label key={spec.key} className="text-xs font-medium">
-                Giá trị mặc định: {spec.label_vi}
+                {tr("Giá trị mặc định:")} {tr(spec.label_vi)}
                 <input
                   className="ops-input"
                   value={defaults[spec.key] ?? ""}
@@ -647,35 +648,35 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                 checked={skipExamples}
                 onChange={(e) => setSkipExamples(e.target.checked)}
               />
-              Tự động bỏ qua dòng ví dụ mẫu (mã bắt đầu bằng EXAMPLE- / [MẪU])
+              {tr("Tự động bỏ qua dòng ví dụ mẫu (mã bắt đầu bằng EXAMPLE- / [MẪU])")}
             </label>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <input
               className="ops-input !mt-0 max-w-xs"
-              placeholder="Tên lưu cấu hình ánh xạ…"
+              placeholder={tr("Tên lưu cấu hình ánh xạ…")}
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
             />
             <Button type="button" variant="outline" size="small" disabled={!presetName.trim()} onClick={() => void savePreset()}>
-              Lưu ánh xạ
+              {tr("Lưu ánh xạ")}
             </Button>
           </div>
 
           {missingRequired.length > 0 && (
             <p role="alert" className="text-sm font-semibold text-accent">
-              Thiếu trường bắt buộc chưa ánh xạ: {missingRequired.map((f) => f.label_vi).join(", ")}.
+              {tr("Thiếu trường bắt buộc chưa ánh xạ:")} {missingRequired.map((f) => tr(f.label_vi)).join(", ")}.
             </p>
           )}
 
           <div className="grid gap-2">
-            <h3 className="text-sm font-semibold">Xem trước 10 dòng đầu</h3>
+            <h3 className="text-sm font-semibold">{tr("Xem trước 10 dòng đầu")}</h3>
             <div className="lib-table-wrap">
               <table className="lib-table">
                 <thead>
                   <tr>
-                    <th>Dòng</th>
+                    <th>{tr("Dòng")}</th>
                     {activeSheet.headers.slice(0, 6).map((h) => (
                       <th key={h}>{mapping[h] || h}</th>
                     ))}
@@ -697,10 +698,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
           <div className="flex flex-wrap justify-between gap-2">
             <Button type="button" variant="outline" onClick={() => setStep(2)}>
-              <ArrowLeft size={16} /> Đổi tệp
+              <ArrowLeft size={16} /> {tr("Đổi tệp")}
             </Button>
             <Button type="button" disabled={busy || missingRequired.length > 0} onClick={() => void runValidation()}>
-              {busy ? "Đang kiểm tra…" : "Kiểm tra & xem trước"} <ArrowRight size={16} />
+              {busy ? tr("Đang kiểm tra…") : tr("Kiểm tra & xem trước")} <ArrowRight size={16} />
             </Button>
           </div>
         </section>
@@ -732,29 +733,29 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
               <div className="flex items-start gap-3">
                 <CheckCircle2 size={26} className="mt-0.5 shrink-0 text-success" />
                 <div>
-                  <h2>Hoàn tất lần nhập {commitResult.batch_code}</h2>
+                  <h2>{tr("Hoàn tất lần nhập")} {commitResult.batch_code}</h2>
                   <p className="mt-1 text-sm text-muted tabular">
-                    Trạng thái: <strong>{commitResult.status}</strong>
-                    {commitResult.replayed ? " (đã trả lại kết quả cũ, không ghi trùng)" : ""} · Thời gian:{" "}
+                    {tr("Trạng thái:")} <strong>{commitResult.status}</strong>
+                    {commitResult.replayed ? (" " + tr("(đã trả lại kết quả cũ, không ghi trùng)")) : ""} {tr("· Thời gian:")}{" "}
                     {commitResult.duration_ms} ms
                   </p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-line p-3.5">
-                  <span className="text-xs text-muted">Tạo mới</span>
+                  <span className="text-xs text-muted">{tr("Tạo mới")}</span>
                   <strong className="block text-xl text-success tabular">{commitResult.created_count}</strong>
                 </div>
                 <div className="rounded-xl border border-line p-3.5">
-                  <span className="text-xs text-muted">Cập nhật nháp</span>
+                  <span className="text-xs text-muted">{tr("Cập nhật nháp")}</span>
                   <strong className="block text-xl text-ink-blue tabular">{commitResult.updated_count}</strong>
                 </div>
                 <div className="rounded-xl border border-line p-3.5">
-                  <span className="text-xs text-muted">Bỏ qua</span>
+                  <span className="text-xs text-muted">{tr("Bỏ qua")}</span>
                   <strong className="block text-xl tabular">{commitResult.skipped_count}</strong>
                 </div>
                 <div className="rounded-xl border border-line p-3.5">
-                  <span className="text-xs text-muted">Lỗi</span>
+                  <span className="text-xs text-muted">{tr("Lỗi")}</span>
                   <strong className="block text-xl text-accent tabular">{commitResult.error_count}</strong>
                 </div>
               </div>
@@ -763,29 +764,29 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                   href={isLesson ? "/quan-tri/hoc-lieu" : `/quan-tri/hoc-lieu/thu-vien?type=${entityType}`}
                   className={buttonVariants()}
                 >
-                  Mở {isLesson ? "danh sách bài học" : "Thư viện học liệu"}
+                  {tr("Mở")} {isLesson ? tr("danh sách bài học") : tr("Thư viện học liệu")}
                 </Link>
                 <Link href="/quan-tri/hoc-lieu/lich-su-nhap" className={buttonVariants({ variant: "outline" })}>
-                  Xem lịch sử nhập
+                  {tr("Xem lịch sử nhập")}
                 </Link>
                 <Button type="button" variant="ghost" onClick={resetWizard}>
-                  Nhập tệp khác
+                  {tr("Nhập tệp khác")}
                 </Button>
               </div>
             </div>
           ) : (
             <>
               <div>
-                <h2>Xác nhận nhập hàng loạt</h2>
+                <h2>{tr("Xác nhận nhập hàng loạt")}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  Tất cả học liệu mới được tạo ở trạng thái <strong>draft</strong> và{" "}
-                  <strong>pending_editor_review</strong>. Không có dữ liệu đã xuất bản nào bị ghi đè.
+                  {tr("Tất cả học liệu mới được tạo ở trạng thái")} <strong>draft</strong> {tr("và")}{" "}
+                  <strong>pending_editor_review</strong>{tr(". Không có dữ liệu đã xuất bản nào bị ghi đè.")}
                 </p>
               </div>
 
               {!isLesson && (
                 <fieldset className="grid gap-2.5">
-                  <legend className="mb-1 text-sm font-semibold">Chiến lược xử lý dòng trùng lặp</legend>
+                  <legend className="mb-1 text-sm font-semibold">{tr("Chiến lược xử lý dòng trùng lặp")}</legend>
                   {DUPLICATE_STRATEGIES.map((s) => (
                     <label key={s} className="cms-choice-row">
                       <input
@@ -796,8 +797,8 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                         onChange={() => setStrategy(s)}
                       />
                       <span>
-                        <strong className="block text-sm">{DUPLICATE_STRATEGY_LABELS_VI[s].label}</strong>
-                        <span className="block text-xs text-muted">{DUPLICATE_STRATEGY_LABELS_VI[s].desc}</span>
+                        <strong className="block text-sm">{tr(DUPLICATE_STRATEGY_LABELS_VI[s].label)}</strong>
+                        <span className="block text-xs text-muted">{tr(DUPLICATE_STRATEGY_LABELS_VI[s].desc)}</span>
                       </span>
                     </label>
                   ))}
@@ -805,21 +806,21 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
               )}
 
               <div className="rounded-xl border border-line bg-soft p-4 text-sm grid gap-1.5 tabular">
-                <p><strong>Loại học liệu:</strong> {ENTITY_LABELS_VI[entityType]}</p>
-                <p><strong>Tệp nguồn:</strong> {table?.file_name}</p>
+                <p><strong>{tr("Loại học liệu:")}</strong> {tr(ENTITY_LABELS_VI[entityType])}</p>
+                <p><strong>{tr("Tệp nguồn:")}</strong> {table?.file_name}</p>
                 <p>
-                  <strong>Số dòng sẽ gửi:</strong>{" "}
+                  <strong>{tr("Số dòng sẽ gửi:")}</strong>{" "}
                   {isLesson
                     ? lessonPackages.length
                     : validatedRows.filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped").length}
                 </p>
                 {!isLesson && (
-                  <p aria-live="polite">Dự kiến tạo {plan.create}, cập nhật {plan.update}, bỏ qua {plan.skip} dòng.</p>
+                  <p aria-live="polite">{tr("Dự kiến tạo")} {plan.create}{tr(", cập nhật")} {plan.update}{tr(", bỏ qua")} {plan.skip} {tr("dòng.")}</p>
                 )}
                 {!isLesson && plan.conflict && <p role="alert" className="text-accent">{plan.conflict}</p>}
                 {summary.error > 0 && (
                   <p className="text-accent">
-                    Lưu ý: {summary.error} dòng đang có lỗi sẽ không được gửi nhập.
+                    {tr("Lưu ý:")} {summary.error} {tr("dòng đang có lỗi sẽ không được gửi nhập.")}
                   </p>
                 )}
               </div>
@@ -827,7 +828,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
               {progress.total > 0 && (
                 <div className="grid gap-2">
                   <div className="flex justify-between text-xs text-muted tabular">
-                    <span>Đang xử lý theo lô an toàn (tối đa 500 dòng/lô)</span>
+                    <span>{tr("Đang xử lý theo lô an toàn (tối đa 500 dòng/lô)")}</span>
                     <span>
                       {progress.done}/{progress.total}
                     </span>
@@ -843,10 +844,10 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
 
               <div className="flex flex-wrap justify-between gap-2">
                 <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(4)}>
-                  <ArrowLeft size={16} /> Quay lại kiểm tra
+                  <ArrowLeft size={16} /> {tr("Quay lại kiểm tra")}
                 </Button>
                 <Button type="button" disabled={busy || (!isLesson && !!plan.conflict)} onClick={() => void handleCommit()}>
-                  {busy ? "Đang nhập dữ liệu…" : "Xác nhận nhập bản nháp"}
+                  {busy ? tr("Đang nhập dữ liệu…") : tr("Xác nhận nhập bản nháp")}
                 </Button>
               </div>
             </>

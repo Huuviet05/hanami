@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, LogIn, Search } from "lucide-react";
@@ -16,12 +17,14 @@ import { sectionFor, sectionLabel, sectionLink, sectionsFor } from "@/features/w
 import { CourseLesson } from "@/features/word-sets/course-lesson";
 import "./course.css";
 
-export const metadata = {
-  title: "Từ vựng Nhật – Việt",
-  description: "Học từ vựng từ N5 đến N1 theo bài. Tra cách đọc, xem nghĩa tiếng Việt và luyện thẻ.",
-};
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return {
+    title: tr("Từ vựng Nhật – Việt"),
+    description: tr("Học từ vựng từ N5 đến N1 theo bài. Tra cách đọc, xem nghĩa tiếng Việt và luyện thẻ."),
+  };
+}
 
-const format = (n: number) => n.toLocaleString("vi-VN");
 const examples = { N1, N2, N3, N4, N5 };
 const courses = levels.map(level => {
   const units = course.contents.filter(u => u.level === level);
@@ -34,20 +37,21 @@ function termLabel(term: {level: string; unit: number; stt: number}) {
   return sectionLabel(sectionFor(unit, undefined, term.stt));
 }
 
-function SearchResults({ query, page }: { query: string; page: number }) {
+async function SearchResults({ query, page }: { query: string; page: number }) {
+  const tr = await getI18n();
   const results = course.search(query);
   const pages = Math.ceil(results.length / 30);
   const now = Math.max(1, Math.min(pages, page || 1));
   const link = (n: number) => "/bo-tu-vung?q=" + encodeURIComponent(query) + "&trang=" + n;
   return (
-    <section className="surface overflow-hidden" aria-label="Kết quả tìm từ">
+    <section className="surface overflow-hidden" aria-label={tr("Kết quả tìm từ")}>
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
-        <h2>{format(results.length)} kết quả cho “{query}”</h2>
+        <h2>{tr("{0} kết quả cho “{1}”", results.length.toLocaleString(tr.locale), query)}</h2>
         <Link className={buttonVariants({ variant: "ghost", size: "small" })} href="/bo-tu-vung">
-          <ArrowLeft /> Mục lục
+          <ArrowLeft /> {tr("Mục lục")}
         </Link>
       </header>
-      {results.length === 0 && <p className="p-6">Thử cách đọc bằng kana, nghĩa tiếng Việt hoặc số thứ tự.</p>}
+      {results.length === 0 && <p className="p-6">{tr("Thử cách đọc bằng kana, nghĩa tiếng Việt hoặc số thứ tự.")}</p>}
       <ul className="divide-y">
         {results.slice((now - 1) * 30, now * 30).map(t => (
           <li key={t.id}>
@@ -55,19 +59,19 @@ function SearchResults({ query, page }: { query: string; page: number }) {
               <span>
                 <strong lang="ja">{t.word}</strong>
                 {t.word !== t.kana && <span className="ml-3 text-muted" lang="ja">{t.kana}</span>}
-                <span className="block text-sm">{t.meaning_vi}</span>
+                <span lang="vi" className="block text-sm">{t.meaning_vi}</span>
               </span>
-              <span className="text-sm text-muted">{t.level} · {termLabel(t)} · #{t.stt}</span>
+              <span className="text-sm text-muted">{t.level} · {tr.section(termLabel(t))} · #{t.stt}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ul>
       {pages > 1 && (
-        <nav aria-label="Trang kết quả" className="flex flex-wrap items-center justify-center gap-4 border-t p-3">
-          {now > 1 && <Link className={buttonVariants({ variant: "outline" })} href={link(now - 1)}>Trước</Link>}
+        <nav aria-label={tr("Trang kết quả")} className="flex flex-wrap items-center justify-center gap-4 border-t p-3">
+          {now > 1 && <Link className={buttonVariants({ variant: "outline" })} href={link(now - 1)}>{tr("Trước")}</Link>}
           <span>{now} / {pages}</span>
-          {now < pages && <Link className={buttonVariants({ variant: "outline" })} href={link(now + 1)}>Sau</Link>}
+          {now < pages && <Link className={buttonVariants({ variant: "outline" })} href={link(now + 1)}>{tr("Sau")}</Link>}
         </nav>
       )}
     </section>
@@ -77,6 +81,7 @@ function SearchResults({ query, page }: { query: string; page: number }) {
 export default async function Vocabulary({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const tr = await getI18n();
   const [params, user] = await Promise.all([searchParams, session()]);
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const { units, sections } = courses.find(c => c.level === params.cap) ?? courses[0];
@@ -91,21 +96,21 @@ export default async function Vocabulary({ searchParams }: {
       {user && <GuestCourseImport key={user.id} owner={user.id} onCourse />}
       <div className="vocab-head">
         <div>
-          <h1>Từ vựng Nhật – Việt</h1>
-          <p className="mt-1 text-sm text-muted">{format(course.size)} mục từ · {totalLessons} bài</p>
+          <h1>{tr("Từ vựng Nhật – Việt")}</h1>
+          <p className="mt-1 text-sm text-muted">{course.size.toLocaleString(tr.locale)} {tr("mục từ ·")} {totalLessons} {tr("bài")}</p>
         </div>
         <Form action="/bo-tu-vung" role="search" key={query} className="vocab-search">
           <input name="q" type="search" maxLength={100} defaultValue={query}
-            aria-label="Tìm từ trong tất cả các cấp" placeholder="Kanji, kana, nghĩa Việt, #STT" />
-          <button type="submit" aria-label="Tìm từ"><Search size={20} /></button>
+            aria-label={tr("Tìm từ trong tất cả các cấp")} placeholder={tr("Kanji, kana, nghĩa Việt, #STT")} />
+          <button type="submit" aria-label={tr("Tìm từ")}><Search size={20} /></button>
         </Form>
-        {!user && <Link className={buttonVariants({ variant: "soft", size: "small" })} href="/on-the">Ôn thẻ</Link>}
+        {!user && <Link className={buttonVariants({ variant: "soft", size: "small" })} href="/on-the">{tr("Ôn thẻ")}</Link>}
         {!user && <Link className={buttonVariants({ variant: "outline", size: "small", className: "vocab-login" })}
-          href="/dang-nhap"><LogIn /> Đăng nhập</Link>}
+          href="/dang-nhap"><LogIn /> {tr("Đăng nhập")}</Link>}
       </div>
       {query ? <div className="mt-6"><SearchResults query={query} page={Number(params.trang)} /></div> : (
         <div className="vocab-layout">
-          <CourseLesson key={storage + sectionLink(part) + ":" + String(params.tu)} owner={user?.id} unit={unit} section={part}
+          <CourseLesson key={storage + sectionLink(part)} owner={user?.id} unit={unit} section={part}
             units={course.contents} words={words} examples={words.map(t => examples[t.level]?.[t.id] ?? null)}
             initialStt={stt || null} next={next} storage={storage} />
         </div>
@@ -116,10 +121,11 @@ export default async function Vocabulary({ searchParams }: {
 }
 
 async function MoreLessons({ user }: { user: NonNullable<Awaited<ReturnType<typeof session>>> }) {
+  const tr = await getI18n();
   const { data } = await user.db.rpc("list_word_sets", { filters: {} });
   if (!data || typeof data !== "object" || !("sets" in data) || !Array.isArray(data.sets) || !data.sets.length)
     return null;
   return <Link className={buttonVariants({ variant: "ghost", className: "mt-6" })} href="/bo-tu-vung/bo-sung">
-    <BookOpen /> Bài bổ sung
+    <BookOpen /> {tr("Bài bổ sung")}
   </Link>;
 }

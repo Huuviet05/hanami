@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, CloudUpload } from "lucide-react";
@@ -10,6 +11,7 @@ import { importGuestCourse } from "./course-transfer";
 type Props = { owner: string; onCourse?: boolean };
 
 export function GuestCourseImport({ owner, onCourse = false }: Props) {
+  const tr = useI18n();
   const [message, setMessage] = useState("");
   const [done, setDone] = useState("");
 
@@ -71,10 +73,10 @@ export function GuestCourseImport({ owner, onCourse = false }: Props) {
     <div className="surface mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 p-4 text-sm" role="status">
       {done ? <CheckCircle2 size={19} className="text-success" /> : <CloudUpload size={19} className="text-accent" />}
       <span className="flex-1 basis-52">
-        {done ? "Đã đồng bộ tiến độ từ vựng. Lịch ôn cũ vẫn được giữ nguyên." : message}
+        {done ? tr("Đã đồng bộ tiến độ từ vựng. Lịch ôn cũ vẫn được giữ nguyên.") : tr(message)}
       </span>
       {done && !onCourse && <Link className={buttonVariants({ variant: "outline", size: "small" })}
-        href={done}>{done === "/bo-tu-vung" ? "Mở từ vựng" : "Học tiếp"}</Link>}
+        href={done}>{done === "/bo-tu-vung" ? tr("Mở từ vựng") : tr("Học tiếp")}</Link>}
     </div>
   );
 }

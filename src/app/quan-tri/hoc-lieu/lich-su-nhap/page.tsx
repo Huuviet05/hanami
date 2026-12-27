@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import { z } from "zod";
 import { Frame } from "@/features/account/frame";
 import { requireAccount } from "@/features/account/session";
@@ -8,7 +9,10 @@ import { HistoryView } from "@/features/content/history/history-view";
 import { importBatchSchema } from "@/features/content/shared/types";
 import type { Json } from "@/lib/supabase/database";
 
-export const metadata = { title: "Lịch sử nhập học liệu" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Lịch sử nhập học liệu") };
+}
 
 const resSchema = z.object({
   items: z.array(importBatchSchema),
@@ -16,6 +20,7 @@ const resSchema = z.object({
 });
 
 export default async function ImportHistoryPage() {
+  const tr = await getAdminI18n();
   const { role, db } = await requireAccount("staff");
   const res = await db.rpc("list_import_batches", {
     filters: { page: 1, page_size: 20 } as unknown as Json,
@@ -25,11 +30,10 @@ export default async function ImportHistoryPage() {
   return (
     <Frame role={role}>
       <AdminSubnav />
-      <p className="kicker">{roles[role]}</p>
-      <h1>Lịch sử nhập hàng loạt</h1>
+      <p className="kicker">{tr(roles[role])}</p>
+      <h1>{tr("Lịch sử nhập hàng loạt")}</h1>
       <p className="my-3 text-sm leading-6 text-muted">
-        Theo dõi toàn bộ các đợt nhập Excel/CSV/JSON, tải lại báo cáo lỗi và hoàn tác an toàn (chỉ dành cho
-        quản trị viên).
+        {tr("Theo dõi toàn bộ các đợt nhập Excel/CSV/JSON, tải lại báo cáo lỗi và hoàn tác an toàn (chỉ dành cho quản trị viên).")}
       </p>
       <ContentSubnav />
       <HistoryView

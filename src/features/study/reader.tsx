@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { StepMarker } from "@/components/ui/step-marker";
 import { useRouter } from "next/navigation";
@@ -58,6 +59,7 @@ function toQuizItems(lesson: Attempt): QuizItem[] {
 }
 
 export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: string; lesson: Attempt; timezone?: string }) {
+  const tr = useI18n();
   const router = useRouter();
   const online = useOnline();
   const { step, position, move, status, seen, opened, flush } = useBookmark(id, lesson);
@@ -86,16 +88,16 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
           <ShieldAlert size={18} className="mt-0.5 text-accent" />
           <span>
             {lesson.removed_notice_vi ??
-              "Nội dung phiên bản này đã được gỡ khỏi hệ thống. Các số liệu kết quả đã chốt (nếu có) vẫn được bảo lưu."}
+              tr("Nội dung phiên bản này đã được gỡ khỏi hệ thống. Các số liệu kết quả đã chốt (nếu có) vẫn được bảo lưu.")}
           </span>
         </p>
         {lesson.finished && lesson.score !== null && (
           <p className="text-sm font-semibold tabular">
-            Kết quả đã chốt: {lesson.score} điểm ({lesson.completed ? "Đã hoàn thành" : "Chưa đạt"})
+            {tr("Kết quả đã chốt:")} {lesson.score} {tr("điểm (")}{lesson.completed ? tr("Đã hoàn thành") : tr("Chưa đạt")})
           </p>
         )}
         <Link href="/bai-hoc" className={buttonVariants({ className: "w-fit" })}>
-          Về danh sách bài
+          {tr("Về danh sách bài")}
         </Link>
       </section>
     );
@@ -136,26 +138,26 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
     return (
       <div className="mx-auto grid max-w-2xl gap-6">
         <h2>
-          {lesson.completed ? "Đã hoàn thành" : "Chưa đạt"}
-          {lesson.score !== null && " · " + lesson.score + "/" + lesson.questions.length + " câu đúng"}
+          {lesson.completed ? tr("Đã hoàn thành") : tr("Chưa đạt")}
+          {lesson.score !== null && " · " + lesson.score + "/" + lesson.questions.length + (" " + tr("câu đúng"))}
         </h2>
         {lesson.score !== null && <Quiz id={id} lesson={lesson} disabled onPosition={() => {}} />}
         <Link href="/bai-hoc" className={buttonVariants()}>
-          Về danh sách bài
+          {tr("Về danh sách bài")}
         </Link>
       </div>
     );
   }
   return (
     <>
-      <nav className="step-track" aria-label="Các bước học">
+      <nav className="step-track" aria-label={tr("Các bước học")}>
         <StepMarker index={step} count={steps.length} />
         {steps.map((name, i) => (
           <button key={i} aria-current={step === i ? "step" : undefined} onClick={() => move(i)}>
             <b>{done[i] ? <Check size={17} /> : i + 1}</b>
             <span>
-              {name}
-              <small>{required[i] ? "Bắt buộc" : "Tự chọn"}</small>
+              {tr.step(name)}
+              <small>{required[i] ? tr("Bắt buộc") : tr("Tự chọn")}</small>
             </span>
           </button>
         ))}
@@ -164,8 +166,8 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
         <div className="my-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
           <span>
             {step === 3
-              ? "Đạt từ " + lesson.pass + "/" + lesson.questions.length + " câu"
-              : steps[step] + " · " + (position + 1) + " / " + counts[step]}
+              ? (tr("Đạt từ") + " ") + lesson.pass + "/" + lesson.questions.length + (" " + tr("câu"))
+              : tr.step(steps[step]) + " · " + (position + 1) + " / " + counts[step]}
           </span>
           <SaveStatusBadge
             status={
@@ -179,7 +181,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
                       ? "saving"
                       : "saved"
             }
-            detail={status === "stale" ? "Lượt đã thay đổi trên thiết bị khác." : undefined}
+            detail={status === "stale" ? tr("Lượt đã thay đổi trên thiết bị khác.") : undefined}
             onRetry={status === "failed" ? flush : undefined}
             retryLabel="Thử lưu lại"
             onReload={status === "stale" ? () => location.reload() : undefined}
@@ -225,7 +227,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
                     move(1, position, { sense: word.sense_id });
                   }}
                 >
-                  Xem nghĩa và cách đọc
+                  {tr("Xem nghĩa và cách đọc")}
                 </Button>
               </div>
             )}
@@ -240,15 +242,15 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
               contentVersion={lesson.revision}
             />
           ) : (
-            <p className="surface p-6">Bài này không có mẫu ngữ pháp riêng. Bạn có thể sang bước kiểm tra.</p>
+            <p className="surface p-6">{tr("Bài này không có mẫu ngữ pháp riêng. Bạn có thể sang bước kiểm tra.")}</p>
           ))}
         {step === 3 && (
           <>
             {missing !== null && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-tint p-4 text-accent">
-                <p>{missing === 0 ? "Bạn còn câu chưa đọc." : "Bạn cần mở nghĩa ít nhất một từ."}</p>
+                <p>{missing === 0 ? tr("Bạn còn câu chưa đọc.") : tr("Bạn cần mở nghĩa ít nhất một từ.")}</p>
                 <Button variant="outline" onClick={() => move(missing, missing === 0 ? unread : 0)}>
-                  Quay lại {steps[missing].toLowerCase()}
+                  {tr("Quay lại")} {tr.step(steps[missing]).toLowerCase()}
                 </Button>
               </div>
             )}
@@ -277,7 +279,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
             )}
             {!required[3] && (
               <ActionForm className="mt-4" action={finish.bind(null, id)}>
-                <Submit disabled={missing !== null || status !== "ok"}>Kết thúc không làm kiểm tra</Submit>
+                <Submit disabled={missing !== null || status !== "ok"}>{tr("Kết thúc không làm kiểm tra")}</Submit>
               </ActionForm>
             )}
           </>
@@ -291,7 +293,7 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
               onClick={() => (position ? move(step, position - 1) : move(step - 1))}
             >
               <ArrowLeft />
-              Trước
+              {tr("Trước")}
             </Button>
             <Button
               onClick={() => {
@@ -299,8 +301,8 @@ export function Reader({ id, lesson, timezone = "Asia/Ho_Chi_Minh" }: { id: stri
                 move(dest, last ? undefined : position + 1, step === 0 ? { line: line.id } : {});
               }}
             >
-              {step === 0 && !seen.includes(line.id) ? "Đã đọc · " : null}
-              {last ? steps[step + 1] : step === 0 ? "Câu tiếp" : "Tiếp"}
+              {step === 0 && !seen.includes(line.id) ? (tr("Đã đọc ·") + " ") : null}
+              {last ? tr.step(steps[step + 1]) : step === 0 ? tr("Câu tiếp") : tr("Tiếp")}
               <ArrowRight />
             </Button>
           </div>

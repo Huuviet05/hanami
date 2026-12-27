@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Settings2 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -75,6 +76,7 @@ export function Workspace({
   eyebrow: string;
   children: ReactNode;
 }) {
+  const tr = useI18n();
   const [prefs, setPrefs] = useState(initial);
   const [edit, setEdit] = useState<Preferences | null>(null);
   const [busy, setBusy] = useState(false);
@@ -96,31 +98,31 @@ export function Workspace({
       <div className={"learning scale-" + prefs.font_scale}>
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <p className="kicker">{eyebrow}</p>
+            <p className="kicker">{tr(eyebrow)}</p>
             <h1>{title}</h1>
           </div>
           <Button
             variant="outline"
             size="small"
-            aria-label="Tùy chọn chữ Nhật"
+            aria-label={tr("Tùy chọn chữ Nhật")}
             onClick={() => {
               setError(false);
               setEdit(prefs);
             }}
           >
             <Settings2 />
-            <span className="max-sm:hidden">Chữ Nhật</span>
+            <span className="max-sm:hidden">{tr("Chữ Nhật")}</span>
           </Button>
         </div>
         {offline && (
           <p role="alert" className="mb-3 text-sm text-accent">
-            Chưa ghi được thời gian học. Đang thử kết nối lại.
+            {tr("Chưa ghi được thời gian học. Đang thử kết nối lại.")}
           </p>
         )}
         {children}
         <Dialog
           open={!!edit}
-          title="Tùy chọn chữ Nhật"
+          title={tr("Tùy chọn chữ Nhật")}
           onClose={() => {
             if (!busy) setEdit(null);
           }}
@@ -129,7 +131,7 @@ export function Workspace({
             <div className={"learning grid gap-4 scale-" + edit.font_scale}>
               {(["furigana", "romaji"] as const).map((k) => (
                 <label key={k} className="flex min-h-11 items-center justify-between gap-2 border-b">
-                  {k === "furigana" ? "Cách đọc trên kanji" : "Rōmaji trên bảng chữ"}
+                  {k === "furigana" ? tr("Cách đọc trên kanji") : tr("Rōmaji trên bảng chữ")}
                   <input
                     className="size-5 accent-primary"
                     type="checkbox"
@@ -140,7 +142,7 @@ export function Workspace({
                 </label>
               ))}
               <fieldset>
-                <legend className="mb-3">Cỡ chữ Nhật</legend>
+                <legend className="mb-3">{tr("Cỡ chữ Nhật")}</legend>
                 <div className="flex gap-2">
                   {(["normal", "large", "extra"] as const).map((v, i) => (
                     <Button
@@ -151,21 +153,21 @@ export function Workspace({
                       disabled={busy}
                       onClick={() => setEdit({ ...edit, font_scale: v })}
                     >
-                      {["Chuẩn", "Lớn", "Rất lớn"][i]}
+                      {tr(["Chuẩn", "Lớn", "Rất lớn"][i])}
                     </Button>
                   ))}
                 </div>
               </fieldset>
               <p className="text-sm text-muted">
-                Áp dụng trên các thiết bị của bạn. Bài kiểm tra luôn ẩn gợi ý.
+                {tr("Áp dụng trên các thiết bị của bạn. Bài kiểm tra luôn ẩn gợi ý.")}
               </p>
               {error && (
                 <p role="alert" className="text-accent">
-                  Chưa lưu được. Hãy thử lại.
+                  {tr("Chưa lưu được. Hãy thử lại.")}
                 </p>
               )}
               <Button onClick={save} disabled={busy}>
-                {busy ? "Đang lưu…" : "Lưu tùy chọn"}
+                {busy ? tr("Đang lưu…") : tr("Lưu tùy chọn")}
               </Button>
             </div>
           )}

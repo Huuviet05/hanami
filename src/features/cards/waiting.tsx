@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Timer } from "lucide-react";
 import type { Queue } from "./model";
@@ -7,6 +8,7 @@ import type { Queue } from "./model";
 export function Waiting({ batch, resume, paused }: {
   batch: Queue; resume: () => void; paused: boolean;
 }) {
+  const tr = useI18n();
   const [remaining, setRemaining] = useState<number>();
   const onReady = useEffectEvent(resume);
   const blocked = useEffectEvent(() => paused);
@@ -43,8 +45,8 @@ export function Waiting({ batch, resume, paused }: {
   if (remaining === undefined) return null;
   return (
     <p role="timer" className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent tabular-nums">
-      <Timer size={18} />{remaining ? "Tự mở thẻ sau " + Math.floor(remaining / 60) + ":" +
-        String(remaining % 60).padStart(2, "0") : "Chờ cập nhật hàng đợi…"}
+      <Timer size={18} />{remaining ? (tr("Tự mở thẻ sau") + " ") + Math.floor(remaining / 60) + ":" +
+        String(remaining % 60).padStart(2, "0") : tr("Chờ cập nhật hàng đợi…")}
     </p>
   );
 }

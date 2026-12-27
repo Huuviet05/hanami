@@ -806,3 +806,11 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - [Mã ứng dụng efca393](https://github.com/Huuviet05/hanami/commit/efca39389da82f782d996c0ce1b44d415ecc3b25) đã phát hành trên [Hanami Beta](https://hanami-nihongo.vercel.app/on-the). Vercel báo READY. Cả 25 kiểm tra `pnpm beta:check` đã qua. Ở 360 px, khách chọn được N3 → Unit 01 → Bài 1. Bộ cá nhân, ôn tất cả, luyện riêng và thùng rác yêu cầu đăng nhập.
 - Kiểm thử xóa vĩnh viễn sử dụng dữ liệu giả lập và PostgreSQL cách ly. Không thực hiện thao tác xóa trên tài khoản thật khi kiểm tra Beta.
+
+## Giao diện Tiếng Việt, English và 日本語 · 28/12/2026
+
+- Chọn biểu tượng quả địa cầu trên thanh đầu trang để đổi ngôn ngữ ngay tại trang đang mở. Tiếng Việt là mặc định. Lựa chọn được lưu trong cookie `hanami-language` tối đa một năm trên trình duyệt hiện tại. Không cần đăng nhập và không thay đổi hồ sơ học viên.
+- Đã thêm bản dịch cho trang công khai, đăng nhập, Hôm nay, bài học, ôn thẻ, quiz, thống kê, công cụ học, thư viện, cài đặt và quản trị. Chỉ tải bản dịch của ngôn ngữ đang chọn. Các trang quản trị tải thêm từ điển riêng. Nhãn chưa có bản dịch, bao gồm một số lỗi chi tiết từ máy chủ, dùng nguyên văn tiếng Việt.
+- Giữ nguyên tên bài, ngữ liệu, nghĩa tiếng Việt, ví dụ, câu hỏi, đáp án, lời giải và nội dung do người dùng tạo. Các cụm xác nhận xóa vẫn yêu cầu nhập đúng tiếng Việt. Không đổi cơ sở dữ liệu, lịch FSRS hay quyền xem lời giải.
+- Sửa đường dẫn ôn thẻ trong bản học thử, mở đúng vị trí khi bấm **Học tiếp** trong cùng bài và giữ mặt thẻ, lựa chọn quiz khi đổi ngôn ngữ. Bổ sung kiểm thử bàn phím, vùng chạm 44 × 44 px, tải lại trang, giảm chuyển động và kiểm tra bộ từ điển Anh/Nhật có cùng nhãn, cùng biến thay thế.
+- Đã qua lint, kiểm tra kiểu, build và 175 kiểm thử Node. Trên Chrome, 27 ca công khai đã qua. Trong 71 ca tài khoản giả lập, 70 ca qua ở lượt đầy đủ, một ca phát hiện vạch chỉ báo tab làm tràn trang khi thu từ 390 xuống 360 px. Sau khi sửa, cả 20 ca chạy lại đều qua, gồm ca tái hiện lỗi và kiểm tra 12 trang học bằng tiếng Anh và tiếng Nhật ở 360, 640 và 1366 px. Đã kiểm tra thêm bố cục tương đương phóng 200%, IME tiếng Nhật và giao diện sáng/tối.

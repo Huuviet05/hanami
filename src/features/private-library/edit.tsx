@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export function Edit({
   close: () => void;
   accept: (rows: Cue[]) => void;
 }) {
+  const tr = useI18n();
   const [draft, setDraft] = useState(source.cues);
   const [index, setIndex] = useState(
     Math.max(
@@ -67,7 +69,7 @@ export function Edit({
     try {
       const warnings = verified();
       if (warnings.length && !confirm) {
-        setMessage(warnings[0] + " Kiểm tra lại hoặc xác nhận giữ mốc.");
+        setMessage(warnings[0] + (" " + tr("Kiểm tra lại hoặc xác nhận giữ mốc.")));
         setConfirm(true);
         return;
       }
@@ -83,15 +85,15 @@ export function Edit({
   return (
     <Dialog
       open
-      title="Chỉnh phụ đề"
-      description={"Phiên bản " + source.version + " · " + time(source.duration_ms)}
+      title={tr("Chỉnh phụ đề")}
+      description={(tr("Phiên bản") + " ") + source.version + " · " + time(source.duration_ms)}
       onClose={() => {
         if (!busy) close();
       }}
     >
       <fieldset className="private-fields grid min-w-0 gap-3" disabled={busy}>
         <label>
-          Thay bằng SRT hoặc WebVTT
+          {tr("Thay bằng SRT hoặc WebVTT")}
           <input
             type="file"
             accept=".srt,.vtt"
@@ -111,7 +113,7 @@ export function Edit({
         {current && (
           <>
             <label>
-              Câu đang sửa
+              {tr("Câu đang sửa")}
               <select value={index} onChange={(e) => change(draft, Number(e.target.value))}>
                 {draft.map((c, i) => (
                   <option key={c.id} value={i}>
@@ -122,7 +124,7 @@ export function Edit({
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label>
-                Bắt đầu
+                {tr("Bắt đầu")}
                 <input
                   className="tabular-nums"
                   value={start}
@@ -133,7 +135,7 @@ export function Edit({
                 />
               </label>
               <label>
-                Kết thúc
+                {tr("Kết thúc")}
                 <input
                   className="tabular-nums"
                   value={end}
@@ -145,7 +147,7 @@ export function Edit({
               </label>
             </div>
             <label>
-              Lời Nhật
+              {tr("Lời Nhật")}
               <textarea
                 lang="ja"
                 maxLength={500}
@@ -154,7 +156,7 @@ export function Edit({
               />
             </label>
             <label>
-              Dịch Việt
+              {tr("Dịch Việt")}
               <textarea
                 maxLength={700}
                 value={current.vi}
@@ -178,17 +180,17 @@ export function Edit({
               }}
             >
               <Play />
-              Nghe thử
+              {tr("Nghe thử")}
             </Button>
           )}
           <Button variant="outline" onClick={add}>
             <Plus />
-            Thêm câu
+            {tr("Thêm câu")}
           </Button>
           {current && (
             <Button
               variant="ghost"
-              aria-label="Bỏ câu đang sửa"
+              aria-label={tr("Bỏ câu đang sửa")}
               onClick={() =>
                 change(
                   draft.filter((_, i) => i !== index),
@@ -201,15 +203,15 @@ export function Edit({
           )}
         </div>
         <p className="text-sm leading-6 text-muted">
-          Khi lưu phiên bản mới, các thẻ cũ giữ chữ và lịch ôn nhưng dừng phát đoạn cũ.
+          {tr("Khi lưu phiên bản mới, các thẻ cũ giữ chữ và lịch ôn nhưng dừng phát đoạn cũ.")}
         </p>
         {message && (
           <p role="alert" className="text-sm text-accent">
-            {message}
+            {tr(message)}
           </p>
         )}
         <Button onClick={() => void save()}>
-          {busy ? "Đang lưu…" : confirm ? "Xác nhận giữ mốc" : "Lưu phiên bản"}
+          {busy ? tr("Đang lưu…") : confirm ? tr("Xác nhận giữ mốc") : tr("Lưu phiên bản")}
         </Button>
       </fieldset>
     </Dialog>

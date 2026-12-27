@@ -33,7 +33,8 @@ export function learningDate() {
   return new Date(field("year"), field("month") - 1, field("day"));
 }
 
-export function dateLabel(now: Date) {
+export function dateLabel(now: Date, locale = "vi") {
+  if (locale !== "vi") return now.toLocaleDateString(locale, { dateStyle: "full" });
   const day = now.toLocaleDateString("vi-VN", { weekday: "long" });
   return day + ", " + now.getDate() + " tháng " + (now.getMonth() + 1) + " năm " + now.getFullYear();
 }

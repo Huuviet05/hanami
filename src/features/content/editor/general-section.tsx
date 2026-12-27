@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import type { LessonFile } from "../schema";
 
 const stepOptions: { value: LessonFile["required_steps"][number]; label: string }[] = [
@@ -16,6 +17,7 @@ export function GeneralSection({
   isExisting: boolean;
   onChange: (next: LessonFile) => void;
 }) {
+  const tr = useI18n();
   function toggleStep(step: LessonFile["required_steps"][number]) {
     const has = lesson.required_steps.includes(step);
     const nextSteps = has
@@ -26,11 +28,11 @@ export function GeneralSection({
   }
 
   return (
-    <section className="surface grid gap-5 p-5 sm:p-6" aria-label="Thông tin chung">
-      <h2>Thông tin chung</h2>
+    <section className="surface grid gap-5 p-5 sm:p-6" aria-label={tr("Thông tin chung")}>
+      <h2>{tr("Thông tin chung")}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="setup-field">
-          <span>Mã bài học</span>
+          <span>{tr("Mã bài học")}</span>
           <input
             className="ops-input"
             value={lesson.id}
@@ -40,7 +42,7 @@ export function GeneralSection({
           />
         </label>
         <label className="setup-field">
-          <span>Phiên bản (revision)</span>
+          <span>{tr("Phiên bản (revision)")}</span>
           <input
             className="ops-input tabular"
             type="number"
@@ -52,7 +54,7 @@ export function GeneralSection({
           />
         </label>
         <label className="setup-field sm:col-span-2" id="field-title-vi">
-          <span>Tên bài học (tiếng Việt)</span>
+          <span>{tr("Tên bài học (tiếng Việt)")}</span>
           <input
             className="ops-input"
             value={lesson.title_vi}
@@ -61,7 +63,7 @@ export function GeneralSection({
           />
         </label>
         <label className="setup-field">
-          <span>Cấp độ JLPT</span>
+          <span>{tr("Cấp độ JLPT")}</span>
           <select
             value={lesson.level}
             onChange={(e) => onChange({ ...lesson, level: e.target.value as LessonFile["level"] })}
@@ -74,16 +76,16 @@ export function GeneralSection({
           </select>
         </label>
         <label className="setup-field">
-          <span>Chủ đề</span>
+          <span>{tr("Chủ đề")}</span>
           <input
             className="ops-input"
             value={lesson.topic ?? ""}
             onChange={(e) => onChange({ ...lesson, topic: e.target.value || undefined })}
-            placeholder="Giao tiếp"
+            placeholder={tr("Giao tiếp")}
           />
         </label>
         <label className="setup-field sm:col-span-2">
-          <span>Nguồn biên soạn</span>
+          <span>{tr("Nguồn biên soạn")}</span>
           <input
             className="ops-input"
             value={lesson.source}
@@ -92,19 +94,19 @@ export function GeneralSection({
           />
         </label>
         <label className="setup-field" id="field-rights">
-          <span>Quyền sử dụng</span>
+          <span>{tr("Quyền sử dụng")}</span>
           <select
             value={lesson.rights_status}
             onChange={(e) =>
               onChange({ ...lesson, rights_status: e.target.value as LessonFile["rights_status"] })
             }
           >
-            <option value="pending_editor_review">Chờ xác nhận bản quyền</option>
-            <option value="approved">Đã xác nhận quyền sử dụng</option>
+            <option value="pending_editor_review">{tr("Chờ xác nhận bản quyền")}</option>
+            <option value="approved">{tr("Đã xác nhận quyền sử dụng")}</option>
           </select>
         </label>
         <label className="setup-field">
-          <span>Bài khuyến nghị học trước (mã cách nhau dấu phẩy)</span>
+          <span>{tr("Bài khuyến nghị học trước (mã cách nhau dấu phẩy)")}</span>
           <input
             className="ops-input"
             value={(lesson.recommended_before ?? []).join(", ")}
@@ -122,7 +124,7 @@ export function GeneralSection({
       </div>
 
       <fieldset className="grid gap-2 border-t pt-4">
-        <legend className="text-sm font-semibold">Bước học bắt buộc</legend>
+        <legend className="text-sm font-semibold">{tr("Bước học bắt buộc")}</legend>
         <div className="flex flex-wrap gap-4">
           {stepOptions.map((opt) => (
             <label key={opt.value} className="ops-check">
@@ -132,7 +134,7 @@ export function GeneralSection({
                 checked={lesson.required_steps.includes(opt.value)}
                 onChange={() => toggleStep(opt.value)}
               />
-              <span>{opt.label}</span>
+              <span>{tr(opt.label)}</span>
             </label>
           ))}
         </div>

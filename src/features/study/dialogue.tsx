@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Eye, EyeOff, Headphones, Languages, Pause, Play, RotateCcw, Flag, Search } from "lucide-react";
@@ -31,6 +32,7 @@ export function Dialogue({
   contentVersion?: number;
   onOpen: (sense: string) => void;
 }) {
+  const tr = useI18n();
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [translated, setTranslated] = useState(false);
@@ -69,7 +71,7 @@ export function Dialogue({
         <b className="text-accent">{line.speaker_vi}</b>
         <Button size="small" variant="ghost" aria-pressed={showJa} onClick={() => setShowJa(!showJa)}>
           {showJa ? <EyeOff /> : <Eye />}
-          {showJa ? "Ẩn lời Nhật" : "Hiện lời Nhật"}
+          {showJa ? tr("Ẩn lời Nhật") : tr("Hiện lời Nhật")}
         </Button>
       </div>
       <div className="my-2 sm:my-5">
@@ -107,7 +109,7 @@ export function Dialogue({
           onClick={() => setTranslated(!translated)}
         >
           <Languages />
-          {translated ? "Ẩn bản dịch" : "Hiện bản dịch"}
+          {translated ? tr("Ẩn bản dịch") : tr("Hiện bản dịch")}
         </Button>
       </div>
       {line.audio_asset_id && (
@@ -129,37 +131,37 @@ export function Dialogue({
         {failed ? (
           <>
             <p role="alert" className="w-full text-sm text-accent">
-              Không phát được bản thu. Bạn vẫn có thể đọc lời thoại.
+              {tr("Không phát được bản thu. Bạn vẫn có thể đọc lời thoại.")}
             </p>
-            {line.audio_asset_id && <Button onClick={() => play(true)}>Thử lại</Button>}
+            {line.audio_asset_id && <Button onClick={() => play(true)}>{tr("Thử lại")}</Button>}
             <Button
               variant="outline"
               onClick={notify}
               disabled={reported === "Đang gửi…" || reported === "Đã báo lỗi"}
             >
               <Flag />
-              {reported || "Báo lỗi nội dung"}
+              {tr(reported || "Báo lỗi nội dung")}
             </Button>
           </>
         ) : (
           <>
             <Button variant="ink" onClick={() => play()}>
               {playing ? <Pause /> : <Play />}
-              {playing ? "Tạm dừng" : "Nghe câu"}
+              {playing ? tr("Tạm dừng") : tr("Nghe câu")}
               {playing && <Waveform playing />}
             </Button>
             <Button variant="outline" onClick={() => play(true)}>
               <RotateCcw />
-              Phát lại
+              {tr("Phát lại")}
             </Button>
           </>
         )}
       </div>
       {isCourse(lessonId) && <Link href={"/luyen-nghe/" + lessonId} className={buttonVariants({ variant: "soft", className: "mt-3" })}>
-        <Headphones /> Luyện nghe và shadowing
+        <Headphones /> {tr("Luyện nghe và shadowing")}
       </Link>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
-        <p>{line.terms.length ? "Chạm từ gạch chân để xem nghĩa." : "Sao chép cụm từ để tìm thủ công."}</p>
+        <p>{line.terms.length ? tr("Chạm từ gạch chân để xem nghĩa.") : tr("Sao chép cụm từ để tìm thủ công.")}</p>
         <div className="flex flex-wrap items-center gap-1">
           <ReportContentButton
             contentType="dialogue"
@@ -168,7 +170,7 @@ export function Dialogue({
             lessonRevisionId={lessonRevisionId ?? null}
             contentVersion={contentVersion ?? 1}
             defaultReason={failed ? "audio_broken" : "wrong_reading"}
-            label="Báo lỗi học liệu"
+            label={tr("Báo lỗi học liệu")}
           />
           <Link
             className={buttonVariants({ variant: "ghost", size: "small" })}
@@ -177,12 +179,12 @@ export function Dialogue({
             rel="noopener"
           >
             <Search />
-            Tra từ
+            {tr("Tra từ")}
           </Link>
         </div>
       </div>
       <Dialog
-        title="Nghĩa trong câu"
+        title={tr("Nghĩa trong câu")}
         open={!!word}
         onClose={() => {
           setWord(null);

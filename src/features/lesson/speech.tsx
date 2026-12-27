@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { Volume2, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function useJapaneseSpeech(scope?: string) {
 }
 
 export function Speech({ text, label }: { text: string; label: string }) {
+  const tr = useI18n();
   const { play, playing, error } = useJapaneseSpeech();
   return (
     <div className="flex flex-col items-end gap-2">
@@ -72,7 +74,7 @@ export function Speech({ text, label }: { text: string; label: string }) {
           className="rounded-full"
           variant="soft"
           size="icon"
-          aria-label={(playing ? "Dừng " : error ? "Thử nghe lại " : "Nghe ") + label}
+          aria-label={(playing ? (tr("Dừng") + " ") : error ? (tr("Thử nghe lại") + " ") : tr("Nghe") + " ") + label}
           onClick={() => play(text)}
         >
           {playing ? <Square /> : <Volume2 />}
@@ -80,7 +82,7 @@ export function Speech({ text, label }: { text: string; label: string }) {
       </div>
       {error && (
         <p role="status" className="max-w-40 text-xs text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

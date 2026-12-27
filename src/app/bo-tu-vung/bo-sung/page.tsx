@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import Link from "next/link";
 import { learner } from "@/features/study/repository";
@@ -6,9 +7,13 @@ import { JLPT_LEVELS, type JlptLevel } from "@/features/content/shared/types";
 import { wordSetOverviewSchema } from "@/features/word-sets/model";
 import { WordSetsBrowser } from "@/features/word-sets/browser";
 
-export const metadata = { title: "Bài bổ sung" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Bài bổ sung") };
+}
 
 export default async function WordSetsPage() {
+  const tr = await getI18n();
   const user = await learner();
   const { data, error } = await user.db.rpc("list_word_sets", { filters: {} });
   const parsed = wordSetOverviewSchema.safeParse(data);
@@ -19,11 +24,11 @@ export default async function WordSetsPage() {
   return (
     <Frame role={user.role}>
       <ActivityTracker />
-      <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/bo-tu-vung">← Từ vựng</Link>
-      <h1 className="mb-5">Bài bổ sung</h1>
+      <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/bo-tu-vung">{tr("← Từ vựng")}</Link>
+      <h1 className="mb-5">{tr("Bài bổ sung")}</h1>
       {error || !parsed.success ? (
         <p role="alert" className="my-6 text-accent">
-          Chưa tải được danh sách bộ từ vựng. Vui lòng tải lại trang.
+          {tr("Chưa tải được danh sách bộ từ vựng. Vui lòng tải lại trang.")}
         </p>
       ) : (
         <WordSetsBrowser initialOverview={parsed.data} initialLevel={initialLevel} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Radio, Timer } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -52,6 +53,7 @@ export function ParallelPanel({
   status,
   caption,
 }: Props) {
+  const tr = useI18n();
   const [invalid, setInvalid] = useState(false);
   const prev = cues.findLast((c) => c.start < (active?.start ?? position));
   const next = cues.find((c) => c.start > (active?.start ?? position));
@@ -60,7 +62,7 @@ export function ParallelPanel({
     <>
       <Button
         size="icon"
-        aria-label="Câu trước"
+        aria-label={tr("Câu trước")}
         variant="outline"
         disabled={!prev}
         onClick={() => prev && study.seek(prev.start)}
@@ -77,12 +79,12 @@ export function ParallelPanel({
           {study.running ? (
             <>
               <Pause />
-              Dừng phụ đề
+              {tr("Dừng phụ đề")}
             </>
           ) : (
             <>
               <Play />
-              Chạy phụ đề
+              {tr("Chạy phụ đề")}
             </>
           )}
         </Button>
@@ -94,7 +96,7 @@ export function ParallelPanel({
       )}
       <Button
         size="icon"
-        aria-label="Câu tiếp theo"
+        aria-label={tr("Câu tiếp theo")}
         variant="outline"
         disabled={!next}
         onClick={() => next && study.seek(next.start)}
@@ -108,7 +110,7 @@ export function ParallelPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
           {study.linked ? <Radio size={18} /> : <Timer size={18} />}
-          {labels[study.state]}
+          {tr(labels[study.state])}
         </span>
         <a
           className={buttonVariants({ variant: "soft", size: "small" })}
@@ -120,7 +122,7 @@ export function ParallelPanel({
             e.currentTarget.href = study.installed ? url + "#hanami-" + key : url;
           }}
         >
-          {study.state === "waiting" ? "Mở lại YouTube" : "Mở YouTube"} · <ShortTime ms={position} />
+          {study.state === "waiting" ? tr("Mở lại YouTube") : tr("Mở YouTube")} · <ShortTime ms={position} />
           <ArrowUpRight />
         </a>
       </div>
@@ -128,14 +130,14 @@ export function ParallelPanel({
       <p className="text-sm leading-6 text-muted">
         {study.message ||
           (study.state === "ad"
-            ? "Phụ đề sẽ tiếp tục khi video phát trở lại. Nếu chọn câu, Hanami sẽ tua sau quảng cáo."
+            ? tr("Phụ đề sẽ tiếp tục khi video phát trở lại. Nếu chọn câu, Hanami sẽ tua sau quảng cáo.")
             : study.state === "waiting"
-              ? "Đang chờ YouTube. Nếu video đứng lâu, hãy đóng tab video rồi mở lại từ mốc trên."
+              ? tr("Đang chờ YouTube. Nếu video đứng lâu, hãy đóng tab video rồi mở lại từ mốc trên.")
               : study.linked
-                ? "Phát và chỉnh tốc độ trên YouTube. Chọn câu trong Hanami để tua video."
+                ? tr("Phát và chỉnh tốc độ trên YouTube. Chọn câu trong Hanami để tua video.")
                 : study.installed
-                  ? "Mở YouTube bằng nút trên để kết nối. Nhấn Phát ở tab video nếu cần."
-                  : "Mở video bên cạnh Hanami. Khi video bắt đầu, bấm Chạy phụ đề. Tạm dừng khi có quảng cáo.")}
+                  ? tr("Mở YouTube bằng nút trên để kết nối. Nhấn Phát ở tab video nếu cần.")
+                  : tr("Mở video bên cạnh Hanami. Khi video bắt đầu, bấm Chạy phụ đề. Tạm dừng khi có quảng cáo."))}
       </p>
       <div className="flex flex-wrap items-center gap-2">{navigation}</div>
       {!study.linked && (
@@ -144,23 +146,23 @@ export function ParallelPanel({
             <Button
               variant="outline"
               size="small"
-              aria-label="Lùi phụ đề 1 giây"
+              aria-label={tr("Lùi phụ đề 1 giây")}
               onClick={() => study.seek(position - 1000)}
               disabled={position === 0}
             >
-              −1 giây
+              {tr("−1 giây")}
             </Button>
             <Button
               variant="outline"
               size="small"
-              aria-label="Tiến phụ đề 1 giây"
+              aria-label={tr("Tiến phụ đề 1 giây")}
               onClick={() => study.seek(position + 1000)}
               disabled={position >= duration}
             >
-              +1 giây
+              {tr("+1 giây")}
             </Button>
             <SelectMenu
-              ariaLabel="Tốc độ phụ đề"
+              ariaLabel={tr("Tốc độ phụ đề")}
               className="min-w-20 flex-1"
               value={String(study.speed)}
               options={[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((n) => ({ value: String(n), label: n + "×" }))}
@@ -183,8 +185,8 @@ export function ParallelPanel({
             <input
               className="min-h-11 min-w-24 flex-1 tabular-nums"
               name="moment"
-              aria-label="Giờ trên YouTube"
-              placeholder="Phút và giây"
+              aria-label={tr("Giờ trên YouTube")}
+              placeholder={tr("Phút và giây")}
               maxLength={12}
               required
               aria-invalid={invalid}
@@ -194,12 +196,12 @@ export function ParallelPanel({
               }}
             />
             <Button variant="outline" size="small" type="submit">
-              Căn giờ
+              {tr("Căn giờ")}
             </Button>
           </form>
           {invalid && (
             <p role="alert" className="text-sm text-accent">
-              Nhập phút và giây trong video, ví dụ 01:15.
+              {tr("Nhập phút và giây trong video, ví dụ 01:15.")}
             </p>
           )}
         </>
@@ -207,40 +209,38 @@ export function ParallelPanel({
       <div className="flex flex-wrap items-center gap-2">
         {study.linked && (
           <Button variant="outline" size="small" onClick={study.unlink}>
-            Căn giờ thủ công
+            {tr("Căn giờ thủ công")}
           </Button>
         )}
         {save && (
           <Button variant="ghost" size="small" onClick={save} disabled={saving}>
-            Lưu mốc này
+            {tr("Lưu mốc này")}
           </Button>
         )}
         <FloatingCaption cue={active} reading={reading} showVi={showVi} controls={navigation} position={position} />
       </div>
       {save && (
         <p role="status" className="text-sm leading-5 text-muted">
-          {status || "Chọn Lưu mốc này để lần sau học tiếp từ đây."}
+          {status || tr("Chọn Lưu mốc này để lần sau học tiếp từ đây.")}
         </p>
       )}
       {!study.linked && (
         <details className="text-sm leading-6">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold text-accent">
-            Đồng bộ tự động với YouTube
+            {tr("Đồng bộ tự động với YouTube")}
           </summary>
           <p>
-            Tiện ích tùy chọn cho Chrome trên máy tính. Giải nén tệp, mở <code>chrome://extensions</code>, bật Chế độ
-            dành cho nhà phát triển rồi chọn Tải tiện ích đã giải nén. Tải lại Hanami và mở video từ Học song song.
+            {tr("Tiện ích tùy chọn cho Chrome trên máy tính. Giải nén tệp, mở")} <code>chrome://extensions</code>{tr(", bật Chế độ dành cho nhà phát triển rồi chọn Tải tiện ích đã giải nén. Tải lại Hanami và mở video từ Học song song.")}
           </p>
           <p className="mt-2 text-muted">
-            Tiện ích kết nối hai tab của cùng video, chuyển thời gian, trạng thái phát và lệnh tua. Đóng tab video hoặc
-            thoát Học song song để ngắt kết nối.
+            {tr("Tiện ích kết nối hai tab của cùng video, chuyển thời gian, trạng thái phát và lệnh tua. Đóng tab video hoặc thoát Học song song để ngắt kết nối.")}
           </p>
           <a
             href="/hanami-youtube.zip"
             download
             className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
           >
-            Tải tiện ích Hanami (.zip)
+            {tr("Tải tiện ích Hanami (.zip)")}
           </a>
         </details>
       )}

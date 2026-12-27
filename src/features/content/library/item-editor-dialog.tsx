@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Save } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -174,6 +175,7 @@ export function ItemEditorDialog({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const tr = useI18n();
   const [f, setF] = useState<DraftFields>(() => toDraftFields(type, item));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -207,17 +209,17 @@ export function ItemEditorDialog({
       if (res.status === 409 && json.conflict) {
         setConflictVersion(json.current_version ?? null);
         setError(
-          `Bản ghi đã được cập nhật ở phiên khác (phiên bản hiện tại: ${json.current_version ?? "?"}). Dữ liệu bạn đang gõ vẫn được giữ nguyên; hãy tải lại để đối chiếu.`,
+          tr("Bản ghi đã được cập nhật ở phiên khác (phiên bản hiện tại: {0}). Dữ liệu bạn đang gõ vẫn được giữ nguyên; hãy tải lại để đối chiếu.", json.current_version ?? "?"),
         );
         return;
       }
       if (!res.ok) {
-        setError(json.message_vi || "Chưa lưu được học liệu. Kiểm tra các trường bắt buộc.");
+        setError(json.message_vi || tr("Chưa lưu được học liệu. Kiểm tra các trường bắt buộc."));
         return;
       }
-      onSaved(item ? `Đã lưu ${f.code} (phiên bản mới).` : `Đã tạo bản nháp ${json.code ?? f.code}.`);
+      onSaved(item ? tr("Đã lưu {0} (phiên bản mới).", f.code) : tr("Đã tạo bản nháp {0}.", json.code ?? f.code));
     } catch {
-      setError("Lỗi kết nối mạng khi lưu học liệu. Thử lại.");
+      setError(tr("Lỗi kết nối mạng khi lưu học liệu. Thử lại."));
     } finally {
       setBusy(false);
     }
@@ -230,8 +232,8 @@ export function ItemEditorDialog({
     <Dialog
       open={open}
       size="wide"
-      title={item ? `Chỉnh sửa ${label}: ${item.code}` : `Tạo ${label} mới (bản nháp)`}
-      description="Nội dung mới và bản sửa luôn giữ trạng thái bản nháp, chờ xác nhận quyền sử dụng. Mục đã xuất bản không được sửa trực tiếp."
+      title={item ? tr("Chỉnh sửa {0}: {1}", label, item.code) : tr("Tạo {0} mới (bản nháp)", label)}
+      description={tr("Nội dung mới và bản sửa luôn giữ trạng thái bản nháp, chờ xác nhận quyền sử dụng. Mục đã xuất bản không được sửa trực tiếp.")}
       onClose={onClose}
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="grid gap-4">
@@ -239,10 +241,10 @@ export function ItemEditorDialog({
           <div role="alert" className="danger-zone flex items-start gap-2 p-3 text-sm text-accent">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>
-              {error}
+              {tr(error)}
               {conflictVersion !== null && (
                 <span className="mt-1 block text-xs text-muted">
-                  Phiên bản mới nhất trên máy chủ: v{conflictVersion}.
+                  {tr("Phiên bản mới nhất trên máy chủ: v")}{conflictVersion}.
                 </span>
               )}
             </span>
@@ -251,7 +253,7 @@ export function ItemEditorDialog({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm font-medium">
-            Mã ổn định *
+            {tr("Mã ổn định *")}
             <input
               className="ops-input"
               required
@@ -262,7 +264,7 @@ export function ItemEditorDialog({
             />
           </label>
           <label className="text-sm font-medium">
-            Cấp độ JLPT *
+            {tr("Cấp độ JLPT *")}
             <select
               className="ops-input"
               value={f.level}
@@ -274,7 +276,7 @@ export function ItemEditorDialog({
             </select>
           </label>
           <label className="text-sm font-medium">
-            Chủ đề
+            {tr("Chủ đề")}
             <input
               className="ops-input"
               value={f.topic}
@@ -286,14 +288,14 @@ export function ItemEditorDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium">
             {type === "vocabulary"
-              ? "Từ vựng tiếng Nhật *"
+              ? tr("Từ vựng tiếng Nhật *")
               : type === "kanji"
-                ? "Chữ Kanji *"
+                ? tr("Chữ Kanji *")
                 : type === "grammar"
-                  ? "Mẫu ngữ pháp *"
+                  ? tr("Mẫu ngữ pháp *")
                   : type === "question"
-                    ? "Đề bài tiếng Việt *"
-                    : "Câu hội thoại tiếng Nhật *"}
+                    ? tr("Đề bài tiếng Việt *")
+                    : tr("Câu hội thoại tiếng Nhật *")}
             <input
               className="ops-input"
               required
@@ -304,12 +306,12 @@ export function ItemEditorDialog({
           </label>
           <label className="text-sm font-medium">
             {type === "vocabulary"
-              ? "Cách đọc (kana) *"
+              ? tr("Cách đọc (kana) *")
               : type === "question"
-                ? "Ngữ liệu tiếng Nhật"
+                ? tr("Ngữ liệu tiếng Nhật")
                 : type === "kanji"
-                  ? "Âm Hán Việt / đọc chính"
-                  : "Cách đọc (kana)"}
+                  ? tr("Âm Hán Việt / đọc chính")
+                  : tr("Cách đọc (kana)")}
             <input
               className="ops-input"
               required={type === "vocabulary"}
@@ -322,7 +324,7 @@ export function ItemEditorDialog({
 
         {type !== "question" && (
           <label className="text-sm font-medium">
-            {type === "grammar" ? "Giải thích nghĩa tiếng Việt *" : type === "dialogue" ? "Bản dịch tiếng Việt *" : "Nghĩa tiếng Việt *"}
+            {type === "grammar" ? tr("Giải thích nghĩa tiếng Việt *") : type === "dialogue" ? tr("Bản dịch tiếng Việt *") : tr("Nghĩa tiếng Việt *")}
             <textarea
               className="ops-input min-h-20"
               required
@@ -335,7 +337,7 @@ export function ItemEditorDialog({
         {type === "vocabulary" && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium">
-              Loại từ
+              {tr("Loại từ")}
               <select
                 className="ops-input"
                 value={f.subtype || "noun"}
@@ -347,7 +349,7 @@ export function ItemEditorDialog({
               </select>
             </label>
             <label className="text-sm font-medium">
-              Mã từ gốc (tùy chọn)
+              {tr("Mã từ gốc (tùy chọn)")}
               <input
                 className="ops-input"
                 value={f.secondary_code}
@@ -355,11 +357,11 @@ export function ItemEditorDialog({
               />
             </label>
             <label className="text-sm font-medium">
-              Câu ví dụ (JA)
+              {tr("Câu ví dụ (JA)")}
               <input className="ops-input" lang="ja" value={f.example_ja} onChange={(e) => set("example_ja", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Dịch câu ví dụ (VI)
+              {tr("Dịch câu ví dụ (VI)")}
               <input className="ops-input" value={f.example_vi} onChange={(e) => set("example_vi", e.target.value)} />
             </label>
           </div>
@@ -368,27 +370,27 @@ export function ItemEditorDialog({
         {type === "kanji" && (
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-sm font-medium">
-              Âm Hán Việt
+              {tr("Âm Hán Việt")}
               <input className="ops-input" value={f.subtype} onChange={(e) => set("subtype", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Âm On (ngăn bằng |)
+              {tr("Âm On (ngăn bằng |)")}
               <input className="ops-input" lang="ja" value={f.on_readings} onChange={(e) => set("on_readings", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Âm Kun (ngăn bằng |)
+              {tr("Âm Kun (ngăn bằng |)")}
               <input className="ops-input" lang="ja" value={f.kun_readings} onChange={(e) => set("kun_readings", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Số nét
+              {tr("Số nét")}
               <input className="ops-input" type="number" min={1} max={64} value={f.strokes} onChange={(e) => set("strokes", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Bộ thủ
+              {tr("Bộ thủ")}
               <input className="ops-input" lang="ja" value={f.radical} onChange={(e) => set("radical", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Từ ví dụ
+              {tr("Từ ví dụ")}
               <input className="ops-input" lang="ja" value={f.example_ja} onChange={(e) => set("example_ja", e.target.value)} />
             </label>
           </div>
@@ -397,23 +399,23 @@ export function ItemEditorDialog({
         {type === "grammar" && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium">
-              Công thức *
+              {tr("Công thức *")}
               <input className="ops-input" required value={f.formula} onChange={(e) => set("formula", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Ngữ cảnh sử dụng *
+              {tr("Ngữ cảnh sử dụng *")}
               <input className="ops-input" required value={f.context_vi} onChange={(e) => set("context_vi", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Ví dụ (JA) *
+              {tr("Ví dụ (JA) *")}
               <input className="ops-input" required lang="ja" value={f.example_ja} onChange={(e) => set("example_ja", e.target.value)} />
             </label>
             <label className="text-sm font-medium">
-              Dịch ví dụ (VI) *
+              {tr("Dịch ví dụ (VI) *")}
               <input className="ops-input" required value={f.example_vi} onChange={(e) => set("example_vi", e.target.value)} />
             </label>
             <label className="text-sm font-medium sm:col-span-2">
-              Lưu ý cho người Việt
+              {tr("Lưu ý cho người Việt")}
               <input className="ops-input" value={f.note_vi} onChange={(e) => set("note_vi", e.target.value)} />
             </label>
           </div>
@@ -423,20 +425,20 @@ export function ItemEditorDialog({
           <div className="grid gap-3">
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="text-sm font-medium">
-                Dạng câu hỏi
+                {tr("Dạng câu hỏi")}
                 <select className="ops-input" value={f.subtype || "single_choice"} onChange={(e) => set("subtype", e.target.value)}>
-                  <option value="single_choice">Một đáp án</option>
-                  <option value="particle">Trợ từ</option>
+                  <option value="single_choice">{tr("Một đáp án")}</option>
+                  <option value="particle">{tr("Trợ từ")}</option>
                 </select>
               </label>
               <label className="text-sm font-medium">
-                Nhóm JLPT
+                {tr("Nhóm JLPT")}
                 <select className="ops-input" value={f.jlpt_group} onChange={(e) => set("jlpt_group", e.target.value)}>
                   {JLPT_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </label>
               <label className="text-sm font-medium">
-                Đáp án đúng
+                {tr("Đáp án đúng")}
                 <select className="ops-input" value={f.correct_option_id} onChange={(e) => set("correct_option_id", e.target.value)}>
                   <option value="A">A</option>
                   <option value="B">B</option>
@@ -447,24 +449,24 @@ export function ItemEditorDialog({
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-medium">
-                Phương án A *
+                {tr("Phương án A *")}
                 <input className="ops-input" required value={f.choice_a} onChange={(e) => set("choice_a", e.target.value)} />
               </label>
               <label className="text-sm font-medium">
-                Phương án B *
+                {tr("Phương án B *")}
                 <input className="ops-input" required value={f.choice_b} onChange={(e) => set("choice_b", e.target.value)} />
               </label>
               <label className="text-sm font-medium">
-                Phương án C
+                {tr("Phương án C")}
                 <input className="ops-input" value={f.choice_c} onChange={(e) => set("choice_c", e.target.value)} />
               </label>
               <label className="text-sm font-medium">
-                Phương án D
+                {tr("Phương án D")}
                 <input className="ops-input" value={f.choice_d} onChange={(e) => set("choice_d", e.target.value)} />
               </label>
             </div>
             <label className="text-sm font-medium">
-              Lời giải tiếng Việt *
+              {tr("Lời giải tiếng Việt *")}
               <textarea className="ops-input min-h-20" required value={f.explanation_vi} onChange={(e) => set("explanation_vi", e.target.value)} />
             </label>
           </div>
@@ -473,15 +475,15 @@ export function ItemEditorDialog({
         {type === "dialogue" && (
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-sm font-medium">
-              Mã hội thoại *
+              {tr("Mã hội thoại *")}
               <input className="ops-input" required value={f.secondary_code} onChange={(e) => set("secondary_code", e.target.value)} placeholder="DLG-N5-001" />
             </label>
             <label className="text-sm font-medium">
-              Vai người nói *
+              {tr("Vai người nói *")}
               <input className="ops-input" required value={f.speaker_vi} onChange={(e) => set("speaker_vi", e.target.value)} placeholder="Nhân viên" />
             </label>
             <label className="text-sm font-medium">
-              Thứ tự câu
+              {tr("Thứ tự câu")}
               <input className="ops-input" type="number" min={1} max={200} value={f.sort_order} onChange={(e) => set("sort_order", e.target.value)} />
             </label>
           </div>
@@ -489,33 +491,33 @@ export function ItemEditorDialog({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm font-medium">
-            Mã tệp âm thanh
+            {tr("Mã tệp âm thanh")}
             <input className="ops-input" value={f.audio_asset_id} onChange={(e) => set("audio_asset_id", e.target.value)} placeholder="ten-tep.mp3" />
           </label>
           <label className="text-sm font-medium">
-            Mã tệp hình ảnh
+            {tr("Mã tệp hình ảnh")}
             <input className="ops-input" value={f.image_asset_id} onChange={(e) => set("image_asset_id", e.target.value)} placeholder="ten-anh.webp" />
           </label>
           <label className="text-sm font-medium">
-            Nguồn biên soạn
+            {tr("Nguồn biên soạn")}
             <input className="ops-input" value={f.source} onChange={(e) => set("source", e.target.value)} />
           </label>
         </div>
 
         {item && (
           <label className="text-sm font-medium">
-            Ghi chú thay đổi (lưu lịch sử phiên bản)
-            <input className="ops-input" value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Vd: Chỉnh lại nghĩa theo ngữ cảnh N5" />
+            {tr("Ghi chú thay đổi (lưu lịch sử phiên bản)")}
+            <input className="ops-input" value={f.reason} onChange={(e) => set("reason", e.target.value)} placeholder={tr("Vd: Chỉnh lại nghĩa theo ngữ cảnh N5")} />
           </label>
         )}
 
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Hủy
+            {tr("Hủy")}
           </Button>
           <Button type="submit" disabled={busy || isPublished}>
             <Save size={16} />
-            {busy ? "Đang lưu…" : item ? "Lưu thay đổi" : "Tạo bản nháp"}
+            {busy ? tr("Đang lưu…") : item ? tr("Lưu thay đổi") : tr("Tạo bản nháp")}
           </Button>
         </div>
       </form>

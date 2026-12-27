@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check, Play } from "lucide-react";
@@ -8,6 +9,7 @@ import { kanaRows, type KanaDirection, type KanaScript } from "./kana-generator"
 const counts = [5, 10, 20] as const;
 
 export function KanaPractice() {
+  const tr = useI18n();
   const router = useRouter();
   const [script, setScript] = useState<KanaScript>("hiragana");
   const [direction, setDirection] = useState<KanaDirection>("char_to_sound");
@@ -61,7 +63,7 @@ export function KanaPractice() {
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? "Chưa tạo được lượt luyện chữ. Hãy thử lại.");
+        setError(body?.message_vi ?? tr("Chưa tạo được lượt luyện chữ. Hãy thử lại."));
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);
@@ -75,15 +77,15 @@ export function KanaPractice() {
   return (
     <section className="surface grid gap-6 p-5 sm:p-7">
       <div>
-        <h2>Luyện nhận mặt chữ</h2>
+        <h2>{tr("Luyện nhận mặt chữ")}</h2>
         <p className="mt-1 text-sm text-muted">
-          Câu hỏi và các phương án nhiễu chỉ lấy trong đúng những hàng bạn chọn, không trùng đáp án.
+          {tr("Câu hỏi và các phương án nhiễu chỉ lấy trong đúng những hàng bạn chọn, không trùng đáp án.")}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <p className="mb-2 text-sm font-semibold">Bảng chữ</p>
+          <p className="mb-2 text-sm font-semibold">{tr("Bảng chữ")}</p>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -101,14 +103,14 @@ export function KanaPractice() {
                   setInsufficient(null);
                 }}
               >
-                {label}
+                {tr(label)}
               </Button>
             ))}
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-semibold">Chiều luyện</p>
+          <p className="mb-2 text-sm font-semibold">{tr("Chiều luyện")}</p>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -126,14 +128,14 @@ export function KanaPractice() {
                   setInsufficient(null);
                 }}
               >
-                {label}
+                {tr(label)}
               </Button>
             ))}
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-sm font-semibold">Số câu</p>
+          <p className="mb-2 text-sm font-semibold">{tr("Số câu")}</p>
           <div className="grid grid-cols-3 gap-2">
             {counts.map((n) => (
               <Button
@@ -155,7 +157,7 @@ export function KanaPractice() {
 
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold">Chọn hàng chữ ({rows.length} hàng · {uniqueSounds} chữ khác nhau)</p>
+          <p className="text-sm font-semibold">{tr("Chọn hàng chữ (")}{rows.length} {tr("hàng ·")} {uniqueSounds} {tr("chữ khác nhau)")}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -163,13 +165,13 @@ export function KanaPractice() {
               size="small"
               onClick={() => setRows(kanaRows.filter((r) => r.group === "basic").map((r) => r.id))}
             >
-              Cơ bản
+              {tr("Cơ bản")}
             </Button>
             <Button type="button" variant="ghost" size="small" onClick={() => setRows(kanaRows.map((r) => r.id))}>
-              Tất cả
+              {tr("Tất cả")}
             </Button>
             <Button type="button" variant="ghost" size="small" onClick={() => setRows([])}>
-              Bỏ chọn
+              {tr("Bỏ chọn")}
             </Button>
           </div>
         </div>
@@ -200,8 +202,7 @@ export function KanaPractice() {
         <p role="alert" className="flex items-start gap-2 rounded-xl bg-tint p-3.5 text-sm text-accent">
           <AlertCircle size={18} className="mt-0.5" />
           <span>
-            Cần tối thiểu 4 chữ có âm đọc khác nhau để tạo 4 phương án không trùng. Hiện có {uniqueSounds} — hãy
-            chọn thêm hàng chữ.
+            {tr("Cần tối thiểu 4 chữ có âm đọc khác nhau để tạo 4 phương án không trùng. Hiện có")} {uniqueSounds} {tr("— hãy chọn thêm hàng chữ.")}
           </span>
         </p>
       )}
@@ -209,15 +210,15 @@ export function KanaPractice() {
       {insufficient && (
         <div role="alert" className="grid gap-3 rounded-xl bg-tint p-4 text-sm">
           <p className="text-accent">
-            Chỉ có {insufficient.available} câu khác nhau trong phạm vi đã chọn (bạn chọn {insufficient.requested}{" "}
-            câu).
+            {tr("Chỉ có")} {insufficient.available} {tr("câu khác nhau trong phạm vi đã chọn (bạn chọn")} {insufficient.requested}{" "}
+            {tr("câu).")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" disabled={busy} onClick={() => void start(true)}>
-              Làm {insufficient.available} câu
+              {tr("Làm")} {insufficient.available} {tr("câu")}
             </Button>
             <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
-              Chọn thêm hàng
+              {tr("Chọn thêm hàng")}
             </Button>
           </div>
         </div>
@@ -225,14 +226,14 @@ export function KanaPractice() {
 
       {error && (
         <p role="alert" className="text-sm font-medium text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
 
       <div className="flex justify-end border-t pt-4">
         <Button type="button" disabled={busy || uniqueSounds < 4} onClick={() => void start(false)}>
           <Play />
-          {busy ? "Đang tạo…" : "Bắt đầu luyện chữ"}
+          {busy ? tr("Đang tạo…") : tr("Bắt đầu luyện chữ")}
         </Button>
       </div>
     </section>

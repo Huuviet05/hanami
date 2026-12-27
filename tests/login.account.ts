@@ -40,6 +40,82 @@ async function login(page: Page) {
 const fit = async (page: Page) =>
   expect(await page.evaluate(() => innerWidth >= document.documentElement.scrollWidth)).toBe(true);
 
+test("Ngôn ngữ tài khoản · điều hướng, cài đặt và bài học giữ nguyên dữ liệu", async ({ page }) => {
+  state.published = true;
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  await login(page);
+  await expect(page.getByRole("button", { name: "Bắt đầu" })).toBeVisible();
+  for (const [language, locale, settings, lessons] of [
+    ["English", "en", "Account settings", "Lessons"],
+    ["日本語", "ja", "アカウント設定", "レッスン"],
+    ["Tiếng Việt", "vi", "Cài đặt tài khoản", "Bài học"],
+  ]) {
+    await page.locator(".language-trigger").click();
+    await page.getByRole("menuitemradio", { name: language }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    for (const width of [360, 640, 1024, 1366]) {
+      await page.setViewportSize({ width, height: 820 });
+      await expect(page.getByRole("link", { name: lessons, exact: true }).first()).toBeVisible();
+      await fit(page);
+    }
+    await page.getByRole("link", { name: settings, exact: true }).click();
+    await expect(page.getByRole("heading", { name: settings })).toBeVisible();
+    await expect(page.getByText("Asia/Ho Chi Minh")).toBeVisible();
+    await page.goto("/bai-hoc");
+    await expect(page.getByText("Bài kiểm thử", { exact: true }).first()).toBeVisible();
+  }
+});
+
+for (const [locale, language] of [["en", "English"], ["ja", "日本語"]]) {
+  test(`Ngôn ngữ ${locale} · các trang học và công cụ cá nhân`, async ({ page }) => {
+    state.published = true;
+    state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+    await login(page);
+    await page.locator(".language-trigger").click();
+    await page.getByRole("menuitemradio", { name: language }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    for (const path of [
+      "/bai-hoc", "/on-the", "/bo-the", "/luyen-tap", "/so-loi", "/thong-ke",
+      "/bang-chu", "/tra-tu", "/ngu-phap", "/jlpt", "/lo-trinh/n3", "/thu-vien",
+    ]) {
+      await test.step(path, async () => {
+        const response = await page.goto(path);
+        expect(response?.ok()).toBe(true);
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expect(page).toHaveTitle(/Hanami/);
+        expect(await page.title()).not.toMatch(/[Đđạ-ỹ]/u);
+        await expect(page.locator("main")).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        for (const width of [360, 640, 1366]) {
+          await page.setViewportSize({ width, height: 780 });
+          await fit(page);
+        }
+      });
+    }
+  });
+}
+
+test("Ngôn ngữ quản trị · giữ bước nhập học liệu khi đổi ngôn ngữ", async ({ page }) => {
+  state.role = "admin";
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  await login(page);
+  await page.goto("/quan-tri/hoc-lieu/nhap");
+  for (const [language, title, tab] of [
+    ["English", "Choose a material type", "Bulk import"],
+    ["日本語", "取り込む教材の種類を選択", "一括取込"],
+    ["Tiếng Việt", "Chọn loại học liệu cần nhập", "Nhập hàng loạt"],
+  ]) {
+    await page.locator(".language-trigger").click();
+    await page.getByRole("menuitemradio", { name: language }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.locator(".content-subnav [aria-current=page]")).toHaveText(tab);
+    for (const width of [360, 640, 1366]) {
+      await page.setViewportSize({ width, height: 820 });
+      await fit(page);
+    }
+  }
+});
+
 test("Mở bài đã duyệt, ẩn đáp án cho tới khi chấm và từ chối mã lượt khác", async ({ page }) => {
   state.published = true;
   state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };

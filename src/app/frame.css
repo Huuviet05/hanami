@@ -255,10 +255,35 @@
   }
 }
 
-@media (max-width: 388px) {
-  .site-header:has(.site-actions a[aria-label="Quản lý học liệu"]) .brand span {
+@media (max-width: 480px) {
+  .site-header:has(.site-actions a[href="/quan-tri/hoc-lieu"]) .brand span {
     display: none;
   }
+}
+
+.language-trigger, .language-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  border-radius: 12px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.language-trigger { padding-inline: 9px; color: var(--muted); }
+.language-trigger:disabled { opacity: .65; }
+.language-menu.surface { padding: 6px; min-width: 166px; box-shadow: var(--shadow); border-radius: 15px; }
+.language-choice { display: flex; justify-content: space-between; padding-inline: 12px; cursor: pointer; }
+.language-choice[data-checked] { color: var(--accent); background: var(--tint); }
+.language-choice[data-highlighted], .language-trigger[aria-expanded=true] { background: var(--soft); color: var(--ink); }
+.language-choice:focus-visible { outline-offset: -2px; }
+@media (hover:hover) {
+  .language-trigger:hover { background: var(--soft); }
+}
+@media (max-width: 800px) {
+  .language-trigger span { display: none; }
 }
 
 @media (min-width: 1120px) {

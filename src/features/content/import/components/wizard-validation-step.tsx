@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -57,6 +58,7 @@ export function WizardValidationStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const tr = useI18n();
   const [filter, setFilter] = useState<FilterKey>("all");
   const [page, setPage] = useState(1);
   const [editingRow, setEditingRow] = useState<ValidatedImportRow | null>(null);
@@ -127,37 +129,37 @@ export function WizardValidationStep({
     <div className="grid gap-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Tổng số dòng</span>
+          <span className="text-xs text-muted">{tr("Tổng số dòng")}</span>
           <strong className="mt-0.5 block text-xl tabular">{summary.total}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Hợp lệ</span>
+          <span className="text-xs text-muted">{tr("Hợp lệ")}</span>
           <strong className="mt-0.5 block text-xl text-success tabular">{summary.valid}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Có lỗi</span>
+          <span className="text-xs text-muted">{tr("Có lỗi")}</span>
           <strong className={`mt-0.5 block text-xl tabular ${summary.error > 0 ? "text-accent" : ""}`}>
             {summary.error}
           </strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Cảnh báo</span>
+          <span className="text-xs text-muted">{tr("Cảnh báo")}</span>
           <strong className="mt-0.5 block text-xl text-ink-blue tabular">{summary.warning}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Trùng trong tệp</span>
+          <span className="text-xs text-muted">{tr("Trùng trong tệp")}</span>
           <strong className="mt-0.5 block text-xl tabular">{summary.duplicate_in_file}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Trùng với kho</span>
+          <span className="text-xs text-muted">{tr("Trùng với kho")}</span>
           <strong className="mt-0.5 block text-xl tabular">{summary.duplicate_in_db}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Dự kiến tạo mới</span>
+          <span className="text-xs text-muted">{tr("Dự kiến tạo mới")}</span>
           <strong className="mt-0.5 block text-xl text-success tabular">{summary.will_create}</strong>
         </div>
         <div className="surface p-3.5">
-          <span className="text-xs text-muted">Bỏ qua / cập nhật</span>
+          <span className="text-xs text-muted">{tr("Bỏ qua / cập nhật")}</span>
           <strong className="mt-0.5 block text-xl tabular">
             {summary.skipped} / {summary.will_update}
           </strong>
@@ -170,12 +172,12 @@ export function WizardValidationStep({
             {lessonOk ? (
               <>
                 <CheckCircle2 className="text-success" size={18} />
-                Gói bài học hợp lệ về cấu trúc (sẽ lưu ở trạng thái draft).
+                {tr("Gói bài học hợp lệ về cấu trúc (sẽ lưu ở trạng thái draft).")}
               </>
             ) : (
               <>
                 <AlertTriangle className="text-accent" size={18} />
-                Gói bài học còn lỗi cần khắc phục trước khi nhập.
+                {tr("Gói bài học còn lỗi cần khắc phục trước khi nhập.")}
               </>
             )}
           </div>
@@ -184,7 +186,7 @@ export function WizardValidationStep({
               {lessonIssues.map((i, idx) => (
                 <li key={idx} className="grid gap-0.5 py-2.5">
                   <span className={i.severity === "error" ? "font-semibold text-accent" : "font-semibold text-ink-blue"}>
-                    {i.sheet ? `${i.sheet} · ` : ""}Dòng {i.row}: {i.reason_vi}
+                    {i.sheet ? `${i.sheet} · ` : ""}{tr("Dòng")} {i.row}: {i.reason_vi}
                   </span>
                   <span className="text-xs text-muted">{i.guidance_vi}</span>
                 </li>
@@ -195,7 +197,7 @@ export function WizardValidationStep({
       ) : (
         <section className="surface grid min-w-0 gap-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="tablist" aria-label="Lọc kết quả kiểm tra" className="lib-tabs">
+            <div role="tablist" aria-label={tr("Lọc kết quả kiểm tra")} className="lib-tabs">
               {(Object.keys(FILTER_LABELS) as FilterKey[]).map((k) => (
                 <button
                   key={k}
@@ -204,7 +206,7 @@ export function WizardValidationStep({
                   aria-selected={filter === k}
                   onClick={() => { setFilter(k); setPage(1); }}
                 >
-                  {FILTER_LABELS[k]}
+                  {tr(FILTER_LABELS[k])}
                 </button>
               ))}
             </div>
@@ -212,15 +214,15 @@ export function WizardValidationStep({
               {allIssues.length > 0 && (
                 <>
                   <Button type="button" variant="outline" size="small" disabled={reportBusy} onClick={() => void downloadErrorReport("xlsx")}>
-                    <Download size={14} /> Báo cáo lỗi (.xlsx)
+                    <Download size={14} /> {tr("Báo cáo lỗi (.xlsx)")}
                   </Button>
                   <Button type="button" variant="outline" size="small" disabled={reportBusy} onClick={() => void downloadErrorReport("csv")}>
-                    <Download size={14} /> Báo cáo lỗi (.csv)
+                    <Download size={14} /> {tr("Báo cáo lỗi (.csv)")}
                   </Button>
                 </>
               )}
               <Button type="button" variant="soft" size="small" disabled={busy} onClick={onRevalidate}>
-                <RefreshCw size={14} /> {busy ? "Đang kiểm tra…" : "Kiểm tra lại"}
+                <RefreshCw size={14} /> {busy ? tr("Đang kiểm tra…") : tr("Kiểm tra lại")}
               </Button>
             </div>
           </div>
@@ -229,19 +231,19 @@ export function WizardValidationStep({
             <table className="lib-table">
               <thead>
                 <tr>
-                  <th>Dòng</th>
-                  <th>Trạng thái</th>
-                  <th>Mã</th>
-                  <th>Nội dung chính</th>
-                  <th>Chi tiết lỗi / cảnh báo</th>
-                  <th>Thao tác</th>
+                  <th>{tr("Dòng")}</th>
+                  <th>{tr("Trạng thái")}</th>
+                  <th>{tr("Mã")}</th>
+                  <th>{tr("Nội dung chính")}</th>
+                  <th>{tr("Chi tiết lỗi / cảnh báo")}</th>
+                  <th>{tr("Thao tác")}</th>
                 </tr>
               </thead>
               <tbody>
                 {slice.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-muted">
-                      Không có dòng nào thuộc nhóm lọc này.
+                      {tr("Không có dòng nào thuộc nhóm lọc này.")}
                     </td>
                   </tr>
                 ) : (
@@ -254,20 +256,20 @@ export function WizardValidationStep({
                           : "consolidating";
                     const label =
                       row.status === "error"
-                        ? "Có lỗi"
+                        ? tr("Có lỗi")
                         : row.status === "valid"
-                          ? "Hợp lệ"
+                          ? tr("Hợp lệ")
                           : row.status === "duplicate"
-                            ? "Trùng lặp"
+                            ? tr("Trùng lặp")
                             : row.status === "skipped"
-                              ? "Bỏ qua"
-                              : "Cảnh báo";
+                              ? tr("Bỏ qua")
+                              : tr("Cảnh báo");
                     return (
                       <tr key={`${row.sheet_name ?? ""}-${row.row_number}`} data-status={row.status}>
                         <td className="tabular font-semibold whitespace-nowrap">{row.row_number}</td>
                         <td>
                           <span className="status-badge" data-tone={tone}>
-                            {label}
+                            {tr(label)}
                           </span>
                         </td>
                         <td className="tabular whitespace-nowrap">
@@ -284,7 +286,7 @@ export function WizardValidationStep({
                         </td>
                         <td className="max-w-md text-xs">
                           {row.issues.length === 0 ? (
-                            <span className="text-success">Không phát hiện lỗi.</span>
+                            <span className="text-success">{tr("Không phát hiện lỗi.")}</span>
                           ) : (
                             <ul className="grid gap-1">
                               {row.issues.slice(0, 3).map((iss, i) => (
@@ -296,7 +298,7 @@ export function WizardValidationStep({
                                 </li>
                               ))}
                               {row.issues.length > 3 && (
-                                <li className="text-muted">+{row.issues.length - 3} lưu ý khác</li>
+                                <li className="text-muted">+{row.issues.length - 3} {tr("lưu ý khác")}</li>
                               )}
                             </ul>
                           )}
@@ -308,7 +310,7 @@ export function WizardValidationStep({
                                 type="button"
                                 variant="ghost"
                                 size="small"
-                                aria-label={`Sửa nhanh dòng ${row.row_number}`}
+                                aria-label={tr("Sửa nhanh dòng {0}", row.row_number)}
                                 onClick={() => openQuickEdit(row)}
                               >
                                 <Pencil size={15} />
@@ -319,7 +321,7 @@ export function WizardValidationStep({
                                 type="button"
                                 variant="ghost"
                                 size="small"
-                                aria-label={`So sánh trùng dòng ${row.row_number}`}
+                                aria-label={tr("So sánh trùng dòng {0}", row.row_number)}
                                 onClick={() => setDiff({ row, match: row.duplicate! })}
                               >
                                 <GitCompare size={15} />
@@ -337,7 +339,7 @@ export function WizardValidationStep({
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted tabular">
             <span>
-              Hiển thị {slice.length}/{filtered.length} dòng · Trang {page}/{totalPages}
+              {tr("Hiển thị")} {slice.length}/{filtered.length} {tr("dòng · Trang")} {page}/{totalPages}
             </span>
             <div className="flex gap-2">
               <Button
@@ -347,7 +349,7 @@ export function WizardValidationStep({
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
-                <ChevronLeft size={15} /> Trước
+                <ChevronLeft size={15} /> {tr("Trước")}
               </Button>
               <Button
                 type="button"
@@ -356,7 +358,7 @@ export function WizardValidationStep({
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
-                Sau <ChevronRight size={15} />
+                {tr("Sau")} <ChevronRight size={15} />
               </Button>
             </div>
           </div>
@@ -365,18 +367,18 @@ export function WizardValidationStep({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="button" variant="outline" onClick={onBack}>
-          <ArrowLeft size={16} /> Quay lại ánh xạ
+          <ArrowLeft size={16} /> {tr("Quay lại ánh xạ")}
         </Button>
         <Button type="button" disabled={!canProceed || busy} onClick={onNext}>
-          Tiếp tục xác nhận <ArrowRight size={16} />
+          {tr("Tiếp tục xác nhận")} <ArrowRight size={16} />
         </Button>
       </div>
 
       <Dialog
         open={Boolean(editingRow)}
         size="wide"
-        title={editingRow ? `Sửa nhanh dòng ${editingRow.row_number}` : ""}
-        description="Sau khi lưu sửa nhanh, hệ thống tự chạy kiểm tra lại dữ liệu với máy chủ."
+        title={editingRow ? tr("Sửa nhanh dòng {0}", editingRow.row_number) : ""}
+        description={tr("Sau khi lưu sửa nhanh, hệ thống tự chạy kiểm tra lại dữ liệu với máy chủ.")}
         onClose={() => setEditingRow(null)}
       >
         {editingRow && (
@@ -394,10 +396,10 @@ export function WizardValidationStep({
             ))}
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setEditingRow(null)}>
-                Hủy
+                {tr("Hủy")}
               </Button>
               <Button type="button" onClick={applyQuickEdit}>
-                Lưu & kiểm tra lại
+                {tr("Lưu & kiểm tra lại")}
               </Button>
             </div>
           </div>
@@ -407,7 +409,7 @@ export function WizardValidationStep({
       <Dialog
         open={Boolean(diff)}
         size="wide"
-        title={diff ? `So sánh trùng lặp · Dòng ${diff.row.row_number}` : ""}
+        title={diff ? tr("So sánh trùng lặp · Dòng {0}", diff.row.row_number) : ""}
         onClose={() => setDiff(null)}
       >
         {diff && (
@@ -415,29 +417,29 @@ export function WizardValidationStep({
             <p className="text-sm font-semibold text-ink-blue">{diff.match.message_vi}</p>
             <div className="diff-grid">
               <div className="diff-col grid gap-1.5">
-                <strong className="text-xs text-muted">Dữ liệu trong tệp</strong>
-                <p><strong>Mã:</strong> {diff.row.normalized?.code}</p>
-                <p lang="ja"><strong>Chính:</strong> {diff.row.normalized?.primary_text}</p>
-                <p lang="ja"><strong>Đọc:</strong> {diff.row.normalized?.reading_text || "—"}</p>
-                <p><strong>Nghĩa:</strong> {diff.row.normalized?.meaning_vi || "—"}</p>
-                <p><strong>Cấp độ:</strong> {diff.row.normalized?.level}</p>
+                <strong className="text-xs text-muted">{tr("Dữ liệu trong tệp")}</strong>
+                <p><strong>{tr("Mã:")}</strong> {diff.row.normalized?.code}</p>
+                <p lang="ja"><strong>{tr("Chính:")}</strong> {diff.row.normalized?.primary_text}</p>
+                <p lang="ja"><strong>{tr("Đọc:")}</strong> {diff.row.normalized?.reading_text || "—"}</p>
+                <p><strong>{tr("Nghĩa:")}</strong> {diff.row.normalized?.meaning_vi || "—"}</p>
+                <p><strong>{tr("Cấp độ:")}</strong> {diff.row.normalized?.level}</p>
               </div>
               <div className="diff-col grid gap-1.5">
                 <strong className="text-xs text-muted">
                   {diff.match.scope === "database"
-                    ? "Bản ghi trong Kho học liệu"
-                    : `Dòng ${diff.match.matched_row} trong cùng tệp`}
+                    ? tr("Bản ghi trong Kho học liệu")
+                    : tr("Dòng {0} trong cùng tệp", diff.match.matched_row)}
                 </strong>
                 {diff.match.existing ? (
                   <>
-                    <p><strong>Mã:</strong> {diff.match.existing.code} (v{diff.match.existing.version})</p>
-                    <p lang="ja"><strong>Chính:</strong> {diff.match.existing.primary_text}</p>
-                    <p lang="ja"><strong>Đọc:</strong> {diff.match.existing.reading_text || "—"}</p>
-                    <p><strong>Nghĩa:</strong> {diff.match.existing.meaning_vi || "—"}</p>
-                    <p><strong>Trạng thái:</strong> {diff.match.existing.status}</p>
+                    <p><strong>{tr("Mã:")}</strong> {diff.match.existing.code} (v{diff.match.existing.version})</p>
+                    <p lang="ja"><strong>{tr("Chính:")}</strong> {diff.match.existing.primary_text}</p>
+                    <p lang="ja"><strong>{tr("Đọc:")}</strong> {diff.match.existing.reading_text || "—"}</p>
+                    <p><strong>{tr("Nghĩa:")}</strong> {diff.match.existing.meaning_vi || "—"}</p>
+                    <p><strong>{tr("Trạng thái:")}</strong> {diff.match.existing.status}</p>
                   </>
                 ) : (
-                  <p className="text-muted">Đối chiếu theo dòng {diff.match.matched_row} trong tệp tải lên.</p>
+                  <p className="text-muted">{tr("Đối chiếu theo dòng")} {diff.match.matched_row} {tr("trong tệp tải lên.")}</p>
                 )}
               </div>
             </div>

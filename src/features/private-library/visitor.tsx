@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, Folder, FileAudio, Film, Captions, Link2Off } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ async function load(signal: AbortSignal, id?: string): Promise<View> {
 }
 
 export function Visitor() {
+  const tr = useI18n();
   const [id, setId] = useState<string>();
   const [folder, setFolder] = useState<string>();
   const [view, setView] = useState<View>();
@@ -93,7 +95,7 @@ export function Visitor() {
   const back = id && (
     <Button variant="ghost" className="mb-4" onClick={() => open()}>
       <ArrowLeft />
-      Về thư mục
+      {tr("Về thư mục")}
     </Button>
   );
   if (failed)
@@ -101,9 +103,9 @@ export function Visitor() {
       <section className="mx-auto max-w-md py-10 text-center">
         {back}
         <Link2Off className="mx-auto mb-4 text-accent" size={36} />
-        <h1>Chưa mở được học liệu</h1>
+        <h1>{tr("Chưa mở được học liệu")}</h1>
         <p role="alert" className="my-5 leading-7 text-muted">
-          Kiểm tra kết nối và đường dẫn. Liên kết có thể đã hết hạn hoặc được chủ sở hữu thu hồi.
+          {tr("Kiểm tra kết nối và đường dẫn. Liên kết có thể đã hết hạn hoặc được chủ sở hữu thu hồi.")}
         </p>
         <Button
           variant="outline"
@@ -112,11 +114,11 @@ export function Visitor() {
             setRevision((n) => n + 1);
           }}
         >
-          Thử lại
+          {tr("Thử lại")}
         </Button>
       </section>
     );
-  if (!view) return <p role="status">Đang mở học liệu…</p>;
+  if (!view) return <p role="status">{tr("Đang mở học liệu…")}</p>;
   if ("source" in view)
     return (
       <>
@@ -129,7 +131,7 @@ export function Visitor() {
   const files = view.files.filter((f) => f.folder_id === here.id);
   return (
     <div className="space-y-5">
-      <nav className="shelf-path" aria-label="Thư mục được chia sẻ">
+      <nav className="shelf-path" aria-label={tr("Thư mục được chia sẻ")}>
         {trail(view.folders, here.id).map((f) => (
           <button
             key={f.id}
@@ -145,7 +147,7 @@ export function Visitor() {
       <header>
         <h1 className="break-words">{here.title}</h1>
         <p className="mt-2 text-sm text-muted">
-          Chỉ xem · {children.length} thư mục · {files.length} học liệu
+          {tr("Chỉ xem ·")} {children.length} {tr("thư mục ·")} {files.length} {tr("học liệu")}
         </p>
       </header>
       <div className="shelf-folders">
@@ -156,7 +158,7 @@ export function Visitor() {
           </button>
         ))}
       </div>
-      {!files.length && !children.length && <p className="py-6 text-muted">Chưa có học liệu được chia sẻ tại đây.</p>}
+      {!files.length && !children.length && <p className="py-6 text-muted">{tr("Chưa có học liệu được chia sẻ tại đây.")}</p>}
       <ul className="divide-y">
         {files.map((file) => {
           const Icon = file.kind === "mp3" ? FileAudio : file.kind === "mp4" ? Film : Captions;
@@ -170,7 +172,7 @@ export function Visitor() {
                 <span className="min-w-0 flex-1 break-words font-semibold">
                   {file.title}
                   <span className="block text-sm font-normal text-muted">
-                    {time(file.duration_ms).slice(0, 8)} · {file.count} câu
+                    {time(file.duration_ms).slice(0, 8)} · {file.count} {tr("câu")}
                   </span>
                 </span>
                 <ChevronRight size={18} />

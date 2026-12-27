@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,6 +11,7 @@ const groups: ("" | JlptGroup)[] = ["", "vocab", "grammar", "reading", "listenin
 const counts = [5, 10] as const;
 
 export function JlptSetup({ overview }: { overview: PracticeOverview }) {
+  const tr = useI18n();
   const router = useRouter();
   const [group, setGroup] = useState<"" | JlptGroup>("");
   const [topic, setTopic] = useState("");
@@ -69,7 +71,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? "Chưa tạo được bài luyện JLPT N5.");
+        setError(body?.message_vi ?? tr("Chưa tạo được bài luyện JLPT N5."));
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);
@@ -86,17 +88,16 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
         <p className="flex items-start gap-2">
           <Info size={18} className="mt-0.5 text-ink-blue" />
           <span>
-            <strong>Bài luyện tập rút gọn N5.</strong> Đây không phải đề thi JLPT đầy đủ. Kết quả chỉ thống kê
-            số câu đúng và tỷ lệ luyện tập nội bộ, không quy đổi sang điểm chuẩn hóa JLPT chính thức.
+            <strong>{tr("Bài luyện tập rút gọn N5.")}</strong> {tr("Đây không phải đề thi JLPT đầy đủ. Kết quả chỉ thống kê số câu đúng và tỷ lệ luyện tập nội bộ, không quy đổi sang điểm chuẩn hóa JLPT chính thức.")}
           </span>
         </p>
       </div>
 
       <section className="surface grid gap-5 p-5 sm:p-7">
         <div>
-          <h2>Chọn phần luyện tập N5</h2>
+          <h2>{tr("Chọn phần luyện tập N5")}</h2>
           <p className="mt-1 text-sm text-muted">
-            Câu hỏi được gắn nhãn cấp N5 và nhóm kỹ năng từ ngân hàng đã xuất bản.
+            {tr("Câu hỏi được gắn nhãn cấp N5 và nhóm kỹ năng từ ngân hàng đã xuất bản.")}
           </p>
         </div>
 
@@ -114,8 +115,8 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
                   setInsufficient(null);
                 }}
               >
-                <span>{g === "" ? "Tổng hợp N5" : jlptGroupLabels[g]}</span>
-                <small>{qty} câu</small>
+                <span>{g === "" ? tr("Tổng hợp N5") : tr(jlptGroupLabels[g])}</span>
+                <small>{qty} {tr("câu")}</small>
               </button>
             );
           })}
@@ -123,7 +124,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="setup-field grid content-start gap-2">
-            Chủ đề (tùy chọn)
+            {tr("Chủ đề (tùy chọn)")}
             <select
               value={topic}
               onChange={(e) => {
@@ -131,7 +132,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
                 setInsufficient(null);
               }}
             >
-              <option value="">Tất cả chủ đề</option>
+              <option value="">{tr("Tất cả chủ đề")}</option>
               {n5Topics.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -140,7 +141,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
             </select>
           </label>
           <div className="grid content-start gap-2">
-            <p className="text-sm font-semibold">Số câu rút gọn</p>
+            <p className="text-sm font-semibold">{tr("Số câu rút gọn")}</p>
             <div className="grid grid-cols-2 gap-2">
               {counts.map((n) => (
                 <Button
@@ -150,7 +151,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
                   aria-pressed={count === n}
                   onClick={() => setCount(n)}
                 >
-                  {n} câu
+                  {n} {tr("câu")}
                 </Button>
               ))}
             </div>
@@ -159,11 +160,11 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p role="status" className="text-sm text-muted">
-            {loadingCount ? "Đang kiểm tra kho N5…" : `Có ${available} câu N5 phù hợp.`}
+            {loadingCount ? tr("Đang kiểm tra kho N5…") : tr("Có {0} câu N5 phù hợp.", available)}
           </p>
           <Button type="button" disabled={busy || available === 0} onClick={() => void start(false)}>
             <Play />
-            {busy ? "Đang tạo…" : "Bắt đầu luyện N5 rút gọn"}
+            {busy ? tr("Đang tạo…") : tr("Bắt đầu luyện N5 rút gọn")}
           </Button>
         </div>
 
@@ -172,15 +173,15 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
             <p className="flex items-start gap-2 text-accent">
               <AlertCircle size={18} className="mt-0.5" />
               <span>
-                Chỉ có {insufficient.available} câu N5 hợp lệ (bạn chọn {insufficient.requested} câu).
+                {tr("Chỉ có")} {insufficient.available} {tr("câu N5 hợp lệ (bạn chọn")} {insufficient.requested} {tr("câu).")}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" disabled={busy} onClick={() => void start(true)}>
-                Làm {insufficient.available} câu hiện có
+                {tr("Làm")} {insufficient.available} {tr("câu hiện có")}
               </Button>
               <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
-                Đổi lựa chọn
+                {tr("Đổi lựa chọn")}
               </Button>
             </div>
           </div>
@@ -188,19 +189,19 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
 
         {error && (
           <p role="alert" className="text-sm text-accent">
-            {error}
+            {tr(error)}
           </p>
         )}
 
         {!loadingCount && available === 0 && (
           <div className="rounded-xl bg-soft p-5">
-            <p className="font-semibold">Chưa có câu hỏi N5 cho phần này</p>
+            <p className="font-semibold">{tr("Chưa có câu hỏi N5 cho phần này")}</p>
             <p className="mt-1 text-sm text-muted">
-              Chọn nhóm khác hoặc luyện nhận mặt chữ Hiragana / Katakana trong lúc chờ học liệu được duyệt.
+              {tr("Chọn nhóm khác hoặc luyện nhận mặt chữ Hiragana / Katakana trong lúc chờ học liệu được duyệt.")}
             </p>
             <Link href="/bang-chu?tab=luyen" className={buttonVariants({ variant: "soft", className: "mt-4" })}>
               <Grid2X2 />
-              Luyện bảng chữ
+              {tr("Luyện bảng chữ")}
             </Link>
           </div>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileAudio, Captions, Upload, Film, Languages, Link2 } from "lucide-react";
@@ -25,6 +26,7 @@ export function Importer({
   parent?: string | null;
   shared?: boolean;
 }) {
+  const tr = useI18n();
   const router = useRouter();
   const [video, setVideo] = useState(false);
   const [own, setOwn] = useState(false);
@@ -121,7 +123,7 @@ export function Importer({
           if (warnings.length && !overlap) throw Error("Có câu chồng mốc. Kiểm tra trước khi nhập.");
         } catch (e) {
           if (!task.signal.aborted) setAuto(false);
-          throw Error((e as Error).message + " Có thể bật lại tự động hoặc nhập trước và bổ sung sau.");
+          throw Error((e as Error).message + (" " + tr("Có thể bật lại tự động hoặc nhập trước và bổ sung sau.")));
         }
       }
       const rights = form.get("rights");
@@ -141,11 +143,11 @@ export function Importer({
   return (
     <Dialog
       open
-      title={initial ? "Tiếp tục nhập" : "Thêm học liệu"}
+      title={initial ? tr("Tiếp tục nhập") : tr("Thêm học liệu")}
       description={
         shared
-          ? "Thư mục có liên kết. Nguồn tự tạo sẽ hiện với người có liên kết. Nguồn chỉ học cá nhân vẫn được ẩn."
-          : "Nguồn mới chỉ bạn xem được cho đến khi chia sẻ."
+          ? tr("Thư mục có liên kết. Nguồn tự tạo sẽ hiện với người có liên kết. Nguồn chỉ học cá nhân vẫn được ẩn.")
+          : tr("Nguồn mới chỉ bạn xem được cho đến khi chia sẻ.")
       }
       onClose={() => {
         if (!busy) close();
@@ -166,7 +168,7 @@ export function Importer({
               }}
             >
               {yt ? <Link2 /> : <Film />}
-              {yt ? "YouTube" : "Tệp trên máy"}
+              {yt ? "YouTube" : tr("Tệp trên máy")}
             </button>
           ))}
         </div>
@@ -187,16 +189,16 @@ export function Importer({
                 <div key={key} className="library-file library-pick">
                   <label>
                     {key === "media" ? <FileAudio /> : <Captions />}
-                    <span>{key === "media" ? "Chọn âm thanh hoặc video" : "Thêm phụ đề có sẵn"}</span>
+                    <span>{key === "media" ? tr("Chọn âm thanh hoặc video") : tr("Thêm phụ đề có sẵn")}</span>
                     <small>
                       {key === "media"
-                        ? "MP3, MP4, WAV, M4A, MOV · 100 MB · 30 phút"
-                        : "Tùy chọn · SRT hoặc WebVTT, tối đa 1 MB"}
+                        ? tr("MP3, MP4, WAV, M4A, MOV · 100 MB · 30 phút")
+                        : tr("Tùy chọn · SRT hoặc WebVTT, tối đa 1 MB")}
                     </small>
                     <input
                       className="picker-input"
                       type="file"
-                      aria-label={key === "media" ? "Âm thanh hoặc video" : "Phụ đề"}
+                      aria-label={key === "media" ? tr("Âm thanh hoặc video") : tr("Phụ đề")}
                       accept={key === "media" ? ".mp3,.mp4,.m4a,.wav,.mov" : ".srt,.vtt"}
                       onChange={(e) => {
                         void choose(key, e.target.files?.[0]);
@@ -206,57 +208,57 @@ export function Importer({
                   </label>
                   {files[key] && (
                     <button type="button" className="remove-chosen" onClick={() => void choose(key)}>
-                      {files[key]?.name} · Bỏ tệp
+                      {files[key]?.name} {tr("· Bỏ tệp")}
                     </button>
                   )}
                 </div>
               ))}
             </div>
             {!!files.media && /\.(wav|m4a|mov)$/i.test(files.media.name) && (
-              <p className="text-sm text-muted">Chỉ lưu phần âm thanh dưới dạng MP3. Để giữ hình, chọn video MP4.</p>
+              <p className="text-sm text-muted">{tr("Chỉ lưu phần âm thanh dưới dạng MP3. Để giữ hình, chọn video MP4.")}</p>
             )}
             {!initial && (!preview || missing) && (
               <div className="local-caption">
                 <label className="library-check">
                   <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
                   <strong>
-                    {!preview || needsSpeech ? "Tự tạo lời Nhật và dịch Việt" : "Dịch những câu còn thiếu"}
+                    {!preview || needsSpeech ? tr("Tự tạo lời Nhật và dịch Việt") : tr("Dịch những câu còn thiếu")}
                   </strong>
                 </label>
                 <p className="text-sm leading-6 text-muted">
-                  {auto ? localNotice : "Nhập nguyên bản. Sau đó có thể tạo lời và bản dịch trong trình học."}
+                  {auto ? localNotice : tr("Nhập nguyên bản. Sau đó có thể tạo lời và bản dịch trong trình học.")}
                 </p>
               </div>
             )}
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
               <label>
-                Tên học liệu
+                {tr("Tên học liệu")}
                 <input
                   required
                   maxLength={140}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Theo tên tệp"
+                  placeholder={tr("Theo tên tệp")}
                 />
               </label>
               <label>
-                Nguồn và ghi công
-                <input name="origin" maxLength={240} placeholder="Mặc định theo tên tệp" />
+                {tr("Nguồn và ghi công")}
+                <input name="origin" maxLength={240} placeholder={tr("Mặc định theo tên tệp")} />
               </label>
             </div>
             <details>
-              <summary className="cursor-pointer py-3 text-sm font-medium">Quyền và hạn sử dụng</summary>
+              <summary className="cursor-pointer py-3 text-sm font-medium">{tr("Quyền và hạn sử dụng")}</summary>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label>
-                  Quyền sử dụng
+                  {tr("Quyền sử dụng")}
                   <select name="rights" onChange={(e) => setOwn(e.target.value === "own")}>
-                    <option value="personal">Chỉ học cá nhân</option>
-                    <option value="own">Tự biên soạn</option>
-                    <option value="licensed">Được cấp phép</option>
+                    <option value="personal">{tr("Chỉ học cá nhân")}</option>
+                    <option value="own">{tr("Tự biên soạn")}</option>
+                    <option value="licensed">{tr("Được cấp phép")}</option>
                   </select>
                 </label>
                 <label>
-                  Hạn sử dụng (nếu có)
+                  {tr("Hạn sử dụng (nếu có)")}
                   <input type="date" name="expires" />
                 </label>
               </div>
@@ -266,10 +268,10 @@ export function Importer({
                 <p>
                   {time(preview.duration)} ·{" "}
                   {preview.cues.length
-                    ? preview.cues.length + " câu"
+                    ? preview.cues.length + (" " + tr("câu"))
                     : generate
-                      ? "Sẵn sàng nhận diện tiếng Nhật"
-                      : "Chưa có phụ đề"}
+                      ? tr("Sẵn sàng nhận diện tiếng Nhật")
+                      : tr("Chưa có phụ đề")}
                 </p>
                 {!!preview.cues.length && (
                   <ol className="mt-2 max-h-28 divide-y overflow-auto">
@@ -284,7 +286,7 @@ export function Importer({
                 {!!preview.warnings.length && (
                   <label className="library-check">
                     <input type="checkbox" checked={overlap} onChange={(e) => setOverlap(e.target.checked)} required />
-                    {preview.warnings[0]} Tôi muốn giữ mốc.
+                    {preview.warnings[0]} {tr("Tôi muốn giữ mốc.")}
                   </label>
                 )}
               </div>
@@ -292,14 +294,14 @@ export function Importer({
             <label className="library-check">
               <input type="checkbox" key={String(!!generate) + String(own)} required />
               {own
-                ? "Tôi có quyền chia sẻ cả tệp và phụ đề" + (shared ? " với người có liên kết thư mục" : "")
-                : "Tôi có quyền dùng tệp để học riêng"}
-              {generate ? " và đồng ý xử lý tự động tại máy" : ""}.
+                ? tr("Tôi có quyền chia sẻ cả tệp và phụ đề") + (shared ? (" " + tr("với người có liên kết thư mục")) : "")
+                : tr("Tôi có quyền dùng tệp để học riêng")}
+              {generate ? (" " + tr("và đồng ý xử lý tự động tại máy")) : ""}.
             </label>
           </fieldset>
           <Button type="submit" disabled={!preview || busy || !title.trim()}>
             {generate ? <Languages /> : <Upload />}
-            {generate ? "Tạo phụ đề và nhập" : "Nhập vào thư viện"}
+            {generate ? tr("Tạo phụ đề và nhập") : tr("Nhập vào thư viện")}
           </Button>
         </form>
       )}
@@ -314,7 +316,7 @@ export function Importer({
               router.refresh();
             }}
           >
-            Hủy xử lý
+            {tr("Hủy xử lý")}
           </Button>
         )}
         <span role="status" className="text-sm text-muted">
@@ -323,7 +325,7 @@ export function Importer({
       </div>
       {error && (
         <p role="alert" className="text-accent">
-          {error}
+          {tr(error)}
         </p>
       )}
     </Dialog>

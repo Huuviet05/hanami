@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import { History as Clock, Pause, Play, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { due, phases, ratings, type History, type Note } from "./model";
 import { getHistory, suspendCard, undoGrade } from "./scheduling";
 
 export function CardDetails({ card, timezone, kind }: { kind?: Note["kind"]; card: Note["cards"][number]; timezone: string }) {
+  const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<History>();
   const [error, setError] = useState("");
@@ -54,34 +56,34 @@ export function CardDetails({ card, timezone, kind }: { kind?: Note["kind"]; car
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm text-muted">
-      <span>{cueName(kind, card.direction)} · {phases[card.state]}
-        {card.state !== "new" && " · " + due(card.due_at, timezone)}
-        {card.suspended && " · Tạm ngưng"}{card.buried && " · Hoãn đến ngày mai"}
+      <span>{tr(cueName(kind, card.direction))} · {tr(phases[card.state])}
+        {card.state !== "new" && " · " + due(card.due_at, timezone, tr.locale)}
+        {card.suspended && (" " + tr("· Tạm ngưng"))}{card.buried && (" " + tr("· Hoãn đến ngày mai"))}
       </span>
-      {id && <Button size="small" variant="ghost" onClick={show}><Clock /> Lịch sử</Button>}
-      <Dialog title={"Lịch sử · " + cueName(kind, card.direction)} open={open} onClose={() => {
+      {id && <Button size="small" variant="ghost" onClick={show}><Clock /> {tr("Lịch sử")}</Button>}
+      <Dialog title={(tr("Lịch sử ·") + " ") + tr(cueName(kind, card.direction))} open={open} onClose={() => {
         if (!busy) setOpen(false);
       }}>
-        <p className="text-sm text-muted">Chỉ lần chấm cuối của phiên đăng nhập này mới có thể hoàn tác, khi thẻ chưa thay đổi.</p>
-        {busy && <p role="status">Đang cập nhật…</p>}
-        {error && <p role="alert">{error} <button className="min-h-11 text-accent underline"
-          onClick={() => window.location.reload()}>Tải lại</button></p>}
-        {rows?.length === 0 && <p className="my-5">Bạn chưa chấm chiều thẻ này.</p>}
+        <p className="text-sm text-muted">{tr("Chỉ lần chấm cuối của phiên đăng nhập này mới có thể hoàn tác, khi thẻ chưa thay đổi.")}</p>
+        {busy && <p role="status">{tr("Đang cập nhật…")}</p>}
+        {error && <p role="alert">{tr(error)} <button className="min-h-11 text-accent underline"
+          onClick={() => window.location.reload()}>{tr("Tải lại")}</button></p>}
+        {rows?.length === 0 && <p className="my-5">{tr("Bạn chưa chấm chiều thẻ này.")}</p>}
         <ol className="my-3 divide-y text-sm">
           {rows?.map((r) => <li className="py-3" key={r.event_id}>
             <div className="flex flex-wrap justify-between font-semibold">
-              <span>{ratings[r.rating - 1]}{r.undone && " · Đã hoàn tác"}</span><span>{due(r.at, timezone)}</span>
+              <span>{tr(ratings[r.rating - 1])}{r.undone && (" " + tr("· Đã hoàn tác"))}</span><span>{due(r.at, timezone, tr.locale)}</span>
             </div>
-            <p className="my-1 text-muted">Hạn cũ {r.before_due ? due(r.before_due, timezone) : "chưa ghi nhận"}
-              <br />Hạn mới {r.due ? due(r.due, timezone) : "chưa ghi nhận"}</p>
-            <p>FSRS {r.retention}% · {r.preset_version ? "Phiên bản " + r.preset_version : "Mặc định"}</p>
+            <p className="my-1 text-muted">{tr("Hạn cũ")} {r.before_due ? due(r.before_due, timezone, tr.locale) : tr("chưa ghi nhận")}
+              <br />{tr("Hạn mới")} {r.due ? due(r.due, timezone, tr.locale) : tr("chưa ghi nhận")}</p>
+            <p>FSRS {r.retention}% · {r.preset_version ? (tr("Phiên bản") + " ") + r.preset_version : tr("Mặc định")}</p>
             {r.can_undo && <Button className="mt-2" variant="soft" disabled={busy} onClick={() => change(r)}>
-              <Undo2 /> Hoàn tác lần chấm
+              <Undo2 /> {tr("Hoàn tác lần chấm")}
             </Button>}
           </li>)}
         </ol>
         <Button disabled={busy} variant="outline" onClick={() => change()}>
-          {card.suspended ? <><Play /> Bật lại thẻ</> : <><Pause /> Tạm ngưng thẻ</>}
+          {card.suspended ? <><Play /> {tr("Bật lại thẻ")}</> : <><Pause /> {tr("Tạm ngưng thẻ")}</>}
         </Button>
       </Dialog>
     </div>

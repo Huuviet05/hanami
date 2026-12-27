@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export function Generate({
   accept: (rows: Cue[]) => void;
   pause: () => void;
 }) {
+  const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Cue[]>();
   const [busy, setBusy] = useState(false);
@@ -26,7 +28,7 @@ export function Generate({
   const job = useRef<AbortController | null>(null);
   useEffect(() => () => job.current?.abort(), []);
   if (source.cues.length && source.cues.every((c) => c.vi)) return null;
-  const title = source.cues.length ? "Dịch câu còn thiếu" : "Tạo phụ đề tự động";
+  const title = source.cues.length ? tr("Dịch câu còn thiếu") : tr("Tạo phụ đề tự động");
   async function run(save: boolean) {
     if (job.current) return;
     const controller = new AbortController();
@@ -48,7 +50,7 @@ export function Generate({
         task.signal.throwIfAborted();
         const warnings = checkTrack(translated, source.duration_ms);
         setDraft(translated);
-        setStatus(warnings[0] ?? "Đã tạo xong. Kiểm tra trước khi lưu.");
+        setStatus(warnings[0] ?? tr("Đã tạo xong. Kiểm tra trước khi lưu."));
       }
     } catch (e) {
       if (!task.signal.aborted) {
@@ -79,7 +81,7 @@ export function Generate({
         <Dialog
           open
           title={title}
-          description="Chỉ điền phần còn thiếu. Câu và bản dịch bạn đã sửa được giữ nguyên."
+          description={tr("Chỉ điền phần còn thiếu. Câu và bản dịch bạn đã sửa được giữ nguyên.")}
           onClose={() => {
             if (!busy) setOpen(false);
           }}
@@ -90,7 +92,7 @@ export function Generate({
           </p>
           {error && (
             <p role="alert" className="text-accent">
-              {error}
+              {tr(error)}
             </p>
           )}
           {draft && (
@@ -106,9 +108,9 @@ export function Generate({
           )}
           <div className="flex flex-wrap gap-2">
             {!busy && (!draft || error) && (
-              <Button onClick={() => void run(false)}>{error ? "Thử lại" : "Đồng ý và bắt đầu"}</Button>
+              <Button onClick={() => void run(false)}>{error ? tr("Thử lại") : tr("Đồng ý và bắt đầu")}</Button>
             )}
-            {!busy && draft && <Button onClick={() => void run(true)}>Lưu phụ đề</Button>}
+            {!busy && draft && <Button onClick={() => void run(true)}>{tr("Lưu phụ đề")}</Button>}
             <Button
               variant="outline"
               onClick={() => {
@@ -116,7 +118,7 @@ export function Generate({
                 setOpen(false);
               }}
             >
-              Hủy
+              {tr("Hủy")}
             </Button>
           </div>
         </Dialog>

@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Frame } from "@/features/account/frame";
@@ -6,7 +7,10 @@ import { AdminSubnav } from "@/features/content/admin-subnav";
 import { lessonSchema } from "@/features/content/schema";
 import { DraftPreview } from "@/features/content/draft-preview";
 
-export const metadata = { title: "Xem trước bản nháp" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Xem trước bản nháp") };
+}
 
 export default async function PreviewDraftPage({
   params,

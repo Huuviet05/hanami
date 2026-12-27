@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Library, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export function QuizSection({
   onChange: (next: LessonFile) => void;
   onLinkItems?: (items: ContentItem[]) => void;
 }) {
+  const tr = useI18n();
   const { quiz } = lesson;
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -96,15 +98,15 @@ export function QuizSection({
   }
 
   return (
-    <section className="grid gap-4" aria-label="Câu hỏi kiểm tra">
+    <section className="grid gap-4" aria-label={tr("Câu hỏi kiểm tra")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2>Câu hỏi kiểm tra ({quiz.questions.length})</h2>
+        <h2>{tr("Câu hỏi kiểm tra (")}{quiz.questions.length})</h2>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="small" onClick={() => setPickerOpen(true)}>
-            <Library size={15} /> Chọn từ Kho học liệu
+            <Library size={15} /> {tr("Chọn từ Kho học liệu")}
           </Button>
           <Button type="button" variant="soft" size="small" onClick={addQuestion}>
-            <Plus size={16} /> Thêm câu hỏi
+            <Plus size={16} /> {tr("Thêm câu hỏi")}
           </Button>
         </div>
       </div>
@@ -118,7 +120,7 @@ export function QuizSection({
 
       <div className="surface grid gap-3 p-5 sm:grid-cols-2">
         <label className="setup-field">
-          <span>Mã bộ câu hỏi</span>
+          <span>{tr("Mã bộ câu hỏi")}</span>
           <input
             className="ops-input"
             value={quiz.id}
@@ -126,7 +128,7 @@ export function QuizSection({
           />
         </label>
         <label className="setup-field">
-          <span>Số câu đúng tối thiểu để đạt</span>
+          <span>{tr("Số câu đúng tối thiểu để đạt")}</span>
           <input
             className="ops-input tabular"
             type="number"
@@ -151,14 +153,14 @@ export function QuizSection({
           <article key={`${q.id}-${i}`} id={`quiz-${q.id}`} className="surface grid gap-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
               <strong className="tabular">
-                Câu {i + 1} · {q.id}
+                {tr("Câu")} {i + 1} · {q.id}
               </strong>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 disabled={quiz.questions.length <= 1}
-                aria-label={`Xóa câu hỏi ${q.id}`}
+                aria-label={tr("Xóa câu hỏi {0}", q.id)}
                 onClick={() =>
                   patchQuiz({
                     questions: quiz.questions.filter((_, j) => j !== i),
@@ -172,7 +174,7 @@ export function QuizSection({
 
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="setup-field">
-                <span>Mã câu</span>
+                <span>{tr("Mã câu")}</span>
                 <input
                   className="ops-input"
                   value={q.id}
@@ -180,7 +182,7 @@ export function QuizSection({
                 />
               </label>
               <label className="setup-field">
-                <span>Kỹ năng</span>
+                <span>{tr("Kỹ năng")}</span>
                 <input
                   className="ops-input"
                   value={q.skill}
@@ -188,7 +190,7 @@ export function QuizSection({
                 />
               </label>
               <label className="setup-field">
-                <span>Nhóm JLPT</span>
+                <span>{tr("Nhóm JLPT")}</span>
                 <select
                   value={q.jlpt_group ?? "vocab"}
                   onChange={(e) =>
@@ -197,14 +199,14 @@ export function QuizSection({
                     })
                   }
                 >
-                  <option value="vocab">Từ vựng</option>
-                  <option value="grammar">Ngữ pháp</option>
-                  <option value="reading">Đọc hiểu</option>
-                  <option value="listening">Nghe hiểu</option>
+                  <option value="vocab">{tr("Từ vựng")}</option>
+                  <option value="grammar">{tr("Ngữ pháp")}</option>
+                  <option value="reading">{tr("Đọc hiểu")}</option>
+                  <option value="listening">{tr("Nghe hiểu")}</option>
                 </select>
               </label>
               <label className="setup-field sm:col-span-3">
-                <span>Câu hỏi (tiếng Việt)</span>
+                <span>{tr("Câu hỏi (tiếng Việt)")}</span>
                 <input
                   className="ops-input"
                   value={q.prompt}
@@ -212,7 +214,7 @@ export function QuizSection({
                 />
               </label>
               <label className="setup-field sm:col-span-3">
-                <span>Ngữ liệu tiếng Nhật trong đề (tùy chọn)</span>
+                <span>{tr("Ngữ liệu tiếng Nhật trong đề (tùy chọn)")}</span>
                 <input
                   lang="ja"
                   className="ops-input"
@@ -221,12 +223,12 @@ export function QuizSection({
                 />
               </label>
               <label className="setup-field">
-                <span>Liên kết từ vựng</span>
+                <span>{tr("Liên kết từ vựng")}</span>
                 <select
                   value={q.sense_id ?? ""}
                   onChange={(e) => patchQuestion(i, { sense_id: e.target.value || undefined })}
                 >
-                  <option value="">Không gắn</option>
+                  <option value="">{tr("Không gắn")}</option>
                   {lesson.vocabulary.map((v) => (
                     <option key={v.sense_id} value={v.sense_id}>
                       {v.sense_id} · {v.surface}
@@ -235,14 +237,14 @@ export function QuizSection({
                 </select>
               </label>
               <label className="setup-field">
-                <span>Âm thanh câu hỏi</span>
+                <span>{tr("Âm thanh câu hỏi")}</span>
                 <select
                   value={q.audio_asset_id ?? ""}
                   onChange={(e) => patchQuestion(i, { audio_asset_id: e.target.value || null })}
                 >
-                  <option value="">Không dùng</option>
+                  <option value="">{tr("Không dùng")}</option>
                   {q.audio_asset_id && !audioAssets.some((a) => a.name === q.audio_asset_id) && (
-                    <option value={q.audio_asset_id}>{q.audio_asset_id} (chưa có trong kho)</option>
+                    <option value={q.audio_asset_id}>{q.audio_asset_id} {tr("(chưa có trong kho)")}</option>
                   )}
                   {audioAssets.map((a) => (
                     <option key={a.name} value={a.name}>
@@ -252,14 +254,14 @@ export function QuizSection({
                 </select>
               </label>
               <label className="setup-field">
-                <span>Hình ảnh câu hỏi</span>
+                <span>{tr("Hình ảnh câu hỏi")}</span>
                 <select
                   value={q.image_asset_id ?? ""}
                   onChange={(e) => patchQuestion(i, { image_asset_id: e.target.value || null })}
                 >
-                  <option value="">Không dùng</option>
+                  <option value="">{tr("Không dùng")}</option>
                   {q.image_asset_id && !mediaAssets.some((a) => a.name === q.image_asset_id) && (
-                    <option value={q.image_asset_id}>{q.image_asset_id} (chưa có trong kho)</option>
+                    <option value={q.image_asset_id}>{q.image_asset_id} {tr("(chưa có trong kho)")}</option>
                   )}
                   {mediaAssets.map((a) => (
                     <option key={a.name} value={a.name}>
@@ -272,7 +274,7 @@ export function QuizSection({
 
             <fieldset className="grid gap-2 border-t pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <legend className="text-sm font-semibold">Phương án (chọn duy nhất 1 đáp án đúng)</legend>
+                <legend className="text-sm font-semibold">{tr("Phương án (chọn duy nhất 1 đáp án đúng)")}</legend>
                 {keys.length < 4 && (
                   <Button
                     type="button"
@@ -284,7 +286,7 @@ export function QuizSection({
                       patchQuestion(i, { choices: { ...q.choices, [nextKey]: "" } });
                     }}
                   >
-                    <Plus size={14} /> Thêm phương án
+                    <Plus size={14} /> {tr("Thêm phương án")}
                   </Button>
                 )}
               </div>
@@ -302,7 +304,7 @@ export function QuizSection({
                   <input
                     className="ops-input !mt-0"
                     value={q.choices[key]}
-                    placeholder={`Nội dung phương án ${key}`}
+                    placeholder={tr("Nội dung phương án {0}", key)}
                     onChange={(e) =>
                       patchQuestion(i, { choices: { ...q.choices, [key]: e.target.value } })
                     }
@@ -312,7 +314,7 @@ export function QuizSection({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`Xóa phương án ${key}`}
+                      aria-label={tr("Xóa phương án {0}", key)}
                       onClick={() => {
                         const rest = { ...q.choices };
                         delete rest[key];
@@ -334,7 +336,7 @@ export function QuizSection({
             </fieldset>
 
             <label className="setup-field">
-              <span>Giải thích đáp án (tiếng Việt)</span>
+              <span>{tr("Giải thích đáp án (tiếng Việt)")}</span>
               <textarea
                 className="ops-textarea"
                 rows={2}

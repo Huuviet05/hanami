@@ -1,10 +1,12 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useTheme } from "next-themes";
 import { flushSync } from "react-dom";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function ThemeSwitch() {
+  const tr = useI18n();
   const { resolvedTheme, setTheme } = useTheme();
   function toggle(button: HTMLButtonElement) {
     const next = resolvedTheme === "dark" ? "light" : "dark";
@@ -28,7 +30,7 @@ export function ThemeSwitch() {
       variant="ghost"
       size="icon"
       className="theme-switch"
-      aria-label="Đổi chế độ sáng tối"
+      aria-label={tr("Đổi chế độ sáng tối")}
       onClick={event => toggle(event.currentTarget)}
     >
       <Sun aria-hidden="true" />

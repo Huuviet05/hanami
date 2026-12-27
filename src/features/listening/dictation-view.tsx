@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import { ArrowRight, Check, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,14 +23,15 @@ const feedback = {
 };
 
 function Correction({ reply }: { reply: Reply }) {
+  const tr = useI18n();
   const { result, ja, vi, reading } = reply;
   return <section className="mt-5 border-t pt-4" aria-live="polite">
     <h2 className="flex items-center gap-2 text-base font-semibold">
       {result?.feedback === "correct" && <Check className="text-success" />}
-      {result ? feedback[result.feedback] : "Đã xem lời gốc"}
+      {result ? tr(feedback[result.feedback]) : tr("Đã xem lời gốc")}
     </h2>
     {!!result?.parts.length && <>
-      <p className="mt-2 text-sm text-muted">Dấu gạch ngang chỉ chỗ thiếu. Chữ bị gạch là phần thừa hoặc cần thay.</p>
+      <p className="mt-2 text-sm text-muted">{tr("Dấu gạch ngang chỉ chỗ thiếu. Chữ bị gạch là phần thừa hoặc cần thay.")}</p>
       <div className="my-4 flex flex-wrap gap-y-2 text-xl" lang="ja">
         {result.parts.map(({ typed, expected }, i) => typed === expected ? <span key={i}>{typed}</span> :
           <span className="inline-grid justify-items-center border-b-2 border-accent bg-tint px-0.5" key={i}>
@@ -38,7 +40,7 @@ function Correction({ reply }: { reply: Reply }) {
           </span>)}
       </div>
     </>}
-    <p className="mt-3 text-sm text-muted">Lời gốc</p>
+    <p className="mt-3 text-sm text-muted">{tr("Lời gốc")}</p>
     <p className="spoken mt-1" lang="ja">{ja}</p>
     {reading && <p className="mt-2 leading-7 text-muted" lang="ja">{reading}</p>}
     <p className="mt-2">{vi}</p>
@@ -49,6 +51,7 @@ type Mark = "correct" | "retry" | "seen";
 export function Dictation({ code, revision, lines, initial }: {
   code: string; revision: number; lines: Prompt[]; initial: number;
 }) {
+  const tr = useI18n();
   const [index, setIndex] = useState(initial);
   const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [rate, setRate] = useState(1);
@@ -58,10 +61,10 @@ export function Dictation({ code, revision, lines, initial }: {
   const remaining = next < 0 ? lines.findIndex((_, n) => !marks[n]) : next;
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-sm font-medium">Câu {index + 1}/{lines.length} · {lines[index].speaker}</span>
-      <div className="flex flex-wrap gap-1" aria-label="Chọn câu">
+      <span className="text-sm font-medium">{tr("Câu")} {index + 1}/{lines.length} · {lines[index].speaker}</span>
+      <div className="flex flex-wrap gap-1" aria-label={tr("Chọn câu")}>
         {lines.map((l, i) => <Button key={l.id} size="icon" disabled={busy}
-          aria-label={"Câu " + (i + 1) + (marks[i] ? " · " + ({ correct: "đúng", retry: "cần sửa", seen: "đã xem" })[marks[i]] : "")}
+          aria-label={(tr("Câu") + " ") + (i + 1) + (marks[i] ? " · " + tr(({ correct: "đúng", retry: "cần sửa", seen: "đã xem" })[marks[i]]) : "")}
           aria-current={index === i ? "step" : undefined}
           variant={index === i ? "ink" : marks[i] ? "soft" : "ghost"} onClick={() => setIndex(i)}>{i + 1}</Button>)}
       </div>
@@ -70,8 +73,8 @@ export function Dictation({ code, revision, lines, initial }: {
       busy={busy} setBusy={setBusy} mark={mark => setMarks(old => old[index] ? old : { ...old, [index]: mark })}
       next={remaining < 0 ? null : () => setIndex(remaining)} />
     <p role="status" className="mt-4 text-sm leading-6 text-muted">
-      {values.length === lines.length && "Đã luyện hết bài. "}
-      Lần đầu trong phiên · {values.filter(x => x === "correct").length} đúng · {values.filter(x => x === "retry").length} cần sửa · {values.filter(x => x === "seen").length} xem lời
+      {values.length === lines.length && (tr("Đã luyện hết bài.") + " ")}
+      {tr("Lần đầu trong phiên ·")} {values.filter(x => x === "correct").length} {tr("đúng ·")} {values.filter(x => x === "retry").length} {tr("cần sửa ·")} {values.filter(x => x === "seen").length} {tr("xem lời")}
     </p>
   </>;
 }
@@ -80,6 +83,7 @@ function Exercise({ prompt, code, revision, rate, setRate, busy, setBusy, mark, 
   prompt: Prompt; code: string; revision: number; rate: number; setRate: (rate: number) => void;
   busy: boolean; setBusy: (value: boolean) => void; mark: (mark: Mark) => void; next: (() => void) | null;
 }) {
+  const tr = useI18n();
   const audio = useRef<HTMLAudioElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const lock = useRef(false);
@@ -118,12 +122,12 @@ function Exercise({ prompt, code, revision, rate, setRate, busy, setBusy, mark, 
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
         onError={() => { setPlaying(false); setFailed(true); }} />}
       <Button variant="ink" onClick={() => play()} disabled={!prompt.asset}>
-        {playing ? <Pause /> : <Play />}{playing ? "Tạm dừng" : failed ? "Thử lại" : "Nghe câu"}
+        {playing ? <Pause /> : <Play />}{playing ? tr("Tạm dừng") : failed ? tr("Thử lại") : tr("Nghe câu")}
       </Button>
-      <Button variant="ghost" size="icon" aria-label="Nghe lại từ đầu" disabled={!prompt.asset}
+      <Button variant="ghost" size="icon" aria-label={tr("Nghe lại từ đầu")} disabled={!prompt.asset}
         onClick={() => play(true)}><RotateCcw /></Button>
-      <label className="ml-auto text-sm">Tốc độ
-        <select className="min-h-11" aria-label="Tốc độ" value={rate} onChange={e => {
+      <label className="ml-auto text-sm">{tr("Tốc độ")}
+        <select className="min-h-11" aria-label={tr("Tốc độ")} value={rate} onChange={e => {
           const speed = Number(e.target.value);
           setRate(speed);
           if (audio.current) audio.current.playbackRate = speed;
@@ -131,11 +135,11 @@ function Exercise({ prompt, code, revision, rate, setRate, busy, setBusy, mark, 
       </label>
     </div>
     <VoiceCredit asset={prompt.asset} />
-    {(failed || !prompt.asset) && <p role="alert" className="mt-3 text-accent">Chưa phát được câu này. Bạn có thể xem lời hoặc chuyển câu.</p>}
+    {(failed || !prompt.asset) && <p role="alert" className="mt-3 text-accent">{tr("Chưa phát được câu này. Bạn có thể xem lời hoặc chuyển câu.")}</p>}
     <div hidden={!!reply && !text.trim()}>
-    <label htmlFor="dictation" className="mt-5 font-semibold">{reply ? "Câu bạn viết" : "Viết câu bạn nghe được"}</label>
+    <label htmlFor="dictation" className="mt-5 font-semibold">{reply ? tr("Câu bạn viết") : tr("Viết câu bạn nghe được")}</label>
     <p hidden={!!reply} className="my-2 text-sm leading-6 text-muted" id="dictation-help">
-      {instructions[prompt.mode]} Bỏ qua khoảng trắng và dấu câu.
+      {tr(instructions[prompt.mode])} {tr("Bỏ qua khoảng trắng và dấu câu.")}
     </p>
     <textarea id="dictation" lang="ja" ref={input} aria-describedby="dictation-help" readOnly={busy || !!reply}
       maxLength={300} value={text} className="dictation-paper" autoComplete="off" spellCheck={false}
@@ -147,17 +151,17 @@ function Exercise({ prompt, code, revision, rate, setRate, busy, setBusy, mark, 
         if (event.ctrlKey || event.metaKey) { event.preventDefault(); void submit(text); }
       }} />
     </div>
-    {reply ? <Correction reply={reply} /> : error && <p role="alert">Chưa kiểm tra được. Hãy thử lại hoặc tải lại bài nếu nội dung đã đổi.</p>}
+    {reply ? <Correction reply={reply} /> : error && <p role="alert">{tr("Chưa kiểm tra được. Hãy thử lại hoặc tải lại bài nếu nội dung đã đổi.")}</p>}
     <div className="mt-4 flex flex-wrap items-center gap-2">
       {reply ? <>
-        {next && <Button onClick={next}>Câu tiếp theo <ArrowRight /></Button>}
+        {next && <Button onClick={next}>{tr("Câu tiếp theo")} <ArrowRight /></Button>}
         <Button variant="outline" onClick={() => {
           setReply(null); setText(""); requestAnimationFrame(() => input.current?.focus());
-        }}>Viết lại</Button>
+        }}>{tr("Viết lại")}</Button>
       </> : <>
-        <Button disabled={busy || !cleanAnswer(text, true)} onClick={() => void submit(text)}>{busy ? "Đang kiểm tra…" : "Kiểm tra"}</Button>
-        <Button variant="ghost" disabled={busy} onClick={() => void submit(null)}>Xem lời gốc</Button>
-        <span className="ml-auto hidden text-sm text-muted sm:block">Ctrl + Enter để nộp</span>
+        <Button disabled={busy || !cleanAnswer(text, true)} onClick={() => void submit(text)}>{busy ? tr("Đang kiểm tra…") : tr("Kiểm tra")}</Button>
+        <Button variant="ghost" disabled={busy} onClick={() => void submit(null)}>{tr("Xem lời gốc")}</Button>
+        <span className="ml-auto hidden text-sm text-muted sm:block">{tr("Ctrl + Enter để nộp")}</span>
       </>}
     </div>
   </section>;

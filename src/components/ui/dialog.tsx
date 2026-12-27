@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { Dialog as Primitive } from "@base-ui/react/dialog";
 import { ArrowLeft, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -22,6 +23,7 @@ export function Dialog({
   description?: string;
   size?: "default" | "wide";
 }) {
+  const tr = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(title);
   useEffect(() => {
@@ -50,7 +52,7 @@ export function Dialog({
                 variant="ghost"
                 size="icon"
                 className="-ml-2"
-                aria-label="Trở về mục trước"
+                aria-label={tr("Trở về mục trước")}
                 onClick={onBack}
               >
                 <ArrowLeft />
@@ -60,7 +62,7 @@ export function Dialog({
               {title}
             </Primitive.Title>
             <Primitive.Close
-              aria-label="Đóng"
+              aria-label={tr("Đóng")}
               className={buttonVariants({ variant: "ghost", size: "icon", className: "-mr-2" })}
             >
               <X />

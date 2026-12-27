@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -58,6 +59,7 @@ function greetingFor(timezone: string) {
 }
 
 export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnType<typeof session>>> }) {
+  const tr = await getI18n();
   const goal = await profile(user);
   if (!goal) redirect("/muc-tieu");
   const { data, error } = await user.db.rpc("today_dashboard");
@@ -67,22 +69,22 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
       <Frame role={user.role}>
         <GuestCourseImport key={user.id} owner={user.id} />
         <section className="surface grid gap-4 p-6">
-          <p className="kicker">Mục tiêu hôm nay</p>
+          <p className="kicker">{tr("Mục tiêu hôm nay")}</p>
           <h1>
-            {label(goal.target_level)} · {goal.daily_minutes} phút
+            {tr(label(goal.target_level))} · {goal.daily_minutes} {tr("phút")}
           </h1>
           <p role="alert" className="text-accent">
-            Chưa tải được dữ liệu tổng hợp hôm nay. Hãy tải lại trang hoặc chọn mục học ở thanh điều hướng.
+            {tr("Chưa tải được dữ liệu tổng hợp hôm nay. Hãy tải lại trang hoặc chọn mục học ở thanh điều hướng.")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href="/on-the?all=1" className={buttonVariants()}>
-              Ôn thẻ <ArrowRight />
+              {tr("Ôn thẻ")} <ArrowRight />
             </Link>
             <Link href="/bai-hoc" className={buttonVariants({ variant: "outline" })}>
-              Bài học
+              {tr("Bài học")}
             </Link>
             <Link href="/bang-chu?tab=luyen" className={buttonVariants({ variant: "outline" })}>
-              Luyện chữ
+              {tr("Luyện chữ")}
             </Link>
           </div>
         </section>
@@ -92,6 +94,17 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
   const today = parsed.data;
   const greeting = greetingFor(today.profile.timezone);
+  const action = today.next_action;
+  const openTitle = today.lessons.open_lesson?.title;
+  const nextTitle = today.lessons.next_lesson?.title;
+  const [actionLabel, reason] = tr.locale === "vi" ? [action.label, action.reason] : {
+    review_due: [tr("Ôn {0} thẻ", action.count), tr("Bạn có {0} thẻ đã đến hạn ôn theo lịch FSRS.", action.count)],
+    review_new: [tr("Học {0} thẻ mới", action.count), tr("Hôm nay bạn còn suất học {0} thẻ mới trong bộ thẻ.", action.count)],
+    mistakes: [tr("Sửa {0} lỗi", action.count), tr("Ưu tiên ôn lại câu vừa sai hoặc bỏ trống để giữ chuỗi khắc phục.")],
+    open_lesson: [openTitle ? tr("Học tiếp {0}", openTitle) : tr("Học tiếp"), tr("Tiếp tục đúng bước học bạn đang dừng ở bài {0}.", openTitle)],
+    next_lesson: [nextTitle ? tr("Bắt đầu {0}", nextTitle) : tr("Bắt đầu"), tr("Bài học tiếp theo phù hợp mục tiêu {0} của bạn.", today.profile.target_jlpt)],
+    practice_kana: [tr("Luyện nhận mặt chữ"), tr("Kho bài đang chờ cập nhật — bạn vẫn có thể luyện Hiragana và Katakana ngay.")],
+  }[action.kind];
   const target = today.lessons.target;
   const levelPercent =
     today.lessons.published_in_target > 0
@@ -105,11 +118,11 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="kicker today-greeting">
-            {greeting.text}
-            <span lang="ja">{greeting.ja}</span>
+            {tr(greeting.text)}
+            {tr.locale !== "ja" && <span lang="ja">{greeting.ja}</span>}
           </p>
           <h1>
-            {label(today.profile.target_level)} · {today.profile.daily_minutes} phút
+            {tr(label(today.profile.target_level))} · {today.profile.daily_minutes} {tr("phút")}
           </h1>
         </div>
         <p className="inline-flex items-center gap-2 rounded-full border bg-panel px-3 py-1.5 text-xs font-medium text-muted">
@@ -120,7 +133,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
       <div className="dashboard today-dashboard">
         <div className="learning">
-          <HeroBanner ariaLabel="Việc tiếp theo">
+          <HeroBanner ariaLabel={tr("Việc tiếp theo")}>
             <div className="lesson-tag">
               {today.next_action.kind === "review_due" || today.next_action.kind === "review_new" ? (
                 <Layers size={17} />
@@ -129,10 +142,10 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
               ) : (
                 <BookOpen size={17} />
               )}
-              Gợi ý tiếp theo
+              {tr("Gợi ý tiếp theo")}
               <span>JLPT {target}</span>
             </div>
-            <h2>{today.next_action.label}</h2>
+            <h2>{actionLabel}</h2>
             <p className="hero-phrase" lang="ja">
               {today.next_action.kind === "practice_kana"
                 ? "あいうえお · かきくけこ"
@@ -141,27 +154,27 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                   : "今日も少しずつ。"}
             </p>
             <p className="mt-2 max-w-md text-sm leading-6 text-[var(--hero-muted)]">
-              {today.next_action.reason}
+              {reason}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link prefetch={false} className={buttonVariants()} href={today.next_action.href}>
                 <Play size={16} fill="currentColor" />
-                {today.next_action.label}
+                {actionLabel}
               </Link>
               <Link className={buttonVariants({ variant: "outline" })} href="/luyen-tap">
                 <ClipboardCheck size={16} />
-                Luyện nhanh
+                {tr("Luyện nhanh")}
               </Link>
             </div>
           </HeroBanner>
 
-          <section className="shortcuts" aria-label="Truy cập nhanh">
-            <h2>Truy cập nhanh</h2>
+          <section className="shortcuts" aria-label={tr("Truy cập nhanh")}>
+            <h2>{tr("Truy cập nhanh")}</h2>
             <div className="practice-rail">
               {quickLinks.map(({ href, label: name, artIndex }) => (
                 <Link key={href} href={target === "N3" && href === "/jlpt" ? "/lo-trinh/n3" : href} className="shortcut">
                   <ShortcutArt index={artIndex} />
-                  {target === "N3" && href === "/jlpt" ? "Lộ trình N3" : name}
+                  {target === "N3" && href === "/jlpt" ? tr("Lộ trình N3") : tr(name)}
                 </Link>
               ))}
             </div>
@@ -169,40 +182,39 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
               {toolLinks.map(({ href, label: name, Icon }) => (
                 <Link key={href} href={href} className="tool-chip">
                   <Icon size={17} className="text-accent" />
-                  <span>{name}</span>
+                  <span>{tr(name)}</span>
                 </Link>
               ))}
             </div>
           </section>
 
-          <section className="grid gap-3" aria-label={`Bài học ${target}`}>
+          <section className="grid gap-3" aria-label={tr("Bài học {0}", target)}>
             <div className="flex items-center justify-between gap-2">
-              <h2>Bài học {target}</h2>
+              <h2>{tr("Bài học")} {target}</h2>
               <Link href="/bai-hoc" className={buttonVariants({ variant: "ghost", size: "small" })}>
-                Tất cả bài học <ArrowRight />
+                {tr("Tất cả bài học")} <ArrowRight />
               </Link>
             </div>
             {today.lessons.items.length === 0 ? (
               <div className="surface flex items-start gap-4 p-5">
                 <BookOpen className="mt-1 text-accent" />
                 <div className="grid gap-2">
-                  <h3 className="font-semibold">Chưa có bài {target} được xuất bản.</h3>
+                  <h3 className="font-semibold">{tr("Chưa có bài")} {target} {tr("được xuất bản.")}</h3>
                   <p className="text-sm text-muted">
-                    Đã lưu mục tiêu của bạn. Trong khi chờ bài mới được duyệt, bạn có thể luyện bảng chữ, tạo
-                    thẻ từ vựng hoặc xem thống kê cá nhân.
+                    {tr("Đã lưu mục tiêu của bạn. Trong khi chờ bài mới được duyệt, bạn có thể luyện bảng chữ, tạo thẻ từ vựng hoặc xem thống kê cá nhân.")}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     <Link href="/bang-chu?tab=luyen" className={buttonVariants({ variant: "soft", size: "small" })}>
                       <Grid2X2 size={15} />
-                      Luyện bảng chữ
+                      {tr("Luyện bảng chữ")}
                     </Link>
                     <Link href="/bo-the" className={buttonVariants({ variant: "outline", size: "small" })}>
                       <Layers size={15} />
-                      Tạo thẻ mới
+                      {tr("Tạo thẻ mới")}
                     </Link>
                     <Link href="/thong-ke" className={buttonVariants({ variant: "ghost", size: "small" })}>
                       <BarChart3 size={15} />
-                      Xem thống kê
+                      {tr("Xem thống kê")}
                     </Link>
                   </div>
                 </div>
@@ -215,18 +227,18 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                       <strong>{item.title}</strong>
                       <p className="text-sm text-muted">
                         {item.lesson_id} · {item.topic}
-                        {!item.active_attempt_id && ` · Bản ${item.revision}`}
-                        {item.completed && " · Đã hoàn thành"}
+                        {!item.active_attempt_id && (" " + tr("· Bản {0}", item.revision))}
+                        {item.completed && (" " + tr("· Đã hoàn thành"))}
                       </p>
                     </div>
                     {item.active_attempt_id ? (
                       <Link href={"/luot-hoc/" + item.active_attempt_id} className={buttonVariants()}>
-                        Học tiếp <ArrowRight />
+                        {tr("Học tiếp")} <ArrowRight />
                       </Link>
                     ) : (
                       <ActionForm action={begin.bind(null, item.lesson_id)}>
                         <Submit variant={item.completed ? "outline" : "default"}>
-                          {item.completed ? "Xem lại" : "Bắt đầu"}
+                          {item.completed ? tr("Xem lại") : tr("Bắt đầu")}
                           <ArrowRight />
                         </Submit>
                       </ActionForm>
@@ -243,7 +255,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                     className={buttonVariants({ variant: "soft", size: "small" })}
                     href={"/luot-hoc/" + a.attempt_id}
                   >
-                    Học tiếp {a.lesson_id} ({a.level}) <ArrowRight />
+                    {tr("Học tiếp")} {a.lesson_id} ({a.level}) <ArrowRight />
                   </Link>
                 ))}
               </div>
@@ -251,19 +263,19 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
           </section>
 
           {today.open_quizzes.length > 0 && (
-            <section className="surface grid gap-3 p-5" aria-label="Bài luyện đang dở">
-              <h2>Bài luyện đang dở</h2>
+            <section className="surface grid gap-3 p-5" aria-label={tr("Bài luyện đang dở")}>
+              <h2>{tr("Bài luyện đang dở")}</h2>
               <div className="divide-y">
                 {today.open_quizzes.map((q) => (
                   <div key={q.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <div>
-                      <strong>{modeLabels[q.mode as keyof typeof modeLabels] ?? q.mode}</strong>
+                      <strong>{tr(modeLabels[q.mode as keyof typeof modeLabels] ?? q.mode)}</strong>
                       <p className="text-muted">
-                        Đã làm {q.answered}/{q.total} câu · {formatDateTime(q.started_at, today.profile.timezone)}
+                        {tr("Đã làm")} {q.answered}/{q.total} {tr("câu ·")} {formatDateTime(q.started_at, today.profile.timezone, tr.locale)}
                       </p>
                     </div>
                     <Link href={"/luyen-tap/" + q.id} className={buttonVariants({ variant: "soft", size: "small" })}>
-                      Tiếp tục <ArrowRight />
+                      {tr("Tiếp tục")} <ArrowRight />
                     </Link>
                   </div>
                 ))}
@@ -276,19 +288,19 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
           <TodayGoalCard data={today} />
           <TodayActivityChart weekDays={today.study.week_days} timezone={today.profile.timezone} />
 
-          <section className="jlpt" aria-label={`Tiến độ JLPT ${target}`}>
+          <section className="jlpt" aria-label={tr("Tiến độ JLPT {0}", target)}>
             <FujiBackdrop />
-            <h2>Tiến độ JLPT {target}</h2>
+            <h2>{tr("Tiến độ JLPT")} {target}</h2>
             {levelPercent === null ? (
               <p className="mt-3 text-sm">
-                Chưa có bài {target} đã xuất bản để tính tỷ lệ hoàn thành.
+                {tr("Chưa có bài")} {target} {tr("đã xuất bản để tính tỷ lệ hoàn thành.")}
               </p>
             ) : (
               <>
                 <div className="level-progress tabular">
                   <strong>{levelPercent}%</strong>
                   <p>
-                    {today.lessons.completed_in_target}/{today.lessons.published_in_target} bài đã hoàn thành
+                    {today.lessons.completed_in_target}/{today.lessons.published_in_target} {tr("bài đã hoàn thành")}
                   </p>
                 </div>
                 <div className="track" aria-hidden="true">
@@ -299,24 +311,24 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href="/jlpt" className={buttonVariants({ variant: "outline", size: "small" })}>
                 <Target size={15} />
-                Luyện N5 rút gọn
+                {tr("Luyện N5 rút gọn")}
               </Link>
               <Link href="/thong-ke" className={buttonVariants({ variant: "outline", size: "small" })}>
                 <BarChart3 size={15} />
-                Xem thống kê
+                {tr("Xem thống kê")}
               </Link>
             </div>
           </section>
 
-          <section className="surface grid gap-3 p-5" aria-label="Hoạt động gần đây">
+          <section className="surface grid gap-3 p-5" aria-label={tr("Hoạt động gần đây")}>
             <div className="flex items-center justify-between gap-2">
-              <h2>Gần đây</h2>
+              <h2>{tr("Gần đây")}</h2>
               <Link href="/thong-ke" className="text-xs font-semibold text-accent hover:underline">
-                Chi tiết
+                {tr("Chi tiết")}
               </Link>
             </div>
             {today.recent_activity.length === 0 ? (
-              <p className="text-sm text-muted">Chưa có hoạt động gần đây.</p>
+              <p className="text-sm text-muted">{tr("Chưa có hoạt động gần đây.")}</p>
             ) : (
               <div className="divide-y">
                 {today.recent_activity.map((item, idx) => (
@@ -328,15 +340,15 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                     <div className="min-w-0">
                       <strong className="block truncate font-semibold">{item.title}</strong>
                       <span className="text-xs text-muted">
-                        {formatDateTime(item.at, today.profile.timezone)}
+                        {formatDateTime(item.at, today.profile.timezone, tr.locale)}
                       </span>
                     </div>
                     {item.total !== null && item.correct !== null && (
                       <span className="shrink-0 font-semibold tabular text-muted">
                         {item.kind === "review"
                           ? item.correct > 0
-                            ? "Nhớ"
-                            : "Ôn lại"
+                            ? tr("Nhớ")
+                            : tr("Ôn lại")
                           : `${item.correct}/${item.total}`}
                       </span>
                     )}

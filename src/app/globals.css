@@ -101,7 +101,9 @@
   body { background: var(--bg); color: var(--ink); font-family: "Be Vietnam Pro", sans-serif; -webkit-font-smoothing: antialiased; }
   button:enabled, a, select, summary, label:has(input) { cursor: pointer; touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  [lang=ja] { font-family: "Noto Sans JP Variable", sans-serif; line-height: 1.85; }
+  html[lang=ja] body, body [lang=ja] { font-family: "Noto Sans JP Variable", sans-serif; }
+  body [lang=ja] { line-height: 1.85; }
+  html[lang=ja] body :is([lang=vi], [lang=en]) { font-family: "Be Vietnam Pro", sans-serif; }
   rt { font-size: .52em; }
   svg { flex-shrink: 0; }
   .lucide { stroke-width: 1.85; }

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Search } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ export function LibraryPickerDialog({
   onClose: () => void;
   onPick: (items: ContentItem[]) => void;
 }) {
+  const tr = useI18n();
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("");
   const [items, setItems] = useState<ContentItem[]>([]);
@@ -76,8 +78,8 @@ export function LibraryPickerDialog({
     <Dialog
       open={open}
       size="wide"
-      title={`Chọn ${ENTITY_LABELS_VI[type].toLowerCase()} từ Kho học liệu`}
-      description="Bản sao dữ liệu được chèn vào bản nháp bài học; chỉnh sửa thư viện về sau không âm thầm thay đổi bài đã xuất bản."
+      title={tr("Chọn {0} từ Kho học liệu", tr(ENTITY_LABELS_VI[type]).toLowerCase())}
+      description={tr("Bản sao dữ liệu được chèn vào bản nháp bài học; chỉnh sửa thư viện về sau không âm thầm thay đổi bài đã xuất bản.")}
       onClose={() => {
         setSelectedIds(new Set());
         onClose();
@@ -86,11 +88,11 @@ export function LibraryPickerDialog({
       <div className="grid gap-4">
         <div className="cms-filter-bar">
           <label className="relative min-w-52 flex-1">
-            <span className="sr-only">Tìm kiếm trong Kho</span>
+            <span className="sr-only">{tr("Tìm kiếm trong Kho")}</span>
             <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
             <input
               className="ops-input !mt-0 !pl-9"
-              placeholder="Tìm Kanji, kana hoặc tiếng Việt không dấu…"
+              placeholder={tr("Tìm Kanji, kana hoặc tiếng Việt không dấu…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -98,7 +100,7 @@ export function LibraryPickerDialog({
           <label className="setup-field">
             <span>JLPT</span>
             <select value={level} onChange={(e) => setLevel(e.target.value)}>
-              <option value="">Tất cả</option>
+              <option value="">{tr("Tất cả")}</option>
               {JLPT_LEVELS.map((lv) => <option key={lv} value={lv}>{lv}</option>)}
             </select>
           </label>
@@ -106,10 +108,10 @@ export function LibraryPickerDialog({
 
         <div className="lib-picker-list">
           {loading ? (
-            <p className="py-6 text-center text-sm text-muted">Đang tìm trong Kho học liệu…</p>
+            <p className="py-6 text-center text-sm text-muted">{tr("Đang tìm trong Kho học liệu…")}</p>
           ) : items.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">
-              Chưa có mục phù hợp. Hãy thêm ở Thư viện hoặc Nhập hàng loạt.
+              {tr("Chưa có mục phù hợp. Hãy thêm ở Thư viện hoặc Nhập hàng loạt.")}
             </p>
           ) : (
             items.map((item) => {
@@ -132,7 +134,7 @@ export function LibraryPickerDialog({
                       <strong lang="ja">{item.primary_text}</strong>
                       {item.reading_text && <span lang="ja" className="text-muted">({item.reading_text})</span>}
                       <span className="text-xs text-muted tabular">{item.code} · {item.level}</span>
-                      {dup && <span className="status-badge" data-tone="consolidating">Đã có trong bài</span>}
+                      {dup && <span className="status-badge" data-tone="consolidating">{tr("Đã có trong bài")}</span>}
                     </div>
                     <p className="text-xs text-muted">{item.meaning_vi || "—"}</p>
                   </div>
@@ -143,13 +145,13 @@ export function LibraryPickerDialog({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <span className="text-xs text-muted tabular">Đã chọn {selectedIds.size} mục</span>
+          <span className="text-xs text-muted tabular">{tr("Đã chọn")} {selectedIds.size} {tr("mục")}</span>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Hủy
+              {tr("Hủy")}
             </Button>
             <Button type="button" disabled={selectedIds.size === 0} onClick={confirm}>
-              <Check size={16} /> Chèn vào bài học
+              <Check size={16} /> {tr("Chèn vào bài học")}
             </Button>
           </div>
         </div>

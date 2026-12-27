@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Trash2, Undo2 } from "lucide-react";
@@ -16,16 +17,17 @@ type Action = { revision: string } & (
 );
 
 export function TrashPage({ rows, revision }: Props) {
+  const tr = useI18n();
   return (
     <div className="mx-auto max-w-4xl">
       <Link className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent" href="/on-the">
-        <ArrowLeft size={16} /> Cây bộ thẻ
+        <ArrowLeft size={16} /> {tr("Cây bộ thẻ")}
       </Link>
-      <h1>Thùng rác</h1>
+      <h1>{tr("Thùng rác")}</h1>
       <p className="my-3 leading-6 text-muted">
         {rows.length
-          ? rows.length + " thẻ đang tạm ẩn khỏi hàng đợi. Bạn có thể khôi phục từng chiều về bộ cũ."
-          : "Không có thẻ trong thùng rác."}
+          ? rows.length + (" " + tr("thẻ đang tạm ẩn khỏi hàng đợi. Bạn có thể khôi phục từng chiều về bộ cũ."))
+          : tr("Không có thẻ trong thùng rác.")}
       </p>
       <TrashList rows={rows} revision={revision} />
     </div>
@@ -33,6 +35,7 @@ export function TrashPage({ rows, revision }: Props) {
 }
 
 export function TrashList({ rows, revision, deck }: Props) {
+  const tr = useI18n();
   const [choice, setChoice] = useState<Action>();
   const [confirmation, setConfirmation] = useState("");
   const [status, setStatus] = useState("");
@@ -77,8 +80,8 @@ export function TrashList({ rows, revision, deck }: Props) {
       }
       setStatus(
         choice.kind === "recover"
-          ? "Đã khôi phục thẻ về " + choice.card.path + ". Lịch ôn được giữ nguyên."
-          : "Đã xóa vĩnh viễn " + (choice.kind === "empty" ? choice.count : 1) + " thẻ.",
+          ? (tr("Đã khôi phục thẻ về") + " ") + choice.card.path + tr(". Lịch ôn được giữ nguyên.")
+          : (tr("Đã xóa vĩnh viễn") + " ") + (choice.kind === "empty" ? choice.count : 1) + (" " + tr("thẻ.")),
       );
       setChoice(undefined);
     } catch {
@@ -96,7 +99,7 @@ export function TrashList({ rows, revision, deck }: Props) {
       {!!rows.length && (
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
           <p className="text-sm text-muted">
-            {deck ? "Chỉ áp dụng cho bộ đang mở, không gồm bộ con." : "Tất cả bộ cá nhân, kể cả bộ đã lưu trữ."}
+            {deck ? tr("Chỉ áp dụng cho bộ đang mở, không gồm bộ con.") : tr("Tất cả bộ cá nhân, kể cả bộ đã lưu trữ.")}
           </p>
           <Button
             variant="outline"
@@ -104,7 +107,7 @@ export function TrashList({ rows, revision, deck }: Props) {
             onClick={() => open({ kind: "empty", revision, count: rows.length, deck })}
           >
             <Trash2 />
-            Xóa tất cả ({rows.length})
+            {tr("Xóa tất cả (")}{rows.length})
           </Button>
         </div>
       )}
@@ -117,10 +120,10 @@ export function TrashList({ rows, revision, deck }: Props) {
                 <span lang="ja" className="text-lg font-semibold">
                   {card.surface}
                 </span>{" "}
-                · {cueName(card.kind, card.direction)}
+                · {tr(cueName(card.kind, card.direction))}
               </p>
               {(card.archived || card.suspended) && (
-                <p className="text-sm text-muted">{card.archived ? "Bộ đã lưu trữ" : "Thẻ đã tạm ngưng"}</p>
+                <p className="text-sm text-muted">{card.archived ? tr("Bộ đã lưu trữ") : tr("Thẻ đã tạm ngưng")}</p>
               )}
             </div>
             <div className="flex max-w-full flex-wrap items-center gap-1">
@@ -131,7 +134,7 @@ export function TrashList({ rows, revision, deck }: Props) {
                 onClick={() => open({ kind: "recover", card, revision })}
               >
                 <Undo2 />
-                Khôi phục
+                {tr("Khôi phục")}
               </Button>
               <Button
                 size="small"
@@ -140,7 +143,7 @@ export function TrashList({ rows, revision, deck }: Props) {
                 onClick={() => open({ kind: "delete", card, revision })}
               >
                 <Trash2 />
-                Xóa vĩnh viễn
+                {tr("Xóa vĩnh viễn")}
               </Button>
             </div>
           </li>
@@ -148,7 +151,7 @@ export function TrashList({ rows, revision, deck }: Props) {
       </ul>
       <Dialog
         open={!!choice}
-        title={recovering ? "Khôi phục thẻ" : bulk ? "Xóa tất cả thẻ trong thùng rác?" : "Xóa vĩnh viễn thẻ này?"}
+        title={recovering ? tr("Khôi phục thẻ") : bulk ? tr("Xóa tất cả thẻ trong thùng rác?") : tr("Xóa vĩnh viễn thẻ này?")}
         onClose={close}
       >
         {choice && (
@@ -156,13 +159,13 @@ export function TrashList({ rows, revision, deck }: Props) {
             {choice.kind === "empty" ? (
               <>
                 <p>
-                  Bạn sắp xóa vĩnh viễn <b>{choice.count} thẻ</b> trong thùng rác{" "}
+                  {tr("Bạn sắp xóa vĩnh viễn")} <b>{choice.count} {tr("thẻ")}</b> {tr("trong thùng rác")}{" "}
                   {choice.deck ? (
                     <>
-                      của bộ <b>{choice.deck.name}</b>. Không gồm bộ con.
+                      {tr("của bộ")} <b>{choice.deck.name}</b>{tr(". Không gồm bộ con.")}
                     </>
                   ) : (
-                    <b>trên toàn tài khoản, kể cả bộ đã lưu trữ.</b>
+                    <b>{tr("trên toàn tài khoản, kể cả bộ đã lưu trữ.")}</b>
                   )}
                 </p>
               </>
@@ -172,27 +175,27 @@ export function TrashList({ rows, revision, deck }: Props) {
                   <span lang="ja" className="font-semibold">
                     {choice.card.surface}
                   </span>{" "}
-                  · {cueName(choice.card.kind, choice.card.direction)}
+                  · {tr(cueName(choice.card.kind, choice.card.direction))}
                 </p>
                 <p>
                   {recovering
-                    ? "Đưa thẻ về " + choice.card.path + " với lịch ôn cũ."
-                    : "Chỉ xóa chiều thẻ này trong " + choice.card.path + "."}
+                    ? (tr("Đưa thẻ về") + " ") + choice.card.path + (" " + tr("với lịch ôn cũ."))
+                    : (tr("Chỉ xóa chiều thẻ này trong") + " ") + choice.card.path + "."}
                 </p>
                 {recovering && (choice.card.archived || choice.card.suspended) && (
-                  <p className="text-muted">Thẻ chỉ trở lại hàng đợi khi cả bộ và thẻ đều hoạt động.</p>
+                  <p className="text-muted">{tr("Thẻ chỉ trở lại hàng đợi khi cả bộ và thẻ đều hoạt động.")}</p>
                 )}
               </>
             )}
             {!recovering && (
               <p>
-                Thẻ và lịch sử ôn tương ứng sẽ bị xóa. Nếu đây là chiều cuối cùng, ghi chú cũng bị xóa.{" "}
-                <strong>Không thể hoàn tác.</strong>
+                {tr("Thẻ và lịch sử ôn tương ứng sẽ bị xóa. Nếu đây là chiều cuối cùng, ghi chú cũng bị xóa.")}{" "}
+                <strong>{tr("Không thể hoàn tác.")}</strong>
               </p>
             )}
             {bulk && (
               <label>
-                Nhập XÓA để xác nhận
+                {tr("Nhập XÓA để xác nhận")}
                 <input
                   autoComplete="off"
                   value={confirmation}
@@ -203,19 +206,19 @@ export function TrashList({ rows, revision, deck }: Props) {
             )}
             {(error || stale) && (
               <p role="alert" className="text-accent">
-                {error || "Danh sách đã thay đổi. Hãy đóng và kiểm tra lại."}
+                {error || tr("Danh sách đã thay đổi. Hãy đóng và kiểm tra lại.")}
               </p>
             )}
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" disabled={busy} onClick={close}>
-                Hủy
+                {tr("Hủy")}
               </Button>
               <Button disabled={!valid || busy || !!stale} onClick={() => void submit()}>
                 {recovering
-                  ? "Xác nhận khôi phục"
+                  ? tr("Xác nhận khôi phục")
                   : bulk
-                    ? "Xóa vĩnh viễn " + choice.count + " thẻ"
-                    : "Xác nhận xóa vĩnh viễn"}
+                    ? (tr("Xóa vĩnh viễn") + " ") + choice.count + (" " + tr("thẻ"))
+                    : tr("Xác nhận xóa vĩnh viễn")}
               </Button>
             </div>
           </div>

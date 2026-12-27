@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock3, Layers, List, RotateCw, Square, Undo2, Volume2 } from "lucide-react";
@@ -17,13 +18,14 @@ import { CourseTree } from "./course-tree";
 import { exampleFocus, exampleParts, spokenExample, type CourseExample } from "./course-example";
 
 function Meaning({ term }: { term: Term }) {
+  const tr = useI18n();
   return (
     <>
-      <span>{term.meaning_vi}</span>
+      <span lang="vi">{term.meaning_vi}</span>
       {term.dictionary_form && term.dictionary_form !== term.word && (
-        <span className="block text-sm text-muted">Dạng từ điển · <span lang="ja">{term.dictionary_form}</span></span>
+        <span className="block text-sm text-muted">{tr("Dạng từ điển ·")} <span lang="ja">{term.dictionary_form}</span></span>
       )}
-      {term.is_proper_name && <span className="block text-xs text-muted">Tên riêng</span>}
+      {term.is_proper_name && <span className="block text-xs text-muted">{tr("Tên riêng")}</span>}
     </>
   );
 }
@@ -51,6 +53,7 @@ function StudyCard({ term, example, revealed, stacked, ready, reveal, speech }: 
   term: Term; example: CourseExample | null; revealed: boolean; stacked: boolean; ready: boolean; reveal: () => void;
   speech: ReturnType<typeof useJapaneseSpeech>;
 }) {
+  const tr = useI18n();
   const { play, playing } = speech;
   const reading = pronounce(term);
   const [ja, vi] = example ?? ["", ""];
@@ -72,7 +75,7 @@ function StudyCard({ term, example, revealed, stacked, ready, reveal, speech }: 
 
   function audio(text: string, label: string, key: string) {
     const active = playing === text;
-    const action = (active ? "Dừng " : "Nghe ") + label;
+    const action = (active ? tr("Dừng") : tr("Nghe")) + " " + tr(label);
     return (
       <button type="button" className="vocab-audio" onClick={() => play(text)} aria-keyshortcuts={key}
         aria-label={action} title={`${action} (${key})`} data-playing={active}>
@@ -83,7 +86,7 @@ function StudyCard({ term, example, revealed, stacked, ready, reveal, speech }: 
   return (
     <div className="vocab-card">
       <Flashcard cardKey={term.id} stacked={stacked} flipped={revealed}
-        canFlip={ready} onFlip={reveal} label={`Từ số ${term.stt}`}
+        canFlip={ready} onFlip={reveal} label={tr("Từ số {0}", term.stt)}
         front={
           <div className="flash-main">
             <span lang="ja" className={term.word.length > 7 ? "vocab-wide" : "vocab-large"}>{term.word}</span>
@@ -98,13 +101,13 @@ function StudyCard({ term, example, revealed, stacked, ready, reveal, speech }: 
               <p className="mt-2 text-lg font-medium sm:text-xl"><Meaning term={term} /></p>
               {example && <div className="vocab-example">
                 <div>
-                  <span>Ví dụ</span>
+                  <span>{tr("Ví dụ")}</span>
                   <p lang="ja" className="example-ja">{parts.map(({ base, reading, highlight }, i) => {
                     const text = highlight ? <mark>{base}</mark> : base;
                     return reading ? <ruby key={i}>{text}<rt>{reading}</rt></ruby>
                       : highlight ? <mark key={i}>{base}</mark> : base;
                   })}</p>
-                  <p className="example-vi">{vi}</p>
+                  <p lang="vi" className="example-vi">{vi}</p>
                 </div>
                 {audio(spoken, "câu ví dụ", "Shift+R")}
               </div>}
@@ -116,15 +119,22 @@ function StudyCard({ term, example, revealed, stacked, ready, reveal, speech }: 
   );
 }
 
-function ResumeLink({ last }: { last: string | null }) {
+function ResumeLink({ last, words, open }: { last: string | null; words: Term[]; open: (word: Term) => void }) {
+  const tr = useI18n();
   if (!last) return null;
   const [cap, bai, number] = last.split("/");
   const level = levels.find(l => l === cap);
   if (!level || !/^\d{1,2}$/.test(bai) || !/^\d{1,4}$/.test(number)) return null;
   const unit = { level, unit: Number(bai) };
   return (
-    <Link href={courseLink(unit, Number(number))} className="vocab-resume">
-      Học tiếp {level} · {unitLabel(unit)} · #{number} <ArrowRight size={15} />
+    <Link href={courseLink(unit, Number(number))} className="vocab-resume" onNavigate={event => {
+      const word = words.find(item => positionOf(item) === last);
+      if (word) {
+        event.preventDefault();
+        open(word);
+      }
+    }}>
+      {tr("Học tiếp")} {level} · {tr.section(unitLabel(unit))} · #{number} <ArrowRight size={15} />
     </Link>
   );
 }
@@ -137,6 +147,7 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   units: Unit[]; examples: (CourseExample | null)[];
   unit: Unit; section: Section; words: Term[]; initialStt: number | null; next?: Section; storage: string; owner?: string;
 }) {
+  const tr = useI18n();
   const local = useCourseProgress(storage, !owner);
   const cloud = useAccountCourse(storage, owner);
   const { now, error } = local;
@@ -147,7 +158,8 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   // Pin the first front as soon as the clock and schedule are ready. A due tick
   // must not replace a question the learner has already started reading.
   if (branch && ready && now > 0 && chosen === undefined && queue.first) setTerm(queue.first);
-  const term = chosen ?? undefined;
+  // A language change streams fresh objects for the same words.
+  const term = chosen ? words.find(word => word.id === chosen.id) : undefined;
   const [revealed, setRevealed] = useState(0);
   const speech = useJapaneseSpeech(term?.id);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -175,16 +187,16 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   const heading = section.summary ? words[0].section_title_vi : unit.title_vi;
   const reviewLink = otherDue.length > 0 && (
     <Link className="vocab-resume" href={courseLink(otherDue[0], otherDue[0].stt)}>
-      <Clock3 size={15} /> Ôn {otherDue.length} thẻ đến hạn ở bài khác <ArrowRight size={14} />
+      <Clock3 size={15} /> {tr("Ôn")} {otherDue.length} {tr("thẻ đến hạn ở bài khác")} <ArrowRight size={14} />
     </Link>
   );
   const nextLink = next && (
-    <Link className="vocab-next" href={sectionLink(next)}>{sectionLabel(next)} <ArrowRight size={16} /></Link>
+    <Link className="vocab-next" href={sectionLink(next)}>{tr.section(sectionLabel(next))} <ArrowRight size={16} /></Link>
   );
   const earlyReview = queue.ahead && (
     <Button variant="outline" disabled={cloud.pending} onClick={() => {
       if (queue.ahead) open(queue.ahead, false, progress[queue.ahead.id]);
-    }}>Ôn sớm thẻ #{queue.ahead.stt}</Button>
+    }}>{tr("Ôn sớm thẻ #")}{queue.ahead.stt}</Button>
   );
 
   function show(word?: Term) {
@@ -294,52 +306,52 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
       <header>
         <div>
           <p className="mb-1 text-sm font-semibold text-accent">
-            {branch ? "Giáo trình Hanami" : unit.level + " · " + sectionLabel(section)}
+            {branch ? tr("Giáo trình Hanami") : unit.level + " · " + tr.section(sectionLabel(section))}
           </p>
-          <h2 className="text-xl sm:text-2xl" id="lesson-title">{branch ?? heading}</h2>
-          <p className="mt-1 text-sm text-muted tabular">{words.length} từ · #{section.from}–{section.to}</p>
+          <h2 className="text-xl sm:text-2xl" id="lesson-title">{branch ?? <span lang="vi">{heading}</span>}</h2>
+          <p className="mt-1 text-sm text-muted tabular">{words.length} {tr("từ · #")}{section.from}–{section.to}</p>
         </div>
-        {branch ? <Link className="vocab-resume" href="/on-the"><ArrowLeft size={16} /> Cây bộ thẻ</Link> : studying && <Button variant="outline" size="small" onClick={close}><List /> Danh sách</Button>}
+        {branch ? <Link className="vocab-resume" href="/on-the"><ArrowLeft size={16} /> {tr("Cây bộ thẻ")}</Link> : studying && <Button variant="outline" size="small" onClick={close}><List /> {tr("Danh sách")}</Button>}
       </header>
       {owner && (
         <div className="mb-3 flex min-h-6 flex-wrap items-center gap-x-3 text-sm text-muted" role="status">
           <span className={["failed", "expired", "conflict"].includes(cloud.status) ? "text-accent" : undefined}>
-            {cloud.message}
+            {tr(cloud.message)}
           </span>
           {cloud.status === "failed" && (
-            <button type="button" className="min-h-11 font-semibold text-accent underline" onClick={cloud.retry}>Thử lại</button>
+            <button type="button" className="min-h-11 font-semibold text-accent underline" onClick={cloud.retry}>{tr("Thử lại")}</button>
           )}
           {cloud.status === "expired" && (
-            <Link href="/dang-nhap" className="inline-flex min-h-11 items-center font-semibold text-accent">Đăng nhập</Link>
+            <Link href="/dang-nhap" className="inline-flex min-h-11 items-center font-semibold text-accent">{tr("Đăng nhập")}</Link>
           )}
         </div>
       )}
-      {error && <p role="alert" className="mb-3 text-sm text-accent">{error}</p>}
-      {branch && !ready ? <p role="status">Đang tải lịch ôn…</p> : !studying ? (
+      {error && <p role="alert" className="mb-3 text-sm text-accent">{tr(error)}</p>}
+      {branch && !ready ? <p role="status">{tr("Đang tải lịch ôn…")}</p> : !studying ? (
         <>
           <div className="vocab-overview">
             <div>
               <div className="vocab-counts">
-                <span><b>{queue.fresh.length}</b> mới</span>
-                <span><b>{queue.due.length}</b> đến hạn</span>
-                <span><b>{learned}</b> đã học</span>
+                <span><b>{queue.fresh.length}</b> {tr("mới")}</span>
+                <span><b>{queue.due.length}</b> {tr("đến hạn")}</span>
+                <span><b>{learned}</b> {tr("đã học")}</span>
               </div>
-              <progress value={learned} max={words.length} aria-label="Số từ đã học" />
+              <progress value={learned} max={words.length} aria-label={tr("Số từ đã học")} />
             </div>
             <Button disabled={!ready} onClick={() => open(queue.first ?? words[0], !queue.first)}>
-              <Layers /> {queue.due.length ? "Ôn thẻ" : queue.first ? "Học bằng thẻ" : "Luyện tự do"}
+              <Layers /> {queue.due.length ? tr("Ôn thẻ") : queue.first ? tr("Học bằng thẻ") : tr("Luyện tự do")}
             </Button>
           </div>
           <div className="vocab-options">
-            <ResumeLink last={last} />
+            <ResumeLink last={last} words={words} open={open} />
             {earlyReview}
-            {queue.first && <button type="button" onClick={() => open(words[0], true)}>Luyện tự do</button>}
+            {queue.first && <button type="button" onClick={() => open(words[0], true)}>{tr("Luyện tự do")}</button>}
             {nextLink}
           </div>
           {reviewLink}
           <div className="vocab-list surface">
             <div className="vocab-row vocab-columns" aria-hidden="true">
-              <span>STT</span><span>Từ vựng</span><span>Nghĩa tiếng Việt</span>
+              <span>{tr("STT")}</span><span>{tr("Từ vựng")}</span><span>{tr("Nghĩa tiếng Việt")}</span>
             </div>
             <ol start={section.from}>
               {words.map(t => (
@@ -347,8 +359,8 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
                   <button id={t.id} type="button" className="vocab-row" onClick={() => open(t, !!progress[t.id] && dueTime(progress[t.id]) > now)}>
                     <span className="text-sm text-muted tabular">{t.stt}
                       {progress[t.id] && (dueTime(progress[t.id]) <= now
-                        ? <Clock3 size={15} aria-label="Đến hạn" className="text-accent" />
-                        : <CheckCircle2 size={15} aria-label="Đã học" className="text-success" />)}
+                        ? <Clock3 size={15} aria-label={tr("Đến hạn")} className="text-accent" />
+                        : <CheckCircle2 size={15} aria-label={tr("Đã học")} className="text-success" />)}
                     </span>
                     <span lang="ja">
                       <strong className="block text-lg font-semibold">{t.word}</strong>
@@ -367,9 +379,9 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
           {term ? (
             <>
               <div className="study-status" aria-live="polite">
-                <span>{practice ? "Luyện tự do" : ahead ? "Ôn sớm" : previous ? "Ôn tập" : "Thẻ mới"} · #{term.stt}</span>
+                <span>{practice ? tr("Luyện tự do") : ahead ? tr("Ôn sớm") : previous ? tr("Ôn tập") : tr("Thẻ mới")} · #{term.stt}</span>
                 <span>{practice ? (index + 1) + "/" + words.length
-                  : queue.due.length + " đến hạn · " + queue.fresh.length + " mới"}</span>
+                  : queue.due.length + (" " + tr("đến hạn ·") + " ") + queue.fresh.length + (" " + tr("mới"))}</span>
               </div>
               <StudyCard term={term} example={examples[index]} stacked={index < words.length - 1}
                 speech={speech}
@@ -377,50 +389,50 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
               {practice ? (
                 <div className="vocab-buttons">
                   <Button size="small" variant="outline" onClick={() => show(words[index - 1])} disabled={index === 0}>
-                    <ArrowLeft /> Trước
+                    <ArrowLeft /> {tr("Trước")}
                   </Button>
                   <Button size="small" onClick={() => revealed ? setRevealed(0) : reveal()}>
-                    <RotateCw /> {revealed ? "Úp thẻ" : "Xem nghĩa"}
+                    <RotateCw /> {revealed ? tr("Úp thẻ") : tr("Xem nghĩa")}
                   </Button>
                   <Button size="small" variant="outline" onClick={() => index + 1 < words.length ? show(words[index + 1]) : close()}>
-                    {index + 1 < words.length ? "Sau" : "Xong"} <ArrowRight />
+                    {index + 1 < words.length ? tr("Sau") : tr("Xong")} <ArrowRight />
                   </Button>
                 </div>
               ) : (
                 <div className="vocab-grades">
                   {!revealed ? (
-                    <Button disabled={!ready} onClick={reveal}><RotateCw /> Xem nghĩa</Button>
+                    <Button disabled={!ready} onClick={reveal}><RotateCw /> {tr("Xem nghĩa")}</Button>
                   ) : options.map(({ grade: n, label, interval, exact }) => (
                     <button type="button" key={n} data-grade={n} aria-keyshortcuts={String(n)} disabled={cloud.pending}
-                      title={`Hẹn sau ${exact} · Phím ${n}`}
+                      title={tr("Hẹn sau {0} · Phím {1}", tr.duration(exact), n)}
                       onClick={() => grade(n)}>
-                      <span><kbd>{n}</kbd>{label}</span><small>{interval}</small>
+                      <span><kbd>{n}</kbd>{tr(label)}</span><small>{tr.duration(interval)}</small>
                     </button>
                   ))}
                 </div>
               )}
-              {speech.error ? <p role="status" className="study-hint text-accent">{speech.error}</p> :
-              <p className="study-hint">{practice ? "Luyện tự do không thay đổi lịch ôn."
-                : !revealed ? "Tự nhớ nghĩa rồi lật thẻ để kiểm tra."
-                : options.some(o => o.interval.startsWith("<")) ? "Dấu < cho biết bạn có thể ôn sớm khi hết thẻ trong bài."
-                : "Chọn mức độ ghi nhớ để hẹn lần ôn tiếp theo."}
-                <span className="hidden sm:inline"> · R nghe từ{revealed && examples[index] && " · Shift + R nghe câu ví dụ"}</span></p>}
+              {speech.error ? <p role="status" className="study-hint text-accent">{tr(speech.error)}</p> :
+              <p className="study-hint">{practice ? tr("Luyện tự do không thay đổi lịch ôn.")
+                : !revealed ? tr("Tự nhớ nghĩa rồi lật thẻ để kiểm tra.")
+                : options.some(o => o.interval.startsWith("<")) ? tr("Dấu < cho biết bạn có thể ôn sớm khi hết thẻ trong bài.")
+                : tr("Chọn mức độ ghi nhớ để hẹn lần ôn tiếp theo.")}
+                <span className="hidden sm:inline"> {tr("· R nghe từ")}{!!revealed && examples[index] && (" " + tr("· Shift + R nghe câu ví dụ"))}</span></p>}
             </>
           ) : (
             <div className="vocab-done surface" role="status">
               <CheckCircle2 className="mx-auto text-success" size={36} />
-              <h3 className="mt-3 text-xl">Bạn đã học hết thẻ đến hạn</h3>
+              <h3 className="mt-3 text-xl">{tr("Bạn đã học hết thẻ đến hạn")}</h3>
               {queue.first ? (
-                <Button className="mt-4" onClick={() => open(queue.first)}>Ôn tiếp</Button>
-              ) : <p className="mt-2 text-muted">Lần ôn tới sau {intervalLabel(queue.upcoming - now)}.</p>}
+                <Button className="mt-4" onClick={() => open(queue.first)}>{tr("Ôn tiếp")}</Button>
+              ) : <p className="mt-2 text-muted">{tr("Lần ôn tới sau")} {tr.duration(intervalLabel(queue.upcoming - now))}.</p>}
               {earlyReview && <div className="mt-4">{earlyReview}</div>}
               <div className="mt-3">{nextLink}</div>
             </div>
           )}
           {undo && cloud.status !== "conflict" && (
             <button type="button" onClick={restore} disabled={!canUndo} className="vocab-undo"
-              aria-keyshortcuts="Control+Z" title="Hoàn tác lần chấm vừa rồi (Ctrl + Z)">
-              <Undo2 size={16} /> Hoàn tác #{undo.term.stt}
+              aria-keyshortcuts="Control+Z" title={tr("Hoàn tác lần chấm vừa rồi (Ctrl + Z)")}>
+              <Undo2 size={16} /> {tr("Hoàn tác #")}{undo.term.stt}
               <kbd aria-hidden="true" className="hidden text-xs sm:inline">Ctrl + Z</kbd>
             </button>
           )}
@@ -429,7 +441,7 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
       {(!studying || !term) && (
         <div className="study-foot">
           {studying && reviewLink}
-          {!owner && <p>Lịch ôn được lưu trên trình duyệt này.</p>}
+          {!owner && <p>{tr("Lịch ôn được lưu trên trình duyệt này.")}</p>}
         </div>
       )}
     </section>

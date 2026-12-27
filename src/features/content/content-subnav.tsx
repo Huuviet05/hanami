@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, FileUp, FolderOpen, History, Library } from "lucide-react";
@@ -12,9 +13,10 @@ const TABS = [
 ];
 
 export function ContentSubnav() {
+  const tr = useI18n();
   const pathname = usePathname();
   return (
-    <nav className="content-subnav" aria-label="Điều hướng Kho học liệu">
+    <nav className="content-subnav" aria-label={tr("Điều hướng Kho học liệu")}>
       {TABS.map(({ href, label, Icon, exact }) => {
         const active = exact
           ? pathname === href ||
@@ -28,7 +30,7 @@ export function ContentSubnav() {
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}>
             <Icon size={16} aria-hidden="true" />
-            <span>{label}</span>
+            <span>{tr(label)}</span>
           </Link>
         );
       })}

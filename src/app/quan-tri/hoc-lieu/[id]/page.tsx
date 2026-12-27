@@ -1,3 +1,4 @@
+import { getAdminI18n } from "@/i18n/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -24,7 +25,10 @@ const auditActionLabels: Record<string, string> = {
   create_correction: "Tạo bản đính chính",
 };
 
-export const metadata = { title: "Duyệt học liệu" };
+export async function generateMetadata() {
+  const tr = await getAdminI18n();
+  return { title: tr("Duyệt học liệu") };
+}
 export default async function Inspect({
   params,
   searchParams,
@@ -32,6 +36,7 @@ export default async function Inspect({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string>>;
 }) {
+  const tr = await getAdminI18n();
   const { role, db } = await requireAccount("staff");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(id).success) notFound();
@@ -62,13 +67,13 @@ export default async function Inspect({
     )
     .safeParse(auditRes.data);
   const notice = query["ban-sua"]
-    ? "Đã tạo bản nháp đính chính mới. Chỉnh sửa nội dung rồi gửi duyệt lại."
+    ? tr("Đã tạo bản nháp đính chính mới. Chỉnh sửa nội dung rồi gửi duyệt lại.")
     : query["da-thu-hoi"]
       ? query["da-thu-hoi"] === "purge"
-        ? "Đã gỡ hoàn toàn phiên bản này. Học liệu không còn xuất hiện trong lượt mới hay đường dẫn cũ."
-        : "Đã ẩn khẩn cấp phiên bản này khỏi lượt học và quiz mới."
+        ? tr("Đã gỡ hoàn toàn phiên bản này. Học liệu không còn xuất hiện trong lượt mới hay đường dẫn cũ.")
+        : tr("Đã ẩn khẩn cấp phiên bản này khỏi lượt học và quiz mới.")
       : query["huy-cau"]
-        ? "Đã thu hồi/hủy câu hỏi khỏi ngân hàng và loại khỏi mẫu thống kê hợp lệ."
+        ? tr("Đã thu hồi/hủy câu hỏi khỏi ngân hàng và loại khỏi mẫu thống kê hợp lệ.")
         : null;
   return (
     <Frame role={role}>
@@ -82,7 +87,7 @@ export default async function Inspect({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="kicker">
-              {lesson.id} · {lesson.level} · Bản {lesson.revision}
+              {lesson.id} · {lesson.level} {tr("· Bản")} {lesson.revision}
             </p>
             <h1>{lesson.title_vi}</h1>
           </div>
@@ -92,53 +97,53 @@ export default async function Inspect({
                 href={`/quan-tri/hoc-lieu/${id}/sua`}
                 className={buttonVariants({ variant: "soft", size: "small" })}
               >
-                <Pencil size={15} /> Chỉnh sửa bản nháp
+                <Pencil size={15} /> {tr("Chỉnh sửa bản nháp")}
               </Link>
             )}
             <Link
               href={`/quan-tri/hoc-lieu/${id}/xem-truoc`}
               className={buttonVariants({ variant: "outline", size: "small" })}
             >
-              <Eye size={15} /> Xem trước bài học
+              <Eye size={15} /> {tr("Xem trước bài học")}
             </Link>
           </div>
         </div>
         <div className="surface grid gap-3 p-5">
-          <p>Nguồn · {lesson.source}</p>
-          <p>Chủ đề · {lesson.topic ?? "Giao tiếp"}</p>
+          <p>{tr("Nguồn ·")} {lesson.source}</p>
+          <p>{tr("Chủ đề ·")} {lesson.topic ?? tr("Giao tiếp")}</p>
           {lesson.recommended_before?.length ? (
-            <p>Nên học trước · {lesson.recommended_before.join(", ")}</p>
+            <p>{tr("Nên học trước ·")} {lesson.recommended_before.join(", ")}</p>
           ) : null}
-          <p>Quyền dùng · {lesson.rights_status === "approved" ? "Đã xác nhận" : "Chờ xác nhận"}</p>
-          <p className="text-sm text-muted">Phụ trách · {author_id ?? "Tài khoản đã xóa"}</p>
+          <p>{tr("Quyền dùng ·")} {lesson.rights_status === "approved" ? tr("Đã xác nhận") : tr("Chờ xác nhận")}</p>
+          <p className="text-sm text-muted">{tr("Phụ trách ·")} {author_id ?? tr("Tài khoản đã xóa")}</p>
           {withdrawn_at ? (
             <div className="removed-notice">
               <div>
                 <b className="text-accent">
-                  {withdrawal_mode === "purge" ? "Đã gỡ hoàn toàn" : "Đã ẩn khẩn cấp"} ·{" "}
+                  {withdrawal_mode === "purge" ? tr("Đã gỡ hoàn toàn") : tr("Đã ẩn khẩn cấp")} ·{" "}
                   {formatDateTime(withdrawn_at, "Asia/Ho_Chi_Minh")}
                 </b>
-                {withdrawal_reason && <p className="mt-1">Lý do: {withdrawal_reason}</p>}
+                {withdrawal_reason && <p className="mt-1">{tr("Lý do:")} {withdrawal_reason}</p>}
                 <p className="mt-1 text-xs">
-                  Phiên bản bị thu hồi không vào lượt học/quiz mới và không tự động khôi phục.
+                  {tr("Phiên bản bị thu hồi không vào lượt học/quiz mới và không tự động khôi phục.")}
                 </p>
               </div>
             </div>
           ) : published_at ? (
-            <p className="text-success">Đã xuất bản · {approved_by}</p>
+            <p className="text-success">{tr("Đã xuất bản ·")} {approved_by}</p>
           ) : issues.length ? (
             <div className="text-accent">
-              <b>Chưa thể xuất bản</b>
+              <b>{tr("Chưa thể xuất bản")}</b>
               {issues.map((issue) => (
                 <p key={issue}>{issue}</p>
               ))}
             </div>
           ) : (
-            <p className="text-success">Đã qua kiểm tra tự động. Chờ quản trị viên duyệt.</p>
+            <p className="text-success">{tr("Đã qua kiểm tra tự động. Chờ quản trị viên duyệt.")}</p>
           )}
         </div>
         <section>
-          <h2>Hội thoại</h2>
+          <h2>{tr("Hội thoại")}</h2>
           {lesson.dialogue.map((line) => (
             <div key={line.id} className="mt-4 border-t pt-3">
               <p>
@@ -163,7 +168,7 @@ export default async function Inspect({
           ))}
         </section>
         <section className="grid gap-4">
-          <h2>Từ vựng và ngữ pháp</h2>
+          <h2>{tr("Từ vựng và ngữ pháp")}</h2>
           {lesson.vocabulary.map((v) => (
             <div key={v.sense_id}>
               <ruby lang="ja" className="text-xl">
@@ -188,7 +193,7 @@ export default async function Inspect({
           ))}
         </section>
         <section className="grid gap-4">
-          <h2>Kiểm tra · Đạt từ {lesson.quiz.pass_min_correct} câu</h2>
+          <h2>{tr("Kiểm tra · Đạt từ")} {lesson.quiz.pass_min_correct} {tr("câu")}</h2>
           {lesson.quiz.questions.map((q) => (
             <div className="border-t pt-4" key={q.id}>
               <h3 className="font-semibold">
@@ -200,20 +205,20 @@ export default async function Inspect({
                 </p>
               )}
               {q.image_asset_id && (
-                <p className="mt-1 text-sm text-muted">Ảnh · {q.image_asset_id}</p>
+                <p className="mt-1 text-sm text-muted">{tr("Ảnh ·")} {q.image_asset_id}</p>
               )}
               {q.audio_asset_id && (
                 <div className="mt-2">
-                  <p className="text-sm text-muted">Âm thanh · {q.audio_asset_id}</p>
+                  <p className="text-sm text-muted">{tr("Âm thanh ·")} {q.audio_asset_id}</p>
                   <audio
                     src={"/am-thanh/" + q.audio_asset_id}
                     controls
                     preload="none"
-                    aria-label={"Nghe câu " + q.id}
+                    aria-label={(tr("Nghe câu") + " ") + q.id}
                   />
                 </div>
               )}
-              {q.sense_id && <p className="mt-1 text-sm text-muted">Liên kết từ · {q.sense_id}</p>}
+              {q.sense_id && <p className="mt-1 text-sm text-muted">{tr("Liên kết từ ·")} {q.sense_id}</p>}
               {Object.entries(q.choices).map(([key, value]) => (
                 <p key={key}>
                   {key}. <span lang={/[ぁ-ヿ一-龯]/.test(value) ? "ja" : "vi"}>{value}</span>
@@ -223,16 +228,16 @@ export default async function Inspect({
                 <div className="mt-2 rounded-lg bg-soft p-3 text-sm">
                   <p lang="ja">{q.particle.sentence_ja}</p>
                   <p className="text-muted">{q.particle.sentence_vi}</p>
-                  <p className="mt-1">Vai trò trợ từ · {q.particle.role_vi}</p>
+                  <p className="mt-1">{tr("Vai trò trợ từ ·")} {q.particle.role_vi}</p>
                   {Object.entries(q.particle.distractor_notes_vi).map(([k, v]) => (
                     <p key={k} className="text-muted">
-                      Loại {k}: {v}
+                      {tr("Loại")} {k}: {v}
                     </p>
                   ))}
                 </div>
               )}
               <p className="mt-2 text-sm text-success">
-                Đáp án {q.correct_option_id} · {q.explanation_vi}
+                {tr("Đáp án")} {q.correct_option_id} · {q.explanation_vi}
               </p>
             </div>
           ))}
@@ -246,20 +251,20 @@ export default async function Inspect({
                 name="checked"
                 required
               />
-              Tôi đã kiểm tra nội dung, bản thu, đáp án và quyền sử dụng.
+              {tr("Tôi đã kiểm tra nội dung, bản thu, đáp án và quyền sử dụng.")}
             </label>
-            <Submit>Duyệt và xuất bản bản {lesson.revision}</Submit>
+            <Submit>{tr("Duyệt và xuất bản bản")} {lesson.revision}</Submit>
           </ActionForm>
         )}
 
-        <section className="surface grid gap-4 p-5" aria-label="Tạo bản đính chính">
-          <h2>Tạo phiên bản chỉnh sửa (đính chính)</h2>
+        <section className="surface grid gap-4 p-5" aria-label={tr("Tạo bản đính chính")}>
+          <h2>{tr("Tạo phiên bản chỉnh sửa (đính chính)")}</h2>
           <p className="text-sm text-muted">
-            Nhân bản thành bản nháp số phiên bản kế tiếp. Điểm đã chốt của các lượt cũ không bị thay đổi.
+            {tr("Nhân bản thành bản nháp số phiên bản kế tiếp. Điểm đã chốt của các lượt cũ không bị thay đổi.")}
           </p>
           <ActionForm className="grid gap-3" action={createCorrection.bind(null, id)}>
             <label>
-              Lý do đính chính
+              {tr("Lý do đính chính")}
               <textarea
                 className="ops-textarea"
                 name="reason"
@@ -267,30 +272,29 @@ export default async function Inspect({
                 required
                 minLength={3}
                 maxLength={1000}
-                placeholder="Ví dụ: Sửa cách đọc câu d-02 theo báo lỗi RP-..."
+                placeholder={tr("Ví dụ: Sửa cách đọc câu d-02 theo báo lỗi RP-...")}
               />
             </label>
-            <Submit variant="outline">Tạo bản nháp mới</Submit>
+            <Submit variant="outline">{tr("Tạo bản nháp mới")}</Submit>
           </ActionForm>
         </section>
 
         {role === "admin" && (
-          <section className="danger-zone grid gap-4" aria-label="Ẩn khẩn cấp hoặc thu hồi phiên bản">
-            <h2>Thu hồi phiên bản học liệu</h2>
+          <section className="danger-zone grid gap-4" aria-label={tr("Ẩn khẩn cấp hoặc thu hồi phiên bản")}>
+            <h2>{tr("Thu hồi phiên bản học liệu")}</h2>
             <p className="text-sm text-muted">
-              Chọn “Ẩn khẩn cấp” để ngừng phát cho lượt học/quiz mới, hoặc “Gỡ hoàn toàn” để thay thế nội
-              dung ở các đường dẫn xem lại và Flashcard liên kết bằng thông báo gỡ.
+              {tr("Chọn “Ẩn khẩn cấp” để ngừng phát cho lượt học/quiz mới, hoặc “Gỡ hoàn toàn” để thay thế nội dung ở các đường dẫn xem lại và Flashcard liên kết bằng thông báo gỡ.")}
             </p>
             <ActionForm className="grid gap-3" action={withdrawRevision.bind(null, id)}>
               <label className="setup-field">
-                Chế độ thu hồi
+                {tr("Chế độ thu hồi")}
                 <select name="mode" defaultValue="hide">
-                  <option value="hide">Ẩn khẩn cấp (ngừng cấp lượt mới)</option>
-                  <option value="purge">Gỡ hoàn toàn (thay nội dung bằng thông báo)</option>
+                  <option value="hide">{tr("Ẩn khẩn cấp (ngừng cấp lượt mới)")}</option>
+                  <option value="purge">{tr("Gỡ hoàn toàn (thay nội dung bằng thông báo)")}</option>
                 </select>
               </label>
               <label>
-                Lý do thu hồi
+                {tr("Lý do thu hồi")}
                 <textarea
                   className="ops-textarea"
                   name="reason"
@@ -298,7 +302,7 @@ export default async function Inspect({
                   required
                   minLength={3}
                   maxLength={1000}
-                  placeholder="Ghi rõ lý do chuyên môn hoặc bản quyền…"
+                  placeholder={tr("Ghi rõ lý do chuyên môn hoặc bản quyền…")}
                 />
               </label>
               <label className="ops-check">
@@ -308,39 +312,39 @@ export default async function Inspect({
                   className="accent-primary"
                   required
                 />
-                <span>Tôi xác nhận thu hồi phiên bản {lesson.revision} của {lesson.id}.</span>
+                <span>{tr("Tôi xác nhận thu hồi phiên bản")} {lesson.revision} {tr("của")} {lesson.id}.</span>
               </label>
-              <Submit variant="outline">Thực hiện thu hồi</Submit>
+              <Submit variant="outline">{tr("Thực hiện thu hồi")}</Submit>
             </ActionForm>
             {query.qrev && z.uuid().safeParse(query.qrev).success && (
               <ActionForm
                 className="grid gap-3 border-t pt-4"
                 action={withdrawQuestion.bind(null, id, query.qrev)}
               >
-                <p className="text-sm font-semibold">Thu hồi câu hỏi đơn lẻ ({query.qrev})</p>
+                <p className="text-sm font-semibold">{tr("Thu hồi câu hỏi đơn lẻ (")}{query.qrev})</p>
                 <input type="hidden" name="mode" value="purge" />
                 <label>
-                  Lý do hủy câu hỏi
+                  {tr("Lý do hủy câu hỏi")}
                   <input className="ops-input" name="reason" required minLength={3} maxLength={1000} />
                 </label>
-                <Submit variant="outline">Hủy/thu hồi câu hỏi</Submit>
+                <Submit variant="outline">{tr("Hủy/thu hồi câu hỏi")}</Submit>
               </ActionForm>
             )}
           </section>
         )}
 
-        <section className="surface grid gap-3 p-5" aria-label="Lịch sử thay đổi">
-          <h2>Lịch sử thay đổi học liệu</h2>
+        <section className="surface grid gap-3 p-5" aria-label={tr("Lịch sử thay đổi")}>
+          <h2>{tr("Lịch sử thay đổi học liệu")}</h2>
           {!auditRows.success || auditRows.data.length === 0 ? (
-            <p className="text-sm text-muted">Chưa có thao tác xuất bản, đính chính hoặc thu hồi.</p>
+            <p className="text-sm text-muted">{tr("Chưa có thao tác xuất bản, đính chính hoặc thu hồi.")}</p>
           ) : (
             <div className="divide-y text-sm">
               {auditRows.data.map((row) => (
                 <div key={row.id} className="grid gap-1 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>
-                      {auditActionLabels[row.action] ?? row.action}
-                      {row.revision ? ` · Bản ${row.revision}` : ""}
+                      {tr(auditActionLabels[row.action] ?? row.action)}
+                      {row.revision ? (" " + tr("· Bản {0}", row.revision)) : ""}
                     </strong>
                     <span className="text-xs text-muted">
                       {formatDateTime(row.occurred_at, "Asia/Ho_Chi_Minh")}

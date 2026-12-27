@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,7 +14,10 @@ import { getLesson } from "@/features/lesson/repository";
 import { Frame } from "@/features/account/frame";
 import { previewEnabled } from "@/features/shell/preview-enabled";
 
-export const metadata = { title: "Đăng nhập" };
+export async function generateMetadata() {
+  const tr = await getI18n();
+  return { title: tr("Đăng nhập") };
+}
 
 function LessonIllustration() {
   const { word } = getLesson();
@@ -129,6 +133,7 @@ function googleMessage(reason?: string) {
 }
 
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  const tr = await getI18n();
   const query = await searchParams;
   const expired = query.loi === "lien-ket";
   const deletedCode = query["da-xoa"] && /^DEL-[A-Z0-9]{6,12}$/.test(query["da-xoa"]) ? query["da-xoa"] : null;
@@ -142,18 +147,18 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
   const notice = googleMessage(query.loi);
   const signOutError = user && query.loi === "dang-xuat";
   const info = deletedCode
-    ? `Đã khóa tài khoản và thu hồi mọi phiên đăng nhập. Mã theo dõi yêu cầu xóa: ${deletedCode}.${deletedPartial ? " Một bước dọn nền đang được thử lại tự động." : " Dữ liệu hoạt động đã được xóa."}`
+    ? tr("Đã khóa tài khoản và thu hồi mọi phiên đăng nhập. Mã theo dõi yêu cầu xóa: {0}.{1}", deletedCode, deletedPartial ? " " + tr("Một bước dọn nền đang được thử lại tự động.") : " " + tr("Dữ liệu hoạt động đã được xóa."))
     : query.loi === "da-xoa"
-      ? "Tài khoản này đang chờ hoặc đã hoàn tất xóa dữ liệu nên không thể đăng nhập lại."
+      ? tr("Tài khoản này đang chờ hoặc đã hoàn tất xóa dữ liệu nên không thể đăng nhập lại.")
       : expired
-        ? "Liên kết đã được dùng, quá 15 phút hoặc mở trên trình duyệt khác. Hãy yêu cầu một liên kết mới."
+        ? tr("Liên kết đã được dùng, quá 15 phút hoặc mở trên trình duyệt khác. Hãy yêu cầu một liên kết mới.")
         : query.loi === "phien"
-          ? "Không thể tạo phiên học. Hãy đăng nhập lại."
+          ? tr("Không thể tạo phiên học. Hãy đăng nhập lại.")
           : query["da-thoat"]
-            ? "Bạn đã đăng xuất trên thiết bị này."
-            : notice ?? (google
-                ? "Dùng cùng địa chỉ email để học tiếp với tiến độ đã lưu."
-                : "Nhập email để nhận liên kết đăng nhập hoặc tạo tài khoản lần đầu.");
+            ? tr("Bạn đã đăng xuất trên thiết bị này.")
+            : notice ? tr(notice) : (google
+                ? tr("Dùng cùng địa chỉ email để học tiếp với tiến độ đã lưu.")
+                : tr("Nhập email để nhận liên kết đăng nhập hoặc tạo tài khoản lần đầu."));
   return (
     <Frame role={user?.role}>
       <div className="surface login-panel">
@@ -161,26 +166,25 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
         <div className="flex min-w-0 flex-col justify-center p-5 sm:p-9 lg:p-12">
           <h1>
             {deletedCode
-              ? "Đã tiếp nhận xóa tài khoản"
+              ? tr("Đã tiếp nhận xóa tài khoản")
               : expired
-                ? "Liên kết đã hết hạn"
+                ? tr("Liên kết đã hết hạn")
                 : sent
-                  ? "Kiểm tra hộp thư"
+                  ? tr("Kiểm tra hộp thư")
                   : signOutError
-                    ? "Chưa đăng xuất được"
-                    : "Đăng nhập"}
+                    ? tr("Chưa đăng xuất được")
+                    : tr("Đăng nhập")}
           </h1>
           {signOutError ? (
-            <p className="mt-5">Hãy kiểm tra kết nối và thử đăng xuất lại.</p>
+            <p className="mt-5">{tr("Hãy kiểm tra kết nối và thử đăng xuất lại.")}</p>
           ) : sent ? (
             <div role="status" className="mt-4 grid gap-5">
               <MailCheck className="text-success" size={32} />
               <p>
-                Nếu địa chỉ hợp lệ, bạn sẽ nhận được thư từ Hanami. Mở liên kết trên trình duyệt này trong
-                vòng 15 phút.
+                {tr("Nếu địa chỉ hợp lệ, bạn sẽ nhận được thư từ Hanami. Mở liên kết trên trình duyệt này trong vòng 15 phút.")}
               </p>
               <Link className={buttonVariants({ variant: "outline" })} href="/dang-nhap">
-                Đổi email hoặc xin liên kết mới
+                {tr("Đổi email hoặc xin liên kết mới")}
               </Link>
               {google && <GoogleSignIn />}
             </div>
@@ -188,10 +192,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
             <>
               <p className="mb-5 mt-2 text-sm leading-relaxed text-muted" role={query.loi ? "alert" : undefined}>{info}</p>
               {!config ? (
-                <p role="status">Chưa cấu hình đăng nhập.</p>
+                <p role="status">{tr("Chưa cấu hình đăng nhập.")}</p>
               ) : host !== new URL(config.origin).host ? (
                 <a className={buttonVariants()} href={config.origin + "/dang-nhap"}>
-                  {expired ? "Xin liên kết mới" : "Mở trang đăng nhập"}
+                  {expired ? tr("Xin liên kết mới") : tr("Mở trang đăng nhập")}
                   <ArrowRight />
                 </a>
               ) : (
@@ -199,12 +203,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
                   {google && (
                     <>
                       <GoogleSignIn />
-                      <div className="login-divider">hoặc</div>
+                      <div className="login-divider">{tr("hoặc")}</div>
                     </>
                   )}
                   <ActionForm action={sendLink} className="grid gap-4">
                     <label>
-                      Email
+                      {tr("Email")}
                       <input
                         type="email"
                         name="email"
@@ -218,12 +222,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
                       />
                     </label>
                     <Submit>
-                      {expired ? "Xin liên kết mới" : "Gửi liên kết đăng nhập"}
+                      {expired ? tr("Xin liên kết mới") : tr("Gửi liên kết đăng nhập")}
                       <ArrowRight />
                     </Submit>
                     <p id="email-hint" className="flex items-start gap-2 text-xs leading-5 text-muted">
                       <Clock3 size={16} className="mt-0.5" aria-hidden="true" />
-                      Mở liên kết trên trình duyệt này trong 15 phút. Mỗi liên kết chỉ dùng được một lần.
+                      {tr("Mở liên kết trên trình duyệt này trong 15 phút. Mỗi liên kết chỉ dùng được một lần.")}
                     </p>
                   </ActionForm>
                 </>
@@ -232,12 +236,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
           )}
           {!user && !sent && (
             <Link href="/bo-tu-vung" className={buttonVariants({ variant: "soft", className: "mt-5" })}>
-              <BookOpen aria-hidden="true" /> Học từ vựng không cần đăng nhập
+              <BookOpen aria-hidden="true" /> {tr("Học từ vựng không cần đăng nhập")}
             </Link>
           )}
           {user ? (
             <Link href="/" className={buttonVariants({ variant: "ghost", className: "mt-3" })}>
-              Về trang học
+              {tr("Về trang học")}
             </Link>
           ) : (
             previewEnabled() && (
@@ -245,7 +249,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
                 href="/"
                 className="mt-5 flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
               >
-                Xem thử Hanami
+                {tr("Xem thử Hanami")}
               </Link>
             )
           )}

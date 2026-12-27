@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { deckPath } from "./tree";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string; cl
 type Example = { ja: string; vi: string };
 
 export function Editor({ source, note, decks, deckId, className }: Props) {
+  const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState(decks);
   const [current, setCurrent] = useState(note);
@@ -124,7 +126,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         setDuplicate(true);
       } else {
         setOpen(false);
-        setMessage(result.added ? "Đã lưu " + result.added + " thẻ" : "Đã cập nhật ghi chú");
+        setMessage(result.added ? (tr("Đã lưu") + " ") + result.added + (" " + tr("thẻ")) : tr("Đã cập nhật ghi chú"));
         setBookmarked(true);
         source?.onSaved?.({ id: result.id, directions: selected });
         router.refresh();
@@ -147,24 +149,24 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         {source ? (
           <>
             {bookmarked ? <BookmarkCheck key="saved" className="check-pop" /> : <BookmarkPlus key="plain" />}
-            Lưu từ
+            {tr("Lưu từ")}
           </>
         ) : note ? (
           <>
             <Pencil />
-            Sửa
+            {tr("Sửa")}
           </>
         ) : (
           <>
             <Plus />
-            Tạo thẻ
+            {tr("Tạo thẻ")}
           </>
         )}
       </Button>
       {message && (
         <span className="ml-2 inline-flex items-center gap-1 text-sm text-success" role="status">
           <Check size={16} />
-          {message}
+          {tr(message)}
         </span>
       )}
       <Dialog
@@ -173,18 +175,18 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
           if (!lock.current) setOpen(false);
         }}
         title={
-          duplicate ? "Đã có thẻ này" : current ? "Sửa ghi chú" : linked ? "Lưu từ vào bộ thẻ" : "Tạo thẻ"
+          duplicate ? tr("Đã có thẻ này") : current ? tr("Sửa ghi chú") : linked ? tr("Lưu từ vào bộ thẻ") : tr("Tạo thẻ")
         }
       >
         {options && (
           <form key={current?.id ?? "new"} className="account grid gap-3 sm:gap-4" onSubmit={submit}>
             {duplicate && (
               <p role="status" className="rounded-lg bg-tint p-3 text-sm text-accent">
-                Đã mở ghi chú cũ. Bạn có thể thêm ví dụ hoặc chiều còn thiếu. Lịch ôn hiện có được giữ nguyên.
+                {tr("Đã mở ghi chú cũ. Bạn có thể thêm ví dụ hoặc chiều còn thiếu. Lịch ôn hiện có được giữ nguyên.")}
               </p>
             )}
             {current?.cards.some(c => c.trashed) && <p className="text-sm text-accent">
-              Có thẻ trong thùng rác của bộ {options && deckPath(options,current.deck)}. Vào Quản lý thẻ để khôi phục theo lịch cũ.
+              {tr("Có thẻ trong thùng rác của bộ")} {options && deckPath(options,current.deck)}{tr(". Vào Quản lý thẻ để khôi phục theo lịch cũ.")}
             </p>}
             {linked ? (
               <div>
@@ -200,17 +202,17 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                 <p className="text-sm text-muted">{original?.vi}</p>
                 <p className="mt-2 text-sm text-accent">
                   {source?.questionCode
-                    ? `Kèm nguồn câu hỏi ${source.questionCode}${source.sourceLabel ? " · " + source.sourceLabel : ""}`
+                    ? tr("Kèm nguồn câu hỏi {0}{1}", source.questionCode, source.sourceLabel ? " · " + source.sourceLabel : "")
                     : source?.contentItemId
-                      ? source.sourceLabel || "Từ vựng"
-                      : "Kèm liên kết về bài học"}
+                      ? source.sourceLabel || tr("Từ vựng")
+                      : tr("Kèm liên kết về bài học")}
                 </p>
               </div>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <label>
-                    Từ tiếng Nhật
+                    {tr("Từ tiếng Nhật")}
                     <input
                       lang="ja"
                       name="surface"
@@ -220,7 +222,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                     />
                   </label>
                   <label>
-                    Cách đọc
+                    {tr("Cách đọc")}
                     <input
                       lang="ja"
                       name="reading"
@@ -231,13 +233,13 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                   </label>
                 </div>
                 <label>
-                  Nghĩa tiếng Việt
+                  {tr("Nghĩa tiếng Việt")}
                   <input name="gloss" required maxLength={500} defaultValue={current?.gloss} />
                 </label>
               </>
             )}
             <label>
-              Bộ thẻ
+              {tr("Bộ thẻ")}
               <select name="deck" defaultValue={current?.deck ?? deckId} required>
                 {options
                   .filter((d) => !d.archived)
@@ -250,12 +252,12 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
             </label>
             {options.some((d) => d.id === current?.deck && d.archived) && (
               <p className="text-sm text-accent">
-                Bộ cũ đã lưu trữ. Lưu để chuyển ghi chú sang bộ đang hoạt động.
+                {tr("Bộ cũ đã lưu trữ. Lưu để chuyển ghi chú sang bộ đang hoạt động.")}
               </p>
             )}
-            {current && <p className="text-sm text-muted">Sửa nội dung hoặc chuyển bộ sẽ áp dụng cho mọi chiều của ghi chú, kể cả thẻ trong thùng rác.</p>}
+            {current && <p className="text-sm text-muted">{tr("Sửa nội dung hoặc chuyển bộ sẽ áp dụng cho mọi chiều của ghi chú, kể cả thẻ trong thùng rác.")}</p>}
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Chiều kiểm tra</legend>
+              <legend className="mb-2 text-sm font-semibold">{tr("Chiều kiểm tra")}</legend>
               <div className="flex gap-2">
                 {(["ja", "vi"] as const).map((dir) => (
                   <Button
@@ -271,7 +273,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                     }
                   >
                     {selected.includes(dir) && <Check />}
-                    {directions[dir]}
+                    {tr(directions[dir])}
                   </Button>
                 ))}
               </div>
@@ -285,24 +287,24 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                   </div>
                 ))}
                 <label>
-                  Thêm ví dụ tiếng Nhật (tùy chọn)
+                  {tr("Thêm ví dụ tiếng Nhật (tùy chọn)")}
                   <input name="ja" lang="ja" maxLength={2000} defaultValue={suggestion?.ja} />
                 </label>
                 <label>
-                  Bản dịch ví dụ
+                  {tr("Bản dịch ví dụ")}
                   <input name="vi" maxLength={2000} defaultValue={suggestion?.vi} />
                 </label>
               </>
             )}
             <Button type="submit" disabled={busy || !selected.length}>
-              {busy ? "Đang lưu…" : current ? "Lưu thay đổi" : "Lưu thẻ"}
+              {busy ? tr("Đang lưu…") : current ? tr("Lưu thay đổi") : tr("Lưu thẻ")}
             </Button>
           </form>
         )}
-        {!options && busy && <p role="status">Đang tải bộ thẻ…</p>}
+        {!options && busy && <p role="status">{tr("Đang tải bộ thẻ…")}</p>}
         {error && (
           <p className="mt-3 text-sm text-accent" role="alert">
-            {error}
+            {tr(error)}
           </p>
         )}
       </Dialog>

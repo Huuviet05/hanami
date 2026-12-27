@@ -1,14 +1,16 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
 import { stamp } from "../listening/timeline";
 import type { Note } from "./model";
 
 export function ClipLink({ note, clip }: { note: string; clip: NonNullable<Note["clips"]>[number] }) {
+  const tr = useI18n();
   const [failed, setFailed] = useState(false);
   const query = new URLSearchParams({ code: clip.code, line: clip.line, revision: String(clip.revision) });
-  if (!clip.available || failed) return <p className="mt-3 text-sm text-muted">Đoạn nghe không còn khả dụng.</p>;
+  if (!clip.available || failed) return <p className="mt-3 text-sm text-muted">{tr("Đoạn nghe không còn khả dụng.")}</p>;
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-4">
       <Link
@@ -23,11 +25,11 @@ export function ClipLink({ note, clip }: { note: string; clip: NonNullable<Note[
         }
         className="inline-flex min-h-11 items-center text-sm font-semibold text-accent"
       >
-        Về câu thoại · {stamp(clip.at_ms / 1000)}
+        {tr("Về câu thoại ·")} {stamp(clip.at_ms / 1000)}
       </Link>
       <audio
         className="min-w-0 max-w-full"
-        aria-label="Nghe lại câu đã lưu"
+        aria-label={tr("Nghe lại câu đã lưu")}
         preload="none"
         controls
         onPlay={(event) => {

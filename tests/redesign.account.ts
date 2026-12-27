@@ -280,6 +280,17 @@ test("Redesign · Thanh menu quản trị và thống kê thích ứng theo chi�
       await expect(page.getByRole("menu")).toBeHidden();
     }
   }
+  // Resize before ResizeObserver runs, while the active marker is on the last mobile tab.
+  const nav = page.locator(".learn-nav-mobile");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const overflow = await nav.evaluate(el => {
+    el.style.width = "calc(100% - 30px)";
+    const extra = el.scrollWidth - el.clientWidth;
+    el.style.removeProperty("width");
+    return extra;
+  });
+  expect(overflow).toBe(0);
 });
 
 test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nước 水 và thống kê dark", async ({ page }) => {

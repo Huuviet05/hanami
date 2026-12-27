@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { PictureInPicture2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -25,6 +26,7 @@ export function FloatingCaption({
   controls: ReactNode;
   position: number;
 }) {
+  const tr = useI18n();
   const [floating, setFloating] = useState<Window | null>(null);
   const [error, setError] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -50,8 +52,8 @@ export function FloatingCaption({
         win.close();
         return;
       }
-      win.document.documentElement.lang = "vi";
-      win.document.title = "Phụ đề · Hanami";
+      win.document.documentElement.lang = tr.locale;
+      win.document.title = tr("Phụ đề · Hanami");
       const theme = () => {
         win.document.documentElement.className = document.documentElement.className;
         win.document.documentElement.dataset.theme = document.documentElement.dataset.theme ?? "";
@@ -80,11 +82,11 @@ export function FloatingCaption({
     <>
       <Button ref={trigger} variant="outline" aria-pressed={!!floating} size="small" onClick={() => void open()}>
         <PictureInPicture2 />
-        {floating ? "Đóng phụ đề nổi" : "Phụ đề nổi"}
+        {floating ? tr("Đóng phụ đề nổi") : tr("Phụ đề nổi")}
       </Button>
       {error && (
         <p role="status" className="text-sm text-muted">
-          {error}
+          {tr(error)}
         </p>
       )}
       {floating &&
@@ -99,7 +101,7 @@ export function FloatingCaption({
                   <Japanese cue={cue} parts={reading} />
                 </p>
               ) : (
-                <p>Đang chờ câu tiếp theo…</p>
+                <p>{tr("Đang chờ câu tiếp theo…")}</p>
               )}
               {showVi && cue?.vi && <p className="mt-1 break-words text-sm leading-6 text-muted">{cue.vi}</p>}
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { VoiceCredit } from "@/features/lesson/voice-credit";
 import { useState } from "react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const previewSteps = ["Hội thoại", "Từ vựng", "Ngữ pháp", "Kiểm tra
  * NEVER sends heartbeats, bookmarks, FSRS reviews, quiz attempts, or stats mutations.
  */
 export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile }) {
+  const tr = useI18n();
   const [step, setStep] = useState(0);
   const [lineIdx, setLineIdx] = useState(0);
   const [showJa, setShowJa] = useState(true);
@@ -44,18 +46,17 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
       <div className="cms-preview-banner" role="note">
         <ShieldAlert size={19} className="mt-0.5 shrink-0 text-ink-blue" />
         <div className="min-w-0 flex-1 text-sm">
-          <strong>Đang xem trước bản nháp · {lesson.id} (Bản {lesson.revision})</strong>
+          <strong>{tr("Đang xem trước bản nháp ·")} {lesson.id} {tr("(Bản")} {lesson.revision})</strong>
           <p className="text-xs text-muted">
-            Không ghi nhận tiến độ học thật, không tạo lịch ôn Flashcard, không lưu kết quả quiz và không ảnh
-            hưởng thống kê học viên.
+            {tr("Không ghi nhận tiến độ học thật, không tạo lịch ôn Flashcard, không lưu kết quả quiz và không ảnh hưởng thống kê học viên.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={`/quan-tri/hoc-lieu/${id}/sua`} className={buttonVariants({ variant: "soft", size: "small" })}>
-            Sửa bản nháp
+            {tr("Sửa bản nháp")}
           </Link>
           <Link href={`/quan-tri/hoc-lieu/${id}`} className={buttonVariants({ variant: "outline", size: "small" })}>
-            Về trang duyệt
+            {tr("Về trang duyệt")}
           </Link>
         </div>
       </div>
@@ -63,23 +64,23 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="kicker">
-            {lesson.level} · {lesson.topic ?? "Giao tiếp"} · Bản xem trước nội bộ
+            {lesson.level} · {lesson.topic ?? tr("Giao tiếp")} {tr("· Bản xem trước nội bộ")}
           </p>
           <h1>{lesson.title_vi}</h1>
         </div>
         <Button type="button" variant="outline" size="small" aria-pressed={showFuri} onClick={() => setShowFuri((f) => !f)}>
-          {showFuri ? "Ẩn furigana" : "Hiện furigana"}
+          {showFuri ? tr("Ẩn furigana") : tr("Hiện furigana")}
         </Button>
       </header>
 
-      <nav className="step-track" aria-label="Các bước xem trước">
+      <nav className="step-track" aria-label={tr("Các bước xem trước")}>
         <StepMarker index={step} count={previewSteps.length} />
         {previewSteps.map((label, i) => (
           <button key={label} type="button" aria-current={step === i ? "step" : undefined} onClick={() => setStep(i)}>
             <b>{i + 1}</b>
             <span>
-              {label}
-              <small>Xem trước</small>
+              {tr(label)}
+              <small>{tr("Xem trước")}</small>
             </span>
           </button>
         ))}
@@ -89,11 +90,11 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
         <section className="surface reading-pane grid gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b className="text-accent">
-              Câu {lineIdx + 1}/{lesson.dialogue.length} · {line.speaker_vi}
+              {tr("Câu")} {lineIdx + 1}/{lesson.dialogue.length} · {line.speaker_vi}
             </b>
             <Button type="button" variant="ghost" size="small" onClick={() => setShowJa((s) => !s)}>
               {showJa ? <EyeOff size={16} /> : <Eye size={16} />}
-              {showJa ? "Ẩn lời Nhật" : "Hiện lời Nhật"}
+              {showJa ? tr("Ẩn lời Nhật") : tr("Hiện lời Nhật")}
             </Button>
           </div>
           {showJa && (
@@ -121,7 +122,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="ghost" size="small" onClick={() => setShowVi((s) => !s)}>
               <Languages size={16} />
-              {showVi ? "Ẩn bản dịch" : "Hiện bản dịch"}
+              {showVi ? tr("Ẩn bản dịch") : tr("Hiện bản dịch")}
             </Button>
             {line.audio_asset_id ? (
               <>
@@ -130,7 +131,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
               </>
             ) : (
               <span className="status-badge" data-tone="consolidating">
-                <Volume2 size={14} /> Chưa gắn bản thu thật
+                <Volume2 size={14} /> {tr("Chưa gắn bản thu thật")}
               </span>
             )}
           </div>
@@ -144,7 +145,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                 setShowVi(false);
               }}
             >
-              <ArrowLeft size={16} /> Trước
+              <ArrowLeft size={16} /> {tr("Trước")}
             </Button>
             <Button
               type="button"
@@ -157,7 +158,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                 }
               }}
             >
-              {lineIdx + 1 < lesson.dialogue.length ? "Câu tiếp" : "Xem từ vựng"}
+              {lineIdx + 1 < lesson.dialogue.length ? tr("Câu tiếp") : tr("Xem từ vựng")}
               <ArrowRight size={16} />
             </Button>
           </div>
@@ -194,7 +195,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
       {step === 2 && (
         <section className="grid gap-4">
           {lesson.grammar.length === 0 ? (
-            <p className="surface p-6 text-muted">Bài học này chưa có mục ngữ pháp.</p>
+            <p className="surface p-6 text-muted">{tr("Bài học này chưa có mục ngữ pháp.")}</p>
           ) : (
             lesson.grammar.map((g) => (
               <article key={g.id} className="surface grid gap-2 p-5 sm:p-6">
@@ -202,11 +203,11 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                 <p>{g.explanation_vi}</p>
                 {g.formula && (
                   <p className="rounded-lg bg-sky p-3 text-sm text-ink-blue">
-                    <strong>Công thức:</strong> {g.formula}
+                    <strong>{tr("Công thức:")}</strong> {g.formula}
                   </p>
                 )}
-                {g.context_vi && <p className="text-sm text-muted">Ngữ cảnh: {g.context_vi}</p>}
-                {g.note_vi && <p className="text-sm text-muted">Lưu ý: {g.note_vi}</p>}
+                {g.context_vi && <p className="text-sm text-muted">{tr("Ngữ cảnh:")} {g.context_vi}</p>}
+                {g.note_vi && <p className="text-sm text-muted">{tr("Lưu ý:")} {g.note_vi}</p>}
                 {(g.example_ja || g.example_vi) && (
                   <div className="border-t pt-3">
                     {g.example_ja && <p lang="ja" className="text-lg">{g.example_ja}</p>}
@@ -223,11 +224,11 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
         <section className="grid gap-4">
           <div className="surface flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
             <span>
-              Chấm thử cục bộ tại trình duyệt (không lưu kết quả). Đạt từ{" "}
+              {tr("Chấm thử cục bộ tại trình duyệt (không lưu kết quả). Đạt từ")}{" "}
               <strong>
                 {lesson.quiz.pass_min_correct}/{lesson.quiz.questions.length}
               </strong>{" "}
-              câu.
+              {tr("câu.")}
             </span>
             {graded && (
               <Button
@@ -239,13 +240,13 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                   setGraded(false);
                 }}
               >
-                <RotateCcw size={14} /> Làm thử lại
+                <RotateCcw size={14} /> {tr("Làm thử lại")}
               </Button>
             )}
           </div>
           {graded && (
             <p role="status" className={`surface p-4 font-semibold ${correctCount >= lesson.quiz.pass_min_correct ? "text-success" : "text-accent"}`}>
-              Kết quả thử: {correctCount}/{lesson.quiz.questions.length} câu đúng (
+              {tr("Kết quả thử:")} {correctCount}/{lesson.quiz.questions.length} {tr("câu đúng (")}
               {Math.round((correctCount * 1000) / Math.max(1, lesson.quiz.questions.length)) / 10}%)
             </p>
           )}
@@ -255,14 +256,14 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
             return (
               <article key={q.id} className="surface grid gap-3 p-5">
                 <h3 className="font-semibold">
-                  Câu {idx + 1}. {q.prompt}
+                  {tr("Câu")} {idx + 1}. {q.prompt}
                 </h3>
                 {q.prompt_ja && <p lang="ja" className="text-xl">{q.prompt_ja}</p>}
                 {q.image_asset_id && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={`/hinh-anh/${q.image_asset_id}`}
-                    alt={`Hình minh họa câu ${q.id}`}
+                    alt={tr("Hình minh họa câu {0}", q.id)}
                     className="max-h-48 w-auto rounded-lg border object-contain"
                   />
                 )}
@@ -287,16 +288,16 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
                   <div className="grid gap-1 rounded-xl bg-soft p-3 text-sm">
                     <p className={`flex items-center gap-1.5 font-semibold ${isCorrect ? "text-success" : "text-accent"}`}>
                       {isCorrect ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                      {isCorrect ? "Đúng" : answer ? `Sai (đáp án ${q.correct_option_id})` : `Bỏ trống (đáp án ${q.correct_option_id})`}
+                      {isCorrect ? tr("Đúng") : answer ? tr("Sai (đáp án {0})", q.correct_option_id) : tr("Bỏ trống (đáp án {0})", q.correct_option_id)}
                     </p>
                     <p>{q.explanation_vi}</p>
                     {q.particle && (
                       <div className="mt-1 grid gap-1 border-t pt-2 text-xs text-muted">
                         <p lang="ja" className="text-sm text-foreground">{q.particle.sentence_ja}</p>
                         <p>{q.particle.sentence_vi}</p>
-                        <p><strong>Vai trò:</strong> {q.particle.role_vi}</p>
+                        <p><strong>{tr("Vai trò:")}</strong> {q.particle.role_vi}</p>
                         {answer && answer !== q.correct_option_id && q.particle.distractor_notes_vi[answer] && (
-                          <p className="text-accent">Lý do loại {answer}: {q.particle.distractor_notes_vi[answer]}</p>
+                          <p className="text-accent">{tr("Lý do loại")} {answer}: {q.particle.distractor_notes_vi[answer]}</p>
                         )}
                       </div>
                     )}
@@ -307,7 +308,7 @@ export function DraftPreview({ id, lesson }: { id: string; lesson: LessonFile })
           })}
           {!graded && (
             <Button type="button" onClick={() => setGraded(true)}>
-              Chấm thử cục bộ
+              {tr("Chấm thử cục bộ")}
             </Button>
           )}
         </section>
