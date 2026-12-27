@@ -781,5 +781,12 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 ## Đợt 12.8 · Chia sẻ để xem bất cứ lúc nào · 27/12/2026
 
 - Liên kết riêng cho tệp hoặc thư mục, đến khi thu hồi hoặc có hạn 7 hay 30 ngày. Khách không cần tài khoản hoặc chủ trực tuyến. Bộ lọc **Đã chia sẻ** liệt kê các liên kết trực tiếp. Thư mục tự cập nhật theo vị trí, quyền và hạn dùng. Không đưa tiến độ, dấu trang hay quyền chỉnh sửa vào trang khách.
-- Đã phục hồi bản sao trước nâng cấp lúc 22:22:59 giờ Việt Nam và sau migration 25 lúc 22:38:50, đủ 114 đối tượng Storage với 23.067.694 byte mỗi bản. Cả ba nguồn cũ vẫn cá nhân. Tác vụ Windows 03:00 dùng mã mới, chạy lại thành công. [Chi tiết an toàn phục hồi](./BACKUP_RESTORE.md).
+- Đã phục hồi cách ly hai bản chụp lúc 22:22:59 trước nâng cấp và 22:38:50 sau migration 25 (giờ Việt Nam), đủ 114 đối tượng Storage với 23.067.694 byte mỗi bản. Cả ba nguồn cũ vẫn cá nhân. Tác vụ Windows 03:00 dùng mã mới, chạy lại thành công. [Chi tiết an toàn phục hồi](./BACKUP_RESTORE.md).
 - Kiểm thử trước phát hành đã qua lint, typecheck, build, 167 kiểm thử Node, 14 bộ SQL, kiểm tra nâng cấp và đồng thời FSRS, diễn tập phục hồi và 8 ca Chrome thư viện. Có thử nhập tiếng Nhật, Enter khi đang ghép chữ, màn hình 360 px, phóng to 200%, khách ẩn danh và thu hồi hai liên kết độc lập.
+
+### Xác minh trên Beta 12.7–12.8
+
+- [Bản ứng dụng d159fa4](https://github.com/Huuviet05/hanami/commit/d159fa408a8f6dd19713349beb555165e0f5c96d) đã phát hành tại [Hanami Beta](https://hanami-nihongo.vercel.app/thu-vien). Vercel báo READY. Cả 22 kiểm tra `pnpm beta:check` đã qua.
+- Chrome ở 1280 px và 360 px. Dùng phiên học viên kỹ thuật tạm, nhập WAV tự tạo ghép với SRT cùng tên, một SRT độc lập và một SRT cá nhân. Sau khi kết thúc phiên chủ, khách không đăng nhập vẫn mở được thư mục, chỉ thấy hai mục đủ quyền, nghe và tua sang câu thứ hai. Yêu cầu Range nhận đúng 700 byte với mã 206. Đường dẫn phát thiếu cookie, yêu cầu tệp cá nhân và dùng link một tệp để đọc tệp khác đều nhận 404. Vị trí của chủ vẫn là 0.
+- Đã thử tạo, đổi tên và xóa thư mục con trống, di chuyển tệp vào và ra khỏi cây, thay quyền phân phối rồi trả về cá nhân. Thu hồi link thư mục chặn cả nội dung lẫn Range với cookie đã phát, link tệp vẫn đọc được. Thu hồi link tệp tiếp tục chặn cả hai yêu cầu và giao diện báo không mở được.
+- Đã dọn đúng ba nguồn thử cùng phần âm thanh, thư mục, liên kết và tài khoản tạm. Đối chiếu lại 2 tài khoản, 3 nguồn cũ chỉ học cá nhân, 114 đối tượng Storage và 0 liên kết. Không thử tải đồng thời nhiều người hoặc phát dài 30 phút trong đợt này. Giới hạn YouTube 12.6 vẫn còn.

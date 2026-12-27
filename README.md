@@ -164,6 +164,16 @@ Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 
 ## Thư viện cá nhân
 
+### Tạo thư mục, nhập nhiều tệp và gửi liên kết chỉ xem
+
+1. Vào [Thư viện cá nhân](https://hanami-nihongo.vercel.app/thu-vien), chọn **Tạo thư mục** rồi mở thư mục đó. Dùng menu **Quản lý** cạnh tên để đổi tên hoặc di chuyển. Chỉ xóa được thư mục trống.
+2. Chọn **Tải nhiều tệp** hoặc kéo thả vào trang. Đặt cùng tên cho các cặp như `Bài 01.mp3` và `Bài 01.srt`. Phụ đề đứng riêng cũng nhập được. Giữ trang mở đến khi có kết quả từng nguồn. Mục trùng vẫn ở vị trí cũ. Giới hạn tài khoản là 100 nguồn và tổng 200 MB.
+3. Mặc định tệp chỉ để học cá nhân. Với tệp đã có, mở **Quản lý → Quyền phân phối**. Chỉ xác nhận nếu bạn có quyền chia sẻ cả tệp lẫn phụ đề. Nếu được cấp phép phân phối, điền căn cứ cấp phép. Khi đang ở trong thư mục đã chia sẻ, tệp đủ quyền sẽ hiện với người nhận ngay.
+4. Chọn **Chia sẻ thư mục** hoặc biểu tượng chia sẻ cạnh một tệp. Kiểm tra nội dung, chọn thời hạn, xác nhận rồi **Tạo liên kết → Sao chép liên kết**. Gửi nguyên đường dẫn gồm cả phần sau dấu `#`. Người nhận không cần tài khoản và có thể mở bất cứ lúc nào trong thời hạn, kể cả khi bạn đã đăng xuất.
+5. **Đã chia sẻ** liệt kê các liên kết trực tiếp. Mở bảng chia sẻ của mục tương ứng để **Thu hồi liên kết**. Nếu muốn ẩn hẳn một tệp khỏi cả thư mục đã chia sẻ, đặt lại quyền **Chỉ học cá nhân**.
+
+Người có liên kết thư mục thấy tên các thư mục con và tất cả nguồn đủ quyền, kể cả nguồn mới thêm. Liên kết riêng của tệp hoạt động độc lập. Người nhận có thể chuyển tiếp đường dẫn. Thu hồi chặn lượt đọc mới, không xóa được bản đã lưu trên thiết bị của người khác.
+
 ### Tự tạo lời Nhật, dịch Việt và furigana
 
 1. Vào **Thư viện cá nhân → Thêm học liệu → Tệp trên máy**. Chọn MP3 hoặc MP4, giữ **Tự tạo lời Nhật và dịch Việt**, xác nhận quyền rồi bấm **Tạo phụ đề và nhập**. WAV, M4A và MOV được chuyển sang MP3 tại máy nếu trình duyệt giải mã được. Với MOV, chỉ lưu âm thanh.
