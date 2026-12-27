@@ -35,10 +35,10 @@ function LessonIllustration() {
               <stop offset="100%" stopColor="#e8423f" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="login-mote-gold" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#fffce6" stopOpacity="1" />
-              <stop offset="34%" stopColor="#ffd77d" stopOpacity="0.7" />
-              <stop offset="72%" stopColor="#ff9e4f" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#ff8040" stopOpacity="0" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="26%" stopColor="#fff0a6" stopOpacity="0.92" />
+              <stop offset="58%" stopColor="#ffb84d" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="#ff8836" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="login-steam-outer" x1="0" y1="1" x2="0" y2="0">
               <stop offset="0%" stopColor="#fffdf9" stopOpacity="0" />
@@ -75,18 +75,22 @@ function LessonIllustration() {
           </g>
           <g>
             {[
-              { cx: 386, cy: 236, r: 7.2, dx: -16, dy: -22, driftDur: "15.6s", driftDelay: "-2.6s", glowDur: "7.2s", glowDelay: "-0.9s" },
-              { cx: 422, cy: 194, r: 8.0, dx: -18, dy: -24, driftDur: "18.8s", driftDelay: "-8.2s", glowDur: "8.4s", glowDelay: "-3.6s" },
-              { cx: 344, cy: 162, r: 5.8, dx: 14, dy: -18, driftDur: "16.4s", driftDelay: "-11.5s", glowDur: "6.8s", glowDelay: "-4.8s" },
-              { cx: 404, cy: 112, r: 6.4, dx: -14, dy: -16, driftDur: "14.8s", driftDelay: "-4.4s", glowDur: "7.8s", glowDelay: "-1.7s" },
-              { cx: 292, cy: 218, r: 5.2, dx: 16, dy: -20, driftDur: "19.6s", driftDelay: "-14.0s", glowDur: "8.9s", glowDelay: "-5.2s" },
-              { cx: 360, cy: 298, r: 6.8, dx: -14, dy: -24, driftDur: "17.2s", driftDelay: "-6.8s", glowDur: "7.4s", glowDelay: "-2.8s" },
-              { cx: 242, cy: 274, r: 4.8, dx: 12, dy: -16, driftDur: "15.2s", driftDelay: "-1.9s", glowDur: "6.6s", glowDelay: "-4.1s" },
-              { cx: 438, cy: 274, r: 6.0, dx: -16, dy: -20, driftDur: "20.4s", driftDelay: "-9.1s", glowDur: "8.1s", glowDelay: "-6.0s" },
+              { cx: 386, cy: 236, r: 7.4, dx: -18, dy: -22, driftDur: "15.7s", driftDelay: "-2.6s", glowDur: "11.3s", glowDelay: "-0.9s", path: "a", glow: "a" },
+              { cx: 422, cy: 194, r: 8.2, dx: -20, dy: -24, driftDur: "19.3s", driftDelay: "-8.2s", glowDur: "13.7s", glowDelay: "-3.6s", path: "b", glow: "b" },
+              { cx: 344, cy: 162, r: 6.2, dx: 16, dy: -18, driftDur: "16.7s", driftDelay: "-11.5s", glowDur: "9.7s", glowDelay: "-4.8s", path: "c", glow: "c" },
+              { cx: 404, cy: 112, r: 6.8, dx: -15, dy: -17, driftDur: "14.9s", driftDelay: "-4.4s", glowDur: "14.9s", glowDelay: "-1.7s", path: "a", glow: "d" },
+              { cx: 292, cy: 218, r: 5.6, dx: 18, dy: -20, driftDur: "21.1s", driftDelay: "-14.0s", glowDur: "12.7s", glowDelay: "-5.2s", path: "b", glow: "b" },
+              { cx: 360, cy: 298, r: 7.0, dx: -16, dy: -24, driftDur: "17.9s", driftDelay: "-6.8s", glowDur: "8.9s", glowDelay: "-2.8s", path: "c", glow: "a" },
+              { cx: 242, cy: 274, r: 5.2, dx: 14, dy: -16, driftDur: "15.1s", driftDelay: "-1.9s", glowDur: "10.9s", glowDelay: "-4.1s", path: "a", glow: "c" },
+              { cx: 438, cy: 274, r: 6.4, dx: -18, dy: -20, driftDur: "22.7s", driftDelay: "-9.1s", glowDur: "15.1s", glowDelay: "-6.0s", path: "b", glow: "d" },
+              { cx: 318, cy: 118, r: 5.8, dx: 15, dy: -15, driftDur: "18.1s", driftDelay: "-13.1s", glowDur: "11.9s", glowDelay: "-7.3s", path: "c", glow: "b" },
+              { cx: 372, cy: 188, r: 6.6, dx: -14, dy: -19, driftDur: "20.3s", driftDelay: "-5.3s", glowDur: "13.1s", glowDelay: "-1.1s", path: "a", glow: "b" },
+              { cx: 276, cy: 154, r: 5.0, dx: 13, dy: -14, driftDur: "16.3s", driftDelay: "-9.8s", glowDur: "9.3s", glowDelay: "-6.5s", path: "b", glow: "a" },
+              { cx: 412, cy: 332, r: 6.8, dx: -17, dy: -22, driftDur: "23.3s", driftDelay: "-3.7s", glowDur: "16.3s", glowDelay: "-10.4s", path: "c", glow: "c" },
             ].map((m, idx) => (
               <g
                 key={idx}
-                className="hero-mote-drift"
+                className={`hero-mote-drift firefly-path-${m.path}`}
                 style={{
                   ["--mdx" as string]: `${m.dx}px`,
                   ["--mdy" as string]: `${m.dy}px`,
@@ -95,7 +99,7 @@ function LessonIllustration() {
                 }}
               >
                 <circle
-                  className="hero-light-mote"
+                  className={`hero-light-mote firefly-glow-${m.glow}`}
                   cx={m.cx}
                   cy={m.cy}
                   r={m.r}

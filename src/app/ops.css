@@ -615,17 +615,114 @@
 }
 
 /* 7. Route loading skeleton (reduced-motion safe) */
+.hanami-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--sakura) 14%, transparent);
+}
+.hanami-loading-beam {
+  display: block;
+  width: 55%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--sakura) 24%, var(--primary) 62%, #ff9ab4 86%, transparent);
+}
+.hanami-loading-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.hanami-loading-emblem {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.hanami-load-petal {
+  fill: var(--primary);
+}
+.hanami-loading-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.hanami-loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+.hanami-loading-dots i {
+  display: block;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--sakura);
+  opacity: 0.45;
+}
+.hanami-skel-card {
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
 .hanami-skeleton {
+  position: relative;
+  overflow: hidden;
   border-radius: 14px;
   background: var(--soft);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hanami-skeleton {
-    animation: hanami-pulse 1.4s ease-in-out infinite;
+.hanami-skeleton-accent {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--sakura) 24%, transparent);
+}
+.hanami-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 18%,
+    rgb(255 255 255 / 72%) 46%,
+    rgb(255 224 234 / 42%) 56%,
+    transparent 82%
+  );
+  transform: translate3d(-120%, 0, 0);
+}
+.dark .hanami-skeleton::after {
+  background: linear-gradient(
+    108deg,
+    transparent 18%,
+    rgb(255 255 255 / 9%) 46%,
+    rgb(240 120 152 / 14%) 56%,
+    transparent 82%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanami-skeleton::after {
+    display: none;
   }
-  @keyframes hanami-pulse {
-    50% { opacity: 0.55; }
+  .hanami-loading-beam {
+    width: 100%;
+    opacity: 0.5;
   }
 }
 

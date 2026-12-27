@@ -395,56 +395,108 @@
     56% { opacity: 0.56; transform: scale(0.99); }
     82% { opacity: 0.94; transform: scale(1.09); }
   }
-  /* Đom đóm bay lượn chầm chậm vô định kết hợp nhấp nháy sinh học bất đồng bộ */
+  /* Đom đóm bay lượn chầm chậm với 3 quỹ đạo khác nhau × 4 nhịp sáng bất quy tắc (không hiện ẩn đều đặn) */
   .hero-mote-drift {
-    animation: firefly-wander var(--drift-dur, 17s) ease-in-out var(--drift-delay, 0s) infinite;
+    animation: firefly-wander-a var(--drift-dur, 17.3s) ease-in-out var(--drift-delay, 0s) infinite;
   }
-  @keyframes firefly-wander {
-    0% {
+  .hero-mote-drift.firefly-path-b {
+    animation-name: firefly-wander-b;
+  }
+  .hero-mote-drift.firefly-path-c {
+    animation-name: firefly-wander-c;
+  }
+  @keyframes firefly-wander-a {
+    0%, 100% {
       transform: translate3d(0, 0, 0);
     }
-    28% {
-      transform: translate3d(var(--mdx, -16px), calc(var(--mdy, -20px) * 0.55), 0);
+    24% {
+      transform: translate3d(var(--mdx, -18px), calc(var(--mdy, -20px) * 0.45), 0);
     }
-    58% {
-      transform: translate3d(calc(var(--mdx, -16px) * -0.45), var(--mdy, -20px), 0);
+    54% {
+      transform: translate3d(calc(var(--mdx, -18px) * -0.4), var(--mdy, -20px), 0);
     }
-    82% {
-      transform: translate3d(calc(var(--mdx, -16px) * 0.35), calc(var(--mdy, -20px) * 0.3), 0);
+    79% {
+      transform: translate3d(calc(var(--mdx, -18px) * 0.55), calc(var(--mdy, -20px) * 0.25), 0);
     }
-    100% {
+  }
+  @keyframes firefly-wander-b {
+    0%, 100% {
       transform: translate3d(0, 0, 0);
+    }
+    19% {
+      transform: translate3d(calc(var(--mdx, 16px) * -0.5), calc(var(--mdy, -18px) * 0.8), 0);
+    }
+    46% {
+      transform: translate3d(calc(var(--mdx, 16px) * 0.85), calc(var(--mdy, -18px) * 0.5), 0);
+    }
+    73% {
+      transform: translate3d(calc(var(--mdx, 16px) * 0.25), calc(var(--mdy, -18px) * -0.25), 0);
+    }
+  }
+  @keyframes firefly-wander-c {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    31% {
+      transform: translate3d(calc(var(--mdx, -16px) * 0.65), calc(var(--mdy, -20px) * -0.2), 0);
+    }
+    62% {
+      transform: translate3d(calc(var(--mdx, -16px) * -0.7), calc(var(--mdy, -20px) * 0.72), 0);
+    }
+    86% {
+      transform: translate3d(calc(var(--mdx, -16px) * 0.15), calc(var(--mdy, -20px) * 0.92), 0);
     }
   }
   .hero-light-mote,
   .fuji-sky-mote {
-    opacity: 0.08;
+    opacity: 0.48;
     transform-box: fill-box;
     transform-origin: center;
-    mix-blend-mode: screen;
-    animation: firefly-glow var(--glow-dur, 7.6s) ease-in-out var(--glow-delay, 0s) infinite;
+    animation: firefly-glow-a var(--glow-dur, 11.3s) ease-in-out var(--glow-delay, 0s) infinite;
   }
-  @keyframes firefly-glow {
-    0%, 100% {
-      opacity: 0.06;
-      transform: scale(0.62);
-    }
-    24% {
-      opacity: 0.14;
-      transform: scale(0.72);
-    }
-    46% {
-      opacity: 0.96;
-      transform: scale(1.14);
-    }
-    60% {
-      opacity: 0.84;
-      transform: scale(1.06);
-    }
-    84% {
-      opacity: 0.1;
-      transform: scale(0.68);
-    }
+  .firefly-glow-b {
+    animation-name: firefly-glow-b;
+  }
+  .firefly-glow-c {
+    animation-name: firefly-glow-c;
+  }
+  .firefly-glow-d {
+    animation-name: firefly-glow-d;
+  }
+  /* Nhịp A: lóe kép dịu như đom đóm gọi bạn rồi chìm êm một lúc */
+  @keyframes firefly-glow-a {
+    0%, 100% { opacity: 0.36; transform: scale(0.84); }
+    17% { opacity: 0.98; transform: scale(1.16); }
+    31% { opacity: 0.56; transform: scale(0.94); }
+    44% { opacity: 0.92; transform: scale(1.1); }
+    69% { opacity: 0.16; transform: scale(0.72); }
+    86% { opacity: 0.28; transform: scale(0.78); }
+  }
+  /* Nhịp B: giữ ánh vàng ấm lơ lửng liên tục, chỉ đậm nhạt tự nhiên không tắt hẳn */
+  @keyframes firefly-glow-b {
+    0%, 100% { opacity: 0.52; transform: scale(0.92); }
+    23% { opacity: 0.9; transform: scale(1.12); }
+    47% { opacity: 0.42; transform: scale(0.86); }
+    68% { opacity: 0.98; transform: scale(1.18); }
+    85% { opacity: 0.62; transform: scale(0.96); }
+  }
+  /* Nhịp C: ẩn mờ trong bóng râm lâu rồi bừng sáng chậm và gợn nhẹ */
+  @keyframes firefly-glow-c {
+    0%, 100% { opacity: 0.18; transform: scale(0.74); }
+    28% { opacity: 0.26; transform: scale(0.78); }
+    52% { opacity: 0.98; transform: scale(1.18); }
+    66% { opacity: 0.76; transform: scale(1.04); }
+    77% { opacity: 0.94; transform: scale(1.12); }
+    92% { opacity: 0.3; transform: scale(0.82); }
+  }
+  /* Nhịp D: sáng êm kéo dài bất đối xứng rồi nhấp nhẹ một nhịp trước khi dịu */
+  @keyframes firefly-glow-d {
+    0%, 100% { opacity: 0.64; transform: scale(0.98); }
+    19% { opacity: 0.86; transform: scale(1.08); }
+    42% { opacity: 0.72; transform: scale(1.02); }
+    58% { opacity: 0.22; transform: scale(0.76); }
+    79% { opacity: 0.96; transform: scale(1.15); }
+    91% { opacity: 0.48; transform: scale(0.9); }
   }
   .hero-steam-wisp {
     opacity: 0;
@@ -691,6 +743,76 @@
     0% { transform: scale(0.94) rotate(-4deg); opacity: 0.86; }
     50% { transform: scale(1.1) rotate(3.5deg); opacity: 1; }
     100% { transform: scale(0.98) rotate(-2deg); opacity: 0.92; }
+  }
+
+  /* Hiệu ứng Loading Hanami: thanh ánh sáng anh đào, hoa 5 cánh nở xoay tuần tự & shimmer GPU */
+  .hanami-loading-beam {
+    animation: hanami-beam-glide 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes hanami-beam-glide {
+    0% {
+      transform: translate3d(-110%, 0, 0) scaleX(0.45);
+    }
+    55% {
+      transform: translate3d(55%, 0, 0) scaleX(0.95);
+    }
+    100% {
+      transform: translate3d(210%, 0, 0) scaleX(0.5);
+    }
+  }
+  .hanami-load-blossom {
+    transform-origin: 22px 22px;
+    animation: hanami-blossom-turn 8.5s linear infinite;
+  }
+  @keyframes hanami-blossom-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .hanami-load-petal {
+    transform-origin: 22px 22px;
+    animation: hanami-petal-wave 1.35s ease-in-out infinite;
+    animation-delay: calc(var(--p, 0) * 145ms);
+  }
+  @keyframes hanami-petal-wave {
+    0%, 100% {
+      opacity: 0.44;
+      transform: scale(0.84);
+    }
+    38% {
+      opacity: 1;
+      transform: scale(1.07);
+    }
+    70% {
+      opacity: 0.58;
+      transform: scale(0.92);
+    }
+  }
+  .hanami-loading-dots i {
+    animation: hanami-dot-pulse 1.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 180ms);
+  }
+  @keyframes hanami-dot-pulse {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(0.82);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.22);
+    }
+  }
+  .hanami-skeleton::after {
+    animation: hanami-skel-shimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation-delay: var(--skel-d, 0ms);
+  }
+  @keyframes hanami-skel-shimmer {
+    0% {
+      transform: translate3d(-120%, 0, 0);
+    }
+    100% {
+      transform: translate3d(120%, 0, 0);
+    }
   }
 
   /* Phản hồi tinh tế cho thẻ chọn, mục điều hướng, huy hiệu hoàn thành và ô nhập trên toàn app */

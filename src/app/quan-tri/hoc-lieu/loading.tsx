@@ -1,17 +1,17 @@
 import { getAdminI18n } from "@/i18n/admin";
+import { HanamiLoadingShell } from "@/components/ui/loading-shell";
+
 export default async function CmsLoading() {
   const tr = await getAdminI18n();
   return (
-    <div className="account mx-auto grid hanami-frame gap-5 py-10" aria-busy="true" aria-live="polite">
-      <span className="sr-only">{tr("Đang tải kho học liệu…")}</span>
-      <div className="hanami-skeleton h-10 w-72" />
+    <HanamiLoadingShell label={tr("Đang tải kho học liệu…")}>
+      <div className="hanami-skeleton h-10 w-72 max-w-full" style={{ ["--skel-d" as string]: "40ms" }} />
       <div className="cms-metrics">
-        <div className="hanami-skeleton h-20" />
-        <div className="hanami-skeleton h-20" />
-        <div className="hanami-skeleton h-20" />
-        <div className="hanami-skeleton h-20" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="hanami-skeleton h-20" style={{ ["--skel-d" as string]: `${100 + i * 60}ms` }} />
+        ))}
       </div>
-      <div className="hanami-skeleton h-72" />
-    </div>
+      <div className="hanami-skeleton h-72 w-full" style={{ ["--skel-d" as string]: "320ms" }} />
+    </HanamiLoadingShell>
   );
 }

@@ -63,7 +63,15 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
   await expect(page.locator(".home-petals .home-petal")).toHaveCount(18);
   await expect(page.locator(".hero-art-layer .hero-art-bg")).toBeVisible();
   await expect(page.locator(".hero-atmosphere .hero-branch-petal")).toHaveCount(0);
-  await expect(page.locator(".hero-atmosphere .hero-light-mote")).toHaveCount(16);
+  await expect(page.locator(".hero-atmosphere .hero-light-mote")).toHaveCount(24);
+  const glowNames = await page
+    .locator(".hero-atmosphere .hero-light-mote")
+    .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).animationName))]);
+  expect(glowNames.length).toBeGreaterThanOrEqual(4);
+  const pathNames = await page
+    .locator(".hero-atmosphere .hero-mote-drift")
+    .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).animationName))]);
+  expect(pathNames.length).toBeGreaterThanOrEqual(3);
   await expect(page.locator(".sakura-branch-sway")).toBeVisible();
   await expect(page.locator(".fuji-backdrop .fuji-sun")).toBeVisible();
   await expect(page.locator(".fuji-backdrop .fuji-wing")).toHaveCount(6);
@@ -354,4 +362,127 @@ test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nướ
   await page.locator(".definition h2").click();
   await expect(page.locator(".definition .ripple")).toHaveCount(2);
   await fit(page);
+});
+
+test("Audit liên màn hình · không crash, không console.error, không lỗi HTTP và không tràn ngang trên toàn bộ 29 màn hình", async ({
+  page,
+}) => {
+  state.role = "admin";
+  state.published = true;
+  state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  state.analyticsFixture = {
+    available_filters: { skills: ["vocab", "particle"], topics: ["Ăn uống"] },
+    cohorts: {
+      first_attempt_items: 10,
+      retry_items: 1,
+      hinted_items: 0,
+      excluded_technical: 0,
+      excluded_cancelled: 0,
+    },
+    by_skill: [{ skill: "vocab", correct: 8, wrong: 0, blank: 0, total: 8, percent: 100 }],
+    by_topic: [{ topic: "Ăn uống", correct: 9, total: 10, percent: 90 }],
+    by_mode: [{ mode: "quick", correct: 9, total: 10, percent: 90 }],
+    trend_days: [{ day: "2026-12-26", correct: 8, total: 8, percent: 100 }],
+    flashcards: { reviews_in_range: 5, remembered_in_range: 4, retention_percent: 80 },
+    study_seconds: 1080,
+  };
+
+  const issues: string[] = [];
+  let currentLabel = "init";
+  page.on("pageerror", (err) => issues.push(`${currentLabel} [pageerror]: ${err.message}`));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") issues.push(`${currentLabel} [console.error]: ${msg.text()}`);
+  });
+  page.on("response", (res) => {
+    if (res.status() >= 400 && !res.url().includes("favicon.ico")) {
+      issues.push(`${currentLabel} [http-${res.status()}]: ${res.url()}`);
+    }
+  });
+
+  await login(page);
+  await page.setViewportSize({ width: 1366, height: 820 });
+
+  async function inspectScreen(label: string) {
+    currentLabel = label;
+    await expect(page.locator("main")).toBeVisible();
+    const text = await page.locator("body").innerText();
+    for (const marker of ["Có sự cố tạm thời", "Chưa tải được trang này", "Application error", "Unhandled Runtime Error"]) {
+      if (text.includes(marker)) issues.push(`${label} [error-boundary]: ${marker}`);
+    }
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),
+    );
+    if (broken.length) issues.push(`${label} [broken-img]: ${broken.join(", ")}`);
+    for (const width of [1366, 360]) {
+      await page.setViewportSize({ width, height: 820 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 0) issues.push(`${label} [overflow-${width}]: +${overflow}px`);
+    }
+    await page.setViewportSize({ width: 1366, height: 820 });
+  }
+
+  // Real user click-through across primary header navigation & tool menu
+  await inspectScreen("/");
+  for (const [name, urlRe] of [
+    ["Bài học", /\/bai-hoc$/],
+    ["Ôn thẻ", /\/on-the$/],
+    ["Luyện tập", /\/luyen-tap$/],
+    ["Sổ lỗi", /\/so-loi$/],
+    ["Thống kê", /\/thong-ke$/],
+  ] as const) {
+    currentLabel = `click:${name}`;
+    await page.locator(".learn-nav-desktop").getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(urlRe);
+    await inspectScreen(`nav:${name}`);
+  }
+
+  // Open lesson from /bai-hoc to verify /luot-hoc/[id] transition
+  currentLabel = "flow:bai-hoc->luot-hoc";
+  await page.goto("/bai-hoc");
+  await page.getByRole("button", { name: "Bắt đầu" }).first().click();
+  await expect(page).toHaveURL(/\/luot-hoc\//);
+  await inspectScreen("/luot-hoc/[id]");
+
+  // Visit every remaining learner, library, course & admin route
+  for (const route of [
+    "/bo-the",
+    "/bo-the?action=trash",
+    "/luyen-tap/tro-tu",
+    "/jlpt",
+    "/bang-chu",
+    "/tra-tu",
+    "/ngu-phap",
+    "/lo-trinh/n3",
+    "/luyen-nghe/LES-N3-001",
+    "/luyen-nghe/LES-N3-001/chep-chinh-ta",
+    "/thu-vien",
+    "/bo-tu-vung",
+    "/bo-tu-vung/bo-sung",
+    "/muc-tieu",
+    "/cai-dat",
+    "/quan-tri/hoc-lieu",
+    "/quan-tri/hoc-lieu/thu-vien",
+    "/quan-tri/hoc-lieu/nhap",
+    "/quan-tri/hoc-lieu/lich-su-nhap",
+    "/quan-tri/hoc-lieu/tai-nguyen",
+    "/quan-tri/hoc-lieu/tao-moi",
+    "/quan-tri/hoc-lieu/luyen-n3",
+    "/quan-tri/bao-loi",
+    "/quan-tri/he-thong",
+  ]) {
+    currentLabel = `route:${route}`;
+    const res = await page.goto(route);
+    if (!res || res.status() >= 400) issues.push(`${currentLabel} [nav-status]: ${res?.status() ?? "null"}`);
+    await inspectScreen(route);
+  }
+
+  // Dark mode + back to Home
+  currentLabel = "flow:dark->home";
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.locator(".site-header .brand").click();
+  await expect(page).toHaveURL(/\/$/);
+  await inspectScreen("dark:/");
+
+  expect(issues, `Phát hiện sự cố liên màn hình:\n${issues.join("\n")}`).toEqual([]);
 });

@@ -26,11 +26,13 @@ const WATER_SPARKLES = [
 ] as const;
 
 const SKY_MOTES = [
-  { cx: 298, cy: 36, r: 3.6, dx: -10, dy: -10, driftDur: "14.8s", driftDelay: "-1.8s", glowDur: "7.2s", glowDelay: "-0.9s" },
-  { cx: 254, cy: 28, r: 3.0, dx: 9, dy: -9, driftDur: "17.4s", driftDelay: "-6.6s", glowDur: "8.1s", glowDelay: "-3.4s" },
-  { cx: 322, cy: 58, r: 3.4, dx: -9, dy: -11, driftDur: "15.8s", driftDelay: "-10.9s", glowDur: "6.8s", glowDelay: "-4.8s" },
-  { cx: 234, cy: 52, r: 2.8, dx: 8, dy: -8, driftDur: "13.9s", driftDelay: "-3.7s", glowDur: "7.6s", glowDelay: "-1.5s" },
-  { cx: 288, cy: 86, r: 3.2, dx: -8, dy: -10, driftDur: "18.6s", driftDelay: "-12.3s", glowDur: "8.8s", glowDelay: "-5.7s" },
+  { cx: 298, cy: 36, r: 3.8, dx: -10, dy: -10, driftDur: "15.7s", driftDelay: "-1.8s", glowDur: "11.3s", glowDelay: "-0.9s", path: "a", glow: "b" },
+  { cx: 254, cy: 28, r: 3.2, dx: 9, dy: -9, driftDur: "18.1s", driftDelay: "-6.6s", glowDur: "13.7s", glowDelay: "-3.4s", path: "b", glow: "a" },
+  { cx: 322, cy: 58, r: 3.6, dx: -9, dy: -11, driftDur: "16.3s", driftDelay: "-10.9s", glowDur: "9.7s", glowDelay: "-4.8s", path: "c", glow: "d" },
+  { cx: 234, cy: 52, r: 3.0, dx: 8, dy: -8, driftDur: "14.3s", driftDelay: "-3.7s", glowDur: "12.1s", glowDelay: "-1.5s", path: "a", glow: "c" },
+  { cx: 288, cy: 86, r: 3.4, dx: -8, dy: -10, driftDur: "19.9s", driftDelay: "-12.3s", glowDur: "14.9s", glowDelay: "-5.7s", path: "b", glow: "b" },
+  { cx: 268, cy: 68, r: 3.1, dx: 7, dy: -9, driftDur: "21.1s", driftDelay: "-8.4s", glowDur: "10.3s", glowDelay: "-6.2s", path: "c", glow: "a" },
+  { cx: 310, cy: 96, r: 3.5, dx: -7, dy: -8, driftDur: "17.3s", driftDelay: "-4.9s", glowDur: "15.7s", glowDelay: "-2.3s", path: "a", glow: "d" },
 ] as const;
 
 export function FujiBackdrop({ className }: { className?: string }) {
@@ -140,7 +142,7 @@ export function FujiBackdrop({ className }: { className?: string }) {
         {SKY_MOTES.map((m, idx) => (
           <g
             key={idx}
-            className="hero-mote-drift"
+            className={`hero-mote-drift firefly-path-${m.path}`}
             style={{
               ["--mdx" as string]: `${m.dx}px`,
               ["--mdy" as string]: `${m.dy}px`,
@@ -149,7 +151,7 @@ export function FujiBackdrop({ className }: { className?: string }) {
             }}
           >
             <circle
-              className="fuji-sky-mote"
+              className={`fuji-sky-mote firefly-glow-${m.glow}`}
               cx={m.cx}
               cy={m.cy}
               r={m.r}
