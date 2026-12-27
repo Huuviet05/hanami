@@ -690,3 +690,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Đã xác nhận một video công khai 16 giây có 7 câu được lưu trên Beta. Nhập lại liên kết trả về cùng bài. Nghe bản gốc và nghe chậm 0,75×, phần lời tiếng Nhật khớp cả 7 câu, 18 chú thích furigana đúng theo ngữ cảnh mẫu. Đã sửa mốc và 3 câu dịch ở phiên bản tiếp theo của bài thử. Chưa thể suy rộng tỷ lệ đúng từ mẫu nhỏ.
 - Tinh chỉnh yêu cầu nhận diện tên riêng, dịch sát ý và giữ sắc thái. Tách mốc phát khỏi mốc chữ, tránh cắt đầu âm và nhấp nháy thông báo giữa hai câu. Giữ mốc sửa tay mới khi tải lại. Không chuyển mô hình, không đổi lược đồ hay chạy tác vụ ghi lại thư viện cũ.
 - Đạt lint, typecheck, build và 136 kiểm thử Node, có kiểm tra từ điển IPADIC thật và mốc phát sát nhau. Đã kiểm tra 360 đường dẫn trong gói Vercel.
+
+### Kết quả kiểm tra sau khi sửa trình phát
+
+- [99c3346](https://github.com/Huuviet05/hanami/commit/99c3346c2cd465c8fb526810db311034fbc62cc4) đã phát hành lên [Vercel Beta](https://vercel.com/veito/hanami-nihongo/Brw49NABgfiCikA237eGL1Qyimhq). Ba ca thư viện trên Chrome và `pnpm beta:check` đều đạt. Đã chạy lại đoạn chuyển câu trên Beta, chữ chuyển trực tiếp mà không nháy lời nhắc.
+- Trên bản mới đã dán liên kết video thứ hai dài 16 giây trong phiên đăng nhập thật, nhận 5 đoạn có lời và bản dịch. Đối chiếu giọng nói phát trong trình phát nhúng và cách viết từ nhà phát hành, phát hiện một tên riêng bị chép sai cùng một âm ở hai chỗ. Đã sửa bằng trình biên tập, căn mốc và chỉnh bản dịch, gồm một câu thêm chủ ngữ không rõ trong tiếng Nhật. Giữ nguyên 13 chú thích furigana đúng ngữ cảnh.
+- Tải lại từ máy chủ cho thấy cả hai bài thử ở phiên bản 2, đủ 12 đoạn và 31 chú thích. Không có chú thích tràn khỏi nút ở 455 px. Việc nghe thử trên tài khoản thật có thể được tính vào thời gian học chủ động. Chưa đánh giá độ chính xác trên hội thoại dài, nhiều giọng hay phương ngữ. Máy vẫn có thể sai tên riêng, chủ ngữ và mốc đầu âm, cần nghe đối chiếu trước khi học thuộc.
