@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Hanami · Học song song",
+  "version": "1.0.1",
+  "description": "Đồng bộ thời gian của video mở từ Học song song với phụ đề trong thư viện Hanami.",
+  "background": { "service_worker": "relay.js" },
+  "content_scripts": [
+    { "matches": ["https://hanami-nihongo.vercel.app/*"], "js": ["lesson.js"] },
+    {
+      "matches": ["https://www.youtube.com/watch*"],
+      "include_globs": ["*#hanami-*"],
+      "run_at": "document_start",
+      "js": ["video.js"]
+    }
+  ]
+}

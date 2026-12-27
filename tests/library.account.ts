@@ -312,6 +312,121 @@ test("YouTube · lỗi 5 giữa lúc tua, nối lại câu mới nhất một l�
   await expect(by("Thêm học liệu")).toBeVisible();
 });
 
+test("YouTube · học song song, căn phụ đề, lưu theo yêu cầu và trở về trình phát", async ({ page }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const writes: number[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/v1/library") && r.method() === "POST" && r.postDataJSON().action === "position")
+      writes.push(r.postDataJSON().position);
+  });
+  await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
+  await page.route("**/api/v1/library/youtube", (r) =>
+    r.fulfill({
+      json: {
+        index: 0,
+        total: 1,
+        next: null,
+        title: "Đi tàu điện",
+        duration: 120000,
+        cues: [
+          { id: "one", start: 9000, end: 12800, ja: "今日は雨です。", vi: "Hôm nay trời mưa." },
+          { id: "two", start: 64500, end: 69000, ja: "駅に着きました。", vi: "Tôi đã đến nhà ga." },
+        ],
+      },
+    }),
+  );
+  await by("Thêm học liệu").click();
+  await by("YouTube").click();
+  await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/longvideo03");
+  await by("Đồng ý và tạo phụ đề").click();
+  await page.evaluate(() => {
+    window.addEventListener("message", (event) => {
+      if (event.data?.source === "hanami-lesson" && event.data.type === "join") {
+        document.body.dataset.pair = event.data.channel;
+      }
+    });
+  });
+  await by("Chuyển sang học song song").press("Enter");
+  await expect(page.locator(".private-workspace iframe")).toHaveCount(0);
+  const clock = page.locator(".private-workspace p.tabular-nums");
+  await by("Câu tiếp theo").click();
+  await expect(clock).toContainText("00:00:09.000");
+  await by("Câu tiếp theo").click();
+  await expect(page.getByRole("link", { name: /Mở YouTube/ })).toHaveAttribute(
+    "href",
+    "https://www.youtube.com/watch?v=longvideo03&t=64s",
+  );
+  await expect(page.locator(".private-lines [aria-current]")).toContainText("Tôi đã đến nhà ga.");
+  await by("Câu trước").click();
+  await by("Tiến phụ đề 1 giây").click();
+  await expect(clock).toContainText("00:00:10.000");
+  const input = page.getByLabel("Giờ trên YouTube");
+  await input.fill("02:01");
+  await by("Căn giờ").click();
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await input.fill("01:04.5");
+  await input.dispatchEvent("keydown", { key: "Enter", isComposing: true, cancelable: true });
+  await expect(clock).toContainText("00:00:10.000");
+  await input.press("Enter");
+  await expect(clock).toContainText("00:01:04.500");
+  await by("Chạy phụ đề").click();
+  await expect(clock).not.toContainText("00:01:04.500");
+  await by("Dừng phụ đề").click();
+  expect(writes).toEqual([]);
+  await page.locator(".private-lines button").first().click();
+  await expect(page.locator(".private-lines rt").first()).toHaveText("きょう", { timeout: 15000 });
+  const fit = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await fit();
+  if (process.env.HANAMI_ARTIFACTS)
+    await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/mobile.png", fullPage: true });
+  await page.setViewportSize({ width: 760, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  await fit();
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "";
+  });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  if (process.env.HANAMI_ARTIFACTS) await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/desktop.png" });
+  const signal = async (state: string, ms: number) =>
+    page.evaluate(
+      ({ state, ms }) => {
+        window.postMessage(
+          { source: "hanami-clock", channel: document.body.dataset.pair, type: "clock", state, ms },
+          location.origin,
+        );
+      },
+      { state, ms },
+    );
+  await signal("playing", 64500);
+  await expect(clock).toContainText("00:01:04.500");
+  await signal("ad", 0);
+  await expect(page.getByText("Đang chờ hết quảng cáo")).toBeVisible();
+  await expect(clock).toContainText("00:01:04.500");
+  await signal("waiting", 0);
+  await expect(page.getByText(/Đang chờ YouTube\./)).toBeVisible();
+  await expect(clock).toContainText("00:01:04.500");
+  await signal("paused", 9000);
+  await expect(clock).toContainText("00:00:09.000");
+  await by("Căn giờ thủ công").click();
+  await signal("playing", 64500);
+  await expect(by("Chạy phụ đề")).toBeVisible();
+  await expect(clock).toContainText("00:00:09.000");
+  expect(writes).toEqual([]);
+  await by("Lưu mốc này").click();
+  await expect.poll(() => writes).toEqual([9000]);
+  await expect(page.locator(".parallel-panel").getByText(/Đã lưu vị trí/)).toBeVisible();
+  await page.locator(".private-lines button").last().click();
+  await by("Trong Hanami").click();
+  await expect(clock).toContainText("00:00:09.000");
+  await page.goto("/thu-vien");
+  await expect(by("Thêm học liệu")).toBeVisible();
+  expect(writes).toEqual([9000]);
+});
+
 if (process.env.HANAMI_YOUTUBE_TEST === "1")
   test("YouTube thật · nhận diện, dịch Việt và thêm furigana", async ({ page }) => {
     test.setTimeout(420000);

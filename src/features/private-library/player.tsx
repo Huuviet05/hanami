@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, BookmarkPlus, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
+import { Bookmark, BookmarkPlus, ChevronRight, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select";
 import { useActivity } from "../study/workspace";
@@ -10,6 +10,8 @@ import { send } from "./client";
 import { exportTrack, time, type Cue } from "./captions";
 import { Edit } from "./edit";
 import { Generate } from "./generate";
+import { ParallelPanel } from "./parallel-panel";
+import { useParallel } from "./use-parallel";
 import { linkedVideo } from "./transcript";
 import { currentLine, videoWindows } from "./playback";
 import { Japanese, useReadings } from "./reading";
@@ -32,12 +34,16 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const { readings, pending, failed } = useReadings(source.cues, furigana);
   const previewEnd = useRef<number | null>(null);
   const selected = useRef(false);
-  const last = useRef(position);
+  const persisted = useRef(initial.position_ms);
   const savedAt = useRef(0);
+  const confirming = useRef(false);
+  const [savingMoment, setSavingMoment] = useState(false);
   const job = useRef<string | null>(null);
   const { id, version, cues, kind, title, origin } = source;
   const results = cues.filter((c) => normalize(c.ja + " " + c.vi).includes(normalize(query)));
   const videoId = linkedVideo(source);
+  const last = useRef(videoId ? initial.position_ms : position);
+  const study = useParallel(videoId, source.duration_ms, position, setPosition);
   const windows = useMemo(
     () => (videoId ? videoWindows(cues, source.duration_ms) : cues),
     [cues, source.duration_ms, videoId],
@@ -60,7 +66,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
 
   useEffect(() => {
     function leave() {
-      if (last.current !== initial.position_ms)
+      if (!confirming.current && last.current !== persisted.current)
         void send({ action: "position", id, version, position: last.current }, undefined, true).catch(() => {});
     }
     window.addEventListener("pagehide", leave);
@@ -68,14 +74,15 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       window.removeEventListener("pagehide", leave);
       leave();
     };
-  }, [id, version, initial.position_ms]);
+  }, [id, version]);
 
   async function savePosition(at: number, bookmark?: string | null) {
     const seq = ++savedAt.current;
     try {
-      await send({ action: "position", ...key, position: at, bookmark });
+      await send({ action: "position", ...key, position: at, bookmark }, undefined, confirming.current);
       if (bookmark !== undefined) setSource((s) => ({ ...s, bookmark }));
-      if (seq === savedAt.current)
+      if (seq === savedAt.current) {
+        persisted.current = at;
         setStatus(
           bookmark === null
             ? "Đã bỏ đánh dấu."
@@ -83,8 +90,11 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               ? "Đã đánh dấu câu."
               : "Đã lưu vị trí " + time(at).slice(0, 8),
         );
+      }
+      return seq === savedAt.current;
     } catch (e) {
-      setStatus((e as Error).message);
+      if (seq === savedAt.current) setStatus((e as Error).message);
+      return false;
     }
   }
   function jump(row: Cue, preview = false) {
@@ -94,6 +104,10 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       index >= 0 && (!preview || (cues[index].start === row.start && cues[index].end === row.end && !row.manualTiming))
         ? windows[index]
         : row;
+    if (study.enabled && !preview) {
+      study.seek(c.start);
+      return;
+    }
     if (preview) previewEnd.current = c.end;
     else {
       previewEnd.current = null;
@@ -110,6 +124,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     }
   }
   function tick(landed = false) {
+    if (study.enabled) return;
     const el = media.current;
     if (!el) return;
     const at = Math.min(source.duration_ms, Math.round(el.currentTime * 1000));
@@ -188,19 +203,103 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       if (previewEnd.current === null) void savePosition(last.current);
     },
   };
+  function startParallel() {
+    if (study.enabled) return;
+    media.current?.pause();
+    selected.current = false;
+    previewEnd.current = null;
+    setRepeat(false);
+    setError(false);
+    setStatus("");
+    study.join();
+  }
+  async function confirmPosition() {
+    if (confirming.current) return;
+    confirming.current = true;
+    setSavingMoment(true);
+    setStatus("Đang lưu mốc học…");
+    try {
+      if (await savePosition(position)) last.current = position;
+    } finally {
+      confirming.current = false;
+      setSavingMoment(false);
+    }
+  }
+  const caption = (
+    <div className="mt-4 min-h-44 border-y py-5">
+      <p className="text-sm font-medium tabular-nums text-accent">
+        {time(position)} / {time(source.duration_ms)}
+      </p>
+      {active ? (
+        <>
+          <p lang="ja" className="my-4 break-words text-2xl leading-loose font-medium">
+            <Japanese cue={active} parts={readings?.get(active.id)} />
+          </p>
+          {showVi && active.vi && <p className="break-words leading-7 text-muted">{active.vi}</p>}
+        </>
+      ) : (
+        <p className="my-6 text-muted">
+          {!cues.length
+            ? "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
+            : position === 0 || !videoId
+              ? "Chọn một câu trong phụ đề."
+              : position >= cues[cues.length - 1].end
+                ? "Đã hết lời thoại."
+                : "Đang chờ câu tiếp theo…"}
+        </p>
+      )}
+    </div>
+  );
   const marked = cues.find((c) => c.id === source.bookmark);
   return (
     <div className="space-y-5">
       <header>
         <h1 className="break-words">{title}</h1>
         <p className="mt-2 break-words text-sm text-muted">
-          {origin} · Riêng tư · Bản {version}
+          {videoId ? "YouTube" : origin} · Riêng tư · Bản {version}
         </p>
       </header>
       <div className="private-workspace">
         <section className="min-w-0">
-          {videoId ? (
+          {videoId && (
+            <div role="group" aria-label="Chế độ xem" className="source-switch mb-2">
+              <button
+                type="button"
+                disabled={savingMoment}
+                aria-pressed={!study.enabled}
+                onClick={() => {
+                  if (study.enabled) {
+                    study.exit();
+                    setStatus("");
+                    setPosition(last.current);
+                  }
+                }}
+              >
+                Trong Hanami
+              </button>
+              <button type="button" aria-pressed={study.enabled} onClick={startParallel}>
+                Học song song
+              </button>
+            </div>
+          )}
+          {videoId && study.enabled ? (
+            <ParallelPanel
+              caption={caption}
+              videoId={videoId}
+              position={position}
+              duration={source.duration_ms}
+              study={study}
+              cues={windows}
+              active={active}
+              showVi={showVi}
+              reading={active ? readings?.get(active.id) : undefined}
+              save={() => void confirmPosition()}
+              saving={savingMoment}
+              status={status}
+            />
+          ) : videoId ? (
             <VideoPlayer
+              onParallel={startParallel}
               id={videoId}
               api={media}
               onTick={tick}
@@ -218,29 +317,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               Chưa phát được tệp. Kiểm tra kết nối hoặc tải lại phiên bản mới nhất.
             </p>
           )}
-          <div className="mt-4 min-h-44 border-y py-5">
-            <p className="text-sm font-medium tabular-nums text-accent">
-              {time(position)} / {time(source.duration_ms)}
-            </p>
-            {active ? (
-              <>
-                <p lang="ja" className="my-4 break-words text-2xl leading-loose font-medium">
-                  <Japanese cue={active} parts={readings?.get(active.id)} />
-                </p>
-                {showVi && active.vi && <p className="break-words leading-7 text-muted">{active.vi}</p>}
-              </>
-            ) : (
-              <p className="my-6 text-muted">
-                {!cues.length
-                  ? "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
-                  : position === 0 || !videoId
-                    ? "Chọn một câu trong phụ đề."
-                    : position >= cues[cues.length - 1].end
-                      ? "Đã hết lời thoại."
-                      : "Đang chờ câu tiếp theo…"}
-              </p>
-            )}
-          </div>
+          {!study.enabled && caption}
           {!!cues.length && (
             <div className="reading-bar">
               <Button variant="ghost" aria-pressed={furigana} onClick={() => setFurigana(!furigana)}>
@@ -270,7 +347,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
             </p>
           )}
           <div className="library-controls my-3">
-            {!text && (
+            {!text && !study.enabled && (
               <>
                 <Button
                   disabled={!active}
@@ -302,9 +379,12 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
             )}
             <Button
               variant="outline"
-              disabled={!active}
+              disabled={!active || savingMoment}
               aria-pressed={!!active && active.id === source.bookmark}
-              onClick={() => active && void savePosition(position, active.id === source.bookmark ? null : active.id)}
+              onClick={() =>
+                active &&
+                void savePosition(videoId ? last.current : position, active.id === source.bookmark ? null : active.id)
+              }
             >
               <Bookmark /> {active && active.id === source.bookmark ? "Bỏ đánh dấu" : "Đánh dấu"}
             </Button>
@@ -333,32 +413,38 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               Về dấu trang · {time(marked.start)}
             </Button>
           )}
-          <p role="status" className="my-2 min-h-6 text-sm text-muted">
-            {status}
-          </p>
+          {!study.enabled && (
+            <p role="status" className="my-2 min-h-6 text-sm text-muted">
+              {status}
+            </p>
+          )}
         </section>
         <section className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Phụ đề · {cues.length}</h2>
-            <Generate
-              source={source}
-              pause={() => media.current?.pause()}
-              accept={(rows) => {
-                job.current = null;
-                setSource({ ...source, cues: rows, version: version + 1 });
-                setStatus("Đã lưu phụ đề.");
-              }}
-            />
-            <Button
-              variant="outline"
-              onClick={() => {
-                media.current?.pause();
-                setEdit(true);
-              }}
-            >
-              <Pencil />
-              Chỉnh phụ đề
-            </Button>
+            {!study.enabled && (
+              <>
+                <Generate
+                  source={source}
+                  pause={() => media.current?.pause()}
+                  accept={(rows) => {
+                    job.current = null;
+                    setSource({ ...source, cues: rows, version: version + 1 });
+                    setStatus("Đã lưu phụ đề.");
+                  }}
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    media.current?.pause();
+                    setEdit(true);
+                  }}
+                >
+                  <Pencil />
+                  Chỉnh phụ đề
+                </Button>
+              </>
+            )}
           </div>
           {!!cues.length && (
             <>
@@ -379,7 +465,14 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                   <li key={c.id}>
                     <button onClick={() => jump(c)} aria-current={c.id === active?.id ? "step" : undefined}>
                       <span className="mb-1 flex items-center gap-2 text-sm font-semibold tabular-nums text-accent">
-                        {c.id === source.bookmark ? <Bookmark size={16} /> : <Play size={14} />} {time(c.start)}
+                        {c.id === source.bookmark ? (
+                          <Bookmark size={16} />
+                        ) : study.enabled ? (
+                          <ChevronRight size={14} />
+                        ) : (
+                          <Play size={14} />
+                        )}{" "}
+                        {time(c.start)}
                         {c.estimated && <span className="font-normal text-muted">Ước tính</span>}
                       </span>
                       <span lang="ja" className="block text-lg leading-8">

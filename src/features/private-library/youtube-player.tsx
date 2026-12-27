@@ -36,6 +36,7 @@ type Phase = "ready" | "waiting" | "playing" | "blocked" | "recovering" | "faile
 export function VideoPlayer({
   id,
   api: apiRef,
+  onParallel,
   onTick,
   onPause,
   start,
@@ -44,6 +45,7 @@ export function VideoPlayer({
 }: {
   id: string;
   api?: RefObject<Playback | null>;
+  onParallel?: () => void;
   onTick?: (landed: boolean) => void;
   onPause?: () => void;
   start?: number;
@@ -65,13 +67,15 @@ export function VideoPlayer({
       advanced = false;
     let video: Video | undefined, timer: number | undefined;
     const point = resume.current?.id === id ? resume.current : null;
+    let stableSince: number | undefined;
     const at = point?.at ?? initial().at;
     const el = document.createElement("div");
     mount.current?.replaceChildren(el);
     const control = transport(at, {
       tick(landed) {
         advanced = true;
-        resume.current = null;
+        stableSince ??= performance.now();
+        if (performance.now() - stableSince > 8000) resume.current = null;
         tick(landed);
       },
       pause: () => paused(),
@@ -133,6 +137,7 @@ export function VideoPlayer({
               }, 80);
             },
             onStateChange: ({ data }: { data: number }) => {
+              if (data !== 1) stableSince = undefined;
               if (!ended && !failed) control.state(data);
             },
             onAutoplayBlocked: () => {
@@ -174,7 +179,7 @@ export function VideoPlayer({
               <p role="alert" className="w-full pt-2">
                 {phase === "unavailable"
                   ? "Video không khả dụng trong trình phát nhúng."
-                  : "Không thể phát video nhúng. Vị trí đã lưu được giữ nguyên."}
+                  : "YouTube chưa phát được đoạn này. Vị trí đã lưu được giữ nguyên."}
               </p>
               <button
                 className="min-h-11 px-2 font-semibold text-accent"
@@ -188,6 +193,15 @@ export function VideoPlayer({
                 Tải lại trình phát
               </button>
             </>
+          )}
+          {onParallel && (
+            <button
+              type="button"
+              className="min-h-11 rounded-lg bg-tint px-3 font-semibold text-accent"
+              onClick={onParallel}
+            >
+              Chuyển sang học song song
+            </button>
           )}
           <a
             className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
