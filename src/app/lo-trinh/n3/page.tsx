@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Headphones } from "lucide-react";
 import { Frame } from "@/features/account/frame";
 import { buttonVariants } from "@/components/ui/button";
+import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
 import { learner } from "@/features/study/repository";
 import { catalog } from "@/features/study/model";
 import { Start } from "@/features/study/catalog";
@@ -22,6 +23,7 @@ export default async function Course() {
       : !lessons.length ? <p className="my-6">Chưa có bài N3 đã duyệt trong lộ trình.</p> :
     <>
       <div className="course-intro">
+        <FujiBackdrop className="fuji-course-intro" />
         <div>
           <p className="mb-2 text-sm font-semibold text-accent">{done}/{lessons.length} bài đã hoàn thành</p>
           <h2>{next ? (next.active ? "Học tiếp" : "Bài tiếp theo") : "Bạn đã hoàn tất lộ trình"}</h2>

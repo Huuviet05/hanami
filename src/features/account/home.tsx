@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ActionForm, Submit } from "@/components/ui/action-form";
+import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
+import { HeroBanner } from "@/components/ui/hero-banner";
+import { HomePetals } from "@/components/ui/home-petals";
 import { begin } from "@/features/content/study";
 import { ShortcutArt } from "@/features/dashboard/shortcut-art";
 import { GuestCourseImport } from "@/features/word-sets/guest-course-import";
@@ -29,7 +32,7 @@ const quickLinks = [
   { href: "/bo-the", label: "Bộ thẻ", artIndex: 0 },
   { href: "/luyen-tap", label: "Luyện tập", artIndex: 3 },
   { href: "/jlpt", label: "JLPT N5", artIndex: 1 },
-  { href: "/thong-ke", label: "Thống kê", artIndex: 2 },
+  { href: "/thong-ke", label: "Thống kê", artIndex: 4 },
 ];
 
 const toolLinks = [
@@ -97,6 +100,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
   return (
     <Frame role={user.role}>
+      <HomePetals />
       <GuestCourseImport key={user.id} owner={user.id} />
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
         <div>
@@ -116,7 +120,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
       <div className="dashboard today-dashboard">
         <div className="learning">
-          <section className="lesson-hero" aria-label="Việc tiếp theo">
+          <HeroBanner ariaLabel="Việc tiếp theo">
             <div className="lesson-tag">
               {today.next_action.kind === "review_due" || today.next_action.kind === "review_new" ? (
                 <Layers size={17} />
@@ -149,7 +153,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
                 Luyện nhanh
               </Link>
             </div>
-          </section>
+          </HeroBanner>
 
           <section className="shortcuts" aria-label="Truy cập nhanh">
             <h2>Truy cập nhanh</h2>
@@ -273,6 +277,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
           <TodayActivityChart weekDays={today.study.week_days} timezone={today.profile.timezone} />
 
           <section className="jlpt" aria-label={`Tiến độ JLPT ${target}`}>
+            <FujiBackdrop />
             <h2>Tiến độ JLPT {target}</h2>
             {levelPercent === null ? (
               <p className="mt-3 text-sm">

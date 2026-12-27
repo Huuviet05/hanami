@@ -59,7 +59,7 @@ export function TodayGoalCard({ data }: { data: TodayDashboard }) {
 
       {data.study.streak_days > 0 && (
         <p className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
-          <Flame size={16} />
+          <Flame size={16} className="streak-flame" />
           Chuỗi {data.study.streak_days} ngày học liên tiếp
         </p>
       )}

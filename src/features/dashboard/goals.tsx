@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, CircleCheck, Layers, Pencil } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
 import { SakuraProgress } from "@/components/ui/sakura-progress";
 import { useSession } from "@/features/progress/store";
 import { lessonPath, stepLinks } from "@/features/lesson/model";
@@ -69,6 +70,7 @@ export function Level({ complete, level }: { complete: boolean; level: string })
   const percent = Math.round((done / learner.lessons) * 100);
   return (
     <section className="jlpt">
+      <FujiBackdrop />
       <h2>Tiến độ JLPT {level}</h2>
       <div className="level-progress tabular">
         <strong>{percent}%</strong>

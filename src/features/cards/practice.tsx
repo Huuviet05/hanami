@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Flashcard } from "@/components/ui/flashcard";
+import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
 import { Japanese } from "@/features/study/workspace";
 import { Cue, cueName } from "./cue";
 import { ratings, type Answer } from "./model";
@@ -55,6 +56,7 @@ export function Practice({ cards }: { cards: Front[] }) {
             }}>{label}</Button>)}
         </div>
       </> : <section className="goal-view">
+        <FujiBackdrop className="fuji-goal-view" />
         <h2>{cards.length ? "Đã luyện " + results.length + " thẻ" : "Chưa có thẻ phù hợp"}</h2>
         {cards.length > 0 && <div className="my-4 flex flex-wrap gap-4">
           {ratings.map((label, i) => <span key={label}>{label} · {results.filter((r) => r === i).length}</span>)}

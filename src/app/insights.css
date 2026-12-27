@@ -33,7 +33,19 @@
 @media (hover:hover) and (pointer:fine) { .bar:hover span { background:var(--blue); } }
 .jlpt { border-radius:18px; position:relative; isolation:isolate; overflow:hidden; background:var(--sky); }
 .jlpt::before { position:absolute; content:""; inset:0; z-index:-1; background:url(/fuji.svg) right bottom / min(100%, 350px) auto no-repeat; }
-.dark .jlpt::before { opacity:.67; }
+.jlpt:has(.fuji-backdrop)::before { display:none; }
+.fuji-backdrop {
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:min(100%, 350px);
+  height:auto;
+  max-height:100%;
+  z-index:-1;
+  pointer-events:none;
+}
+.dark .jlpt::before,
+.dark .fuji-backdrop { opacity:.67; }
 .level-progress { margin:14px 0; color:var(--blue); }
 .level-progress strong { font-size:1.6rem; letter-spacing:-.045em; }
 .level-progress p { font-size:.83rem; color:var(--ink); }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Layers, ArrowRight, RotateCcw, Check, RefreshCw, Settings2, Undo2, Pause } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Flashcard } from "@/components/ui/flashcard";
+import { FujiBackdrop } from "@/components/ui/fuji-backdrop";
 import { Japanese, useActivity } from "@/features/study/workspace";
 import { SaveStatusBadge } from "@/features/sync/save-status";
 import { useOnline } from "@/features/sync/use-online";
@@ -283,8 +284,12 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         </section>
       ) : (
         <section className="goal-view">
-          {(!batch.next || !batch.server_now || Date.parse(batch.next) - Date.parse(batch.server_now) > 3600000) &&
-            <Check className="mb-4 text-success" size={30} />}
+          <FujiBackdrop className="fuji-goal-view" />
+          {(!batch.next || !batch.server_now || Date.parse(batch.next) - Date.parse(batch.server_now) > 3600000) && (
+            <span className="goal-done-badge" aria-hidden="true">
+              <Check size={22} />
+            </span>
+          )}
           <h2>{batch.next && batch.server_now && Date.parse(batch.next) - Date.parse(batch.server_now) <= 3600000 ?
             "Đang chờ lượt ôn tiếp theo" : batch.waiting ? "Đã đạt giới hạn thẻ mới" : "Bạn đã ôn hết thẻ đến hạn"}</h2>
           <p className="mt-2 max-w-sm text-sm">

@@ -61,6 +61,10 @@
   --sage: #548573;
   --indigo: #53658a;
   --shadow-lift: 0 10px 26px -10px rgb(32 40 60 / 14%), 0 2px 6px rgb(32 40 60 / 5%);
+  --btn-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 1px 2px rgb(138 22 49 / 20%), 0 6px 14px -6px rgb(197 61 88 / 42%);
+  --btn-primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 30%), 0 2px 4px rgb(138 22 49 / 22%), 0 10px 20px -8px rgb(197 61 88 / 52%);
+  --btn-outline-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 1px 2px rgb(32 40 60 / 5%);
+  --btn-outline-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 90%), 0 4px 12px -4px rgb(32 40 60 / 12%);
   --release: 160ms;
   --press: 85ms;
   --dialog: 200ms;
@@ -86,13 +90,17 @@
   --sage: #7cc9ae;
   --indigo: #a9bce0;
   --shadow-lift: 0 12px 28px -8px rgb(0 0 0 / 45%);
+  --btn-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 2px 6px rgb(0 0 0 / 32%), 0 8px 18px -8px rgb(201 59 91 / 46%);
+  --btn-primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 24%), 0 4px 10px rgb(0 0 0 / 36%), 0 12px 22px -8px rgb(201 59 91 / 56%);
+  --btn-outline-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 24%);
+  --btn-outline-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 8%), 0 6px 14px -6px rgb(0 0 0 / 42%);
 }
 @layer base {
   * { border-color: var(--line); }
   html { scroll-padding: 24px 0 110px; }
   body { background: var(--bg); color: var(--ink); font-family: "Be Vietnam Pro", sans-serif; -webkit-font-smoothing: antialiased; }
   button:enabled, a, select, summary, label:has(input) { cursor: pointer; touch-action: manipulation; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   [lang=ja] { font-family: "Noto Sans JP Variable", sans-serif; line-height: 1.85; }
   rt { font-size: .52em; }
   svg { flex-shrink: 0; }

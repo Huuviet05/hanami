@@ -5,6 +5,8 @@ import { BookOpen, Check, Clock3, LockKeyhole, Play } from "lucide-react";
 import { completion, useSession } from "@/features/progress/store";
 import { lessonPath, stepLinks, type Lesson } from "@/features/lesson/model";
 import { buttonVariants } from "@/components/ui/button";
+import { HeroBanner } from "@/components/ui/hero-banner";
+import { HomePetals } from "@/components/ui/home-petals";
 import { featuredLesson, suggestions } from "./data";
 import { Activity } from "./activity";
 import { Goal, Level } from "./goals";
@@ -84,8 +86,10 @@ export function Dashboard({ title, level, passMark, example }: Props) {
   const { data } = useSession();
   const { count, complete } = completion(data, passMark);
   return (
-    <div className="dashboard">
-      <section className="lesson-hero">
+    <>
+      <HomePetals />
+      <div className="dashboard">
+      <HeroBanner>
         <div className="lesson-tag">
           {complete ? <Check size={17} /> : <BookOpen size={17} />}
           {complete ? "Đã hoàn thành" : "Đang học"}
@@ -107,7 +111,7 @@ export function Dashboard({ title, level, passMark, example }: Props) {
           <Play size={16} fill="currentColor" />
           {complete ? "Học lại" : "Tiếp tục học"}
         </Link>
-      </section>
+      </HeroBanner>
       <Goal complete={complete} />
       <div className="learning">
         <Shortcuts />
@@ -117,6 +121,7 @@ export function Dashboard({ title, level, passMark, example }: Props) {
         <Activity />
         <Level complete={complete} level={level} />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

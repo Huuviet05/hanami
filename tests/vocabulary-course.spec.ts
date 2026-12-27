@@ -232,6 +232,7 @@ test("Màn hình rộng · nghe từ, lật xem câu, đổi màu và đếm l�
   await expect(page.locator("body")).toHaveAttribute("data-spoken", "ja-JP/駅で知り合いに会いました。");
   await page.keyboard.press("r");
   await expect(page.locator("body")).toHaveAttribute("data-spoken", "ja-JP/しりあい");
+  await expect(page.locator(".flash-flip")).toHaveCSS("transform", /matrix3d\(-1,/);
   await exampleAudio.click();
   await expect(page.locator("body")).toHaveAttribute("data-spoken", "ja-JP/駅で知り合いに会いました。");
   const easy = page.locator('[data-grade="4"]');

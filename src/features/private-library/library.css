@@ -44,7 +44,7 @@
 .private-fields label {
   min-width: 0;
 }
-.private-fields :is(input, select, textarea) {
+.private-fields :where(input, select, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -52,7 +52,10 @@
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   padding: 0.625rem;
-  background: var(--panel);
+  background-color: var(--panel);
+}
+.private-fields select {
+  padding-inline-end: 2.35rem;
 }
 .popup .library-check {
   display: flex;
@@ -144,10 +147,13 @@
   gap: 0.5rem;
   align-items: center;
 }
-.account .library-controls select {
+.account .library-controls select,
+.account .library-controls .select-trigger {
   margin: 0;
   width: auto;
   min-height: 44px;
+}
+.account .library-controls select {
   padding: 0.625rem;
 }
 .private-fields input[type="file"]::file-selector-button {
@@ -168,8 +174,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .account .library-controls select {
+  .account .library-controls select,
+  .account .library-controls .select-trigger {
     max-width: none;
+    width: 100%;
   }
   .library-controls button:last-child {
     grid-column: 1/-1;

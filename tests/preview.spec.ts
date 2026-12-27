@@ -145,7 +145,9 @@ test("Bàn phím và bố cục tương đương 200% trên màn hình 1280", as
 
 test("Nghe đúng WAV khi máy thiếu giọng Nhật, ẩn furigana và đổi bước liên tục", async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window.speechSynthesis, "getVoices", { value: () => [] });
+    Object.defineProperty(window.speechSynthesis, "getVoices", {
+      value: () => [{ lang: "en-US", name: "English", localService: true }],
+    });
   });
   await page.goto(lesson);
   const response = page.waitForResponse(r => r.url().endsWith("/am-thanh/mau/" + seed.dialogue[0].audio_asset_id));

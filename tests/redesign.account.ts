@@ -60,6 +60,20 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   const greetingJa = page.locator(".today-greeting [lang='ja']");
   await expect(greetingJa).toBeVisible();
+  await expect(page.locator(".home-petals .home-petal")).toHaveCount(18);
+  await expect(page.locator(".hero-art-layer .hero-art-bg")).toBeVisible();
+  await expect(page.locator(".hero-atmosphere .hero-branch-petal")).toHaveCount(0);
+  await expect(page.locator(".hero-atmosphere .hero-light-mote")).toHaveCount(16);
+  await expect(page.locator(".sakura-branch-sway")).toBeVisible();
+  await expect(page.locator(".fuji-backdrop .fuji-sun")).toBeVisible();
+  await expect(page.locator(".fuji-backdrop .fuji-wing")).toHaveCount(6);
+  await expect(page.locator(".fuji-backdrop .fuji-pine-tree")).toHaveCount(6);
+  expect(
+    await page.locator(".fuji-backdrop .fuji-wing-l").first().evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("wing-flap-l");
+  expect(
+    await page.locator(".sakura-branch-sway").evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("sakura-branch-breeze");
 
   const sakura = page.locator(".sakura-svg");
   await expect(sakura).toHaveAttribute("aria-label", /0\/7 bông hoa đã nở/);
@@ -108,6 +122,10 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   await page.setViewportSize({ width: 640, height: 400 });
   await fit(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".home-petals")).toHaveCSS("display", "none");
+  await expect(page.locator(".hero-atmosphere")).toHaveCSS("display", "none");
 });
 
 test("Redesign · Flashcard 3D lật, vuốt chỉ lật không chấm, giảm chuyển động hiển thị phẳng", async ({
@@ -299,8 +317,14 @@ test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nướ
     .poll(() => ink.evaluate((el) => getComputedStyle(el).transform))
     .not.toBe(homeTransform);
 
+  const firstSelect = page.locator(".account select").first();
+  await expect(firstSelect).toHaveCSS("background-repeat", "no-repeat");
+  await expect(firstSelect).not.toHaveCSS("background-image", "none");
+
   await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(firstSelect).toHaveCSS("background-repeat", "no-repeat");
+  await expect(firstSelect).not.toHaveCSS("background-image", "none");
   await fit(page);
   await capture(page, "r-stats-dark");
 

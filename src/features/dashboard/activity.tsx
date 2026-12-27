@@ -1,11 +1,20 @@
 "use client";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { activity, learningDate } from "./data";
 
 export function Activity() {
   const [period, setPeriod] = useState(0);
   const [selected, setSelected] = useState<number>();
+  const selectRef = useRef<HTMLSelectElement>(null);
+
+  useEffect(() => {
+    const initial = Number(selectRef.current?.value);
+    if (!Number.isNaN(initial) && initial >= 0 && initial < activity.length && initial !== 0) {
+      setPeriod(initial);
+    }
+  }, []);
+
   const { values } = activity[period];
   const today = learningDate();
   return (
@@ -14,9 +23,10 @@ export function Activity() {
         <h2>Hoạt động</h2>
         <label className="relative -my-2 flex min-h-11 items-center">
           <select
+            ref={selectRef}
             className="appearance-none rounded-lg border border-line bg-panel px-3 py-2 pr-7 text-xs text-muted"
             aria-label="Khoảng thời gian"
-            value={period}
+            defaultValue={0}
             onChange={(event) => {
               setPeriod(Number(event.target.value));
               setSelected(undefined);

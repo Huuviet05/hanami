@@ -20,6 +20,92 @@ function LessonIllustration() {
   const index = word.example.indexOf(word.word);
   return (
     <figure className="hanami-illustration">
+      <div className="login-art-layer" aria-hidden="true">
+        <div className="login-art-bg" />
+        <svg className="hero-atmosphere" viewBox="0 0 480 510" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <radialGradient id="login-lantern-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ffc270" stopOpacity="0.44" />
+              <stop offset="32%" stopColor="#ff8444" stopOpacity="0.24" />
+              <stop offset="65%" stopColor="#ff5d3a" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#e8423f" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="login-mote-gold" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fffce6" stopOpacity="1" />
+              <stop offset="34%" stopColor="#ffd77d" stopOpacity="0.7" />
+              <stop offset="72%" stopColor="#ff9e4f" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#ff8040" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="login-steam-outer" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#fffdf9" stopOpacity="0" />
+              <stop offset="38%" stopColor="#fffdf9" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#fffaf4" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="login-steam-inner" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#fffdf9" stopOpacity="0" />
+              <stop offset="38%" stopColor="#fffdf9" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#fffaf4" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <ellipse
+            className="hero-lantern-glow"
+            cx="438"
+            cy="152"
+            rx="96"
+            ry="132"
+            fill="url(#login-lantern-glow)"
+          />
+          <g strokeLinecap="round">
+            <g className="hero-steam-wisp wisp-1">
+              <path d="M132 365c-11-18 10-32 1-54-7-14 6-26 11-38" stroke="url(#login-steam-outer)" strokeWidth="13" />
+              <path d="M132 365c-11-18 10-32 1-54-7-14 6-26 11-38" stroke="url(#login-steam-inner)" strokeWidth="5.5" />
+            </g>
+            <g className="hero-steam-wisp wisp-2">
+              <path d="M168 358c10-20-9-34 3-56 7-14-5-26 4-40" stroke="url(#login-steam-outer)" strokeWidth="14" />
+              <path d="M168 358c10-20-9-34 3-56 7-14-5-26 4-40" stroke="url(#login-steam-inner)" strokeWidth="6" />
+            </g>
+            <g className="hero-steam-wisp wisp-3">
+              <path d="M202 364c-9-17 11-31 2-50-6-13 5-24 9-36" stroke="url(#login-steam-outer)" strokeWidth="12" />
+              <path d="M202 364c-9-17 11-31 2-50-6-13 5-24 9-36" stroke="url(#login-steam-inner)" strokeWidth="5" />
+            </g>
+          </g>
+          <g>
+            {[
+              { cx: 386, cy: 236, r: 7.2, dx: -16, dy: -22, driftDur: "15.6s", driftDelay: "-2.6s", glowDur: "7.2s", glowDelay: "-0.9s" },
+              { cx: 422, cy: 194, r: 8.0, dx: -18, dy: -24, driftDur: "18.8s", driftDelay: "-8.2s", glowDur: "8.4s", glowDelay: "-3.6s" },
+              { cx: 344, cy: 162, r: 5.8, dx: 14, dy: -18, driftDur: "16.4s", driftDelay: "-11.5s", glowDur: "6.8s", glowDelay: "-4.8s" },
+              { cx: 404, cy: 112, r: 6.4, dx: -14, dy: -16, driftDur: "14.8s", driftDelay: "-4.4s", glowDur: "7.8s", glowDelay: "-1.7s" },
+              { cx: 292, cy: 218, r: 5.2, dx: 16, dy: -20, driftDur: "19.6s", driftDelay: "-14.0s", glowDur: "8.9s", glowDelay: "-5.2s" },
+              { cx: 360, cy: 298, r: 6.8, dx: -14, dy: -24, driftDur: "17.2s", driftDelay: "-6.8s", glowDur: "7.4s", glowDelay: "-2.8s" },
+              { cx: 242, cy: 274, r: 4.8, dx: 12, dy: -16, driftDur: "15.2s", driftDelay: "-1.9s", glowDur: "6.6s", glowDelay: "-4.1s" },
+              { cx: 438, cy: 274, r: 6.0, dx: -16, dy: -20, driftDur: "20.4s", driftDelay: "-9.1s", glowDur: "8.1s", glowDelay: "-6.0s" },
+            ].map((m, idx) => (
+              <g
+                key={idx}
+                className="hero-mote-drift"
+                style={{
+                  ["--mdx" as string]: `${m.dx}px`,
+                  ["--mdy" as string]: `${m.dy}px`,
+                  ["--drift-dur" as string]: m.driftDur,
+                  ["--drift-delay" as string]: m.driftDelay,
+                }}
+              >
+                <circle
+                  className="hero-light-mote"
+                  cx={m.cx}
+                  cy={m.cy}
+                  r={m.r}
+                  fill="url(#login-mote-gold)"
+                  style={{
+                    ["--glow-dur" as string]: m.glowDur,
+                    ["--glow-delay" as string]: m.glowDelay,
+                  }}
+                />
+              </g>
+            ))}
+          </g>
+        </svg>
+      </div>
       <figcaption>
         <p lang="ja">
           {index < 0 ? word.example : (

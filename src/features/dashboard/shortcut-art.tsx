@@ -36,6 +36,15 @@ const illustrations = [
     <path d="m46 19 2-3q2-2 5 0t1 4l-2 3Z" fill="#ec7667" />
     <path d="m34 37 6 4-8 5Z" fill="#fff9e9" />
   </g>,
+  <g key="stats">
+    <rect x="7" y="9" width="42" height="38" rx="6" fill="#fff9e9" />
+    <rect x="14" y="29" width="7" height="12" rx="2" fill="#97b6d4" />
+    <rect x="24.5" y="23" width="7" height="18" rx="2" fill="#f5bc73" />
+    <rect x="35" y="16" width="7" height="25" rx="2" fill="#ed735e" />
+    <path d="M13 24l11-6 8 3 9-8" stroke="#c2344a" strokeWidth="2.2" />
+    <path d="M36 13h5v5" stroke="#c2344a" strokeWidth="2.2" />
+    <path d="M12 41h32" strokeWidth="1.9" />
+  </g>,
 ];
 
 export function ShortcutArt({ index }: { index: number }) {

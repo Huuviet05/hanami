@@ -117,6 +117,18 @@ test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngo�
   await expect(page.locator(".private-lines")).toContainText("Hôm nay trời mưa.");
   await page.locator(".private-lines button").click();
   await expect(page.getByText("Mốc 2.2")).toBeVisible();
+
+  const speed = page.getByRole("combobox", { name: "Tốc độ" });
+  await expect(speed).toBeVisible();
+  await speed.click();
+  await expect(page.locator(".select-popup")).toBeVisible();
+  if (process.env.HANAMI_ARTIFACTS) {
+    await page.waitForTimeout(220);
+    await page.screenshot({ path: `${process.env.HANAMI_ARTIFACTS}/r-speed-select.png`, fullPage: false });
+  }
+  await page.getByRole("option", { name: "1.25×" }).click();
+  await expect(speed).toContainText("1.25×");
+
   expect(calls).toBe(1);
   expect(payload).not.toContain("example-no-secret");
 });

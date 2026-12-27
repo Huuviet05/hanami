@@ -1,11 +1,11 @@
 @media (prefers-reduced-motion: no-preference) {
   html[data-pointer] .press:not(.grade, .review .press) {
-    transition-property: transform, opacity, background-color, border-color, color;
+    transition-property: transform, opacity, background-color, border-color, color, box-shadow;
     transition-duration: var(--release);
     transition-timing-function: var(--ease-out);
   }
   html[data-pointer] .press:not(.grade, .review .press):active:not(:disabled, :focus-visible) {
-    transform: scale(0.975);
+    transform: scale(0.965);
     transition-duration: var(--press);
   }
 
@@ -53,7 +53,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .shortcut-art, .tool-chip > svg, .press > .lucide-arrow-right {
+  .shortcut-art,
+  .tool-chip > svg,
+  .press > .lucide-arrow-right,
+  .press > .lucide-play,
+  .press > .lucide-repeat-2,
+  .press > .lucide-bookmark,
+  .press > .lucide-bookmark-plus {
     transition: transform var(--release) var(--ease-out);
   }
   .tool-chip {
@@ -71,11 +77,23 @@
   a.rec:hover .thumb {
     transform: translateY(-2px);
   }
-  .shortcut:hover .shortcut-art, .tool-chip:hover > svg {
+  .shortcut:hover .shortcut-art {
+    transform: translateY(-3px) scale(1.04);
+  }
+  .tool-chip:hover > svg {
     transform: translateY(-2px);
   }
-  .press:not(:disabled, .review .press):hover > .lucide-arrow-right {
-    transform: translateX(2px);
+  .press:not(:disabled, .grade, .review .press):hover > .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  .press:not(:disabled, .grade, .review .press):hover > .lucide-play {
+    transform: scale(1.1);
+  }
+  .press:not(:disabled, .grade, .review .press):hover > .lucide-repeat-2 {
+    transform: rotate(22deg);
+  }
+  .press:not(:disabled, .grade, .review .press):hover > :is(.lucide-bookmark, .lucide-bookmark-plus) {
+    transform: translateY(-1.5px);
   }
 }
 
@@ -230,5 +248,588 @@
   }
   .learn-nav a:hover > svg {
     transform: translateY(-1px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Nút bấm tinh chỉnh, SelectMenu Base UI, banner động & cánh hoa Home
+   (100% compositor transform/opacity/clip-path, giữ tĩnh nút tự chấm)
+   ------------------------------------------------------------------ */
+.home-petals {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--btn-primary-shadow);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: -40% -30%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, rgb(255 255 255 / 22%) 50%, transparent 64%);
+  transform: translate3d(-115%, 0, 0);
+  opacity: 0;
+}
+.btn-primary > * {
+  position: relative;
+  z-index: 1;
+}
+.btn-ink {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 2px 6px rgb(32 40 60 / 16%);
+}
+.btn-outline,
+.select-trigger {
+  box-shadow: var(--btn-outline-shadow);
+}
+.btn-soft {
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.btn-outline[aria-pressed="true"],
+.btn-ghost[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  color: var(--accent);
+}
+.select-trigger[data-popup-open] {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  background: var(--tint);
+  color: var(--accent);
+}
+.select-trigger[data-popup-open] .select-chevron {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+.select-popup {
+  transform-origin: var(--transform-origin);
+  box-shadow: var(--shadow-lift), 0 18px 42px -18px rgb(18 24 42 / 24%);
+}
+.select-item[data-highlighted] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.select-item[data-selected] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:not(:disabled, .grade, .review .press):hover {
+    box-shadow: var(--btn-primary-shadow-hover);
+  }
+  .btn-outline:not(:disabled, .grade, .review .press):hover,
+  .select-trigger:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+    box-shadow: var(--btn-outline-shadow-hover);
+  }
+  .btn-soft:not(:disabled, .grade, .review .press):hover {
+    background: color-mix(in srgb, var(--tint) 82%, var(--sakura) 18%);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .account select:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+    box-shadow: var(--btn-outline-shadow-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .select-chevron {
+    transition: transform var(--release) var(--ease-out), color var(--release) var(--ease-out);
+  }
+  .select-item {
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .select-popup {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+  .select-popup[data-ending-style] {
+    transition-duration: 130ms;
+  }
+  .select-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  /* Hero & Login banner: chuyển động rực rỡ tự động (ánh nắng lướt, khói ramen, đèn lồng ấm, đốm sáng lễ hội, hoa anh đào rơi) */
+  .hero-art-bg,
+  .login-art-bg {
+    transform-origin: 68% 52%;
+    animation: hero-drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes hero-drift {
+    from { transform: scale(1.01) translate3d(0, 0, 0); }
+    to { transform: scale(1.065) translate3d(-12px, -5px, 0); }
+  }
+  .hero-sun-sweep {
+    position: absolute;
+    inset: -20% -35%;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    background: linear-gradient(112deg, transparent 36%, rgb(255 244 218 / 38%) 50%, transparent 64%);
+    animation: hero-sweep 9.5s var(--ease-soft) infinite;
+  }
+  @keyframes hero-sweep {
+    0%, 58% { opacity: 0; transform: translate3d(-65%, 0, 0); }
+    72% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate3d(68%, 0, 0); }
+  }
+  .hero-lantern-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    mix-blend-mode: screen;
+    animation: lantern-glow 4.2s ease-in-out infinite;
+  }
+  @keyframes lantern-glow {
+    0%, 100% { opacity: 0.42; transform: scale(0.94); }
+    28% { opacity: 0.88; transform: scale(1.06); }
+    56% { opacity: 0.56; transform: scale(0.99); }
+    82% { opacity: 0.94; transform: scale(1.09); }
+  }
+  /* Đom đóm bay lượn chầm chậm vô định kết hợp nhấp nháy sinh học bất đồng bộ */
+  .hero-mote-drift {
+    animation: firefly-wander var(--drift-dur, 17s) ease-in-out var(--drift-delay, 0s) infinite;
+  }
+  @keyframes firefly-wander {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    28% {
+      transform: translate3d(var(--mdx, -16px), calc(var(--mdy, -20px) * 0.55), 0);
+    }
+    58% {
+      transform: translate3d(calc(var(--mdx, -16px) * -0.45), var(--mdy, -20px), 0);
+    }
+    82% {
+      transform: translate3d(calc(var(--mdx, -16px) * 0.35), calc(var(--mdy, -20px) * 0.3), 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  .hero-light-mote,
+  .fuji-sky-mote {
+    opacity: 0.08;
+    transform-box: fill-box;
+    transform-origin: center;
+    mix-blend-mode: screen;
+    animation: firefly-glow var(--glow-dur, 7.6s) ease-in-out var(--glow-delay, 0s) infinite;
+  }
+  @keyframes firefly-glow {
+    0%, 100% {
+      opacity: 0.06;
+      transform: scale(0.62);
+    }
+    24% {
+      opacity: 0.14;
+      transform: scale(0.72);
+    }
+    46% {
+      opacity: 0.96;
+      transform: scale(1.14);
+    }
+    60% {
+      opacity: 0.84;
+      transform: scale(1.06);
+    }
+    84% {
+      opacity: 0.1;
+      transform: scale(0.68);
+    }
+  }
+  .hero-steam-wisp {
+    opacity: 0;
+    animation: steam-rise 4.2s ease-in-out infinite;
+  }
+  .hero-steam-wisp.wisp-2 {
+    animation-duration: 4.9s;
+    animation-delay: -1.6s;
+  }
+  .hero-steam-wisp.wisp-3 {
+    animation-duration: 4.5s;
+    animation-delay: -3.0s;
+  }
+  .hero-steam-wisp.wisp-4 {
+    animation-duration: 3.9s;
+    animation-delay: -0.9s;
+  }
+  @keyframes steam-rise {
+    0% { opacity: 0; transform: translate3d(-2px, 18px, 0) scaleY(0.76); }
+    26% { opacity: 0.86; }
+    68% { opacity: 0.54; transform: translate3d(6px, -18px, 0) scaleY(1.08); }
+    100% { opacity: 0; transform: translate3d(12px, -42px, 0) scaleY(1.18); }
+  }
+
+  /* Banner núi Phú Sĩ: tia nắng xoay nhẹ, đàn chim 3 con vỗ cánh, mây 2 tầng, cánh hoa, sao lấp lánh mặt hồ, thông lay gió */
+  .fuji-sun,
+  .fuji-sun-halo,
+  .fuji-lake-glint,
+  .fuji-sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .fuji-sun-rays-spin {
+    transform-origin: 0 0;
+    animation: fuji-rays-spin 36s linear infinite;
+  }
+  @keyframes fuji-rays-spin {
+    from { transform: rotate(0deg) scale(0.97); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    to { transform: rotate(360deg) scale(0.97); }
+  }
+  .fuji-sun {
+    animation: fuji-sun-breathe 5.8s ease-in-out infinite alternate;
+  }
+  .fuji-sun-halo {
+    animation: fuji-halo-breathe 5.8s ease-in-out infinite alternate;
+  }
+  @keyframes fuji-sun-breathe {
+    from { transform: scale(0.98); }
+    to { transform: scale(1.035); }
+  }
+  @keyframes fuji-halo-breathe {
+    from { opacity: 0.62; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1.14); }
+  }
+  .fuji-clouds-back {
+    animation: fuji-clouds-back 21s linear infinite;
+  }
+  .fuji-clouds-front {
+    animation: fuji-clouds-front 15s linear infinite;
+  }
+  @keyframes fuji-clouds-back {
+    0% { opacity: 0; transform: translate3d(-24px, 0, 0); }
+    14% { opacity: 0.9; }
+    84% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate3d(34px, 0, 0); }
+  }
+  @keyframes fuji-clouds-front {
+    0% { opacity: 0; transform: translate3d(-32px, 0, 0); }
+    16% { opacity: 0.96; }
+    82% { opacity: 0.96; }
+    100% { opacity: 0; transform: translate3d(42px, 0, 0); }
+  }
+  .fuji-bird-flight.bird-1 {
+    animation: fuji-soar-1 11.5s ease-in-out infinite;
+  }
+  .fuji-bird-flight.bird-2 {
+    animation: fuji-soar-2 13.8s ease-in-out -3.8s infinite;
+  }
+  .fuji-bird-flight.bird-3 {
+    animation: fuji-soar-3 15.2s ease-in-out -7.4s infinite;
+  }
+  @keyframes fuji-soar-1 {
+    0% { opacity: 0; transform: translate3d(-26px, 6px, 0); }
+    14% { opacity: 1; }
+    48% { transform: translate3d(14px, -8px, 0); }
+    84% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(52px, -2px, 0); }
+  }
+  @keyframes fuji-soar-2 {
+    0% { opacity: 0; transform: translate3d(-20px, 5px, 0); }
+    16% { opacity: 0.94; }
+    52% { transform: translate3d(18px, -6px, 0); }
+    84% { opacity: 0.94; }
+    100% { opacity: 0; transform: translate3d(46px, -10px, 0); }
+  }
+  @keyframes fuji-soar-3 {
+    0% { opacity: 0; transform: translate3d(-24px, 3px, 0); }
+    18% { opacity: 0.82; }
+    56% { transform: translate3d(12px, -7px, 0); }
+    84% { opacity: 0.82; }
+    100% { opacity: 0; transform: translate3d(40px, -4px, 0); }
+  }
+  .fuji-wing {
+    transform-origin: 0 0;
+  }
+  .fuji-wing-l {
+    animation: wing-flap-l 0.95s ease-in-out infinite alternate;
+  }
+  .fuji-wing-r {
+    animation: wing-flap-r 0.95s ease-in-out infinite alternate;
+  }
+  .bird-2 .fuji-wing-l,
+  .bird-2 .fuji-wing-r {
+    animation-duration: 1.12s;
+    animation-delay: -0.45s;
+  }
+  .bird-3 .fuji-wing-l,
+  .bird-3 .fuji-wing-r {
+    animation-duration: 0.86s;
+    animation-delay: -0.25s;
+  }
+  @keyframes wing-flap-l {
+    from { transform: rotate(-20deg) scaleY(0.7); }
+    to { transform: rotate(25deg) scaleY(1.14); }
+  }
+  @keyframes wing-flap-r {
+    from { transform: rotate(20deg) scaleY(0.7); }
+    to { transform: rotate(-25deg) scaleY(1.14); }
+  }
+
+  .fuji-mist-band {
+    animation: fuji-mist-drift 14s ease-in-out infinite alternate;
+  }
+  @keyframes fuji-mist-drift {
+    from { opacity: 0.3; transform: translate3d(-14px, 0, 0); }
+    to { opacity: 0.72; transform: translate3d(18px, 0, 0); }
+  }
+  .fuji-lake-glint {
+    animation: lake-glint 4.8s ease-in-out infinite alternate;
+  }
+  @keyframes lake-glint {
+    from { opacity: 0.18; transform: scaleX(0.86); }
+    to { opacity: 0.44; transform: scaleX(1.16); }
+  }
+  .fuji-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fuji-ripple-shimmer 3.8s ease-in-out infinite alternate;
+  }
+  .fuji-ripple.ripple-2 { animation-duration: 4.6s; animation-delay: -1.1s; }
+  .fuji-ripple.ripple-3 { animation-duration: 4.1s; animation-delay: -2.2s; }
+  .fuji-ripple.ripple-4 { animation-duration: 5.0s; animation-delay: -0.7s; }
+  .fuji-ripple.ripple-5 { animation-duration: 4.4s; animation-delay: -2.9s; }
+  .fuji-ripple.ripple-6 { animation-duration: 5.2s; animation-delay: -1.6s; }
+  @keyframes fuji-ripple-shimmer {
+    from { opacity: 0.4; transform: translate3d(-4px, 0, 0) scaleX(0.9); }
+    to { opacity: 1; transform: translate3d(5px, 0, 0) scaleX(1.12); }
+  }
+  .fuji-sparkle {
+    opacity: 0;
+    animation: lake-sparkle 2.8s ease-in-out infinite;
+  }
+  .fuji-sparkle.spark-2 { animation-duration: 3.4s; animation-delay: -0.9s; }
+  .fuji-sparkle.spark-3 { animation-duration: 3.1s; animation-delay: -1.8s; }
+  .fuji-sparkle.spark-4 { animation-duration: 3.7s; animation-delay: -2.5s; }
+  @keyframes lake-sparkle {
+    0%, 100% { opacity: 0; transform: scale(0.45); }
+    45% { opacity: 0.95; transform: scale(1.25); }
+    70% { opacity: 0.25; transform: scale(0.75); }
+  }
+  .fuji-pine-tree {
+    transform-origin: 0 24px;
+    animation: pine-sway 4.2s ease-in-out infinite alternate;
+  }
+  .fuji-pine-tree.pine-2 { animation-duration: 4.9s; animation-delay: -1.2s; }
+  .fuji-pine-tree.pine-3 { animation-duration: 3.9s; animation-delay: -2.1s; }
+  .fuji-pine-tree.pine-4 { animation-duration: 5.3s; animation-delay: -0.6s; }
+  .fuji-pine-tree.pine-5 { animation-duration: 4.5s; animation-delay: -2.8s; }
+  .fuji-pine-tree.pine-6 { animation-duration: 5.1s; animation-delay: -1.7s; }
+  @keyframes pine-sway {
+    from { transform: rotate(-2.5deg); }
+    to { transform: rotate(2.7deg); }
+  }
+  .jlpt .track > div {
+    animation: reveal-x 540ms var(--ease-expo) both;
+  }
+
+  /* Mục tiêu hôm nay: cành hoa anh đào lay sống động, bông hoa tỏa sáng dịu, cánh hoa mảnh bay nhẹ */
+  .sakura-branch-sway {
+    transform-origin: 4px 104px;
+    animation: sakura-branch-breeze 5.2s ease-in-out infinite alternate;
+  }
+  @keyframes sakura-branch-breeze {
+    from { transform: rotate(-1.45deg); }
+    to { transform: rotate(1.75deg); }
+  }
+  .sakura-flower-bob {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sakura-flower-bob var(--fd, 3.6s) ease-in-out var(--fdel, 0s) infinite alternate;
+  }
+  @keyframes sakura-flower-bob {
+    from { transform: rotate(-6deg) scale(0.95); }
+    to { transform: rotate(6.5deg) scale(1.05); }
+  }
+  .sakura-flower-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sakura-glow-pulse 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes sakura-glow-pulse {
+    from { opacity: 0.35; transform: scale(0.85); }
+    to { opacity: 0.9; transform: scale(1.18); }
+  }
+  .sakura-bud-sway {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: sakura-bud-sway var(--bd, 4.1s) ease-in-out var(--bdel, 0s) infinite alternate;
+  }
+  @keyframes sakura-bud-sway {
+    from { transform: rotate(-4.5deg); }
+    to { transform: rotate(5deg); }
+  }
+  .sakura-ambient-petal {
+    opacity: 0;
+    animation: sakura-amb-drift 6.4s ease-in-out infinite;
+  }
+  .sakura-ambient-petal.amb-2 {
+    animation-duration: 7.6s;
+    animation-delay: -3.2s;
+  }
+  @keyframes sakura-amb-drift {
+    0% { opacity: 0; transform: translate3d(240px, 46px, 0) scale(0.62) rotate(-10deg); }
+    18% { opacity: 0.82; }
+    62% { opacity: 0.65; transform: translate3d(170px, 78px, 0) scale(0.62) rotate(58deg); }
+    100% { opacity: 0; transform: translate3d(118px, 106px, 0) scale(0.54) rotate(132deg); }
+  }
+  .streak-flame {
+    transform-origin: center bottom;
+    animation: streak-flame-flicker 2.0s ease-in-out infinite alternate;
+  }
+  @keyframes streak-flame-flicker {
+    0% { transform: scale(0.94) rotate(-4deg); opacity: 0.86; }
+    50% { transform: scale(1.1) rotate(3.5deg); opacity: 1; }
+    100% { transform: scale(0.98) rotate(-2deg); opacity: 0.92; }
+  }
+
+  /* Phản hồi tinh tế cho thẻ chọn, mục điều hướng, huy hiệu hoàn thành và ô nhập trên toàn app */
+  .goal-done-badge {
+    animation: check-pop 280ms var(--ease-out) both;
+  }
+  .account :is(input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, select) {
+    transition: border-color var(--release) var(--ease-out), box-shadow var(--release) var(--ease-out);
+  }
+  :is(.choice, .quiz-option, .goal-choice, .quiz-pill, .kana-cell, .tree-leaf, .tree-unit, .tree-level) {
+    transition-property: transform, background-color, border-color, color, box-shadow;
+    transition-duration: var(--release);
+    transition-timing-function: var(--ease-out);
+  }
+  :is(.goal-choice, .quiz-pill, .kana-cell):active:not(:disabled) {
+    transform: scale(0.965);
+    transition-duration: var(--press);
+  }
+  :is(.choice, .quiz-option):active {
+    transform: scale(0.99);
+    transition-duration: var(--press);
+  }
+
+  /* Lá phong đỏ Nhật Bản (Momiji) rơi lượn tự nhiên ở trang Home */
+  .home-petals {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .home-petal {
+    position: absolute;
+    top: -36px;
+    opacity: 0;
+    perspective: 560px;
+    animation: home-petal-fall var(--fall-dur, 16s) linear var(--fall-delay, 0s) infinite;
+  }
+  .home-petal-leaf {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 42%;
+    animation: home-petal-sway var(--sway-dur, 5s) ease-in-out infinite alternate;
+  }
+  .home-petal-leaf svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .dark .home-petal-leaf {
+    opacity: 0.88;
+  }
+  @keyframes home-petal-fall {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -6vh, 0);
+    }
+    8% {
+      opacity: var(--petal-alpha, 0.56);
+    }
+    50% {
+      opacity: var(--petal-alpha, 0.56);
+      transform: translate3d(28px, 52vh, 0);
+    }
+    88% {
+      opacity: var(--petal-alpha, 0.56);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(52px, 108vh, 0);
+    }
+  }
+  @keyframes home-petal-sway {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(var(--rot-a, -26deg)) rotateY(-18deg) rotateX(8deg);
+    }
+    50% {
+      transform: translate3d(calc(var(--sway-x, 30px) * 0.52), var(--sway-y, 8px), 0)
+        rotate(var(--rot-m, 16deg)) rotateY(54deg) rotateX(24deg);
+    }
+    100% {
+      transform: translate3d(var(--sway-x, 30px), 0, 0) rotate(var(--rot-b, 42deg)) rotateY(138deg) rotateX(12deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .btn-primary:not(:disabled, .grade, .review .press):hover,
+  .btn-ink:not(:disabled, .grade, .review .press):hover,
+  .btn-outline:not(:disabled, .grade, .review .press):hover,
+  .btn-soft:not(:disabled, .grade, .review .press):hover,
+  .select-trigger:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .btn-primary:not(:disabled, .grade, .review .press):active,
+  .btn-ink:not(:disabled, .grade, .review .press):active,
+  .btn-outline:not(:disabled, .grade, .review .press):active,
+  .btn-soft:not(:disabled, .grade, .review .press):active,
+  .select-trigger:not(:disabled):active {
+    transform: scale(0.965);
+  }
+  .btn-primary:not(:disabled, .grade, .review .press):hover::after {
+    transition: transform 520ms var(--ease-out), opacity 160ms ease;
+    opacity: 1;
+    transform: translate3d(115%, 0, 0);
+  }
+  .tool-chip:active {
+    transform: scale(0.97);
+  }
+  .account :is(input:not([type="radio"], [type="checkbox"], [type="range"]), textarea):not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  }
+  .goal-choice:hover,
+  .quiz-pill:not([aria-current="step"]):hover,
+  .kana-cell:hover {
+    border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+    background: var(--soft);
+  }
+  .tree-leaf:not([aria-current]):hover,
+  .tree-unit:hover,
+  .tree-level:hover {
+    background: var(--soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-petals,
+  .hero-atmosphere,
+  .hero-sun-sweep,
+  .sakura-ambient-field,
+  .fuji-sky-mote,
+  .fuji-sparkle {
+    display: none;
+  }
+  .select-popup {
+    transition: opacity 120ms ease;
+  }
+  .select-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
   }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bookmark, BookmarkPlus, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SelectMenu } from "@/components/ui/select";
 import { useActivity } from "../study/workspace";
 import { normalize } from "../study/text";
 import { send } from "./client";
@@ -246,21 +247,20 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                   <Repeat2 />
                   Lặp câu
                 </Button>
-                <select
-                  className="max-w-24"
-                  aria-label="Tốc độ"
-                  value={rate}
-                  onChange={(e) => {
-                    setRate(+e.target.value);
-                    if (media.current) media.current.playbackRate = +e.target.value;
+                <SelectMenu
+                  ariaLabel="Tốc độ"
+                  className="min-w-[5.25rem]"
+                  value={String(rate)}
+                  options={[0.5, 0.75, 0.9, 1, 1.25, 1.5].map((n) => ({
+                    value: String(n),
+                    label: `${n}×`,
+                  }))}
+                  onValueChange={(next) => {
+                    const value = Number(next);
+                    setRate(value);
+                    if (media.current) media.current.playbackRate = value;
                   }}
-                >
-                  {[0.5, 0.75, 0.9, 1, 1.25, 1.5].map((n) => (
-                    <option value={n} key={n}>
-                      {n}×
-                    </option>
-                  ))}
-                </select>
+                />
               </>
             )}
             <Button
