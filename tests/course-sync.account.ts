@@ -40,8 +40,10 @@ test("Thẻ tài khoản · màn hình rộng, công cụ và lịch Dễ đầu
   await expect(page.locator(".flash-flip")).toHaveCSS("transform", /matrix3d\(-1,/);
   await expect(page.locator('[data-grade="4"]')).toHaveText("4Dễ3 ngày");
   await expect(page.locator('[data-grade="4"]')).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("account.png") });
+  await page.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Công cụ", exact: true }).click();
   const menu = page.getByRole("menu", { name: "Công cụ học tập" });
   await expect(menu).toHaveCSS("opacity", "1");

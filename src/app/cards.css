@@ -73,16 +73,6 @@
     border: 0;
     padding: 0;
   }
-  .learn-nav a {
-    font-size: 0.67rem;
-    white-space: nowrap;
-  }
-}
-@media (max-width: 350px) {
-  .learn-nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 /* Thẻ ôn tập: lật 3D, vuốt để lật, hai lớp thẻ phía sau */
@@ -225,6 +215,12 @@
 }
 .flash-face > .flash-scroll:only-child {
   border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .review .flash-stage {
+    height: clamp(244px, min(46dvh, 100dvh - var(--bottom-height) - 402px), 390px);
+  }
 }
 
 /* Leave room for all four grades below the personal deck prompt on phones. */

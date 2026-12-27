@@ -171,7 +171,8 @@ export function CourseLesson({ units, unit, section, words, examples, initialStt
   useEffect(() => {
     if (!initialStt || !top.current || window.scrollY > 0) return;
     const controls = top.current.querySelector(".vocab-grades, .vocab-buttons");
-    if (controls && controls.getBoundingClientRect().bottom > window.innerHeight) {
+    const footer = document.querySelector(".mobile-nav")?.getBoundingClientRect().height ?? 0;
+    if (controls && controls.getBoundingClientRect().bottom > window.innerHeight - footer) {
       top.current.scrollIntoView({ block: "start" });
     }
   }, [initialStt]);

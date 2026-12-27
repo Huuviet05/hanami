@@ -108,6 +108,7 @@ test("360 px, thu phóng, chuyển động giảm và nhập Nhật bằng IME",
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator(".steps button").last().click();
+  await button(page, "Thêm").click();
   await button(page, "Tra từ").click();
   const input = page.getByRole("textbox");
   await input.focus();

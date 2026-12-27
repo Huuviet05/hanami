@@ -819,3 +819,12 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - [Mã ứng dụng ddc5d2f](https://github.com/Huuviet05/hanami/commit/ddc5d2f6efa9d90f8fa75a91105d6eff69dfba93) đã phát hành lên [Hanami Beta](https://hanami-nihongo.vercel.app/bo-tu-vung). [Vercel Production](https://vercel.com/veito/hanami-nihongo/6TiHVVQvFCNg9UoShpnNNqtzY7ht) báo READY. Cả 25 kiểm tra công khai của `pnpm beta:check` đã qua.
 - Trên tên miền chính ở 360 px, mở [thẻ N3 số 880](https://hanami-nihongo.vercel.app/bo-tu-vung?cap=N3&bai=12&tu=880), lật thẻ rồi chuyển English → 日本語 → Tiếng Việt. Địa chỉ, mặt sau, từ つまり và nghĩa “tóm lại, nói cách khác” giữ nguyên. Đã kiểm tra lưu lựa chọn sau khi tải lại, cây giáo trình và trang đăng nhập ở 1366 px. Dùng phiên khách mới, không gửi thư và không thao tác trên tài khoản thật.
+
+## Điều hướng Hanami theo giao diện Beta · 28/12/2026
+
+- Bản học thử, trang khách, tài khoản học viên và quản trị dùng chung thanh logo cố định. Khi cuộn, thanh trên có bóng nhẹ và nền mờ. Trang dài có nút **Về đầu trang**.
+- Trên máy tính, thanh bên rộng 244 px, thu gọn còn 76 px và ghi nhớ lựa chọn trong cookie `hanami-compact`. Từ 901 đến 1100 px, menu tự thu về biểu tượng. Từ 900 px trở xuống, tài khoản đăng nhập có năm mục ở cạnh dưới. Khách có lối tắt đến giáo trình, ôn thẻ, tra từ và trợ giúp.
+- Chuỗi ngày, số thẻ đến hạn và lời nhắc sửa lỗi của học viên dùng dữ liệu Hôm nay. Các mục quản trị hiện theo quyền. Chế độ tập trung ẩn điều hướng phụ trong lúc học. Giao diện hỗ trợ Tiếng Việt, English và 日本語, giữ nguyên học liệu và lịch ôn.
+- Giảm số lá phong nền trên trang Hôm nay còn sáu trên máy tính và ba trên điện thoại. Người dùng bật giảm chuyển động sẽ không thấy lá rơi hay hiệu ứng trượt menu.
+- Đã kiểm tra vị trí thanh logo khi cuộn, ghi nhớ trạng thái menu khi tải lại, chuyển giữa máy tính và điện thoại, bàn phím, IME tiếng Nhật, sáng/tối và bố cục tương đương phóng to 200%. Đã sửa khoảng trống dưới thẻ và độ rộng ô chọn tệp ẩn ở trang quản trị tài nguyên.
+- Bản dựng, lint, kiểm tra kiểu, 175 kiểm thử Node và 28 ca Chrome công khai đều đạt. Trong lượt đầy đủ, 72/73 ca tài khoản giả lập đạt. Sau khi sửa lỗi tràn ngang, đã kiểm tra lại 29 màn hình ở 360, 640, 901, 1101 và 1366 px ba lần liên tiếp. Ca mở bảng chuỗi ngày sau đăng nhập đạt năm lần liên tiếp sau khi kiểm tra cả nhấp chuột và mở lại bằng phím Enter.

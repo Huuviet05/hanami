@@ -58,6 +58,7 @@ test("Ngôn ngữ tài khoản · điều hướng, cài đặt và bài học g
       await expect(page.getByRole("link", { name: lessons, exact: true }).first()).toBeVisible();
       await fit(page);
     }
+    await page.locator(".profile-tool").click();
     await page.getByRole("link", { name: settings, exact: true }).click();
     await expect(page.getByRole("heading", { name: settings })).toBeVisible();
     await expect(page.getByText("Asia/Ho Chi Minh")).toBeVisible();
@@ -147,7 +148,7 @@ test("T01 và ACC-03 · mục tiêu vẫn còn sau đăng xuất và đăng nh�
   const link = await login(page);
   await expect(page).toHaveURL(/muc-tieu$/);
   await fit(page);
-  await page.getByText("N3", { exact: true }).click();
+  await page.locator("main").getByText("N3", { exact: true }).click();
   await page.getByRole("spinbutton").fill("25");
   await page.getByRole("combobox").selectOption("Asia/Tokyo");
   await page.getByRole("button", { name: "Lưu mục tiêu" }).click();
@@ -155,6 +156,7 @@ test("T01 và ACC-03 · mục tiêu vẫn còn sau đăng xuất và đăng nh�
   await fit(page);
   await page.goto(link);
   await expect(page.getByText("Xin liên kết mới", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/da-thoat/);
   expect(state.active).toBe(false);
@@ -201,12 +203,18 @@ test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu �
   const menu = page.getByRole("menu", { name: "Công cụ học tập" });
   await tools.click();
   await expect(menu).toHaveCSS("opacity", "1");
-  await expect(menu.getByRole("menuitem")).toHaveCount(9);
-  await expect(menu.getByRole("menuitem", { name: "Thư viện cá nhân" })).toHaveAttribute("href", "/thu-vien");
-  await expect(menu.getByRole("menuitem", { name: "Bộ từ vựng" })).toHaveAttribute("href", "/bo-tu-vung");
-  await expect(menu.getByRole("menuitem", { name: "Lộ trình N3" })).toHaveAttribute("href", "/lo-trinh/n3");
+  await expect(menu.getByRole("menuitem")).toHaveCount(3);
+  for (const [name, route] of [["Bảng chữ", "/bang-chu"], ["Ngữ pháp", "/ngu-phap"], ["Bộ thẻ", "/bo-the"]]) {
+    await expect(menu.getByRole("menuitem", { name })).toHaveAttribute("href", route);
+  }
+  const sidebar = page.locator(".sidebar");
+  await expect(sidebar.getByRole("link", { name: "Thư viện cá nhân" })).toHaveAttribute("href", "/thu-vien");
+  await expect(sidebar.getByRole("link", { name: "Bộ từ vựng" })).toHaveAttribute("href", "/bo-tu-vung");
+  await expect(sidebar.getByRole("link", { name: "Luyện nghe" })).toHaveAttribute("href", "/lo-trinh/n3");
   await capture(page, "motion-tools");
-  await tools.dblclick();
+  await tools.click();
+  await expect(tools).toHaveAttribute("aria-expanded", "false");
+  await tools.click();
   await expect(menu).toHaveCount(1);
   await expect(menu).toHaveCSS("opacity", "1");
   await page.keyboard.press("ArrowDown");
@@ -215,7 +223,7 @@ test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu �
   await expect(menu.getByRole("menuitem").last()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(tools).toBeFocused();
-  await expect(page.locator("#nav-tools-menu")).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
 
   await page.setViewportSize({ width: 360, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -224,7 +232,7 @@ test("Menu công cụ · đổi cách nhập, mở lại nhanh và trả tiêu �
   await expect(menu.getByRole("menuitem")).toHaveCount(11);
   await expect(menu.getByRole("menuitem", { name: "Thư viện cá nhân" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Bộ từ vựng" })).toBeVisible();
-  await expect(menu.getByRole("menuitem", { name: "Lộ trình N3" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Luyện nghe N3" })).toBeVisible();
   await expect(menu).toHaveCSS("transform", "none");
   await expect(menu).toHaveCSS("opacity", "1");
   await fit(page);

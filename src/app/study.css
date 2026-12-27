@@ -81,9 +81,6 @@
   .steps button:hover { color:var(--accent); }
   .choice:hover { border-color:var(--sakura); }
 }
-@media(min-width:881px) {
-  .topbar:not(:has(.welcome)) { min-height:86px; }
-}
 @media(max-width:820px) {
   .reader-grid { grid-template-columns:minmax(0,1fr); }
   .lookup { display:none; }

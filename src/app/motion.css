@@ -25,7 +25,7 @@
     transform: scale(0.98);
   }
 
-  :is(.nav-item, .learn-nav a, .learn-nav-more, .nav-menu-panel a, .shortcut,
+  :is(.nav-item, .panel-row, .shortcut,
       a.rec strong, .tool-chip, .word-link, .steps button, .steps button span,
       .step-track b, .mode-tabs > *, .filter-tab, .kana-row-chip, .deck-progress i) {
     transition-property: color, background-color, border-color;
@@ -34,9 +34,6 @@
   }
   .bar span {
     transition: transform 220ms var(--ease-out), background-color var(--release) ease;
-  }
-  html[data-pointer] .learn-nav-more .lucide-chevron-down {
-    transition: transform var(--release) var(--ease-out);
   }
   .translation, .kana-hero, .kana-example {
     animation: clarify 150ms var(--ease-out);
@@ -111,7 +108,7 @@
     animation-delay: var(--d, 0ms);
   }
   @keyframes page-in {
-    from { opacity: 0; transform: translateY(4px); }
+    from { opacity: 0; }
   }
   @keyframes rise-in {
     from { opacity: 0; transform: translateY(6px); }
@@ -225,43 +222,10 @@
   .ripple, .petal { display: none; }
 }
 
-/* Thanh chỉ báo mục đang chọn (thay cho gạch chân tĩnh) */
-.learn-nav { position: relative; }
-.nav-ink {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 2px;
-  background: var(--accent);
-  transform-origin: left center;
-  pointer-events: none;
-  opacity: 0;
-}
-.learn-nav-wrap .learn-nav[data-ink] a[aria-current="page"],
-.learn-nav-wrap .learn-nav[data-ink] .learn-nav-more[data-active="true"] {
-  border-color: transparent;
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .learn-nav a > svg {
-    transition: transform var(--dur-hover) var(--ease-out);
-  }
-  .learn-nav a:hover > svg {
-    transform: translateY(-1px);
-  }
-}
-
 /* ------------------------------------------------------------------
    Nút bấm tinh chỉnh, SelectMenu Base UI, banner động & cánh hoa Home
    (100% compositor transform/opacity/clip-path, giữ tĩnh nút tự chấm)
    ------------------------------------------------------------------ */
-.home-petals {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 4;
-}
 .btn-primary {
   position: relative;
   overflow: hidden;
@@ -850,7 +814,11 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 4;
+    z-index: -1;
+    opacity: .58;
+  }
+  @media (max-width: 640px) {
+    .home-petal:nth-child(even) { display: none; }
   }
   .home-petal {
     position: absolute;

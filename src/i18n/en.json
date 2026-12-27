@@ -1569,5 +1569,11 @@
   "từ": "words",
   "Bộ thẻ, Flashcard và lịch ôn tập": "Decks, flashcards and review schedules",
   "Thông tin đăng nhập tài khoản": "Account sign-in credentials",
-  "Ngân hàng câu hỏi và bài luyện chung": "Shared question bank and practice exercises"
+  "Ngân hàng câu hỏi và bài luyện chung": "Shared question bank and practice exercises",
+  "Thoát chế độ tập trung": "Exit focus mode",
+  "Chế độ tập trung": "Focus mode",
+  "Về đầu trang": "Back to top",
+  "Chọn một bài trong Bộ từ vựng để học. Lật thẻ trước khi tự chấm.": "Choose a lesson under Vocabulary. Flip each card before grading it.",
+  "Nhấn phím cách để lật, phím 1–4 để tự chấm. Nhấn Esc để đóng bảng đang mở.": "Press Space to flip, 1–4 to grade and Esc to close an open panel.",
+  "Bạn đã ôn hết thẻ và lỗi đến hạn.": "You’re up to date with reviews and corrections."
 }

@@ -111,6 +111,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         setUndoProblem("");
         setLast((tr("Đã lưu · Ôn lại lúc") + " ") + due(result.due_at, batch.timezone, tr.locale));
         await reload();
+        window.dispatchEvent(new Event("hanami:reviewed"));
       } catch {
         setProblem("retry");
       }
@@ -140,6 +141,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         setRecent(null);
         setUndoProblem("");
         await reload();
+        window.dispatchEvent(new Event("hanami:reviewed"));
       } catch {
         setUndoProblem("Chưa xác nhận thay đổi. Hãy thử lại hoặc tải lại trang để kiểm tra.");
       }

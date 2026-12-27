@@ -112,7 +112,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
       : null;
 
   return (
-    <Frame role={user.role}>
+    <Frame role={user.role} today={today}>
       <HomePetals />
       <GuestCourseImport key={user.id} owner={user.id} />
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">

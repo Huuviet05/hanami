@@ -25,14 +25,14 @@
   align-items: start;
   margin-top: 20px;
 }
-.vocab-menu { position: sticky; top: 18px; min-width: 0; }
+.vocab-menu { position: sticky; top: calc(var(--header-height) + 16px); min-width: 0; }
 .vocab-menu nav, .tree-toggle {
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: 16px;
 }
 .vocab-menu nav {
-  max-height: calc(100dvh - 36px);
+  max-height: calc(100dvh - var(--header-height) - 32px);
   padding: 6px 10px 10px;
   overflow: auto;
   scrollbar-width: thin;
@@ -80,6 +80,7 @@
 .tree-toggle { display: none; gap: 8px; }
 .tree-collapse { display: none; }
 @media (min-width: 901px) {
+  .hanami-frame:has(.vocab-layout) { padding-inline: clamp(20px, 1.7vw, 32px); }
   .tree-collapse {
     position: absolute;
     z-index: 2;
@@ -288,6 +289,7 @@
 @media (max-width: 900px) {
   .vocab-layout { grid-template-columns: minmax(0,1fr); gap: 18px; margin-top: 18px; }
   .vocab-menu { position: static; }
+  .vocab-lesson { scroll-margin-top: 0; }
   .vocab-menu nav[data-open="false"] { display: none; }
   .vocab-menu nav { margin-top: 8px; max-height: none; }
   .vocab-menu nav { padding-inline: 6px; }
@@ -295,15 +297,14 @@
   .tree-toggle { display: flex; font-weight: 600; min-height: 50px; padding-inline: 14px; }
   .tree-toggle small { font-weight: 500; color: var(--muted); }
   .tree-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
-  .vocab-study .flash-stage { height: clamp(310px, 44dvh, 390px); }
-  .vocab-head { display: grid; grid-template-columns: 1fr auto; }
+  .vocab-study .flash-stage { height: clamp(266px, min(44dvh, 100dvh - 448px), 390px); }
+  .vocab-head { display: grid; grid-template-columns: 1fr; }
   .vocab-head .vocab-search { grid-column: 1/-1; grid-row: 2; width: 100%; max-width: none; }
   .vocab-buttons button, .vocab-buttons a { padding-inline: 10px; gap: 5px; }
 }
 @media (max-width: 540px) {
   .vocab-head { gap: 12px; }
   .vocab-head h1 { font-size: 1.4rem; }
-  .vocab-login { padding-inline: 9px; }
   .vocab-lesson > header { gap: 10px; }
   .vocab-lesson > header > div { flex-basis: 180px; }
   .vocab-row { padding: 12px; gap: 3px 7px; grid-template-columns: 36px minmax(0,1fr) 16px; }
@@ -313,7 +314,7 @@
   .vocab-result > span:nth-child(2) { grid-area: 2 / 1; font-size: .77rem; }
 }
 @media (max-width: 390px) {
-  .vocab-buttons svg, .vocab-login svg { display: none; }
+  .vocab-buttons svg { display: none; }
   .vocab-buttons button, .vocab-buttons a { padding-inline: 9px; }
 }
 @media (max-width: 540px) {

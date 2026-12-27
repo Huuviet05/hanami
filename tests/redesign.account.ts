@@ -60,7 +60,7 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   const greetingJa = page.locator(".today-greeting [lang='ja']");
   await expect(greetingJa).toBeVisible();
-  await expect(page.locator(".home-petals .home-petal")).toHaveCount(18);
+  await expect(page.locator(".home-petals .home-petal")).toHaveCount(6);
   await expect(page.locator(".hero-art-layer .hero-art-bg")).toBeVisible();
   await expect(page.locator(".hero-atmosphere .hero-branch-petal")).toHaveCount(0);
   await expect(page.locator(".hero-atmosphere .hero-light-mote")).toHaveCount(24);
@@ -269,16 +269,17 @@ test("Redesign · Thanh menu quản trị và thống kê thích ứng theo chi�
   for (const width of [1863, 1581, 1440, 1341, 1180, 1024, 932, 901, 721, 640, 390, 360]) {
     await page.setViewportSize({ width, height: 930 });
     const bounds = await header.evaluate(h => {
-      const parts = [".brand", ".learn-nav-wrap", ".site-actions"].map(selector =>
+      const parts = [".brand-row", ".site-actions"].map(selector =>
         h.querySelector(selector)!.getBoundingClientRect());
       return { height: h.clientHeight, overflow: document.documentElement.scrollWidth - innerWidth,
-        gaps: [parts[1].left - parts[0].right, parts[2].left - parts[1].right] };
+        gap: parts[1].left - parts[0].right, right: parts[1].right };
     });
     expect(bounds.overflow, String(width)).toBeLessThanOrEqual(0);
-    if (width >= 1180) {
-      expect(bounds.height, String(width)).toBeLessThanOrEqual(84);
-      expect(Math.min(...bounds.gaps), String(width)).toBeGreaterThanOrEqual(8);
-    }
+    expect(bounds.height, String(width)).toBeLessThanOrEqual(width <= 900 ? 60 : 72);
+    expect(bounds.gap, String(width)).toBeGreaterThanOrEqual(8);
+    expect(bounds.right, String(width)).toBeLessThanOrEqual(width);
+    await expect(page.locator(width <= 900 ? ".mobile-nav" : ".sidebar")).toBeVisible();
+    await expect(page.locator(width <= 900 ? ".sidebar" : ".mobile-nav")).toBeHidden();
     if ([1863, 360].includes(width)) {
       await page.locator(".learn-nav-more:visible").click();
       await expect(page.getByRole("menu")).toBeVisible();
@@ -288,7 +289,7 @@ test("Redesign · Thanh menu quản trị và thống kê thích ứng theo chi�
       await expect(page.getByRole("menu")).toBeHidden();
     }
   }
-  // Resize before ResizeObserver runs, while the active marker is on the last mobile tab.
+  // Ensure the last action stays inside the mobile bar as its width changes.
   const nav = page.locator(".learn-nav-mobile");
   await page.setViewportSize({ width: 390, height: 800 });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -301,7 +302,7 @@ test("Redesign · Thanh menu quản trị và thống kê thích ứng theo chi�
   expect(overflow).toBe(0);
 });
 
-test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nước 水 và thống kê dark", async ({ page }) => {
+test("Redesign · Mục đang chọn trên thanh bên, bảng chữ kana-mark, sóng nước 水 và thống kê dark", async ({ page }) => {
   state.analyticsFixture = {
     available_filters: { skills: ["vocab", "particle"], topics: ["Ăn uống"] },
     cohorts: {
@@ -328,13 +329,13 @@ test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nướ
   await login(page);
   await page.setViewportSize({ width: 1366, height: 768 });
 
-  const ink = page.locator(".learn-nav-desktop .nav-ink");
-  const homeTransform = await ink.evaluate((el) => getComputedStyle(el).transform);
+  const current = page.locator('.learn-nav-desktop [aria-current="page"]');
+  await expect(current).toHaveAttribute("href", "/");
   await page.locator(".learn-nav-desktop").getByRole("link", { name: "Thống kê" }).click();
   await expect(page).toHaveURL(/\/thong-ke$/);
-  await expect
-    .poll(() => ink.evaluate((el) => getComputedStyle(el).transform))
-    .not.toBe(homeTransform);
+  await expect(current).toHaveAttribute("href", "/thong-ke");
+  await expect.poll(() => current.evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+    .not.toBe("rgba(0, 0, 0, 0)");
 
   const firstSelect = page.locator(".account select").first();
   await expect(firstSelect).toHaveCSS("background-repeat", "no-repeat");
@@ -413,7 +414,7 @@ test("Audit liên màn hình · không crash, không console.error, không lỗi
       [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),
     );
     if (broken.length) issues.push(`${label} [broken-img]: ${broken.join(", ")}`);
-    for (const width of [1366, 360]) {
+    for (const width of [1366, 1101, 901, 640, 360]) {
       await page.setViewportSize({ width, height: 820 });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 0) issues.push(`${label} [overflow-${width}]: +${overflow}px`);
@@ -474,6 +475,9 @@ test("Audit liên màn hình · không crash, không console.error, không lỗi
     const res = await page.goto(route);
     if (!res || res.status() >= 400) issues.push(`${currentLabel} [nav-status]: ${res?.status() ?? "null"}`);
     await inspectScreen(route);
+    if (route.endsWith("/tai-nguyen")) {
+      await expect(page.locator(".wizard-dropzone input[type=file]")).toHaveCSS("width", "1px");
+    }
   }
 
   // Dark mode + back to Home
@@ -485,4 +489,41 @@ test("Audit liên màn hình · không crash, không console.error, không lỗi
   await inspectScreen("dark:/");
 
   expect(issues, `Phát hiện sự cố liên màn hình:\n${issues.join("\n")}`).toEqual([]);
+});
+
+test("Khung học · chuỗi ngày, nhắc ôn và tài khoản theo quyền người học", async ({ page }) => {
+  state.dueReviewCount = 8;
+  await login(page);
+  // Wait for the final redirect to finish before sending keyboard input.
+  await page.waitForURL("/");
+  const header = page.locator(".site-header");
+  await expect(page.locator(".sidebar .badge")).toHaveText("8");
+  const streak = header.locator(".streak");
+  await streak.click();
+  await expect(page.locator(".streak-week [data-studied]")).toHaveCount(7);
+  await page.keyboard.press("Escape");
+  await expect(streak).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(streak).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(streak).toBeFocused();
+  await header.getByRole("button", { name: "Thông báo" }).click();
+  await expect(page.locator(".chrome-panel").getByRole("link", { name: "8 thẻ đến hạn" }))
+    .toHaveAttribute("href", "/on-the?all=1");
+  await page.keyboard.press("Escape");
+  await header.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
+  await expect(page.locator(".chrome-panel a[href='/cai-dat']")).toBeVisible();
+  await expect(page.locator(".chrome-panel a[href^='/quan-tri']")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 360, height: 760 });
+  await expect(page.locator(".mobile-nav .badge")).toHaveText("8");
+  await page.locator(".mobile-nav a[href='/on-the']").click();
+  await expect(header.locator(".focus-toggle")).toBeVisible();
+  await expect(header.locator(".streak")).toBeVisible();
+  expect(await header.evaluate(h => h.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator(".focus-toggle").click();
+  await expect(page.locator(".mobile-nav")).toBeHidden();
+  await expect(page.locator(".brand img")).toBeVisible();
+  await page.locator(".focus-toggle").click();
+  await expect(page.locator(".mobile-nav")).toBeVisible();
 });

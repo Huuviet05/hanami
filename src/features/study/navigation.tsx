@@ -1,292 +1,147 @@
 "use client";
-import { useI18n } from "@/i18n/client";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent, type RefObject } from "react";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { usePointerMotion } from "@/components/ui/motion-provider";
+
+import { Menu } from "@base-ui/react/menu";
+import { Popover } from "@base-ui/react/popover";
+import {
+  BarChart3, BookOpen, BookOpenText, ChevronRight, CircleHelp, ClipboardCheck, Grid2X2,
+  Headphones, House, Languages, Layers, LayoutGrid, Library, LibraryBig, Menu as MenuIcon,
+  NotebookPen, Search, Settings, Target, type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  BookOpen,
-  ChevronDown,
-  ClipboardCheck,
-  Grid2X2,
-  LayoutGrid,
-  House,
-  Headphones,
-  Languages,
-  Library,
-  Layers,
-  Menu,
-  NotebookPen,
-  Search,
-  Settings,
-  Target,
-  X,
-} from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
-const primaryDesktop = [
+type Destination = readonly [string, string, LucideIcon];
+const primary: Destination[] = [
   ["/", "Hôm nay", House],
   ["/bai-hoc", "Bài học", BookOpen],
   ["/on-the", "Ôn thẻ", Layers],
   ["/luyen-tap", "Luyện tập", ClipboardCheck],
-  ["/so-loi", "Sổ lỗi", NotebookPen],
-  ["/thong-ke", "Thống kê", BarChart3],
-] as const;
-
-const secondaryItems = [
-  ["/bo-tu-vung", "Bộ từ vựng", BookOpen],
+];
+const listening: Destination = ["/lo-trinh/n3", "Luyện nghe", Headphones];
+const exam: Destination = ["/jlpt", "JLPT N5 rút gọn", Target];
+const vocabulary: Destination = ["/bo-tu-vung", "Bộ từ vựng", BookOpenText];
+const lookup: Destination = ["/tra-tu", "Tra từ", Search];
+const library: Destination = ["/thu-vien", "Thư viện cá nhân", Library];
+const mistakes: Destination = ["/so-loi", "Sổ lỗi", NotebookPen];
+const stats: Destination = ["/thong-ke", "Thống kê", BarChart3];
+const settings: Destination = ["/cai-dat", "Cài đặt", Settings];
+const admin: Destination = ["/quan-tri/hoc-lieu", "Quản lý học liệu", LibraryBig];
+const tools: Destination[] = [
   ["/bang-chu", "Bảng chữ", Grid2X2],
-  ["/bo-the", "Bộ thẻ", Layers],
-  ["/tra-tu", "Tra từ", Search],
-  ["/lo-trinh/n3", "Lộ trình N3", Headphones],
   ["/ngu-phap", "Ngữ pháp", Languages],
-  ["/thu-vien", "Thư viện cá nhân", Library],
-  ["/jlpt", "JLPT N5 rút gọn", Target],
-  ["/cai-dat", "Cài đặt", Settings],
-] as const;
+  ["/bo-the", "Bộ thẻ", Layers],
+];
+const mobileMore = [vocabulary, lookup, ...tools, listening, exam, library, mistakes, stats, settings];
+const guest: Destination[] = [vocabulary, primary[2], ["/bo-tu-vung#lookup", "Tra từ", Search]];
 
-const mobilePrimary = primaryDesktop.slice(0, 4);
-const mobileMore = [primaryDesktop[4], primaryDesktop[5], ...secondaryItems] as const;
-
-function isRouteActive(path: string, href: string) {
+function current(path: string, href: string) {
   if (href === "/lo-trinh/n3" && path.startsWith("/luyen-nghe/")) return true;
-  if (href === "/") return path === "/";
   if (href === "/bai-hoc" && path.startsWith("/luot-hoc/")) return true;
-  if (href === "/luyen-tap" && path === "/jlpt") return true;
-  if (href === "/on-the" && path === "/bo-the") return true;
-  if (href === "/bai-hoc" && path.startsWith("/bo-tu-vung")) return false;
+  if (href === "/quan-tri/hoc-lieu") return path.startsWith("/quan-tri/");
   return path === href || path.startsWith(href + "/");
 }
 
-type Ink = { x: number; w: number };
-const lastInk: Record<string, Ink | undefined> = {};
-
-/**
- * Thanh chỉ báo mục đang chọn trượt từ vị trí của trang trước sang trang này.
- * Thanh điều hướng được dựng lại ở mỗi trang nên vị trí cũ được nhớ ở cấp module.
- */
-function useNavInk(ref: RefObject<HTMLElement | null>, key: string, path: string) {
-  const { locale } = useI18n();
-  useLayoutEffect(() => {
-    const nav = ref.current;
-    const ink = nav?.querySelector<HTMLElement>(".nav-ink");
-    if (!nav || !ink) return;
-    nav.dataset.ink = "1";
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function place(animateFrom: Ink | undefined) {
-      const active = nav!.querySelector<HTMLElement>('a[aria-current="page"], .learn-nav-more[data-active="true"]');
-      if (!active || !active.offsetWidth) {
-        ink!.style.opacity = "0";
-        return;
-      }
-      const target = { x: active.offsetLeft, w: active.offsetWidth };
-      ink!.style.opacity = "1";
-      const at = (v: Ink) => `translateX(${v.x}px) scaleX(${v.w})`;
-      const pointer = document.documentElement.hasAttribute("data-pointer");
-      if (animateFrom && pointer && !reduce && (animateFrom.x !== target.x || animateFrom.w !== target.w)) {
-        ink!.style.transition = "none";
-        ink!.style.transform = at(animateFrom);
-        void ink!.offsetWidth;
-        ink!.style.transition = "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)";
-      } else {
-        ink!.style.transition = "none";
-      }
-      ink!.style.transform = at(target);
-      lastInk[key] = target;
-    }
-    place(lastInk[key]);
-    const observer = new ResizeObserver(() => place(undefined));
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [ref, key, path, locale]);
-}
-const closed = { opacity: 0, y: -8, scale: 0.96 };
-
-function menuItems(wrapper: HTMLDivElement) {
-  return Array.from(wrapper.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')).filter(
-    (link) => link.getClientRects().length,
-  );
-}
-
-function ToolsPanel({ children }: { children: ReactNode }) {
+function Links({ items, due }: { items: Destination[]; due?: number }) {
+  const path = usePathname();
   const tr = useI18n();
-  const present = useIsPresent();
-  const animate = usePointerMotion();
-  return (
-    <motion.div
-      id="nav-tools-menu"
-      className="nav-menu-panel surface"
-      role="menu"
-      aria-label={tr("Công cụ học tập")}
-      inert={!present}
-      initial={animate ? closed : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-      variants={{
-        close: (enabled: boolean) =>
-          enabled
-            ? { ...closed, transition: { duration: 0.12, ease: "easeOut" } }
-            : { opacity: 0, transition: { duration: 0 } },
-      }}
-      exit="close"
-    >
-      {children}
-    </motion.div>
-  );
+  return items.map(([href, name, Icon]) => href === path + "#lookup" ? (
+    <a className="nav-item" key={href} href="#lookup" title={tr(name)} aria-label={tr(name)}>
+      <Icon size={21} /><span>{tr(name)}</span>
+    </a>
+  ) : (
+    <Link className="nav-item" key={href} href={href} prefetch={false}
+      aria-current={current(path, href) ? "page" : undefined}
+      title={tr(name)} aria-label={tr(name)}
+      aria-description={href === "/on-the" && due ? tr("{0} thẻ đến hạn", due) : undefined}>
+      <Icon size={21} />
+      <span>{tr(name)}</span>
+      {href === "/on-the" && !!due && <b className="badge">{due}</b>}
+      {href === "/lo-trinh/n3" && <small className="rail-level">N3</small>}
+    </Link>
+  ));
 }
 
-export function StudyNav() {
+function Toolbox({ mobile = false, staff }: { mobile?: boolean; staff?: boolean }) {
   const tr = useI18n();
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const [lastPath, setLastPath] = useState(path);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const desktopRef = useRef<HTMLElement>(null);
-  const mobileRef = useRef<HTMLElement>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const animate = usePointerMotion();
-
-  if (lastPath !== path) {
-    setLastPath(path);
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    if (wrapRef.current && !document.documentElement.dataset.pointer) {
-      menuItems(wrapRef.current)[0]?.focus();
-    }
-    function dismiss(e: Event) {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("focusin", dismiss);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("focusin", dismiss);
-    };
-  }, [open]);
-
-  useNavInk(desktopRef, "desktop", path);
-  useNavInk(mobileRef, "mobile", path);
-
-  function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && open) {
-      setOpen(false);
-      trigger.current?.focus();
-      return;
-    }
-    if (!open || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const items = menuItems(event.currentTarget);
-    if (!items.length) return;
-    event.preventDefault();
-    const index = items.findIndex((link) => link === event.target);
-    const last = items.length - 1;
-    const targets = {
-      Home: 0,
-      End: last,
-      ArrowUp: index <= 0 ? last : index - 1,
-      ArrowDown: (index + 1) % items.length,
-    };
-    items[targets[event.key as keyof typeof targets]].focus();
-  }
-
-  function toggle(button: HTMLButtonElement) {
-    trigger.current = button;
-    setOpen((v) => !v);
-  }
-
-  const secondaryActive = secondaryItems.some(([href]) => path === href || path.startsWith(href + "/"));
-  const mobileMoreActive = mobileMore.some(([href]) => path === href || path.startsWith(href + "/"));
-
+  const items = mobile ? (staff ? [...mobileMore, admin] : mobileMore) : tools;
+  const label = mobile ? tr("Thêm") : tr("Công cụ");
   return (
-    <div ref={wrapRef} className="learn-nav-wrap" onKeyDown={navigate}>
-      <nav ref={desktopRef} aria-label={tr("Không gian học")} className="learn-nav learn-nav-desktop">
-        {primaryDesktop.map(([href, title, Icon]) => (
-          <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
-            <Icon size={18} />
-            {tr(title)}
-          </Link>
-        ))}
-        <button
-          type="button"
-          className="learn-nav-more"
-          aria-expanded={open}
-          aria-controls="nav-tools-menu"
-          data-active={secondaryActive ? "true" : undefined}
-          aria-haspopup="menu"
-          onClick={(e) => toggle(e.currentTarget)}
-        >
-          <LayoutGrid size={17} />
-          {tr("Công cụ")}
-          <ChevronDown size={15} />
-        </button>
-        <span className="nav-ink" aria-hidden="true" />
-      </nav>
+    <Menu.Root modal={false}>
+      <Menu.Trigger className="nav-item learn-nav-more" title={label} aria-label={label}
+        data-active={items.some(([href]) => current(path, href)) || undefined}>
+        {mobile ? <MenuIcon size={21} /> : <LayoutGrid size={21} />}
+        <span>{label}</span>
+        {!mobile && <ChevronRight className="rail-arrow" size={16} />}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side={mobile ? "top" : "right"} align={mobile ? "end" : "start"}
+          sideOffset={mobile ? 10 : 16} collisionPadding={10} className="z-40">
+          <Menu.Popup className={"chrome-panel nav-menu-panel" + (mobile ? " mobile-more" : "")}
+            aria-label={tr("Công cụ học tập")}>
+            {items.map(([href, name, Icon]) => (
+              <Menu.LinkItem key={href} render={<Link href={href} prefetch={false} />}
+                aria-current={current(path, href) ? "page" : undefined} className="panel-row">
+                <Icon size={19} />{tr(name)}{href === "/lo-trinh/n3" && " N3"}
+              </Menu.LinkItem>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
 
-      <nav ref={mobileRef} aria-label={tr("Điều hướng di động")} className="learn-nav learn-nav-mobile">
-        {mobilePrimary.map(([href, title, Icon]) => (
-          <Link href={href} key={href} aria-current={isRouteActive(path, href) ? "page" : undefined}>
-            <Icon size={18} />
-            <span>{tr(title)}</span>
-          </Link>
-        ))}
-        <button
-          type="button"
-          className="learn-nav-more"
-          aria-expanded={open}
-          aria-controls="nav-tools-menu"
-          data-active={mobileMoreActive ? "true" : undefined}
-          aria-haspopup="menu"
-          onClick={(e) => toggle(e.currentTarget)}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-          <span>{tr("Thêm")}</span>
-        </button>
-        {/* Keep the previous marker width inside the bar until ResizeObserver catches up. */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip">
-          <span className="nav-ink" />
-        </span>
-      </nav>
+function Help() {
+  const tr = useI18n();
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="nav-item" aria-label={tr("Trợ giúp")} title={tr("Trợ giúp")}>
+        <CircleHelp size={21} /><span>{tr("Trợ giúp")}</span>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner side="top" align="start" sideOffset={10} collisionPadding={12} className="z-40">
+          <Popover.Popup className="chrome-panel help-panel">
+            <Popover.Title>{tr("Trợ giúp")}</Popover.Title>
+            <p>{tr("Chọn một bài trong Bộ từ vựng để học. Lật thẻ trước khi tự chấm.")}</p>
+            <p>{tr("Nhấn phím cách để lật, phím 1–4 để tự chấm. Nhấn Esc để đóng bảng đang mở.")}</p>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
 
-      <AnimatePresence initial={false} custom={animate}>
-        {open && (
-          <ToolsPanel key="tools">
-            <div className="nav-menu-desktop-list">
-              <div className="nav-menu-titles" aria-hidden="true">
-                <span>{tr("Học tập")}</span><span>{tr("Tra cứu & luyện thi")}</span>
-              </div>
-              {secondaryItems.map(([href, title, Icon]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  role="menuitem"
-                  aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                >
-                  <span className="nav-tool-icon"><Icon size={18} /></span>
-                  {tr(title)}
-                </Link>
-              ))}
-            </div>
-            <div className="nav-menu-mobile-list">
-              {mobileMore.map(([href, title, Icon]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  role="menuitem"
-                  aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                >
-                  <Icon size={17} />
-                  {tr(title)}
-                </Link>
-              ))}
-            </div>
-          </ToolsPanel>
-        )}
-      </AnimatePresence>
-    </div>
+type NavProps = { signedIn: boolean; staff: boolean; due?: number };
+
+export function StudyNav({ signedIn, staff, due }: NavProps) {
+  const tr = useI18n();
+  return (
+    <nav className="learn-nav-desktop" aria-label={tr("Không gian học")}>
+      <div className="rail-scroll">
+        <Links items={signedIn ? [...primary, listening, exam] : guest} due={due} />
+        {signedIn && <>
+          <div className="separator" />
+          <Links items={[vocabulary, lookup, library, mistakes, stats]} />
+          <Toolbox />
+          {staff && <Links items={[admin]} />}
+        </>}
+      </div>
+      <div className="rail-footer">
+        <Help />
+        {signedIn && <Links items={[settings]} />}
+      </div>
+    </nav>
+  );
+}
+
+export function MobileNav({ signedIn, staff, due }: NavProps) {
+  const tr = useI18n();
+  return (
+    <nav className="mobile-nav learn-nav-mobile" aria-label={tr("Điều hướng di động")}>
+      <Links items={signedIn ? primary : guest} due={due} />
+      {signedIn ? <Toolbox mobile staff={staff} /> : <Help />}
+    </nav>
   );
 }

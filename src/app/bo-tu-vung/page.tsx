@@ -1,7 +1,7 @@
 import { getI18n } from "@/i18n/server";
 import Form from "next/form";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, LogIn, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Search } from "lucide-react";
 import { Frame } from "@/features/account/frame";
 import { session } from "@/features/account/session";
 import { buttonVariants } from "@/components/ui/button";
@@ -100,13 +100,10 @@ export default async function Vocabulary({ searchParams }: {
           <p className="mt-1 text-sm text-muted">{course.size.toLocaleString(tr.locale)} {tr("mục từ ·")} {totalLessons} {tr("bài")}</p>
         </div>
         <Form action="/bo-tu-vung" role="search" key={query} className="vocab-search">
-          <input name="q" type="search" maxLength={100} defaultValue={query}
+          <input id="lookup" name="q" type="search" maxLength={100} defaultValue={query}
             aria-label={tr("Tìm từ trong tất cả các cấp")} placeholder={tr("Kanji, kana, nghĩa Việt, #STT")} />
           <button type="submit" aria-label={tr("Tìm từ")}><Search size={20} /></button>
         </Form>
-        {!user && <Link className={buttonVariants({ variant: "soft", size: "small" })} href="/on-the">{tr("Ôn thẻ")}</Link>}
-        {!user && <Link className={buttonVariants({ variant: "outline", size: "small", className: "vocab-login" })}
-          href="/dang-nhap"><LogIn /> {tr("Đăng nhập")}</Link>}
       </div>
       {query ? <div className="mt-6"><SearchResults query={query} page={Number(params.trang)} /></div> : (
         <div className="vocab-layout">

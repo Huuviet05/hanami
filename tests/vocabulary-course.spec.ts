@@ -380,3 +380,44 @@ test("Từ vựng · tra từ không dấu, tiếng Nhật và hai cách dùng �
   await expect(page.getByText("すっかり", { exact: true })).toBeVisible();
   await fit(page);
 });
+
+test("Thanh logo và menu cố định khi cuộn, nhớ thu gọn và chuyển sang di động", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 720 });
+  await page.goto("/bo-tu-vung");
+  const header = page.locator(".site-header");
+  const rail = page.locator(".sidebar");
+  const up = page.locator(".back-to-top");
+  await expect(rail).toHaveCSS("width", "244px");
+  await page.locator(".rail-toggle").click();
+  await expect(rail).toHaveCSS("width", "76px");
+  await page.reload();
+  await expect(page.locator(".rail-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect(rail).toHaveCSS("width", "76px");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(header).toHaveAttribute("data-scrolled", "");
+  expect((await header.boundingBox())!.y).toBe(0);
+  expect((await rail.boundingBox())!.y).toBe(70);
+  await up.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(up).toBeHidden();
+  await expect(page.locator("main")).toBeFocused();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(rail).toBeHidden();
+  await expect(page.locator(".app-shell")).toHaveCSS("padding-left", "0px");
+  await expect(page.locator(".mobile-nav")).toBeVisible();
+  await page.goto("/bo-tu-vung?cap=N3&bai=1&tu=10");
+  const grades = page.locator(".vocab-grades");
+  await expect(grades.locator("button")).toBeEnabled();
+  await expect.poll(() => grades.evaluate(el => el.getBoundingClientRect().bottom))
+    .toBeLessThanOrEqual((await page.locator(".mobile-nav").boundingBox())!.y);
+  await page.locator(".mobile-nav a[href*='#lookup']").click();
+  await expect(page.locator("#lookup")).toBeFocused();
+  await expect(page).toHaveURL(/tu=10#lookup$/);
+  await expect(page.locator(".brand img")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".focus-toggle").press("Enter");
+  await expect(page.locator(".mobile-nav")).toBeHidden();
+  await expect(header).toHaveCSS("position", "fixed");
+  await page.locator(".focus-toggle").press("Enter");
+  await expect(page.locator(".mobile-nav")).toBeVisible();
+});

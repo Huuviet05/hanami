@@ -1,266 +1,3 @@
-/* One shared width and header for the public course, study and admin pages. */
-.hanami-frame {
-  container: hanami / inline-size;
-  width: min(100%, 120rem);
-  padding-inline: clamp(16px, 4vw, 86px);
-}
-
-.site-header,
-.site-actions {
-  display: flex;
-  align-items: center;
-}
-
-.site-header {
-  position: relative;
-  z-index: 30;
-  justify-content: space-between;
-  min-height: 80px;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.site-header .brand {
-  flex: none;
-}
-
-.site-actions {
-  gap: 4px;
-}
-
-.site-actions> :is(a, button) {
-  border: none;
-  background: transparent;
-  border-radius: 12px;
-  min-width: 44px;
-  color: var(--muted);
-}
-
-.site-actions>form {
-  padding-left: 8px;
-  margin-left: 4px;
-  position: relative;
-}
-
-.site-actions>form::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  inset-block: 10px;
-  border-left: 1px solid var(--line);
-}
-
-.site-actions .account-logout {
-  margin: 0;
-  min-width: 44px;
-}
-
-.site-header .learn-nav-wrap .learn-nav-desktop {
-  border-bottom: 0;
-  gap: clamp(4px, .6vw, 14px);
-  padding: 6px 0;
-  overflow: visible;
-}
-
-.site-header .learn-nav-desktop :is(a, .learn-nav-more) {
-  border: none;
-  background: transparent;
-  padding: 0 clamp(10px, .85vw, 18px);
-  gap: 7px;
-  min-height: 46px;
-  border-radius: 12px;
-  color: var(--muted);
-}
-
-.site-header .learn-nav-desktop :is(a[aria-current], .learn-nav-more[data-active], [aria-expanded="true"]) {
-  color: var(--accent);
-  background: var(--tint);
-}
-
-.site-header .learn-nav-desktop .nav-ink {
-  bottom: -11px;
-  height: 3px;
-  border-radius: 3px;
-}
-
-.site-header .nav-menu-panel.surface {
-  top: calc(100% + 14px);
-  padding: 10px;
-  border-radius: 18px;
-  box-shadow: var(--shadow-lift), 0 22px 60px -24px rgb(17 24 44 / 28%);
-}
-
-.nav-menu-titles {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  font-weight: 600;
-  font-size: .76rem;
-  color: var(--muted);
-}
-
-.nav-menu-titles span {
-  padding: 8px 12px;
-}
-
-.nav-menu-desktop-list a {
-  min-height: 50px;
-}
-
-.nav-menu-desktop-list a:last-child {
-  grid-column: 1/-1;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 10px 10px;
-  margin-top: 6px;
-}
-
-.nav-tool-icon {
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 31px;
-  border-radius: 9px;
-  background: var(--soft);
-}
-
-.nav-menu-panel a[aria-current] .nav-tool-icon {
-  background: var(--panel);
-}
-
-@media (min-width: 1180px) and (max-width: 1580px) {
-  .site-header .learn-nav-desktop :is(a, .learn-nav-more) {
-    padding-inline: .6vw;
-    gap: 5px;
-  }
-
-  .site-actions a span {
-    display: none;
-  }
-
-  .site-actions {
-    gap: 1px;
-  }
-
-  .site-header .learn-nav-wrap .learn-nav-desktop {
-    gap: 2px;
-  }
-}
-
-@media (min-width: 1180px) and (max-width: 1340px) {
-  .site-actions .account-logout span {
-    display: none;
-  }
-
-  .site-header .learn-nav-desktop a {
-    font-size: .84rem;
-  }
-}
-
-/* Measure the space inside the frame gutters, including at 200% zoom. */
-@container hanami (width < 1085px) {
-  .site-header {
-    flex-wrap: wrap;
-    gap: 0;
-    min-height: 68px;
-  }
-
-  .site-actions {
-    min-height: 64px;
-  }
-
-  .site-header .learn-nav-wrap {
-    flex-basis: 100%;
-    order: 3;
-    min-width: 0;
-  }
-
-  .site-header .learn-nav-wrap .learn-nav-desktop {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .site-header .learn-nav-more {
-    margin-left: 0;
-  }
-
-  .site-header .learn-nav-desktop .nav-ink {
-    bottom: -1px;
-  }
-
-  .site-header .learn-nav-mobile {
-    border-bottom: none;
-  }
-}
-
-@container hanami (663px <=width < 884px) {
-  .site-header .learn-nav-desktop :is(a, .learn-nav-more) {
-    padding-inline: 6px;
-  }
-}
-
-@media (max-width: 767px) {
-  .site-actions {
-    gap: 0;
-  }
-
-  .site-actions>form {
-    margin: 0;
-    padding: 0;
-  }
-
-  .site-actions>form::before {
-    display: none;
-  }
-
-  .site-header .brand {
-    font-size: 1.16rem;
-    gap: 5px;
-  }
-
-  .site-header .brand img {
-    width: 29px;
-    height: 29px;
-  }
-}
-
-@container hanami (width < 663px) {
-  .site-header .learn-nav-mobile :is(a, button) {
-    border-radius: 12px;
-    border-bottom: none;
-  }
-
-  .site-header .learn-nav-mobile :is([aria-current], [data-active], [aria-expanded="true"]) {
-    background: var(--tint);
-    color: var(--accent);
-  }
-
-  .site-header .nav-menu-panel.surface {
-    top: calc(100% + 8px);
-  }
-
-  .nav-menu-mobile-list a {
-    padding: 5px 8px;
-    line-height: 1.4;
-  }
-
-  .nav-menu-mobile-list a svg {
-    flex: none;
-  }
-
-  .nav-menu-mobile-list a:last-child {
-    grid-column: 1/-1;
-    margin-top: 4px;
-    border-top: 1px solid var(--line);
-    border-radius: 0 0 10px 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .site-header:has(.site-actions a[href="/quan-tri/hoc-lieu"]) .brand span {
-    display: none;
-  }
-}
-
 .language-trigger, .language-choice {
   display: inline-flex;
   align-items: center;
@@ -359,8 +96,6 @@
 
 @media (hover:hover) and (pointer:fine) {
 
-  .site-header .learn-nav-desktop a:hover,
-  .site-header .learn-nav-more:hover,
   .site-actions> :is(a, button):hover,
   .site-actions .account-logout:hover {
     background: var(--tint);
@@ -380,7 +115,7 @@
   }
 
   html[data-theme-change]::view-transition-new(root) {
-    animation: theme-reveal 1540ms var(--ease-soft) both;
+    animation: theme-reveal 300ms var(--ease-soft) both;
   }
 
   html[data-theme-change] :is(body, .account .surface, .vocab-menu nav, .vocab-study .flash-face) {
@@ -397,7 +132,6 @@
     }
   }
 
-  .nav-tool-icon,
   .site-header .brand img,
   .site-actions a svg,
   .account-logout svg {
@@ -420,18 +154,16 @@
   @keyframes frame-content {
     from {
       opacity: .35;
-      transform: translateY(9px);
     }
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover:hover) and (pointer:fine) {
   .site-header .brand:hover img {
-    transform: rotate(36deg);
+    transform: rotate(12deg);
   }
 
-  .site-actions a:hover svg,
-  .nav-menu-panel a:hover .nav-tool-icon {
+  .site-actions a:hover svg {
     transform: translateY(-2px) rotate(-6deg);
   }
 

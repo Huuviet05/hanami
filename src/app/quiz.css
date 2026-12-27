@@ -453,36 +453,12 @@
   }
 }
 
-/* Override learn-nav for 8 items (clean single row on desktop, crisp 4x2 grid on <=720px) */
-@media (min-width: 721px) {
-  .learn-nav {
-    gap: 1.15rem;
-    flex-wrap: wrap;
-  }
-}
 @media (max-width: 720px) {
-  .learn-nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px;
-    padding-block: 4px;
-  }
-  .learn-nav a {
-    min-height: 52px;
-    padding: 4px 2px;
-    font-size: 0.72rem;
-    border-bottom-width: 2px;
-    text-align: center;
-    white-space: nowrap;
-  }
   .result-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 390px) {
-  .learn-nav a {
-    font-size: 0.67rem;
-  }
   .quiz-card {
     padding: 16px;
   }

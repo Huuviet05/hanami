@@ -53,7 +53,7 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
-.account :where(input:not([type="radio"], [type="checkbox"], [type="range"]), select, textarea) {
+.account :where(input:not(.sr-only, [type="radio"], [type="checkbox"], [type="range"]), select, textarea) {
   display: block;
   background-color: var(--panel);
   border: 1px solid var(--line);
@@ -65,7 +65,7 @@
   font-weight: 400;
   box-shadow: inset 0 1px 2px rgb(32 40 60 / 3%);
 }
-.account :where(input:not([type="radio"], [type="checkbox"], [type="range"]), textarea):focus-visible {
+.account :where(input:not(.sr-only, [type="radio"], [type="checkbox"], [type="range"]), textarea):focus-visible {
   border-color: var(--blue);
   outline: 2px solid color-mix(in srgb, var(--blue) 42%, transparent);
   outline-offset: 1px;

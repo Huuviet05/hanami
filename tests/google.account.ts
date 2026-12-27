@@ -50,9 +50,10 @@ test("Google dùng đúng UID Email Link, giữ tiến độ, thu hồi phiên v
   await expect(page).toHaveURL(/muc-tieu$/);
   const uid = state.lastFirebaseUid;
   expect(uid).toBeTruthy();
-  await page.getByText("N3", { exact: true }).click();
+  await page.locator("main").getByText("N3", { exact: true }).click();
   await page.getByRole("button", { name: "Lưu mục tiêu" }).click();
   await expect(page.locator("h1")).toContainText("N3 · 15 phút");
+  await page.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/da-thoat/);
   state.lastFirebaseUid = "";
@@ -61,6 +62,7 @@ test("Google dùng đúng UID Email Link, giữ tiến độ, thu hồi phiên v
   await expect(page.locator("h1")).toContainText("N3 · 15 phút");
   expect(state.lastFirebaseUid).toBe(uid);
   expect((await page.context().cookies()).some(c => c.name === "hanami-google")).toBe(false);
+  await page.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/da-thoat/);
   await page.goto(callback.href);
