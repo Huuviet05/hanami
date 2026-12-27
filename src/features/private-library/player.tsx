@@ -31,6 +31,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const [furigana, setFurigana] = useState(true);
   const { readings, pending, failed } = useReadings(source.cues, furigana);
   const previewEnd = useRef<number | null>(null);
+  const selected = useRef(false);
   const last = useRef(position);
   const savedAt = useRef(0);
   const job = useRef<string | null>(null);
@@ -44,23 +45,9 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const active = videoId
     ? currentLine(windows, position)
     : cues.findLast((c) => position >= c.start && position < c.end);
-  const seekTarget = useRef<{ start: number; until: number } | null>(null);
-  const seekTo = useCallback(
-    (at: number) => {
-      if (!media.current) return;
-      if (videoId) seekTarget.current = { start: at, until: performance.now() + 1800 };
-      media.current.currentTime = at / 1000;
-    },
-    [videoId],
-  );
-  // An iframe can report its old position while a backward seek is in flight.
-  function seeking(at: number) {
-    const target = seekTarget.current;
-    if (!target) return false;
-    if (performance.now() < target.until && Math.abs(at - target.start) > 200) return true;
-    seekTarget.current = null;
-    return false;
-  }
+  const seekTo = useCallback((at: number) => {
+    if (media.current) media.current.currentTime = at / 1000;
+  }, []);
   const text = kind === "text" && !videoId;
   const key = { id, version };
   const [savingCard, setSavingCard] = useState(false);
@@ -110,20 +97,23 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     if (preview) previewEnd.current = c.end;
     else {
       previewEnd.current = null;
-      last.current = c.start;
+      selected.current = !!videoId;
       setPosition(c.start);
-      void savePosition(c.start);
+      if (!videoId) {
+        last.current = c.start;
+        void savePosition(c.start);
+      }
     }
     if (el) {
       seekTo(c.start);
       void el.play().catch(() => setError(true));
     }
   }
-  function tick() {
+  function tick(landed = false) {
     const el = media.current;
     if (!el) return;
     const at = Math.min(source.duration_ms, Math.round(el.currentTime * 1000));
-    if (seeking(at)) return;
+    if (el.seeking) return;
     if (previewEnd.current !== null) {
       if (at >= previewEnd.current) el.pause();
       return;
@@ -132,8 +122,13 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       seekTo(active.start);
       return;
     }
-    if (Math.abs(at - last.current) > 5000 || Math.floor(at / 10000) !== Math.floor(last.current / 10000))
+    if (
+      (landed && selected.current) ||
+      Math.abs(at - last.current) > 5000 ||
+      Math.floor(at / 10000) !== Math.floor(last.current / 10000)
+    )
       void savePosition(at);
+    if (landed) selected.current = false;
     last.current = at;
     setPosition(at);
   }
@@ -141,7 +136,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     if (!repeat && !edit) return;
     const handle = window.setInterval(() => {
       const el = media.current;
-      if (!el || el.paused || seeking(el.currentTime * 1000)) return;
+      if (!el || el.paused || el.seeking) return;
       const until = previewEnd.current;
       if (until !== null && el.currentTime * 1000 >= until) el.pause();
       if (until === null && repeat && active && el.currentTime * 1000 >= active.end) seekTo(active.start);
@@ -152,6 +147,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     media.current?.pause();
     previewEnd.current = null;
     seekTo(last.current);
+    setPosition(last.current);
     setEdit(false);
   }
   async function download(srt: boolean) {
@@ -185,7 +181,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
         media.current.playbackRate = rate;
       }
     },
-    onTimeUpdate: tick,
+    onTimeUpdate: () => tick(),
     onError: () => setError(true),
     onCanPlay: () => setError(false),
     onPause: () => {
@@ -204,7 +200,14 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       <div className="private-workspace">
         <section className="min-w-0">
           {videoId ? (
-            <VideoPlayer id={videoId} api={media} onTick={tick} onPause={controls.onPause} start={position} />
+            <VideoPlayer
+              id={videoId}
+              api={media}
+              onTick={tick}
+              onPause={controls.onPause}
+              start={position}
+              rate={rate}
+            />
           ) : kind === "mp4" ? (
             <video {...controls} playsInline className="aspect-video w-full rounded-xl bg-black" />
           ) : kind === "mp3" ? (

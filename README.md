@@ -173,7 +173,7 @@ Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 
 5. Với video YouTube dài hơn 5 phút, giữ nguyên cửa sổ nhập. Hanami xử lý lần lượt từng phần và dùng nhiều lượt miễn phí. Khi bị ngắt sau một phần đã xong, chọn **Tiếp tục phần đang dở** trong vòng 15 phút. Nếu đóng hoặc tải lại trang, bạn cần tạo lại. Hanami chỉ thêm bài vào thư viện khi đã ghép đủ các phần.
 
-Nhãn **Ước tính** chỉ những câu Hanami đã chia lại mốc. Các mốc còn lại do máy nhận diện cũng có thể lệch. Khi trình phát nhúng gặp lỗi, chọn **Tải lại trình phát** hoặc **Mở trên YouTube**.
+Nhãn **Ước tính** chỉ những câu Hanami đã chia lại mốc. Các mốc còn lại do máy nhận diện cũng có thể lệch. Khi bạn bấm liên tiếp nhiều câu, Hanami ưu tiên câu chọn sau cùng. Nếu YouTube tải chậm, bạn có thể chọn **Mở trên YouTube** ở mốc đang chọn. Khi cần, Hanami thử kết nối lại một lần. Nếu trình duyệt chặn tự phát, nhấn nút phát trong video. Nếu vẫn lỗi, chọn **Tải lại trình phát**. Mở video trên trang YouTube không đồng bộ tiến độ ngược về Hanami.
 
 Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-3) và [cấu hình máy chủ](./docs/ARCHITECTURE.md#phụ-đề-youtube--122).
 

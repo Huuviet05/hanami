@@ -201,4 +201,10 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 
 Mốc lời lưu trong `cues` là cơ sở chỉnh sửa và xuất tệp. Trong từng đoạn khi nhập mới từ YouTube, kiểm tra thứ tự mốc và tránh hai câu cùng hoạt động bằng cách cắt phần chồng tối đa 250 ms ở cuối câu trước. Chồng dài hơn sẽ báo lỗi. Riêng giữa hai đoạn, sau khi ghép theo nội dung, cắt phần đuôi chồng tối đa 4 giây và từ chối mốc đảo thứ tự. Không áp dụng quy tắc này cho tệp người học tự soạn.
 
-Khi phát lại trên YouTube, `videoWindows` chừa tối đa 320 ms đầu và 120 ms cuối cho câu máy nhận diện nếu có khoảng trống. Câu chỉnh mốc trong trình biên tập mới được gắn `manualTiming` và phát theo đúng mốc người học chọn. Dữ liệu cũ không có cờ này. `currentLine` giữ chữ qua khoảng nghỉ tối đa một giây giữa hai đoạn phát mà không kéo dài vòng lặp. Khi tua, tạm bỏ qua vị trí cũ do IFrame trả về trước khi đến mốc mới.
+Khi phát lại trên YouTube, `videoWindows` chừa tối đa 320 ms đầu và 120 ms cuối cho câu máy nhận diện nếu có khoảng trống. Câu chỉnh mốc trong trình biên tập mới được gắn `manualTiming` và phát theo đúng mốc người học chọn. Dữ liệu cũ không có cờ này. `currentLine` giữ chữ qua khoảng nghỉ tối đa một giây giữa hai đoạn phát mà không kéo dài vòng lặp. Khi tua, tách mốc yêu cầu khỏi vị trí phát đã xác nhận.
+
+### Phát YouTube dài · 12.4
+
+- `youtube-transport.ts` giữ mốc mới nhất khi [IFrame Player](https://developers.google.com/youtube/iframe_api_reference) chưa sẵn sàng. Khi chọn câu, giao diện đánh dấu ngay. Chỉ cập nhật vị trí đã nghe khi trình phát báo đang phát và hai lần lấy mẫu gần đích cho thấy đồng hồ tiến. Bỏ qua mốc cũ, sự kiện tạm dừng lúc tua và lượt phát thử trong trình biên tập. Nếu YouTube trả khung hình xa đích, chỉ căn lại một lần.
+- `youtube-player.tsx` dùng miền nhúng tăng cường quyền riêng tư. Sau 1,2 giây chưa có tiến triển, hiện trạng thái và đường mở video gốc theo giây. Khi đang phát mà đứng quá 12 giây hoặc gặp lỗi 5, khởi tạo lại trình phát một lần ở câu đã chọn hoặc vị trí cuối xác nhận, giữ tốc độ. Không tự lặp khi đã thử lại mà chưa phát được. Không tự tải lại cho lỗi cấm nhúng hay khi trình duyệt yêu cầu người học nhấn Phát.
+- Không ghi mốc tua thất bại vào Supabase. Mở trên YouTube dùng liên kết công khai và giây nguyên làm tròn xuống, không chuyển thông tin phiên hoặc ghi nhận hoạt động bên ngoài. Không thay đổi schema, khóa Google hay cách tạo phụ đề.

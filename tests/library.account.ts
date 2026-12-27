@@ -231,6 +231,87 @@ test("YouTube · tiếp tục đoạn bị ngắt, chỉ lưu khi đã ghép đ�
   expect(cursors).toHaveLength(5);
 });
 
+test("YouTube · lỗi 5 giữa lúc tua, nối lại câu mới nhất một lần và chỉ lưu mốc đã phát", async ({ page }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const saved: number[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith("/api/v1/library") && req.method() === "POST") {
+      const body = req.postDataJSON();
+      if (body.action === "position") saved.push(body.position);
+    }
+  });
+  const times = [12.5, 36.5];
+  const cues = times.map((s, i) => ({
+    id: "t" + i,
+    ja: "例文" + i,
+    vi: "Mốc " + i,
+    start: s * 1000,
+    end: s * 1000 + 3800,
+  }));
+  await page.route("**/api/v1/library/youtube", (route) =>
+    route.fulfill({
+      json: {
+        index: 0,
+        total: 1,
+        next: null,
+        title: "Thử phát",
+        duration: 55000,
+        cues,
+      },
+    }),
+  );
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.attempts=0;window.YT={Player:class{
+      constructor(el,opts){
+        this.el=el;this.events=opts.events;this.state=2;this.t=0;
+        this.serial=++window.attempts;
+        el.textContent="Lần "+this.serial;
+        setTimeout(()=>this.events.onReady({target:this}),60)
+      }
+      getCurrentTime(){return this.t}
+      getDuration(){return 55}
+      getPlayerState(){return this.state}
+      getPlaybackRate(){return this.rate||1}
+      setPlaybackRate(rate){this.rate=rate}
+      seekTo(t){this.t=t}
+      playVideo(){
+        this.state=3;
+        if(this.serial===1){
+          setTimeout(()=>this.events.onError({data:5}),260);
+        }else{
+          this.el.textContent="Nối "+this.t+" × "+this.rate;
+          this.state=1;
+          setTimeout(()=>{this.t+=0.16},350);
+        }
+      }
+      pauseVideo(){this.state=2}
+      destroy(){setTimeout(()=>this.events.onError({data:5}),200)}
+    }};window.onYouTubeIframeAPIReady();`,
+    }),
+  );
+  await by("Thêm học liệu").click();
+  await by("YouTube").click();
+  await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/longvideo02");
+  await by("Đồng ý và tạo phụ đề").click();
+  await expect(page.getByText("Lần 1")).toBeVisible();
+  const speed = page.getByRole("combobox", { name: "Tốc độ" });
+  await speed.click();
+  await page.getByRole("option", { name: "1.25×" }).click();
+  const lines = page.locator(".private-lines button");
+  await lines.first().click();
+  await lines.last().press("Enter");
+  await expect(page.getByText("Nối 36.5 × 1.25")).toBeVisible();
+  expect(saved).toEqual([]);
+  await expect.poll(() => saved).toEqual([36660]);
+  await expect(lines.last()).toHaveAttribute("aria-current", "step");
+  expect(await page.evaluate(() => Reflect.get(window, "attempts"))).toBe(2);
+  // Flush pagehide while the test account server is still listening.
+  await page.goto("/thu-vien");
+  await expect(by("Thêm học liệu")).toBeVisible();
+});
+
 if (process.env.HANAMI_YOUTUBE_TEST === "1")
   test("YouTube thật · nhận diện, dịch Việt và thêm furigana", async ({ page }) => {
     test.setTimeout(420000);
