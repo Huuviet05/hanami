@@ -120,7 +120,13 @@ test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngo�
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator(".private-lines")).toContainText("Hôm nay trời mưa.");
   await page.locator(".private-lines button").click();
-  await expect(page.getByText("Mốc 2.2")).toBeVisible();
+  await expect(page.getByText("Mốc 1.88")).toBeVisible();
+  await by("Chỉnh phụ đề").click();
+  await expect(page.getByLabel("Bắt đầu", { exact: true })).toHaveValue("00:00:02.200");
+  await page.getByLabel("Bắt đầu", { exact: true }).fill("00:00:02.100");
+  await by("Nghe thử").click();
+  await expect(page.getByText("Mốc 2.1", { exact: true })).toBeVisible();
+  await by("Đóng").click();
 
   const speed = page.getByRole("combobox", { name: "Tốc độ" });
   await expect(speed).toBeVisible();

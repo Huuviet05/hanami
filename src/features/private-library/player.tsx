@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkPlus, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select";
@@ -11,6 +11,7 @@ import { exportTrack, time, type Cue } from "./captions";
 import { Edit } from "./edit";
 import { Generate } from "./generate";
 import { linkedVideo } from "./transcript";
+import { currentLine, videoWindows } from "./playback";
 import { Japanese, useReadings } from "./reading";
 import { VideoPlayer, type Playback } from "./youtube-player";
 import type { Source } from "./model";
@@ -34,9 +35,32 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const savedAt = useRef(0);
   const job = useRef<string | null>(null);
   const { id, version, cues, kind, title, origin } = source;
-  const active = cues.findLast((c) => position >= c.start && position < c.end);
   const results = cues.filter((c) => normalize(c.ja + " " + c.vi).includes(normalize(query)));
   const videoId = linkedVideo(source);
+  const windows = useMemo(
+    () => (videoId ? videoWindows(cues, source.duration_ms) : cues),
+    [cues, source.duration_ms, videoId],
+  );
+  const active = videoId
+    ? currentLine(windows, position)
+    : cues.findLast((c) => position >= c.start && position < c.end);
+  const seekTarget = useRef<{ start: number; until: number } | null>(null);
+  const seekTo = useCallback(
+    (at: number) => {
+      if (!media.current) return;
+      if (videoId) seekTarget.current = { start: at, until: performance.now() + 1800 };
+      media.current.currentTime = at / 1000;
+    },
+    [videoId],
+  );
+  // An iframe can report its old position while a backward seek is in flight.
+  function seeking(at: number) {
+    const target = seekTarget.current;
+    if (!target) return false;
+    if (performance.now() < target.until && Math.abs(at - target.start) > 200) return true;
+    seekTarget.current = null;
+    return false;
+  }
   const text = kind === "text" && !videoId;
   const key = { id, version };
   const [savingCard, setSavingCard] = useState(false);
@@ -76,8 +100,13 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       setStatus((e as Error).message);
     }
   }
-  function jump(c: Cue, preview = false) {
+  function jump(row: Cue, preview = false) {
     const el = media.current;
+    const index = cues.findIndex((c) => c.id === row.id);
+    const c =
+      index >= 0 && (!preview || (cues[index].start === row.start && cues[index].end === row.end && !row.manualTiming))
+        ? windows[index]
+        : row;
     if (preview) previewEnd.current = c.end;
     else {
       previewEnd.current = null;
@@ -86,7 +115,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       void savePosition(c.start);
     }
     if (el) {
-      el.currentTime = c.start / 1000;
+      seekTo(c.start);
       void el.play().catch(() => setError(true));
     }
   }
@@ -94,12 +123,13 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     const el = media.current;
     if (!el) return;
     const at = Math.min(source.duration_ms, Math.round(el.currentTime * 1000));
+    if (seeking(at)) return;
     if (previewEnd.current !== null) {
       if (at >= previewEnd.current) el.pause();
       return;
     }
     if (repeat && active && !el.paused && at >= active.end && last.current < active.end) {
-      el.currentTime = active.start / 1000;
+      seekTo(active.start);
       return;
     }
     if (Math.abs(at - last.current) > 5000 || Math.floor(at / 10000) !== Math.floor(last.current / 10000))
@@ -111,18 +141,17 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     if (!repeat && !edit) return;
     const handle = window.setInterval(() => {
       const el = media.current;
-      if (!el || el.paused) return;
+      if (!el || el.paused || seeking(el.currentTime * 1000)) return;
       const until = previewEnd.current;
       if (until !== null && el.currentTime * 1000 >= until) el.pause();
-      if (until === null && repeat && active && el.currentTime * 1000 >= active.end)
-        el.currentTime = active.start / 1000;
+      if (until === null && repeat && active && el.currentTime * 1000 >= active.end) seekTo(active.start);
     }, 25);
     return () => window.clearInterval(handle);
-  }, [active, repeat, edit]);
+  }, [active, repeat, edit, seekTo]);
   function endEdit() {
     media.current?.pause();
     previewEnd.current = null;
-    if (media.current) media.current.currentTime = last.current / 1000;
+    seekTo(last.current);
     setEdit(false);
   }
   async function download(srt: boolean) {
@@ -186,7 +215,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               Chưa phát được tệp. Kiểm tra kết nối hoặc tải lại phiên bản mới nhất.
             </p>
           )}
-          <div className="mt-4 border-y py-5">
+          <div className="mt-4 min-h-44 border-y py-5">
             <p className="text-sm font-medium tabular-nums text-accent">
               {time(position)} / {time(source.duration_ms)}
             </p>
@@ -199,9 +228,13 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               </>
             ) : (
               <p className="my-6 text-muted">
-                {cues.length
-                  ? "Chọn một câu trong phụ đề."
-                  : "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."}
+                {!cues.length
+                  ? "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."
+                  : position === 0 || !videoId
+                    ? "Chọn một câu trong phụ đề."
+                    : position >= cues[cues.length - 1].end
+                      ? "Đã hết lời thoại."
+                      : "Đang chờ câu tiếp theo…"}
               </p>
             )}
           </div>

@@ -684,3 +684,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Mã [b65cd11](https://github.com/Huuviet05/hanami/commit/b65cd11cb412c75af178a632cfe1209e89aeb2b1) đã lên nhánh main. [Vercel READY](https://vercel.com/veito/hanami-nihongo/8tLWd6rwZX2RGYS8B6kvr2ERn4XB) và chuyển [thư viện Beta](https://hanami-nihongo.vercel.app/thu-vien) sang bản mới.
 - `pnpm beta:check` đạt trên tên miền chính. API tạo lời từ chối khách (401) và yêu cầu từ nguồn khác (403). Chrome đọc đúng 今日 và 学校 bằng worker của Beta. Thử nhập với Google thật trong môi trường kiểm thử tài khoản cách ly. Chưa nhập bằng tài khoản thật trên Beta.
+
+### Đối chiếu phụ đề 12.2 trên tài khoản thật
+
+- Đã xác nhận một video công khai 16 giây có 7 câu được lưu trên Beta. Nhập lại liên kết trả về cùng bài. Nghe bản gốc và nghe chậm 0,75×, phần lời tiếng Nhật khớp cả 7 câu, 18 chú thích furigana đúng theo ngữ cảnh mẫu. Đã sửa mốc và 3 câu dịch ở phiên bản tiếp theo của bài thử. Chưa thể suy rộng tỷ lệ đúng từ mẫu nhỏ.
+- Tinh chỉnh yêu cầu nhận diện tên riêng, dịch sát ý và giữ sắc thái. Tách mốc phát khỏi mốc chữ, tránh cắt đầu âm và nhấp nháy thông báo giữa hai câu. Giữ mốc sửa tay mới khi tải lại. Không chuyển mô hình, không đổi lược đồ hay chạy tác vụ ghi lại thư viện cũ.
+- Đạt lint, typecheck, build và 136 kiểm thử Node, có kiểm tra từ điển IPADIC thật và mốc phát sát nhau. Đã kiểm tra 360 đường dẫn trong gói Vercel.

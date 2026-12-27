@@ -188,3 +188,9 @@ pnpm dev --hostname 127.0.0.1 --port 3000
 - Vercel Production dùng hai biến Sensitive, `HANAMI_YOUTUBE_KEY` giới hạn YouTube Data API v3 và `HANAMI_GEMINI_KEY` giới hạn Generative Language API. Chỉ cấu hình trong môi trường máy chủ. Giữ dự án Google Cloud **không liên kết thanh toán**. Nếu chuyển sang gói có thanh toán, gỡ hai biến và triển khai lại trước khi chuyển. Không tự thử lại hay chuyển sang dịch vụ trả phí.
 - Giới hạn tạm một yêu cầu đồng thời và năm lượt mỗi mười phút theo tài khoản trên từng tiến trình. Google giới hạn tổng theo dự án. Chưa có sổ hạn mức bền vững giữa các máy chủ. Lỗi không lưu bản dở. Khi từ chối AI, có thể nhập thủ công và dịch trên thiết bị.
 - Xem [điều kiện video](https://ai.google.dev/gemini-api/docs/video-understanding#youtube), [bảng giá](https://ai.google.dev/gemini-api/docs/pricing), [điều khoản](https://ai.google.dev/gemini-api/terms) và [lưu nhật ký](https://ai.google.dev/gemini-api/docs/usage-policies).
+
+### Mốc phát và mốc phụ đề
+
+Mốc lời lưu trong `cues` là cơ sở chỉnh sửa và xuất tệp. Khi nhập mới từ YouTube, kiểm tra thứ tự mốc và tránh hai câu cùng hoạt động bằng cách cắt phần chồng tối đa 250 ms ở cuối câu trước. Chồng dài hơn sẽ báo lỗi. Không áp dụng quy tắc này cho tệp người học tự soạn.
+
+Khi phát lại trên YouTube, `videoWindows` chừa tối đa 320 ms đầu và 120 ms cuối cho câu máy nhận diện nếu có khoảng trống. Câu chỉnh mốc trong trình biên tập mới được gắn `manualTiming` và phát theo đúng mốc người học chọn. Dữ liệu cũ không có cờ này. `currentLine` giữ chữ qua khoảng nghỉ tối đa một giây giữa hai đoạn phát mà không kéo dài vòng lặp. Khi tua, tạm bỏ qua vị trí cũ do IFrame trả về trước khi đến mốc mới.

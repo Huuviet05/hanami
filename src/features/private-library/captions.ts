@@ -11,6 +11,7 @@ export const cue = z.strictObject({
   vi: z.string().trim().max(700),
   autoJa: z.boolean().optional(),
   autoVi: z.boolean().optional(),
+  manualTiming: z.literal(true).optional(),
 });
 export type Cue = z.infer<typeof cue>;
 export const track = z.array(cue).max(1200);

@@ -12,6 +12,7 @@ import {
 } from "../src/features/private-library/transcript.ts";
 import { reserveVideo, supportsFreeVideo } from "../src/features/private-library/video-limit.ts";
 import { generateVideo, parseVideo } from "../src/features/private-library/youtube.ts";
+import { currentLine, videoWindows } from "../src/features/private-library/playback.ts";
 import { command } from "../src/features/private-library/model.ts";
 
 test("Furigana · giữ nguyên chữ, tách okurigana và không gán nhầm âm khi chuỗi thay đổi", () => {
@@ -181,9 +182,12 @@ test("YouTube · bỏ suy luận nội bộ, từ chối dịch thiếu và mố
     autoJa: true,
     autoVi: true,
   });
+  const adjacent = parse([line, { ...line, start: "00:05.940", end: "00:06.900" }]);
+  assert.equal(adjacent[0].end, adjacent[1].start);
   for (const rows of [
     [],
     [line, line],
+    [line, { ...line, start: "00:05.000", end: "00:06.500" }],
     [{ ...line, vi: "" }],
     [{ ...line, end: "00:09.000" }],
     [{ ...line, start: "0:90" }],
@@ -207,4 +211,52 @@ test("Chỉ bổ sung dấu câu vào đầu vào mô hình dịch, giữ nguyê
   assert.equal(translationInput("電車が止まってしまいました"), "電車が止まってしまいました。");
   assert.equal(translationInput("今日は何曜日ですか"), "今日は何曜日ですか？");
   for (const text of ["雨。", "そう？", "『日本』", "はい！", "よく、"]) assert.equal(translationInput(text), text);
+});
+
+test("YouTube · bù đầu âm, không đè câu sát nhau, không sửa mốc đã lưu", () => {
+  const rows = [
+    { id: "a", start: 110, end: 830, autoJa: true },
+    { id: "b", start: 950, end: 1230, autoJa: true },
+    { id: "c", start: 2100, end: 2910, autoJa: true },
+    { id: "d", start: 2910, end: 3910, autoJa: true, manualTiming: true },
+    { id: "e", start: 6000, end: 6800 },
+    { id: "f", start: 7000, end: 7460, autoJa: true },
+  ];
+  const saved = structuredClone(rows);
+  const windows = videoWindows(rows, 7500);
+  assert.deepEqual(rows, saved);
+  assert.deepEqual(
+    windows.map((c) => c.start),
+    [0, 870, 1780, 2910, 6000, 6800],
+  );
+  assert.equal(windows[2].end, 2910);
+  assert.equal(windows[5].end, 7500);
+  assert.equal(windows[3], rows[3]);
+  assert.equal(windows[4], rows[4]);
+  assert.equal(currentLine(windows, 1500)?.id, "b");
+  assert.equal(currentLine(windows, 1780)?.id, "c");
+  assert.equal(currentLine(windows, 4300), undefined);
+  assert.equal(currentLine(windows, 7500), undefined);
+  assert.equal(currentLine([], 0), undefined);
+});
+
+test("YouTube · IPADIC giữ âm của cụm từ và tách đuôi động từ sau kanji", async () => {
+  const { default: kuromoji } = await import("kuromoji");
+  const tokenizer = await new Promise((resolve, reject) =>
+    kuromoji.builder({ dicPath: "node_modules/kuromoji/dict" }).build((err, tk) => (err ? reject(err) : resolve(tk))),
+  );
+  const text = "空腹の人が水を飲んでから働く。";
+  const tokens = tokenizer.tokenize(text).map((t) => [t.surface_form, t.reading ?? ""]);
+  const parts = rubyParts(text, tokens);
+  assert.equal(parts.map((t) => t[0]).join(""), text);
+  assert.deepEqual(
+    parts.filter((t) => t[1]),
+    [
+      ["空腹", "くうふく"],
+      ["人", "ひと"],
+      ["水", "みず"],
+      ["飲", "の"],
+      ["働", "はたら"],
+    ],
+  );
 });
