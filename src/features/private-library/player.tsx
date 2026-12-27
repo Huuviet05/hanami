@@ -300,6 +300,15 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
           ) : videoId ? (
             <VideoPlayer
               onParallel={startParallel}
+              confirmed={() => last.current}
+              onRestore={() => {
+                setRepeat(false);
+                previewEnd.current = null;
+                selected.current = false;
+                setPosition(last.current);
+                seekTo(last.current);
+                void media.current?.play().catch(() => setError(true));
+              }}
               id={videoId}
               api={media}
               onTick={tick}

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { transport } from "../src/features/private-library/youtube-transport.ts";
 
-function harness(start = 0) {
+function harness(start = 0, reload) {
   let clock = 0;
   const calls = [],
     events = [];
@@ -14,6 +14,7 @@ function harness(start = 0) {
       pause: () => events.push("pause"),
       stalled: (at) => events.push(["stall", at]),
       retry: (at) => events.push(["retry", at]),
+      reload,
     },
     () => clock,
   );
@@ -141,4 +142,105 @@ test("Player · khi YouTube tạm dừng trong lúc tua bằng thanh video, khô
   control.state(2);
   assert.equal(media.currentTime, 59.877);
   assert.deepEqual(events.filter((e) => e[0] === "tick").at(-1), ["tick", 59.877, false]);
+});
+
+test("Player · tua xa đứng tải, nạp một lần trong cùng khung và không ghi khi đang đệm", async () => {
+  const retry = [];
+  const { control, video, sample, events, media } = harness(0, (at) => {
+    retry.push(at);
+    return true;
+  });
+  control.attach(video, 1.25);
+  sample(12.75);
+  media.currentTime = 835.25;
+  await media.play();
+  sample(835.25, 3, 2200);
+  media.currentTime = 1560.5;
+  await media.play();
+  sample(835.25, 3, 3500);
+  assert.deepEqual(retry, []);
+  sample(1560.5, 3, 1600);
+  sample(1560.5, 3, 5100);
+  assert.deepEqual(retry, [1560.5]);
+  assert.equal(media.currentTime, 12.75);
+  assert.equal(media.seeking, true);
+  video.rate = 1;
+  control.state(1);
+  assert.equal(video.rate, 1.25);
+  sample(1560.58);
+  sample(1560.8);
+  assert.deepEqual(events.at(-1), ["tick", 1560.8, true]);
+});
+test("Player · nhận mẫu đầu muộn ở 1,5×, không tự tua lùi người học", async () => {
+  const { control, video, media, calls, sample, events } = harness();
+  control.attach(video, 1.5);
+  media.currentTime = 835.25;
+  await media.play();
+  sample(835.25, 3, 4500);
+  control.state(1);
+  sample(836.2, 1, 650);
+  sample(836.58, 1, 250);
+  assert.deepEqual(calls, [835.25, "play"]);
+  assert.deepEqual(events.at(-1), ["tick", 836.58, true]);
+});
+test("Player · sau khi nạp lại, hết hạn nếu vẫn đứng và không lặp yêu cầu", async () => {
+  const retries = [];
+  const { control, media, video, sample, events } = harness(0, (at) => {
+    retries.push(at);
+    return true;
+  });
+  control.attach(video, 1);
+  media.currentTime = 835;
+  await media.play();
+  sample(835, -1, 5200);
+  sample(835, 3, 7000);
+  sample(835, 3, 5500);
+  sample(835, 3, 21000);
+  assert.deepEqual(retries, [835]);
+  assert.deepEqual(events.at(-1), ["stall", 835]);
+  assert.equal(media.currentTime, 0);
+});
+test("Player · không tua lại lúc khung đã khởi tạo đúng giây và người học chưa chọn mốc mới", () => {
+  const { control, video, calls } = harness(835);
+  control.attach(video, 1, 835);
+  assert.deepEqual(calls, []);
+});
+test("Player · mô phỏng đồng hồ phát toàn bộ 26 phút 24 giây không tự tua hoặc tự khởi động lại", () => {
+  const { control, video, sample, calls, media, events } = harness();
+  control.attach(video, 1);
+  for (let ms = 80; ms <= 1584000; ms += 80) sample(ms / 1000);
+  control.state(0);
+  assert.equal(media.currentTime, 1584);
+  assert.equal(events.filter((e) => e[0] === "tick").length, 19801);
+  assert.equal(events.filter((e) => e[0] === "stall" || e[0] === "retry").length, 0);
+  assert.deepEqual(calls, []);
+});
+
+test("Player · lỗi 5 giữa lúc phát, nạp mốc thật trong cùng khung và bỏ qua đồng hồ về 0", async () => {
+  const at = [];
+  const { control, video, sample, events, media } = harness(0, (s) => {
+    at.push(s);
+    return true;
+  });
+  control.attach(video, 1);
+  sample(43.56);
+  assert.ok(control.recover());
+  assert.equal(control.recover(), false);
+  sample(0, 1);
+  sample(0.15, 1);
+  assert.equal(media.currentTime, 43.56);
+  sample(43.6);
+  sample(43.83);
+  assert.deepEqual(at, [43.56]);
+  assert.deepEqual(events.at(-1), ["tick", 43.83, true]);
+  media.pause();
+  assert.equal(control.recover(), false);
+});
+test("Player · đồng hồ không hợp lệ vẫn hết thời gian chờ", async () => {
+  const { control, video, sample, media, events } = harness();
+  control.attach(video, 1);
+  media.currentTime = 75;
+  await media.play();
+  sample(NaN, 3, 13000);
+  assert.deepEqual(events.at(-1), ["stall", 75]);
 });

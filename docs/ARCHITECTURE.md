@@ -216,3 +216,24 @@ Khi phát lại trên YouTube, `videoWindows` chừa tối đa 320 ms đầu và
 - **Lưu mốc này** gửi lệnh `position` hiện có với phiên bản nguồn. Ghi nhận mốc sau phản hồi thành công, không gửi lại mốc cũ khi rời trang trong lúc đang lưu. Thao tác đánh dấu câu dùng vị trí nghe đã xác nhận. Không tự lưu vị trí xem thử, tốc độ hay hoạt động của tab YouTube.
 - Tiện ích Manifest V3 tùy chọn dành riêng cho Beta. `tooling/companion.mjs` đóng gói đúng bốn tệp trong `companion/` khi chạy dev/build. Giải nén [gói từ Beta](https://hanami-nihongo.vercel.app/hanami-youtube.zip), vào `chrome://extensions`, bật chế độ nhà phát triển, tải thư mục đã giải nén rồi tải lại trang thư viện. Không yêu cầu quyền cookies, lịch sử, tabs hay bộ nhớ. Gỡ hoặc tắt tiện ích không chặn chế độ tự căn.
 - Trang bài học kiểm tra nguồn thông điệp cùng cửa sổ. Mỗi lần mở YouTube tạo một UUID ghép đôi mới trong phần fragment, độc lập với mã học liệu và thông tin đăng nhập. Service worker liên kết hai cổng từ đúng hai miền và cùng mã video, chỉ chuyển trạng thái, thời gian và lệnh tua giới hạn 30 phút. Không đọc nội dung học, lấy luồng video hoặc gửi dữ liệu về máy chủ. Tab do người học tự mở ngoài Hanami không có fragment này. Khi đổi video, đóng trang hoặc ngắt kết nối, dừng trao đổi. Đồng bộ phụ thuộc giao diện trình phát trên trang YouTube và có thể thay đổi theo phiên bản trình duyệt.
+
+### Phục hồi khi tua YouTube · 12.6
+
+- Mặc định dùng `www.youtube-nocookie.com`. Trong **Tùy chọn trình phát**, người học có thể chủ động chuyển sang trình nhúng tiêu chuẩn `www.youtube.com` sau khi đọc thông báo về cookie và lịch sử xem. Lựa chọn chỉ tồn tại trong lần mở trình phát đó. Không đổi miền tự động, không yêu cầu đăng nhập YouTube, không đọc cookie hay tải luồng video về máy chủ.
+- Khi khung mới đã nhận đúng giây khởi tạo, tránh gọi lại `seekTo`. Với mốc lẻ hoặc câu được chọn sau lúc khởi tạo, vẫn tua đến mốc chính xác. Để nhận mẫu tới trễ, chỉ tính thêm thời gian thực sự ở trạng thái phát, có xét tốc độ, tối đa hai giây. Hai mẫu gần đích phải cho thấy thời gian đang tăng trước khi xác nhận mốc. Đang đệm, đang hồi phục và đang đọc trước chưa đủ để xác nhận.
+- Khi đang phát mà YouTube trả mã 5, hoặc tua từ 30 giây trở lên rồi chờ đệm quá 5 giây, thử `loadVideoById` trong chính khung đó. Giữ mã video, vị trí và khôi phục tốc độ. Nếu không thể dùng API này, giữ cơ chế tạo lại khung có giới hạn của 12.4. Sau khi thử mà vẫn không tiến triển quá 12 giây, dừng, cho người học tải lại hoặc trở về mốc đã nghe. Không nạp lại tự động khi người học tạm dừng, trình duyệt chặn tự phát hoặc nguồn cấm nhúng.
+- `youtube-feedback.tsx` tách phần thông báo và nút điều khiển khỏi vòng đời IFrame. Không lưu mốc chọn thử khi chuyển chế độ hoặc hủy thao tác. Không có thay đổi schema hoặc dịch vụ AI.
+
+#### Kiểm tra lại trên Chrome
+
+Chạy `pnpm build` trước. Kịch bản trong `tests/fixtures/youtube-playback.ts` dùng Firebase Emulator, kho cá nhân giả lập và mốc câu thử. Chính video, trình nhúng, đồng hồ giao diện và yêu cầu ghi vị trí được quan sát trong Chrome. Hai ca trực tuyến bên dưới chạy riêng để có thể phân biệt lỗi phát bên ngoài với kiểm thử hồi quy.
+
+```powershell
+$env:HANAMI_YOUTUBE_PLAYBACK = "continuous"
+pnpm test:accounts tests/library.account.ts -g "YouTube 26"
+$env:HANAMI_YOUTUBE_PLAYBACK = "seek"
+pnpm test:accounts tests/library.account.ts -g "YouTube 26"
+Remove-Item Env:HANAMI_YOUTUBE_PLAYBACK
+```
+
+Có thể đặt `$env:HANAMI_YOUTUBE_STANDARD = "1"` trong phiên kiểm tra riêng để dùng miền tiêu chuẩn. Ca liên tục chờ kết thúc video ở tốc độ 1× trong cùng khung, kiểm tra độ lệch đồng hồ, phát hiện nhảy cóc, dừng quá 30 giây và kiểm tra mốc ghi cuối. Ca tua đi từ 00:09.200 tới 13:55.250, 26:00.500 rồi về 00:36.500. Ca này báo lỗi nếu không phát được bất kỳ mốc nào trong bốn mốc, kể cả khi ứng dụng đã bảo vệ được tiến độ.

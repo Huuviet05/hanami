@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 
+import { YouTubeFeedback, type Phase } from "./youtube-feedback";
 import { transport, type Playback, type Video } from "./youtube-transport";
 export type { Playback } from "./youtube-transport";
 type Api = { Player: new (el: HTMLElement, options: object) => Video };
@@ -32,11 +33,12 @@ function load() {
     });
   return loading;
 }
-type Phase = "ready" | "waiting" | "playing" | "blocked" | "recovering" | "failed" | "unavailable";
 export function VideoPlayer({
   id,
   api: apiRef,
   onParallel,
+  onRestore,
+  confirmed,
   onTick,
   onPause,
   start,
@@ -46,6 +48,8 @@ export function VideoPlayer({
   id: string;
   api?: RefObject<Playback | null>;
   onParallel?: () => void;
+  onRestore?: () => void;
+  confirmed?: () => number;
   onTick?: (landed: boolean) => void;
   onPause?: () => void;
   start?: number;
@@ -53,8 +57,12 @@ export function VideoPlayer({
   onDuration?: (n: number) => void;
 }) {
   const mount = useRef<HTMLDivElement>(null);
+  const [last, setLast] = useState(0);
+  const [failureCode, setFailureCode] = useState<number>();
+  const remember = useEffectEvent(() => setLast(confirmed?.() ?? 0));
   const [phase, setPhase] = useState<Phase>("ready");
   const [attempt, setAttempt] = useState(0);
+  const [standard, setStandard] = useState(false);
   const resume = useRef<{ id: string; at: number; play: boolean; retried: boolean } | null>(null);
   const initial = useEffectEvent(() => ({ at: (start ?? 0) / 1000, rate }));
   const durationChanged = useEffectEvent((size: number) => onDuration?.(size));
@@ -79,8 +87,26 @@ export function VideoPlayer({
         tick(landed);
       },
       pause: () => paused(),
-      status: setPhase,
-      stalled: () => fail(5),
+      status: (phase) => {
+        if (phase === "waiting") remember();
+        setPhase(phase);
+      },
+      stalled: () => fail(undefined, true),
+      reload(destination) {
+        if (ended || failed || !video?.loadVideoById || document.hidden || resume.current?.retried) return false;
+        resume.current = { id, at: destination, play: true, retried: true };
+        stableSince = undefined;
+        remember();
+        setPhase("recovering");
+        try {
+          video.loadVideoById({ videoId: id, startSeconds: destination });
+          return true;
+        } catch {
+          resume.current = null;
+          setPhase("waiting");
+          return false;
+        }
+      },
       retry(at) {
         if (ended) return;
         resume.current = { id, at, play: true, retried: true };
@@ -91,15 +117,17 @@ export function VideoPlayer({
     document.addEventListener("visibilitychange", control.visible);
     if (apiRef) apiRef.current = control.media;
     if (point?.play) void control.media.play();
-    function fail(code?: number) {
+    function fail(code?: number, stalled = false) {
       if (ended || failed) return;
       failed = true;
+      remember();
+      setFailureCode(code);
       window.clearInterval(timer);
       window.clearTimeout(readyTimeout);
       const play = control.wantsPlay();
       // Flush the last confirmed sample before replacing a stalled iframe.
       if (advanced && play) paused();
-      const recover = code === 5 && play && !resume.current?.retried && !document.hidden;
+      const recover = (code === 5 || stalled) && play && !resume.current?.retried && !document.hidden;
       resume.current = { id, at: control.destination(), play, retried: recover };
       control.stop();
       if (recover) {
@@ -118,14 +146,14 @@ export function VideoPlayer({
           width: "100%",
           height: "100%",
           videoId: id,
-          host: "https://www.youtube-nocookie.com",
+          host: standard ? "https://www.youtube.com" : "https://www.youtube-nocookie.com",
           playerVars: { playsinline: 1, origin: location.origin, start: Math.floor(at) },
           events: {
             onReady: ({ target: v }: { target: Video }) => {
               if (ended || failed) return;
               window.clearTimeout(readyTimeout);
               setPhase("ready");
-              control.attach(v, initial().rate);
+              control.attach(v, initial().rate, Math.floor(at));
               let known = v.getDuration();
               if (known) durationChanged(Math.round(known * 1000));
               timer = window.setInterval(() => {
@@ -143,7 +171,11 @@ export function VideoPlayer({
             onAutoplayBlocked: () => {
               if (!ended && !failed) control.autoplayBlocked();
             },
-            onError: (event?: { data: number }) => fail(event?.data),
+            onError: (event?: { data: number }) => {
+              if (ended || failed) return;
+              if (event?.data === 5 && control.recover()) return;
+              fail(event?.data);
+            },
           },
         });
       })
@@ -157,65 +189,30 @@ export function VideoPlayer({
       video?.destroy();
       if (apiRef) apiRef.current = null;
     };
-  }, [id, apiRef, attempt]);
+  }, [id, apiRef, attempt, standard]);
 
-  const failed = phase === "failed" || phase === "unavailable";
+  function restart(changeHost = false) {
+    const at = (start ?? 0) / 1000;
+    resume.current = { id, at, play: !!apiRef, retried: !changeHost };
+    setPhase("recovering");
+    if (changeHost) setStandard((current) => !current);
+    else setAttempt((n) => n + 1);
+  }
   return (
     <div>
       <div className="aspect-video min-h-[200px] w-full max-w-full overflow-hidden rounded-xl bg-black" ref={mount} />
-      {(phase === "waiting" || phase === "recovering" || phase === "blocked") && (
-        <p role="status" className="mt-2 text-sm text-muted">
-          {phase === "waiting"
-            ? "YouTube đang tải đoạn đã chọn…"
-            : phase === "recovering"
-              ? "Đang kết nối lại tại đoạn vừa nghe…"
-              : "Nhấn Phát trong video để tiếp tục."}
-        </p>
-      )}
-      {(failed || phase === "waiting" || phase === "recovering") && (
-        <div className="flex flex-wrap items-center gap-1 text-sm">
-          {failed && (
-            <>
-              <p role="alert" className="w-full pt-2">
-                {phase === "unavailable"
-                  ? "Video không khả dụng trong trình phát nhúng."
-                  : "YouTube chưa phát được đoạn này. Vị trí đã lưu được giữ nguyên."}
-              </p>
-              <button
-                className="min-h-11 px-2 font-semibold text-accent"
-                type="button"
-                onClick={() => {
-                  resume.current = { id, at: (start ?? 0) / 1000, play: !!apiRef, retried: true };
-                  setPhase("recovering");
-                  setAttempt((n) => n + 1);
-                }}
-              >
-                Tải lại trình phát
-              </button>
-            </>
-          )}
-          {onParallel && (
-            <button
-              type="button"
-              className="min-h-11 rounded-lg bg-tint px-3 font-semibold text-accent"
-              onClick={onParallel}
-            >
-              Chuyển sang học song song
-            </button>
-          )}
-          <a
-            className="inline-flex min-h-11 items-center px-2 underline underline-offset-4"
-            href={"https://www.youtube.com/watch?v=" + id + "&t=" + Math.floor((start ?? 0) / 1000) + "s"}
-            onClick={() => {
-              apiRef?.current?.pause();
-            }}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Mở trên YouTube
-          </a>
-        </div>
-      )}
+      <YouTubeFeedback
+        id={id}
+        phase={phase}
+        start={start ?? 0}
+        last={last}
+        code={failureCode}
+        standard={standard}
+        restart={restart}
+        pause={() => apiRef?.current?.pause()}
+        onParallel={onParallel}
+        onRestore={onRestore}
+      />
     </div>
   );
 }

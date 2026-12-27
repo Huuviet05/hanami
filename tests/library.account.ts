@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { fixture } from "./fixtures/auth-server";
+import { runInterview } from "./fixtures/youtube-playback";
 
 const { server, state } = fixture();
 test.beforeAll(async () => {
@@ -484,6 +485,98 @@ if (process.env.HANAMI_YOUTUBE_TEST === "1")
       await page.locator(".private-lines rt").count(),
       "furigana",
     );
+  });
+
+test("YouTube · giữ cùng khung khi lỗi 5, quay về mốc đã nghe và chỉ đổi miền theo lựa chọn", async ({ page }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const writes: number[] = [];
+  page.on("request", (r) => {
+    if (!r.url().endsWith("/api/v1/library") || r.method() !== "POST") return;
+    const body = r.postDataJSON();
+    if (body.action === "position") writes.push(body.position);
+  });
+  await page.route("**/api/v1/library/youtube", (r) =>
+    r.fulfill({
+      json: {
+        title: "Thử chuyển đoạn",
+        index: 0,
+        total: 1,
+        next: null,
+        duration: 180000,
+        cues: [
+          { id: "a", start: 9500, end: 16000, ja: "雨です。", vi: "Trời mưa." },
+          { id: "b", start: 125400, end: 130000, ja: "晴れです。", vi: "Trời nắng." },
+        ],
+      },
+    }),
+  );
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `
+   window.mounts=0;window.reloads=[];
+   window.YT={Player:class {
+     constructor(el,o){this.t=o.playerVars.start;this.e=o.events;this.s=2;el.textContent=o.host+" · "+(++window.mounts);setTimeout(()=>this.e.onReady({target:this}),50)}
+     getCurrentTime(){return this.t}
+     getDuration(){return 180}
+     getPlayerState(){return this.s}
+     getPlaybackRate(){return 1}
+     seekTo(t){this.t=t}
+     playVideo(){this.s=1;
+       if(this.t>100){this.s=3;this.timer=setTimeout(()=>this.e.onError({data:5}),100)}
+       else this.timer=setTimeout(()=>this.t+=0.2,320)
+     }
+     loadVideoById(info){window.reloads.push(info);this.timer=setTimeout(()=>this.e.onError({data:5}),80)}
+     pauseVideo(){this.s=2}
+     destroy(){clearTimeout(this.timer)}
+   }};window.onYouTubeIframeAPIReady();
+ `,
+    }),
+  );
+  await page.setViewportSize({ width: 360, height: 800 });
+  await by("Thêm học liệu").click();
+  await by("YouTube").click();
+  await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/longvideo04");
+  await by("Đồng ý và tạo phụ đề").click();
+  const rows = page.locator(".private-lines button");
+  const label = (host: string, n: number) =>
+    page.getByText("https://www.youtube" + host + ".com · " + n, { exact: true });
+  await expect(label("-nocookie", 1)).toBeVisible();
+  await rows.first().click();
+  await expect.poll(() => writes).toContain(9700);
+  await rows.last().click();
+  await expect(page.getByRole("alert").filter({ hasText: "Lỗi YouTube 5" })).toBeVisible();
+  await expect(label("-nocookie", 1)).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "reloads"))).toEqual([
+    { videoId: "longvideo04", startSeconds: 125.4 },
+  ]);
+  const restore = by("Về mốc đã nghe · 00:09");
+  await expect(restore).toBeVisible();
+  expect((await restore.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await restore.press("Enter");
+  await expect(label("-nocookie", 2)).toBeVisible();
+  await expect(page.locator(".private-workspace p.tabular-nums")).toContainText("00:00:09.900");
+  await page.getByText("Tùy chọn trình phát", { exact: true }).click();
+  await expect(page.getByText(/YouTube có thể dùng cookie/)).toBeVisible();
+  await by("Dùng YouTube tiêu chuẩn").press("Enter");
+  await expect(label("", 3)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await by("Dùng chế độ riêng tư").click();
+  await expect(label("-nocookie", 4)).toBeVisible();
+  await page.goto("/thu-vien");
+  await expect(by("Thêm học liệu")).toBeVisible();
+  expect(writes.every((at) => at < 16000)).toBe(true);
+});
+
+const playback = process.env.HANAMI_YOUTUBE_PLAYBACK;
+if (playback === "continuous" || playback === "seek")
+  test("YouTube 26 phút · " + playback, async ({ page }) => {
+    test.setTimeout(playback === "continuous" ? 32 * 60_000 : 220_000);
+    try {
+      await runInterview(page, playback);
+    } finally {
+      if (!page.isClosed()) await page.goto("/thu-vien");
+    }
   });
 
 if (process.env.HANAMI_SPEECH_TEST === "1")

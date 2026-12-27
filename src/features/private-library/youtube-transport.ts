@@ -8,6 +8,7 @@ export type Video = {
   getPlayerState(): number;
   getPlaybackRate(): number;
   seekTo(at: number, allowSeekAhead: boolean): void;
+  loadVideoById?(options: { videoId: string; startSeconds: number }): void;
   playVideo(): void;
   pauseVideo(): void;
   destroy(): void;
@@ -19,6 +20,7 @@ type Events = {
   pause: () => void;
   stalled: (at: number) => void;
   retry: (at: number) => void;
+  reload?: (at: number) => boolean;
   status: (state: "waiting" | "blocked" | "playing") => void;
 };
 
@@ -36,9 +38,13 @@ export function transport(start: number, events: Events, now = () => performance
   let blocked = false;
   let stopped = false;
   let corrected = false;
+  let playingSince: number | undefined;
+  let softRetried = false;
+  let beforeSeek = start;
 
   function resetClock() {
     previous = undefined;
+    playingSince = undefined;
     lastMotion = now();
     corrected = false;
   }
@@ -48,7 +54,9 @@ export function transport(start: number, events: Events, now = () => performance
     blocked = false;
   }
   function seek(at: number) {
+    beforeSeek = confirmed;
     target = at;
+    softRetried = false;
     resetClock();
     video?.seekTo(at, true);
   }
@@ -85,20 +93,41 @@ export function transport(start: number, events: Events, now = () => performance
       if (!stopped) events.status("playing");
     },
   };
+  function recover() {
+    if (!video || stopped || !playing || blocked || softRetried || !events.reload) return false;
+    // Mark the attempt before invoking the player. Some implementations
+    // dispatch pause/ready events synchronously during loadVideoById.
+    const oldTarget = target;
+    softRetried = true;
+    target ??= confirmed;
+    if (events.reload(target)) {
+      resetClock();
+      return true;
+    }
+    target = oldTarget;
+    return false;
+  }
   function tick() {
     if (!video || stopped || blocked) return;
     const state = video.getPlayerState();
     const at = video.getCurrentTime();
-    if (!Number.isFinite(at) || at < 0) return;
-    const elapsed = playing ? now() - lastMotion : 0;
-    if (state === 1) {
+    const valid = Number.isFinite(at) && at >= 0;
+    const stamp = now();
+    const elapsed = playing ? stamp - lastMotion : 0;
+    if (state !== 1) playingSince = undefined;
+    if (state === 1 && valid) {
       begin();
-      if (target !== null && (at < target - 0.25 || at > target + 0.45)) {
+      // Only widen the arrival window while the video is playing. Buffering
+      // time cannot justify accepting an old frame far beyond the new cue.
+      playingSince ??= stamp;
+      const advance = Math.min(2, (Math.max(0, stamp - playingSince) * wantedRate) / 1000);
+      if (target !== null && (at < target - 0.25 || at > target + 0.45 + advance)) {
         // A cached frame from the old position is common while seeking.
         // Correct a keyframe landing just once after the seek settles.
         if (!corrected && elapsed >= 750) {
           corrected = true;
           previous = undefined;
+          playingSince = undefined;
           video.seekTo(target, true);
         }
       } else {
@@ -108,6 +137,7 @@ export function transport(start: number, events: Events, now = () => performance
           const arrived = target !== null;
           confirmed = at;
           target = null;
+          softRetried = false;
           lastMotion = now();
           if (arrived || waiting) events.status("playing");
           waiting = false;
@@ -117,6 +147,15 @@ export function transport(start: number, events: Events, now = () => performance
       }
     }
     if (!playing) return;
+    if (
+      elapsed > 5000 &&
+      elapsed <= 12000 &&
+      (state === 3 || state === -1) &&
+      target !== null &&
+      Math.abs(target - beforeSeek) >= 30 &&
+      recover()
+    )
+      return;
     if (elapsed > 12000) {
       stopped = true;
       events.stalled(target ?? confirmed);
@@ -128,21 +167,24 @@ export function transport(start: number, events: Events, now = () => performance
   return {
     media,
     tick,
+    recover,
     destination: () => target ?? confirmed,
     wantsPlay: () => playing,
-    attach(v: Video, rate: number) {
+    attach(v: Video, rate: number, initialSecond?: number) {
       video = v;
       resetClock();
       wantedRate = rate;
       if (rate !== 1) v.setPlaybackRate(rate);
-      if (target !== null) v.seekTo(target, true);
+      if (target !== null && target !== initialSecond) v.seekTo(target, true);
       if (playing) v.playVideo();
     },
     state(value: number) {
       if (!video || stopped) return;
+      if (value !== 1) playingSince = undefined;
       if (value === 1) {
         if (blocked) events.status("playing");
         begin();
+        playingSince ??= now();
         if (wantedRate !== 1 && video.getPlaybackRate?.() !== wantedRate) video.setPlaybackRate(wantedRate);
       }
       if (value === 3 && target === null && !playing) begin();
