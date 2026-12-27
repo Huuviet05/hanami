@@ -801,3 +801,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Sao lưu 03:00 chuyển sang `runtime-deck28`. Đã thử phục hồi bản cũ trước cây bộ thẻ và bản chụp lúc 00:25:15. Lượt Windows lúc 00:34 bị ngắt, đã ghi nhận thất bại. Bản chụp lại lúc 00:36:00 xác minh thành công lúc 00:37:13 (giờ Việt Nam). Đã phục hồi cách ly 20 thẻ, 1 lượt ôn và 114 đối tượng Storage (23.067.694 byte). Bản sao cũ giữ theo chính sách lưu trữ, xem [hướng dẫn phục hồi](./BACKUP_RESTORE.md).
 - Lint, typecheck, build, 173 kiểm thử Node, 16 bộ SQL, các ca nâng cấp và đồng thời FSRS, diễn tập sao lưu/khôi phục đã qua. Các ca xóa chỉ dùng dữ liệu thử trên PostgreSQL cách ly và máy chủ mô phỏng với Chrome. Không thay đổi trạng thái đợt 13.
 - Chrome đã qua 22 ca tài khoản, giao diện, bộ từ vựng và thêm một ca khách truy cập giáo trình. Đã chạy lại bốn ca trọng tâm sau khi tách tuyến cá nhân. Thẻ Quên 1 phút trở lại sau 60.265 ms, không tính thêm suất mới. Đã kiểm tra 360 px, 200%, nhập tiếng Nhật, bàn phím, giảm chuyển động và hủy xóa trước khi xác nhận.
+
+### Xác minh Beta · Cây bộ thẻ
+
+- [Mã ứng dụng efca393](https://github.com/Huuviet05/hanami/commit/efca39389da82f782d996c0ce1b44d415ecc3b25) đã phát hành trên [Hanami Beta](https://hanami-nihongo.vercel.app/on-the). Vercel báo READY. Cả 25 kiểm tra `pnpm beta:check` đã qua. Ở 360 px, khách chọn được N3 → Unit 01 → Bài 1. Bộ cá nhân, ôn tất cả, luyện riêng và thùng rác yêu cầu đăng nhập.
+- Kiểm thử xóa vĩnh viễn sử dụng dữ liệu giả lập và PostgreSQL cách ly. Không thực hiện thao tác xóa trên tài khoản thật khi kiểm tra Beta.
