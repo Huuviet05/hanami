@@ -15,6 +15,7 @@
 @import "./quiz.css";
 @import "./ops.css";
 @import "./motion.css";
+@import "./frame.css";
 
 
 @custom-variant dark (&:where(.dark, .dark *));

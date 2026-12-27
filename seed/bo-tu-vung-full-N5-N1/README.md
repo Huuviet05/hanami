@@ -1,19 +1,35 @@
 # Từ vựng Nhật – Việt cho dự án học tiếng Nhật
 
-Gói này có 2.823 mục học trong 62 bài. Mở So-tra-tu-Nhat-Viet.html bằng trình duyệt để tìm từ, lọc theo cấp và bài hoặc xuất dữ liệu đã lọc. Chỉ cần Internet khi mở liên kết tham khảo.
+Gói này có 5.153 mục học trong 89 bài và Unit từ N5 đến N1. Mở So-tra-tu-Nhat-Viet.html bằng trình duyệt để tìm từ, lọc theo cấp và bài hoặc xuất dữ liệu đã lọc. Chỉ cần Internet khi mở liên kết tham khảo.
 
 | Cấp | Giáo trình tham khảo | Bài giữ theo sách | Số mục |
 | --- | --- | --- | ---: |
 | N5 | Minna no Nihongo sơ cấp I | 1–25 | 1.059 |
 | N4 | Minna no Nihongo sơ cấp II | 26–50 | 884 |
 | N3 | Mimikara Oboeru | Unit 1–12 | 880 |
+| N2 | Mimikara Oboeru | Unit 1–13 | 1.160 |
+| N1 | Mimikara Oboeru | Unit 1–14 | 1.170 |
+
+## Cập nhật N2 và N1
+
+Bộ này giữ tên các file tổng của phiên bản N5–N3 để những đường dẫn cũ tiếp tục hoạt động. Giữ nguyên 2.823 mục đầu cùng ID, trường dữ liệu và thứ tự. Phần bổ sung gồm 1.160 mục N2 và 1.170 mục N1. Nếu dự án đã nhập dữ liệu cũ, có thể nhập riêng levels/N2.json và levels/N1.json. Khi nhập lại toàn bộ, cập nhật theo id để tránh nhân đôi.
+
+| Cấp | Phần tổng hợp まとめ | STT cấp | Cách nhóm trong file |
+| --- | --- | --- | --- |
+| N2 | Động từ ghép | 371–460 | Sau phần chính của Unit 4 |
+| N2 | Danh từ có chung chữ Hán | 656–680 | Sau phần chính của Unit 7 |
+| N1 | Danh từ có chung chữ Hán | 346–380 | Sau phần chính của Unit 4 |
+
+Lọc theo section để tách các phần tổng hợp. Chúng đã được tính trong tổng số mục. Unit 5 của N1 là bài động từ ghép riêng và có section bằng main.
+
+Cách chia bài và số thứ tự dựa vào mục lục [Minh Sensei N2](https://minhsensei.com/tu-vung-mimikara-oboeru-n2) và [Minh Sensei N1](https://minhsensei.com/tu-vung-mimikara-oboeru-n1). Số mục mỗi cấp khớp với số từ nhà xuất bản giới thiệu cho [N2, ISBN 9784757436909](https://book.alc.co.jp/book/b10029920.html) và [N1, ISBN 9784757436893](https://book.alc.co.jp/book/b10029919.html). Các mục có thể trùng mặt chữ hoặc cách đọc nhưng mang nghĩa khác nhau, ví dụ ba mục N1 368–370. Nghĩa Việt là bản biên soạn cho dự án, có bổ sung một số cách viết và cách đọc thông dụng.
 
 ## Sử dụng trong dự án
 
 - Chọn một cách nhập, dùng mảng đầy đủ từ Tu-vung-N5-N4-N3.json hoặc tải từng bài trong thư mục units. Các bản theo cấp nằm ở levels. Chúng chứa cùng dữ liệu với bản đầy đủ.
 - Mở mucluc.json để lấy đường dẫn theo Unit, số lượng và khoảng STT. Bản CSV dùng UTF-8 có BOM để đọc trong Excel trên Windows. Bản JSON dùng UTF-8 không BOM.
 - Mỗi phần tử có một id duy nhất. Dùng id để cập nhật hoặc lưu tiến độ. Tránh dùng riêng mặt chữ, cách đọc hoặc STT làm khóa. Chẳng hạn hai mục đầu bài 11 đều là います nhưng luyện hai cách sử dụng riêng.
-- Sắp xếp cấp theo mảng ["N5","N4","N3"], sau đó theo stt dạng số. Nếu dùng N4, Unit đầu tiên là 26. Khi thêm từ riêng, giữ nguyên id các mục đã có để bảo toàn lịch ôn.
+- Sắp xếp cấp theo mảng ["N5","N4","N3","N2","N1"], sau đó theo stt dạng số. Nếu dùng N4, Unit đầu tiên là 26. Khi thêm từ riêng, giữ nguyên id các mục đã có để bảo toàn lịch ôn.
 
 ```js
 const items = await fetch('/Tu-vung-N5-N4-N3.json').then(r => r.json())
@@ -28,7 +44,7 @@ const lesson26 = items.filter(x => x.level === 'N4' && x.unit === 26)
 | id | Mã ổn định theo giáo trình, cấp, số bài và vị trí trong bài của bộ dữ liệu này |
 | level, book | Cấp học của dự án và tên giáo trình |
 | unit, unit_title_vi | Số bài gốc và chủ đề tiếng Việt do người biên soạn đặt |
-| stt | Số liên tục theo cấp, bắt đầu từ 1. N5 và N4 được đánh theo thứ tự bài trong từng cấp. N3 dùng số của danh sách tham khảo |
+| stt | Số liên tục theo cấp, bắt đầu từ 1. N5 và N4 được đánh theo thứ tự bài trong từng cấp. N3, N2 và N1 dùng số của danh sách tham khảo |
 | stt_unit | Số thứ tự trong bài, bắt đầu từ 1, tiếp tục qua phần tổng hợp |
 | section, section_title_vi | main là phần chính. matome là phần tổng hợp まとめ. Dùng section_title_vi làm tiêu đề hiển thị |
 | word | Từ, cụm, mẫu giao tiếp hoặc tên riêng. Dấu ～ chỉ vị trí cần thay bằng từ hoặc số |

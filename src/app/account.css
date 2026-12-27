@@ -1,6 +1,29 @@
 .account {
   overflow-wrap: anywhere;
 }
+.theme-switch {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--blue);
+  border-radius: 50%;
+}
+.theme-switch svg { position: absolute; }
+.theme-switch .lucide-sun { opacity: 0; transform: rotate(-90deg) scale(.65); }
+.dark .theme-switch .lucide-sun { color: #ffcb76; opacity: 1; transform: none; }
+.dark .theme-switch .lucide-moon { opacity: 0; transform: rotate(90deg) scale(.65); }
+.account-logout { margin-inline-start: 5px; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .account-logout:hover { color: var(--accent); border-color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch svg {
+    transition: transform var(--dur-content) var(--ease-out), opacity var(--dur-hover) var(--ease-out);
+  }
+  body, .account .surface, .theme-switch {
+    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+  }
+}
 .account h1 {
   font-size: clamp(1.65rem, 4vw, 2.4rem);
   font-weight: 700;

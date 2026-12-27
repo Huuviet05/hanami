@@ -7,7 +7,7 @@ import { logout } from "./actions";
 export function LogoutButton() {
   return (
     <form action={logout} onSubmit={() => clearAllHanamiDrafts()}>
-      <button aria-label="Đăng xuất" className={buttonVariants({ size: "small", variant: "ghost" })}>
+      <button type="submit" title="Đăng xuất" aria-label="Đăng xuất" className={buttonVariants({ size: "small", variant: "ghost", className: "account-logout" })}>
         <LogOut />
         <span className="max-md:hidden">Đăng xuất</span>
       </button>

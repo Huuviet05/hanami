@@ -30,6 +30,33 @@ async function signIn(page: Page, email = "test@example.invalid") {
   await page.goto(latest.oobLink);
 }
 
+test("Thẻ tài khoản · màn hình rộng, công cụ và lịch Dễ đầu tiên", async ({ page }) => {
+  await page.setViewportSize({ width: 1863, height: 930 });
+  await signIn(page);
+  await page.goto(url + "&tu=10");
+  await synced(page);
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await reveal(page);
+  await expect(page.locator(".flash-flip")).toHaveCSS("transform", /matrix3d\(-1,/);
+  await expect(page.locator('[data-grade="4"]')).toHaveText("4Dễ3 ngày");
+  await expect(page.locator('[data-grade="4"]')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("account.png") });
+  await page.getByRole("button", { name: "Công cụ", exact: true }).click();
+  const menu = page.getByRole("menu", { name: "Công cụ học tập" });
+  await expect(menu).toHaveCSS("opacity", "1");
+  await page.screenshot({ path: test.info().outputPath("tools.png") });
+  await page.keyboard.press("Escape");
+  const saved = page.waitForResponse(r => r.url().endsWith(endpoint) && r.request().postDataJSON()?.action === "grade");
+  await page.keyboard.press("4");
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  const { schedule } = (await response.json()).changes.find((c: { id: string }) => c.id === "mimi-n3-u01-010").value;
+  expect(Date.parse(schedule.due) - Date.parse(schedule.last_review)).toBe(3 * 86400000);
+  await synced(page);
+  await expect(page.locator(".tree-leaf[aria-current] .tree-new")).toHaveText("16 thẻ mới");
+});
+
 test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, lỗi mạng và tách khách", async ({ page, browser, baseURL }) => {
   test.setTimeout(120000);
   const phone = await browser.newPage({ baseURL, viewport: { width: 360, height: 780 }, reducedMotion: "reduce" });
@@ -39,7 +66,7 @@ test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, l�
   try {
     expect((await post(page, read)).status()).toBe(401);
     await page.goto(url);
-    const terms: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-N5-N4-N3/levels/N3.json", "utf8"));
+    const terms: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-full-N5-N1/levels/N3.json", "utf8"));
     const old = { [terms[3].id]: choices(terms[3], undefined, Date.now())[3].entry };
     const guest = { [terms[6].id]: choices(terms[6], undefined, Date.now())[3].entry };
     await page.evaluate(({ key, old, guest }) => {
@@ -74,7 +101,9 @@ test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, l�
     await phone.getByText(/Học tiếp N3 .*#2/).click();
     await expect(phone.getByText("Thẻ mới · #2")).toBeVisible();
     await synced(phone);
-    await page.getByRole("button", { name: /Hoàn tác #1/ }).click();
+    await expect(page.getByRole("button", { name: /Hoàn tác #1/ })).toBeEnabled();
+    await page.keyboard.press("Control+z");
+    await expect(page.getByText("Thẻ mới · #1", { exact: true })).toBeVisible();
     await synced(page);
     await phone.goto(url);
     await synced(phone);
@@ -122,6 +151,36 @@ const imported = (page: Page) => expect(page.getByText(/Đã đồng bộ tiến
 const noConfirmation = (page: Page) =>
   expect(page.getByRole("button", { name: /Đồng bộ ngay|Đồng bộ tiến độ trên máy|Để sau/ })).toHaveCount(0);
 
+test("N2 và N1 · đồng bộ khách, chấm và hoàn tác không đổi lịch cấp khác", async ({ page, baseURL }) => {
+  const read = async () => (await page.request.post(endpoint, { headers: { origin: baseURL! },
+    data: { action: "read", owner: accountId, since: 0 } })).json();
+  await page.goto("/bo-tu-vung?cap=N2&bai=4&tu=371");
+  await reveal(page);
+  await page.keyboard.press("4");
+  await expect(page).toHaveURL(/tu=372$/);
+  await expect.poll(() => page.evaluate(k => localStorage.getItem(k), guestKey)).toBe("N2/4/372");
+  await signIn(page);
+  await imported(page);
+  const original = await read();
+  expect(original.last).toBe("N2/4/372");
+  expect(original.changes[0].id).toBe("mimi-n2-u04-101");
+  await page.goto("/bo-tu-vung?cap=N1&bai=14&tu=1170");
+  await synced(page);
+  await reveal(page);
+  await page.keyboard.press("3");
+  await expect(page.getByRole("button", { name: "Hoàn tác #1170" })).toBeEnabled();
+  expect((await read()).changes).toContainEqual(expect.objectContaining({
+    id: "mimi-n1-u14-060", value: expect.objectContaining({ level: "N1", stt: 1170 }),
+  }));
+  await page.keyboard.press("Control+z");
+  await expect(page.getByText("Thẻ mới · #1170")).toBeVisible();
+  await synced(page);
+  const restored = await read();
+  expect(restored.last).toBe("N1/14/1170");
+  expect(restored.changes).toContainEqual(original.changes[0]);
+  expect(restored.changes).toContainEqual(expect.objectContaining({ id: "mimi-n1-u14-060", value: null }));
+});
+
 test("Tự động nhập khi đăng nhập lần đầu và giữ nguyên lịch ôn khi đổi tài khoản", async ({ page, baseURL }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 360, height: 780 });
@@ -164,7 +223,7 @@ test("Tự động nhập khi đăng nhập lần đầu và giữ nguyên lịc
 
 test("Tự gửi lại sau mất mạng · ưu tiên lịch tài khoản và chỉ thêm thẻ còn thiếu", async ({ page, browser, baseURL }) => {
   test.setTimeout(90000);
-  const terms: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-N5-N4-N3/levels/N3.json", "utf8"));
+  const terms: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-full-N5-N1/levels/N3.json", "utf8"));
   const [first, second, third] = terms;
   const old = choices(first, undefined, Date.now() - 3600000)[3].entry;
   const local = choices(second, undefined, Date.now() - 3600000)[2].entry;
@@ -214,7 +273,7 @@ test("Tự gửi lại sau mất mạng · ưu tiên lịch tài khoản và ch�
 
 test("Đổi tài khoản giữa lúc lỗi mạng không được nhận nhầm lịch ôn đang chờ", async ({ page }) => {
   test.setTimeout(90000);
-  const [first]: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-N5-N4-N3/levels/N3.json", "utf8"));
+  const [first]: Term[] = JSON.parse(readFileSync("seed/bo-tu-vung-full-N5-N1/levels/N3.json", "utf8"));
   const guest = { [first.id]: choices(first, undefined, Date.now())[2].entry };
   await page.goto(url);
   await page.evaluate(({ guestKey, guest }) => {

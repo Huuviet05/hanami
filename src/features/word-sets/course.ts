@@ -1,6 +1,6 @@
 import { normalizeJa, stripVietnameseDiacritics } from "../content/shared/text";
 
-export const levels = ["N5", "N4", "N3"] as const;
+export const levels = ["N5", "N4", "N3", "N2", "N1"] as const;
 export type Level = (typeof levels)[number];
 
 export type Unit = {
@@ -29,8 +29,12 @@ export type Term = {
   is_proper_name: boolean;
 };
 
+export function isMimikara(level: Level) {
+  return level === "N3" || level === "N2" || level === "N1";
+}
+
 export function unitLabel({ level, unit }: Pick<Unit, "level" | "unit">) {
-  return (level === "N3" ? "Unit " : "Bài ") + String(unit).padStart(2, "0");
+  return (isMimikara(level) ? "Unit " : "Bài ") + String(unit).padStart(2, "0");
 }
 
 export function courseLink({ level, unit }: Pick<Unit, "level" | "unit">, stt?: number) {

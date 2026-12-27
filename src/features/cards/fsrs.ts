@@ -1,4 +1,4 @@
-import { createEmptyCard, fsrs, FSRSVersion } from "ts-fsrs";
+import { createEmptyCard, default_w, fsrs, FSRSVersion } from "ts-fsrs";
 import { z } from "zod";
 
 const preset = z.object({
@@ -22,10 +22,13 @@ export const schedule = z.object({
 const snapshot = z.object({ preset: preset.optional(), at: z.string(), due_at: z.string(), schedule: schedule.nullable() });
 const states = ["new", "learning", "review", "relearning"] as const;
 
-// Both the review instant and the previous schedule come from Postgres.
-export function advance(raw: unknown, rating: 1 | 2 | 3 | 4) {
+export function advance(raw: unknown, rating: 1 | 2 | 3 | 4, initialEasyDays?: number) {
   const { at, due_at, schedule, preset } = snapshot.parse(raw);
-  const scheduler = fsrs({ request_retention: (preset?.retention ?? 90) / 100, enable_fuzz: false });
+  // FSRS uses w[3] as the initial stability for Easy. Set it before scheduling
+  // so the due date, stability and next review all agree.
+  const w = [...default_w];
+  if (!schedule && rating === 4 && initialEasyDays) w[3] = initialEasyDays;
+  const scheduler = fsrs({ request_retention: (preset?.retention ?? 90) / 100, enable_fuzz: false, w });
   const before = schedule ?? createEmptyCard(new Date(due_at));
   const { card: after } = scheduler.next(before, new Date(at), rating);
   return {

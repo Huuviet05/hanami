@@ -5,8 +5,12 @@ import { Frame } from "@/features/account/frame";
 import { session } from "@/features/account/session";
 import { buttonVariants } from "@/components/ui/button";
 import { course } from "@/features/word-sets/course-data";
+import { N1 } from "@/features/word-sets/examples/n1";
+import { N2 } from "@/features/word-sets/examples/n2";
+import { N3 } from "@/features/word-sets/examples/n3";
+import { N4 } from "@/features/word-sets/examples/n4";
+import { N5 } from "@/features/word-sets/examples/n5";
 import { courseLink, levels } from "@/features/word-sets/course";
-import { CourseTree } from "@/features/word-sets/course-tree";
 import { GuestCourseImport } from "@/features/word-sets/guest-course-import";
 import { sectionFor, sectionLabel, sectionLink, sectionsFor } from "@/features/word-sets/sections";
 import { CourseLesson } from "@/features/word-sets/course-lesson";
@@ -14,10 +18,11 @@ import "./course.css";
 
 export const metadata = {
   title: "Từ vựng Nhật – Việt",
-  description: "Học từ vựng N5, N4 và N3 theo bài. Tra cách đọc, xem nghĩa tiếng Việt và luyện thẻ.",
+  description: "Học từ vựng từ N5 đến N1 theo bài. Tra cách đọc, xem nghĩa tiếng Việt và luyện thẻ.",
 };
 
 const format = (n: number) => n.toLocaleString("vi-VN");
+const examples = { N1, N2, N3, N4, N5 };
 const courses = levels.map(level => {
   const units = course.contents.filter(u => u.level === level);
   return { level, units, sections: units.flatMap(sectionsFor) };
@@ -99,9 +104,9 @@ export default async function Vocabulary({ searchParams }: {
       </div>
       {query ? <div className="mt-6"><SearchResults query={query} page={Number(params.trang)} /></div> : (
         <div className="vocab-layout">
-          <CourseTree key={sectionLink(part)} units={course.contents} selected={part} />
           <CourseLesson key={storage + sectionLink(part) + ":" + String(params.tu)} owner={user?.id} unit={unit} section={part}
-            words={words} initialStt={stt || null} next={next} storage={storage} />
+            units={course.contents} words={words} examples={words.map(t => examples[t.level]?.[t.id] ?? null)}
+            initialStt={stt || null} next={next} storage={storage} />
         </div>
       )}
       {user && <MoreLessons user={user} />}

@@ -12,7 +12,7 @@ import { suspendCard, undoGrade } from "./scheduling";
 import { due, phases, ratings as labels, type Grade, queue, receipt, type Queue, type ReviewEvent, type Answer } from "./model";
 import { Cue } from "./cue";
 import { Waiting } from "./waiting";
-import { gradeKey } from "./shortcuts";
+import { gradeKey, isUndoKey } from "./shortcuts";
 
 type Rating = ReviewEvent["rating"];
 type Problem = "stale" | "retry" | "load" | "flip";
@@ -109,8 +109,9 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
       }
     });
   }
+  const canCorrect = recent && problem !== "retry" && problem !== "stale";
   async function correct(suspend = false) {
-    if (!recent || problem === "retry") return;
+    if (!canCorrect) return;
     await run(async () => {
       const { card_id, version, event_id } = recent;
       try {
@@ -139,6 +140,11 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
   }
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
+      if (canCorrect && !lock.current && isUndoKey(e)) {
+        e.preventDefault();
+        void correct();
+        return;
+      }
       if (!back || problem || lock.current || undoProblem) return;
       const rating = gradeKey(e);
       if (rating) {
@@ -304,7 +310,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
       <p className="mt-4 text-center text-sm text-success" role="status">
         {working ? "Đang cập nhật…" : last}
       </p>
-      {recent && problem !== "retry" && problem !== "stale" && (
+      {canCorrect && (
         <div className="mt-2 text-center text-sm">
           {recent.leech && (
             <div className="mb-2 rounded-xl bg-soft p-3">
@@ -315,8 +321,10 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
               <Button variant="ghost" disabled={working} onClick={() => setRecent({ ...recent, leech: false })}>Bỏ qua</Button>
             </div>
           )}
-          <Button variant="outline" disabled={working} onClick={() => correct()}>
+          <Button variant="outline" disabled={working} onClick={() => correct()}
+            aria-keyshortcuts="Control+Z" title="Hoàn tác lần chấm vừa rồi (Ctrl + Z)">
             <Undo2 /> Hoàn tác lần chấm
+            <kbd aria-hidden="true" className="hidden text-xs sm:inline">Ctrl + Z</kbd>
           </Button>
           {undoProblem && <p role="alert">{undoProblem} <button className="min-h-11 underline"
             onClick={() => window.location.reload()}>Tải lại</button></p>}

@@ -2,8 +2,8 @@ import { z } from "zod";
 import { record, type Progress } from "./course-review";
 
 const revision = z.int().nonnegative();
-const id = z.string().regex(/^(?:minna-n[45]|mimi-n3)-u\d{2}-\d{3}$/);
-const position = z.string().regex(/^N[345]\/\d{1,2}\/\d{1,4}$/).nullable();
+const id = z.string().regex(/^(?:minna-n[45]|mimi-n[123])-u\d{2}-\d{3}$/);
+const position = z.string().regex(/^N[1-5]\/\d{1,2}\/\d{1,4}$/).nullable();
 const common = { owner: z.uuid(), since: revision };
 const edit = { ...common, event: z.uuid(), id, expected: revision, last: position };
 export const syncCommand = z.discriminatedUnion("action", [

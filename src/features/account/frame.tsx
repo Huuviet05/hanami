@@ -10,50 +10,54 @@ import { StudyNav } from "@/features/study/navigation";
 
 export function Frame({ children, role }: { children: React.ReactNode; role?: Role }) {
   return (
-    <div className="account mx-auto max-w-6xl px-4 pb-16 sm:px-8">
+    <div className="account hanami-frame mx-auto pb-16">
       <a className="sr-only focus:not-sr-only" href="#main">
         Đến nội dung
       </a>
-      <header className="flex min-h-20 flex-wrap items-center gap-0.5 border-b sm:gap-2">
-        <Link href="/" className="brand mr-auto min-h-11 gap-1.5 sm:gap-2.5" aria-label="Hanami · Trang chủ">
+      <header className="site-header">
+        <Link href="/" className="brand min-h-11" aria-label="Hanami · Trang chủ">
           <Image src={mark} alt="" width={34} height={34} className="shrink-0" />
-          <span className={role ? "max-[440px]:hidden" : undefined}>Hanami</span>
+          <span>Hanami</span>
           {!role && <span className="text-xs font-medium tracking-normal text-muted">Beta</span>}
         </Link>
-        {role && editorial(role) && (
-          <>
+        {role && <StudyNav />}
+        <div className="site-actions">
+          {role && editorial(role) && (
+            <>
+              <Link
+                className={buttonVariants({ variant: "ghost", size: "small" })}
+                href="/quan-tri/hoc-lieu"
+                title="Quản lý học liệu"
+                aria-label="Quản lý học liệu"
+              >
+                <LibraryBig />
+                <span className="max-md:hidden">Học liệu</span>
+              </Link>
+              <Link
+                className={buttonVariants({ variant: "ghost", size: "small" })}
+                href="/quan-tri/he-thong"
+                title="Giám sát hệ thống"
+                aria-label="Giám sát hệ thống"
+              >
+                <Activity />
+                <span className="max-md:hidden">Hệ thống</span>
+              </Link>
+            </>
+          )}
+          {role && (
             <Link
-              className={buttonVariants({ variant: "soft", size: "small" })}
-              href="/quan-tri/hoc-lieu"
-              aria-label="Quản lý học liệu"
+              className={buttonVariants({ variant: "ghost", size: "icon" })}
+              href="/cai-dat"
+              title="Cài đặt tài khoản"
+              aria-label="Cài đặt tài khoản"
             >
-              <LibraryBig />
-              <span className="max-md:hidden">Học liệu</span>
+              <Settings />
             </Link>
-            <Link
-              className={buttonVariants({ variant: "ghost", size: "small" })}
-              href="/quan-tri/he-thong"
-              aria-label="Giám sát hệ thống"
-            >
-              <Activity />
-              <span className="max-md:hidden">Hệ thống</span>
-            </Link>
-          </>
-        )}
-        {role && (
-          <Link
-            className={buttonVariants({ variant: "ghost", size: "small" })}
-            href="/cai-dat"
-            aria-label="Cài đặt tài khoản"
-          >
-            <Settings />
-            <span className="max-md:hidden">Cài đặt</span>
-          </Link>
-        )}
-        <ThemeSwitch />
-        {role && <LogoutButton />}
+          )}
+          <ThemeSwitch />
+          {role && <LogoutButton />}
+        </div>
       </header>
-      {role && <StudyNav />}
       <main id="main" className="page-enter pt-7 sm:pt-9">
         {children}
       </main>

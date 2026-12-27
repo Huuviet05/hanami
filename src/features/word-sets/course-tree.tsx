@@ -1,39 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, FileText, Folder, FolderOpen, ListTree } from "lucide-react";
-import { levels, type Level, type Unit, unitLabel } from "./course";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, ListTree, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { courseCounts, type Progress } from "./course-review";
+import { isMimikara, levels, type Level, type Unit, unitLabel } from "./course";
 import { sectionLink, sectionsFor, type Section } from "./sections";
 
-export function CourseTree({ units, selected }: { units: Unit[]; selected: Section }) {
+export function CourseTree({ units, selected, progress, now, ready }: {
+  units: Unit[]; selected: Section; progress: Progress; now: number; ready: boolean;
+}) {
+  const count = useMemo(() => courseCounts(progress, now), [progress, now]);
   const [expanded, setExpanded] = useState<Level | null>(selected.level);
-  const [branch, setBranch] = useState<number | null>(selected.level === "N3" ? selected.unit : null);
+  const [branch, setBranch] = useState<Pick<Unit, "level" | "unit"> | null>(isMimikara(selected.level) ? selected : null);
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [toggled, setToggled] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try { setCollapsed(localStorage.getItem("hanami:tree-hidden") === "1"); } catch { /* Session only. */ }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  function togglePanel() {
+    setToggled(true);
+    setCollapsed(!collapsed);
+    try { localStorage.setItem("hanami:tree-hidden", collapsed ? "0" : "1"); } catch { /* Session only. */ }
+  }
   const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const current = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
     const group = current?.closest<HTMLElement>(".tree-group");
     if (current && group) group.scrollTop = Math.max(0, current.offsetTop - 100);
-  }, [open, selected]);
+  }, [open, selected, collapsed]);
+
+  function numbers(level: Level, from: number, to: number) {
+    const { fresh, learning, due } = count(level, from, to);
+    return <>
+      <span className="tree-new" data-empty={!fresh}>{ready ? fresh : "–"}<span className="sr-only"> thẻ mới</span></span>
+      <span className="tree-learning" data-empty={!learning}>{ready ? learning : "–"}<span className="sr-only"> đang học</span></span>
+      <span className="tree-due" data-empty={!due}>{ready ? due : "–"}<span className="sr-only"> đến hạn</span></span>
+    </>;
+  }
 
   function leaf(s: Section, title: string) {
     const current = s.level === selected.level && s.unit === selected.unit && s.part === selected.part;
     return (
       <Link key={s.part} prefetch={false} href={sectionLink(s)} onClick={() => setOpen(false)}
         aria-current={current ? "page" : undefined} className="tree-leaf">
-        {s.level === "N3" ? <FileText size={15} /> : <span className="tabular">{String(s.unit).padStart(2, "0")}</span>}
-        <span>{title}</span>
-        {s.level === "N3" && <small>#{s.from}–{s.to}</small>}
+        <span className="tree-name">
+          {!isMimikara(s.level) && <small>{String(s.unit).padStart(2, "0")}</small>}
+          <span>{title}</span>
+          {isMimikara(s.level) && <small>#{s.from}–{s.to}</small>}
+        </span>
+        {numbers(s.level, s.from, s.to)}
       </Link>
     );
   }
 
   return (
-    <aside className="vocab-menu" onKeyDown={e => {
+    <aside className="vocab-menu" data-collapsed={collapsed} data-toggled={toggled} onKeyDown={e => {
       if (open && e.key === "Escape") { setOpen(false); toggle.current?.focus(); }
     }}>
+      <button type="button" className="tree-collapse" onClick={togglePanel} aria-controls="vocab-tree"
+        aria-expanded={!collapsed} aria-label={collapsed ? "Hiện mục lục" : "Ẩn mục lục"}
+        title={collapsed ? "Hiện mục lục" : "Ẩn mục lục"}>
+        {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+      </button>
       <button ref={toggle} className="tree-toggle" aria-expanded={open} aria-controls="vocab-tree"
         onClick={() => setOpen(v => !v)}>
         <ListTree size={20} /> <span>Mục lục</span>
@@ -41,34 +75,41 @@ export function CourseTree({ units, selected }: { units: Unit[]; selected: Secti
         <ChevronDown size={16} />
       </button>
       <nav ref={nav} id="vocab-tree" data-open={open} aria-label="Mục lục">
-        <h2><ListTree size={18} /> Mục lục</h2>
+        <div className="tree-head">
+          <h2><ListTree size={18} /> Mục lục</h2>
+          <span className="tree-new">Mới</span>
+          <span className="tree-learning" title="Thẻ đang chờ bước học hoặc học lại">Đang học</span>
+          <span className="tree-due" title="Thẻ có thể ôn ngay">Đến hạn</span>
+        </div>
         {levels.map(level => {
           const items = units.filter(u => u.level === level);
           const visible = expanded === level;
-          const Icon = visible ? FolderOpen : Folder;
           return (
-            <div key={level}>
+            <div className="tree-book" key={level}>
               <button className="tree-level" aria-expanded={visible}
                 onClick={() => setExpanded(visible ? null : level)}>
-                <Icon size={20} /><span>{level} <small>{items[0].book}</small></span>
-                <ChevronRight size={16} />
+                <span className="tree-name"><ChevronRight size={16} />{level} <small>{items[0].book}</small></span>
+                {numbers(level, items[0].stt_from, items[items.length - 1].stt_to)}
               </button>
               {visible && <div className="tree-group">
                 {items.map(u => {
                   const parts = sectionsFor(u);
-                  if (level !== "N3") return <div key={u.unit}>{leaf(parts[0], u.title_vi)}</div>;
+                  if (!isMimikara(level)) return <div key={u.unit}>{leaf(parts[0], u.title_vi)}</div>;
+                  const active = branch?.level === level && branch.unit === u.unit;
                   return (
                     <div key={u.unit}>
-                      <button className="tree-unit" aria-expanded={branch === u.unit} onClick={e => {
+                      <button className="tree-unit" aria-expanded={active} onClick={e => {
                         const group = e.currentTarget.closest<HTMLElement>(".tree-group");
                         const button = e.currentTarget;
-                        setBranch(branch === u.unit ? null : u.unit);
+                        setBranch(active ? null : u);
                         requestAnimationFrame(() => { if (group) group.scrollTop = button.offsetTop; });
                       }}>
-                        <ChevronRight size={15} />
-                        <span><b>{unitLabel(u)}</b> · {u.title_vi}</span>
+                        <span className="tree-name"><ChevronRight size={15} />
+                          <span><b>{unitLabel(u)}</b> · {u.title_vi}</span>
+                        </span>
+                        {numbers(level, u.stt_from, u.stt_to)}
                       </button>
-                      {branch === u.unit && <div className="tree-parts">
+                      {active && <div className="tree-parts">
                         {parts.map(s => leaf(s, s.label))}
                       </div>}
                     </div>

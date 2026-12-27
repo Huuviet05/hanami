@@ -27,7 +27,7 @@ export function SettingsView({
   notice?: string | null;
 }) {
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
+    <div className="settings-layout mx-auto grid gap-6">
       <div>
         <p className="kicker">Tài khoản và dữ liệu cá nhân</p>
         <h1>Cài đặt tài khoản</h1>

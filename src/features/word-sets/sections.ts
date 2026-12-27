@@ -1,4 +1,4 @@
-import { courseLink, unitLabel, type Unit } from "./course";
+import { courseLink, isMimikara, unitLabel, type Unit } from "./course";
 
 export type Section = {
   level: Unit["level"];
@@ -27,18 +27,28 @@ const ends: Record<number, number[]> = {
   12: [857, 867, 876, 880],
 };
 
+// N2/N1 restart groups of up to 20 terms at each main or matome boundary.
+function groupEnds(start: number, count: number) {
+  return Array.from({ length: Math.ceil(count / 20) }, (_, i) =>
+    start + Math.min(count, (i + 1) * 20) - 1);
+}
+
 export function sectionsFor(u: Unit): Section[] {
   const { unit, level } = u;
-  const main = level === "N3" ? ends[unit] : [u.stt_to];
+  const grouped = level === "N2" || level === "N1";
+  const main = level === "N3" ? ends[unit] : grouped ? groupEnds(u.stt_from, u.main_count) : [u.stt_to];
   if (main?.at(-1) !== u.stt_from + u.main_count - 1)
     throw Error("Kiểm tra mốc chia bài " + unitLabel(u));
-  const limits = u.matome_count ? [...main, u.stt_to] : main;
+  const summaries = grouped ? groupEnds(u.stt_from + u.main_count, u.matome_count)
+    : u.matome_count ? [u.stt_to] : [];
+  const limits = [...main, ...summaries];
   return limits.map((to, i) => {
     const from = i ? limits[i - 1] + 1 : u.stt_from;
-    const summary = i === main.length;
+    const summary = i >= main.length;
     if (from > to) throw Error("Sai thứ tự bài " + unitLabel(u));
-    const label = level !== "N3" ? unitLabel(u) : summary ? "Tổng hợp"
-      : main.length === 1 ? "Katakana " + (unit === 6 ? "A" : "B") : "Bài " + (i + 1);
+    const label = !isMimikara(level) ? unitLabel(u)
+      : summary ? (summaries.length === 1 ? "Tổng hợp" : "Tổng hợp " + (i - main.length + 1))
+      : level === "N3" && main.length === 1 ? "Katakana " + (unit === 6 ? "A" : "B") : "Bài " + (i + 1);
     return { level, unit, part: i + 1, from, to, label, summary };
   });
 }
@@ -50,9 +60,9 @@ export function sectionFor(u: Unit, part?: number, stt?: number) {
 }
 
 export function sectionLink(s: Section, stt?: number) {
-  return courseLink(s) + (s.level === "N3" ? "&phan=" + s.part : "") + (stt ? "&tu=" + stt : "");
+  return courseLink(s) + (isMimikara(s.level) ? "&phan=" + s.part : "") + (stt ? "&tu=" + stt : "");
 }
 
 export function sectionLabel(s: Section) {
-  return s.level === "N3" ? unitLabel(s) + " · " + s.label : s.label;
+  return isMimikara(s.level) ? unitLabel(s) + " · " + s.label : s.label;
 }

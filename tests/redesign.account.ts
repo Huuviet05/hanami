@@ -126,13 +126,8 @@ test("Redesign · Flashcard 3D lật, vuốt chỉ lật không chấm, giảm c
   const remember = page.getByRole("button", { name: "Nhớ", exact: true });
   await expect(remember).toBeDisabled();
   // Ensure the one-shot page-enter transform finishes before snapshotting exact y coordinate.
-  await page.evaluate(async () => {
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => (a as CSSAnimation).animationName === "page-in")
-        .map((a) => a.finished.catch(() => undefined)),
-    );
+  await page.locator("main.page-enter").evaluate(async main => {
+    await Promise.all(main.getAnimations().map(animation => animation.finished.catch(() => undefined)));
   });
   const boxBefore = await remember.boundingBox();
   await capture(page, "r-flashcard-front", false);
@@ -234,6 +229,39 @@ test("Redesign · Quiz chuyển câu theo hướng, JLPT tắt trang trí, Compl
   await page.reload();
   await expect(page.getByRole("heading", { name: "4/5 câu đúng · 80%" })).toBeVisible();
   await expect(page.locator(".result-hero")).not.toHaveAttribute("data-play", "true");
+});
+
+test("Redesign · Thanh menu quản trị và thống kê thích ứng theo chiều rộng", async ({ page }) => {
+  state.role = "admin";
+  await login(page);
+  await page.setViewportSize({ width: 1863, height: 930 });
+  await page.locator(".learn-nav-desktop").getByRole("link", { name: "Thống kê" }).click();
+  await expect(page.locator(".analytics-layout")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await capture(page, "wide-stats", false);
+  const header = page.locator(".site-header");
+  for (const width of [1863, 1581, 1440, 1341, 1180, 1024, 932, 901, 721, 640, 390, 360]) {
+    await page.setViewportSize({ width, height: 930 });
+    const bounds = await header.evaluate(h => {
+      const parts = [".brand", ".learn-nav-wrap", ".site-actions"].map(selector =>
+        h.querySelector(selector)!.getBoundingClientRect());
+      return { height: h.clientHeight, overflow: document.documentElement.scrollWidth - innerWidth,
+        gaps: [parts[1].left - parts[0].right, parts[2].left - parts[1].right] };
+    });
+    expect(bounds.overflow, String(width)).toBeLessThanOrEqual(0);
+    if (width >= 1180) {
+      expect(bounds.height, String(width)).toBeLessThanOrEqual(84);
+      expect(Math.min(...bounds.gaps), String(width)).toBeGreaterThanOrEqual(8);
+    }
+    if ([1863, 360].includes(width)) {
+      await page.locator(".learn-nav-more:visible").click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await capture(page, "tools-" + width, false);
+      await fit(page);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
+    }
+  }
 });
 
 test("Redesign · Điều hướng nav-ink, bảng chữ kana-mark, sóng nước 水 và thống kê dark", async ({ page }) => {

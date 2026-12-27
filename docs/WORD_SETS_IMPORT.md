@@ -1,16 +1,18 @@
 # Từ vựng Nhật – Việt
 
-Trang [`/bo-tu-vung`](../src/app/bo-tu-vung/page.tsx) mở cho mọi người, kể cả khách. Có 1.059 mục N5 (bài 01–25), 884 mục N4 (bài 26–50) và 880 mục N3 (Unit 01–12). Giữ nguyên số thứ tự của tệp, gồm cả 60 mục tổng hợp N3. Mỗi thẻ có đường dẫn như `/bo-tu-vung?cap=N3&bai=2&tu=221`. Trình duyệt lưu vị trí học theo khách hoặc tài khoản.
+Trang [`/bo-tu-vung`](../src/app/bo-tu-vung/page.tsx) mở cho mọi người, kể cả khách. Có 5.153 mục, gồm 1.059 N5, 884 N4, 880 N3, 1.160 N2 và 1.170 N1. Giữ nguyên mã và số thứ tự theo cấp. Mỗi thẻ có đường dẫn như `/bo-tu-vung?cap=N3&bai=2&tu=221`. Trình duyệt lưu vị trí học theo khách hoặc tài khoản.
 
-Máy chủ đọc `Tu-vung-N5-N4-N3.json` và `mucluc.json` trong `seed/bo-tu-vung-N5-N4-N3` khi build. Khi cập nhật dữ liệu, đồng bộ bản tổng, bản theo cấp và từng bài. Chạy `pnpm test` để đối chiếu, sau đó build và phát hành lại. Kiểm tra hai tệp JSON này có trong danh sách tệp gửi lên Vercel. Trang chỉ hiển thị các trường học tập của bài đang mở hoặc kết quả tìm kiếm.
+Máy chủ đọc `Tu-vung-N5-N4-N3.json` và `mucluc.json` trong `seed/bo-tu-vung-full-N5-N1` khi build. Khi cập nhật dữ liệu, đồng bộ bản tổng, bản theo cấp và từng bài. Chạy `pnpm test` để đối chiếu, sau đó build và phát hành lại. Kiểm tra hai tệp JSON này có trong danh sách tệp gửi lên Vercel. Trang chỉ hiển thị các trường học tập của bài đang mở hoặc kết quả tìm kiếm.
 
 ### Cây mục lục và lịch ôn
 
-Trang có 116 bài học từ 62 tệp bài gốc. N5 và N4 mỗi cấp có 25 bài. N3 có 63 bài chính và 3 phần tổng hợp trong 12 Unit. [Mốc kết thúc từng bài](../src/features/word-sets/sections.ts) dùng số thứ tự trong dữ liệu gốc. Ví dụ `/bo-tu-vung?cap=N3&bai=1&phan=2` mở Unit 01, bài 2, từ số 18 đến 34. Tham số `tu` được ưu tiên để các liên kết cũ vẫn mở đúng bài.
+Trang có 242 phần học từ 89 tệp bài gốc. N5 và N4 mỗi cấp có 25 bài. N3 có 63 bài chính và 3 phần tổng hợp trong 12 Unit. N2 có 13 Unit và N1 có 14 Unit. Mỗi cấp mới có 63 phần, tối đa 20 từ mỗi phần. Phần tổng hợp bắt đầu nhóm mới, giữ liên tục số thứ tự. [Mốc kết thúc từng bài](../src/features/word-sets/sections.ts) dùng số thứ tự trong dữ liệu gốc. Ví dụ `/bo-tu-vung?cap=N3&bai=1&phan=2` mở Unit 01, bài 2, từ số 18 đến 34. Tham số `tu` được ưu tiên để các liên kết cũ vẫn mở đúng bài.
+
+Khi học, dùng `R` để nghe từ và `Shift + R` để nghe câu ở mặt sau nếu có ví dụ. Dùng `Ctrl + Z` để hoàn tác lần chấm gần nhất khi nút Hoàn tác khả dụng. Trong ô tìm kiếm, phím này chỉ sửa nội dung nhập.
 
 Mỗi thẻ được lập lịch theo `id`. Với khách, lịch FSRS và vị trí học lưu trong trình duyệt. Xóa dữ liệu trang web sẽ xóa lịch khách. Khi đăng nhập, Hanami lưu trên máy chủ. Trang tải lại các thay đổi khi mở bài, quay lại tab, có mạng trở lại và mỗi phút khi tab đang hiển thị.
 
-Áp dụng [migration đồng bộ](../supabase/migrations/20261226160923_vocabulary_course_progress.sql) trước khi phát hành. `POST /api/v1/course-progress` xác minh tài khoản, đối chiếu mã từ và tính lịch FSRS. Hàm `sync_course_progress` lấy chủ sở hữu từ phiên Hanami, kiểm tra phiên bản thẻ và ghi cả lịch lẫn vị trí trong một giao dịch. Gửi lại cùng thao tác sau lỗi mạng không chấm thêm lần nữa. Khi hai thiết bị cùng chấm, phiên bản đã lưu trước được giữ. Hoàn tác khôi phục lịch trước đó và giữ phiên bản để thiết bị cũ không nhập lại thẻ đã hoàn tác.
+Áp dụng [migration đồng bộ](../supabase/migrations/20261226160923_vocabulary_course_progress.sql) và [mở rộng mã thẻ N2, N1](../supabase/migrations/20261226211247_vocabulary_course_n2_n1.sql) trước khi phát hành. `POST /api/v1/course-progress` xác minh tài khoản, đối chiếu mã từ và tính lịch FSRS. Hàm `sync_course_progress` lấy chủ sở hữu từ phiên Hanami, kiểm tra phiên bản thẻ và ghi cả lịch lẫn vị trí trong một giao dịch. Gửi lại cùng thao tác sau lỗi mạng không chấm thêm lần nữa. Khi hai thiết bị cùng chấm, phiên bản đã lưu trước được giữ. Hoàn tác khôi phục lịch trước đó và giữ phiên bản để thiết bị cũ không nhập lại thẻ đã hoàn tác.
 
 Hanami tự nhập tiến độ khách khi người học đăng nhập trên trình duyệt đã học. Sau đăng nhập bằng Google hoặc email, trang Hôm nay hoặc trang đặt mục tiêu lần đầu thực hiện bước này. Trang từ vựng cũng kiểm tra tiến độ còn thiếu. Nếu kết nối bị gián đoạn, trang tự gửi lại. Các thẻ đang chờ xác nhận và vị trí học tương ứng vẫn gắn với tài khoản đã bắt đầu nhận dữ liệu.
 
@@ -18,7 +20,7 @@ Thứ tự ưu tiên là bản trên máy chủ, bản của chính tài khoản
 
 ## Bài bổ sung qua CMS
 
-Nội dung dưới đây mô tả luồng nhập và báo cáo thử nghiệm trước đây của CMS. Học liệu đã xuất bản qua CMS nằm tại [`/bo-tu-vung/bo-sung`](../src/app/bo-tu-vung/bo-sung/page.tsx), yêu cầu tài khoản. Dữ liệu 62 bài trên được đóng gói cùng ứng dụng.
+Nội dung dưới đây mô tả luồng nhập và báo cáo thử nghiệm trước đây của CMS. Học liệu đã xuất bản qua CMS nằm tại [`/bo-tu-vung/bo-sung`](../src/app/bo-tu-vung/bo-sung/page.tsx), yêu cầu tài khoản. Dữ liệu 89 bài gốc N5–N1 được đóng gói cùng ứng dụng.
 
 > **Nguyên tắc trung thực và bản quyền:** Hanami **không** chép nội dung từ trang web có bản quyền, **không** tự bịa danh sách từ hay số thứ tự Mimi Kara, **không** gắn nhãn Mimi Kara cho dữ liệu thử hoặc từ vựng tự soạn, **không** tự cấp quyền quản trị và **không** tự xác nhận quyền sử dụng hay xuất bản khi chưa có phê duyệt.
 

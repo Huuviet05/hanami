@@ -426,8 +426,9 @@ test("T21–T23 · cấu hình, luyện riêng, hoàn tác sau thẻ cuối và 
   await page.getByRole("button", { name: "Dễ", exact: true }).click();
   const undo = page.getByRole("button", { name: "Hoàn tác lần chấm" });
   await expect(undo).toBeEnabled();
+  await expect(undo).toHaveAttribute("aria-keyshortcuts", "Control+Z");
   await page.screenshot({ path: info.outputPath("undo.png"), fullPage: true });
-  await undo.click();
+  await page.keyboard.press("Control+z");
   await expect(page.getByText(/Đã hoàn tác và/)).toBeVisible();
   await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
   await expect(page.getByRole("button", { name: "Xem đáp án" })).toBeEnabled();

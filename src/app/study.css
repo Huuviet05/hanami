@@ -1,4 +1,4 @@
-.reader { max-width:1080px; margin:auto; }
+.reader { max-width:94rem; margin:auto; }
 .reader:not([data-step="0"]) :is(.reader-footer,.reader-body) { max-width:760px; margin-inline:auto; }
 .reader-header,.steps,.steps button,.result-line,.reader-footer,.speaker { display:flex; align-items:center; }
 .reader-header,.reader-footer { justify-content:space-between; gap:12px; }

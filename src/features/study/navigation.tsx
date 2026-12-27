@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Grid2X2,
+  LayoutGrid,
   House,
   Headphones,
   Languages,
@@ -34,13 +35,13 @@ const primaryDesktop = [
 
 const secondaryItems = [
   ["/bo-tu-vung", "Bộ từ vựng", BookOpen],
-  ["/lo-trinh/n3", "Lộ trình N3", Headphones],
-  ["/thu-vien", "Thư viện cá nhân", Library],
-  ["/bo-the", "Bộ thẻ", Layers],
-  ["/jlpt", "JLPT N5 rút gọn", Target],
   ["/bang-chu", "Bảng chữ", Grid2X2],
+  ["/bo-the", "Bộ thẻ", Layers],
   ["/tra-tu", "Tra từ", Search],
+  ["/lo-trinh/n3", "Lộ trình N3", Headphones],
   ["/ngu-phap", "Ngữ pháp", Languages],
+  ["/thu-vien", "Thư viện cá nhân", Library],
+  ["/jlpt", "JLPT N5 rút gọn", Target],
   ["/cai-dat", "Cài đặt", Settings],
 ] as const;
 
@@ -98,7 +99,7 @@ function useNavInk(ref: RefObject<HTMLElement | null>, key: string, path: string
     return () => observer.disconnect();
   }, [ref, key, path]);
 }
-const closed = { opacity: 0, y: -4, scale: 0.985 };
+const closed = { opacity: 0, y: -8, scale: 0.96 };
 
 function menuItems(wrapper: HTMLDivElement) {
   return Array.from(wrapper.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')).filter(
@@ -118,7 +119,7 @@ function ToolsPanel({ children }: { children: ReactNode }) {
       inert={!present}
       initial={animate ? closed : false}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
       variants={{
         close: (enabled: boolean) =>
           enabled
@@ -213,8 +214,9 @@ export function StudyNav() {
           aria-haspopup="menu"
           onClick={(e) => toggle(e.currentTarget)}
         >
-          <ChevronDown size={18} />
+          <LayoutGrid size={17} />
           Công cụ
+          <ChevronDown size={15} />
         </button>
         <span className="nav-ink" aria-hidden="true" />
       </nav>
@@ -245,6 +247,9 @@ export function StudyNav() {
         {open && (
           <ToolsPanel key="tools">
             <div className="nav-menu-desktop-list">
+              <div className="nav-menu-titles" aria-hidden="true">
+                <span>Học tập</span><span>Tra cứu &amp; luyện thi</span>
+              </div>
               {secondaryItems.map(([href, title, Icon]) => (
                 <Link
                   key={href}
@@ -253,7 +258,7 @@ export function StudyNav() {
                   aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
-                  <Icon size={17} />
+                  <span className="nav-tool-icon"><Icon size={18} /></span>
                   {title}
                 </Link>
               ))}

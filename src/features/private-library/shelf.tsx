@@ -50,7 +50,7 @@ export function Shelf({ sources }: { sources: Summary[] }) {
     }
   }
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="kicker mb-2 flex items-center gap-2">

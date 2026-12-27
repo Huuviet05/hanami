@@ -65,7 +65,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
   const hasFilters = Boolean(skill || topic || mode || includeRetry || includeHinted || days !== "30");
 
   return (
-    <div className="grid gap-6">
+    <div className="analytics-layout grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="kicker">Đánh giá tiến bộ</p>
@@ -81,7 +81,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
         </Link>
       </div>
 
-      <section className="surface grid gap-4 p-4 sm:p-6" aria-label="Bộ lọc thống kê">
+      <section className="analytics-filters surface grid gap-4 p-4 sm:p-6" aria-label="Bộ lọc thống kê">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Khoảng ngày">
           {dayOptions.map((opt) => (
             <button
@@ -220,7 +220,7 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
             </div>
           </div>
 
-          <section className="surface grid gap-3 p-5" aria-label="Phân tách nhóm dữ liệu">
+          <section className="analytics-cohorts surface grid gap-3 p-5" aria-label="Phân tách nhóm dữ liệu">
             <h2 className="text-base">Độ tin cậy số liệu</h2>
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="status-badge" data-tone="correct">
