@@ -184,6 +184,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. [Đợt 12](./docs/PROGRESS.md#wave-12) hoàn tất MED-02 và MED-10. OPS-07 và CMS-09 còn một phần. |
 | 12.1 · Tự tạo phụ đề | AID-01, AID-02, AID-08, MED-10 | [Đã thử](./docs/PROGRESS.md#wave-12-1) nhận diện và dịch cục bộ, furigana, kết nối YouTube. Chưa đủ điều kiện đóng tác vụ AI có hạn mức và dịch theo ngữ cảnh. |
 | 12.2 · YouTube | MED-10, AID-01, AID-02, AID-08 | [Nhập từ liên kết](./docs/PROGRESS.md#wave-12-2) và tạo lời Nhật, dịch Việt, furigana bằng hạn mức chung. Còn thiếu sổ hạn mức AI liên máy chủ. |
+| 12.3 · Hội thoại dài | MED-10, AID-02, AID-08 | [Ghép lời Nhật và bản dịch theo đoạn](./docs/PROGRESS.md#wave-12-3), tạo tiếp phần bị ngắt và kiểm tra cách đọc theo ngữ cảnh. Cần đo thêm trên nhiều giọng và đối chiếu toàn bài. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |

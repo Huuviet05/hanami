@@ -182,25 +182,101 @@ test("YouTube · nguồn không khả dụng vẫn cho dán lời riêng", async
   await expect(page.locator(".private-lines ruby rt").first()).toHaveText("みず", { timeout: 30000 });
 });
 
+test("YouTube · tiếp tục đoạn bị ngắt, chỉ lưu khi đã ghép đủ và mở lại được", async ({ page }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const cursors: (string | undefined)[] = [];
+  let writes = 0;
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.YT={Player:class {
+      constructor(el,options){this.el=el;el.textContent="Đã tải lại"; if(!window.retried){window.retried=true;setTimeout(()=>options.events.onError(),20)}}
+      destroy(){}
+    }};window.onYouTubeIframeAPIReady();`,
+    }),
+  );
+  page.on("request", (req) => {
+    if (req.url().endsWith("/api/v1/library") && req.method() === "POST" && req.postDataJSON().action === "begin")
+      writes++;
+  });
+  await page.route("**/api/v1/library/youtube", async (r) => {
+    cursors.push(r.request().postDataJSON().cursor);
+    if (cursors.length === 2) return r.fulfill({ status: 429, json: { error: "Hết lượt tạm thời." } });
+    await r.continue();
+  });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await by("Thêm học liệu").click();
+  await by("YouTube").click();
+  await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/longvideo01");
+  await by("Đồng ý và tạo phụ đề").click();
+  await expect(page.getByText("Hết lượt tạm thời.")).toBeVisible();
+  expect(writes).toBe(0);
+  await by("Tiếp tục phần đang dở").press("Enter");
+  await expect(page.locator(".private-lines li")).toHaveCount(4);
+  expect(writes).toBe(1);
+  expect(cursors).toHaveLength(5);
+  expect(cursors[0]).toBeUndefined();
+  expect(cursors[1]).toBeTruthy();
+  expect(cursors[2]).toBe(cursors[1]);
+  expect(new Set(cursors.slice(1)).size).toBe(3);
+  await expect(page.locator(".private-lines rt").first()).toHaveText("ふたり", { timeout: 30000 });
+  await expect(page.locator(".private-lines rt").nth(1)).toHaveText("みえけん");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await by("Tải lại trình phát").click();
+  await expect(by("Tải lại trình phát")).toHaveCount(0);
+  await expect(page.getByText("Đã tải lại")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".private-lines li")).toHaveCount(4);
+  await expect(page.locator(".private-lines rt").nth(1)).toHaveText("みえけん", { timeout: 30000 });
+  expect(cursors).toHaveLength(5);
+});
+
 if (process.env.HANAMI_YOUTUBE_TEST === "1")
   test("YouTube thật · nhận diện, dịch Việt và thêm furigana", async ({ page }) => {
-    test.setTimeout(210000);
+    test.setTimeout(420000);
     const id = process.env.HANAMI_YOUTUBE_ID!;
     expect(id).toMatch(/^[\w-]{11}$/);
     const by = (name: string) => page.getByRole("button", { name, exact: true });
     await by("Thêm học liệu").click();
     await by("YouTube").click();
     await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/" + id);
-    const reply = page.waitForResponse((r) => r.url().endsWith("/api/v1/library/youtube"), { timeout: 180000 });
+    const reply = () => page.waitForResponse((r) => r.url().endsWith("/api/v1/library/youtube"), { timeout: 180000 });
+    const first = reply();
+    const saved: {
+      duration: number;
+      cues: { autoJa: boolean; autoVi: boolean; vi: string; start: number; end: number }[];
+    }[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith("/api/v1/library") && r.method() === "POST" && r.postDataJSON().action === "begin")
+        saved.push(r.postDataJSON());
+    });
     await by("Đồng ý và tạo phụ đề").click();
-    const res = await reply;
-    const data = await res.json();
-    expect(res.status(), data?.error).toBe(200);
-    expect(data.cues.length).toBeGreaterThan(0);
-    expect(data.cues.every((c: { autoJa: boolean; autoVi: boolean; vi: string }) => c.autoJa && c.autoVi && c.vi)).toBe(
-      true,
-    );
+    let response = await first;
+    for (let i = 0; ; i++) {
+      const part = await response.json();
+      expect(response.status(), part?.error).toBe(200);
+      expect(part.index).toBe(i);
+      if (!part.next) {
+        expect(part.total).toBe(i + 1);
+        break;
+      }
+      response = await reply();
+    }
     await expect(page.locator(".private-lines rt").first()).toBeVisible({ timeout: 30000 });
+    expect(saved).toHaveLength(1);
+    const [data] = saved;
+    expect(data.cues.length).toBeGreaterThan(0);
+    expect(
+      data.cues.every(
+        (c, i) =>
+          c.autoJa &&
+          c.autoVi &&
+          c.vi &&
+          c.start < c.end &&
+          c.end <= data.duration &&
+          (!i || data.cues[i - 1].end <= c.start),
+      ),
+    ).toBe(true);
     await expect(page.locator(".private-lines")).toContainText(data.cues[0].vi);
     await expect(page.locator("iframe[src*='youtube-nocookie.com']").first()).toBeVisible();
     console.log(

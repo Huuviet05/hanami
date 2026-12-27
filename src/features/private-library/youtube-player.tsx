@@ -59,6 +59,8 @@ export function VideoPlayer({
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const initialTime = useEffectEvent(() => Math.max(0, Math.floor((start ?? 0) / 1000)));
   const durationChanged = useEffectEvent((size: number) => onDuration?.(size));
   const tick = useEffectEvent(() => onTick?.());
   const paused = useEffectEvent(() => onPause?.());
@@ -80,7 +82,7 @@ export function VideoPlayer({
           height: "100%",
           videoId: id,
           host: "https://www.youtube-nocookie.com",
-          playerVars: { playsinline: 1, origin: location.origin },
+          playerVars: { playsinline: 1, origin: location.origin, start: initialTime() },
           events: {
             onReady: ({ target: v }: { target: Video }) => {
               if (ended) return;
@@ -139,14 +141,29 @@ export function VideoPlayer({
       video?.destroy();
       if (api) api.current = null;
     };
-  }, [id, api]);
+  }, [id, api, attempt]);
   return (
     <div>
-      <div className="aspect-video min-h-[200px] overflow-hidden rounded-xl bg-black" ref={mount} />
+      <div className="aspect-video min-h-[200px] w-full max-w-full overflow-hidden rounded-xl bg-black" ref={mount} />
       {failed && (
         <p role="alert">
           Không thể phát video nhúng.{" "}
-          <a className="underline" href={"https://www.youtube.com/watch?v=" + id} target="_blank" rel="noreferrer">
+          <button
+            className="min-h-11 px-2 font-semibold text-accent"
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            Tải lại trình phát
+          </button>{" "}
+          <a
+            className="underline"
+            href={"https://www.youtube.com/watch?v=" + id + "&t=" + Math.floor((start ?? 0) / 1000) + "s"}
+            target="_blank"
+            rel="noreferrer"
+          >
             Mở trên YouTube
           </a>
         </p>

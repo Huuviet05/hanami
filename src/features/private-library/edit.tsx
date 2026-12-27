@@ -128,7 +128,7 @@ export function Edit({
                   value={start}
                   onChange={(e) => {
                     setStart(e.target.value);
-                    update({ start: milliseconds(e.target.value), manualTiming: true });
+                    update({ start: milliseconds(e.target.value), manualTiming: true, estimated: undefined });
                   }}
                 />
               </label>
@@ -139,7 +139,7 @@ export function Edit({
                   value={end}
                   onChange={(e) => {
                     setEnd(e.target.value);
-                    update({ end: milliseconds(e.target.value), manualTiming: true });
+                    update({ end: milliseconds(e.target.value), manualTiming: true, estimated: undefined });
                   }}
                 />
               </label>
@@ -150,7 +150,7 @@ export function Edit({
                 lang="ja"
                 maxLength={500}
                 value={current.ja}
-                onChange={(e) => update({ ja: e.target.value, autoJa: false })}
+                onChange={(e) => update({ ja: e.target.value, autoJa: false, readings: undefined })}
               />
             </label>
             <label>

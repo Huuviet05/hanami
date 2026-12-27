@@ -171,7 +171,11 @@ Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 3. Trên nguồn cũ còn trống, chọn **Tạo phụ đề tự động**. Nếu đã có câu tiếng Nhật, chọn **Dịch câu còn thiếu**. Kiểm tra câu và mốc trước khi lưu. Bật **Furigana** để đọc chữ nhỏ trên kanji. Tắt **Dịch Việt** để luyện nghe.
 4. Với video YouTube, chọn **YouTube**, dán liên kết rồi nhấn **Đồng ý và tạo phụ đề**. Dành cho người đủ 18 tuổi có quyền xử lý video công khai cho phép nhúng, tối đa 30 phút. Máy chủ kiểm tra video, tạo lời Nhật và dịch Việt qua Google. Trình duyệt thêm furigana. Không cần khóa cá nhân. Khi nguồn không được hỗ trợ hoặc hết lượt miễn phí, chọn **Dán bản chép lời có sẵn** để nhập lời kèm mốc và dịch tại máy.
 
-Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-2) và [cấu hình máy chủ](./docs/ARCHITECTURE.md#phụ-đề-youtube--122).
+5. Với video YouTube dài hơn 5 phút, giữ nguyên cửa sổ nhập. Hanami xử lý lần lượt từng phần và dùng nhiều lượt miễn phí. Khi bị ngắt sau một phần đã xong, chọn **Tiếp tục phần đang dở** trong vòng 15 phút. Nếu đóng hoặc tải lại trang, bạn cần tạo lại. Hanami chỉ thêm bài vào thư viện khi đã ghép đủ các phần.
+
+Nhãn **Ước tính** chỉ những câu Hanami đã chia lại mốc. Các mốc còn lại do máy nhận diện cũng có thể lệch. Khi trình phát nhúng gặp lỗi, chọn **Tải lại trình phát** hoặc **Mở trên YouTube**.
+
+Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-3) và [cấu hình máy chủ](./docs/ARCHITECTURE.md#phụ-đề-youtube--122).
 
 ### Nhập thủ công
 

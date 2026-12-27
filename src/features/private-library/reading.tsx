@@ -16,7 +16,7 @@ export function useReadings(cues: Cue[], enabled: boolean) {
     worker.onerror = failed;
     worker.onmessage = ({ data }) => {
       if (!data.tokens) return failed();
-      const entries = new Map(cues.map((cue, i) => [cue.id, rubyParts(cue.ja, data.tokens[i])]));
+      const entries = new Map(cues.map((cue, i) => [cue.id, rubyParts(cue.ja, data.tokens[i], cue.readings)]));
       setState({ for: cues, data: entries });
       worker.terminate();
     };

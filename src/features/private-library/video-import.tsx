@@ -1,38 +1,19 @@
 "use client";
 
 import { Languages, Subtitles } from "lucide-react";
-import { useState } from "react";
-import { z } from "zod";
+import { useRef, useState } from "react";
+import { collectVideo, videoDraft, type VideoDraft } from "./video-job";
 import { Button } from "@/components/ui/button";
-import { checkTrack, maxDuration, track } from "./captions";
+import { checkTrack, maxDuration } from "./captions";
 import { pastedTranscript, videoOrigin, youtubeId } from "./transcript";
 import { translateMissing, type Task } from "./local-ai";
 import { VideoPlayer } from "./youtube-player";
 import { storeSource } from "./import-job";
 
 export type Execute = (job: (task: Task) => Promise<string>) => void;
-const result = z.union([
-  z.object({ existing: z.uuid() }),
-  z.object({ title: z.string(), duration: z.int().positive().max(maxDuration), cues: track.min(1) }),
-]);
-
-async function createLesson(id: string, task: Task) {
-  task.status("Đang kiểm tra video, nhận diện lời Nhật và dịch Việt…");
-  const response = await fetch("/api/v1/library/youtube", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, consent: true }),
-    signal: task.signal,
-    cache: "no-store",
-  }).catch(() => null);
-  const body = await response?.json().catch(() => null);
-  task.signal.throwIfAborted();
-  if (response?.status === 401 || response?.status === 403) throw Error("Đăng nhập lại để tạo phụ đề.");
-  const data = result.safeParse(body).data;
-  if (!response?.ok || !data)
-    throw Error(
-      typeof body?.error === "string" ? body.error : "Không nhận được phụ đề. Thử lại hoặc dán bản chép lời.",
-    );
+async function createLesson(draft: VideoDraft, task: Task) {
+  const id = draft.id;
+  const data = await collectVideo(draft, task);
   if ("existing" in data) return "/thu-vien/" + data.existing + "?trung=1";
   checkTrack(data.cues, data.duration);
   return storeSource(
@@ -54,6 +35,29 @@ export function VideoImport({
   const [url, setUrl] = useState("");
   const [manual, setManual] = useState(false);
   const id = youtubeId(url);
+  const job = useRef<VideoDraft | null>(null);
+  const [resume, setResume] = useState(false);
+  function reset() {
+    job.current = null;
+    setResume(false);
+    resetError();
+  }
+  function start() {
+    if (!id) return;
+    const draft = job.current?.id === id ? job.current : videoDraft(id);
+    job.current = draft;
+    execute(async (task) => {
+      try {
+        return await createLesson(draft, task);
+      } catch (e) {
+        if (!task.signal.aborted) {
+          if (!draft.next) job.current = null;
+          setResume(!!draft.next);
+        }
+        throw e;
+      }
+    });
+  }
   return (
     <fieldset className="private-fields mt-3 grid min-w-0 gap-4" disabled={busy}>
       <label>
@@ -66,7 +70,7 @@ export function VideoImport({
           value={url}
           onChange={(e) => {
             setUrl(e.target.value.trim());
-            resetError();
+            reset();
           }}
           aria-invalid={!!url && !id}
         />
@@ -77,8 +81,9 @@ export function VideoImport({
           <div className="border-l-2 border-accent pl-4">
             <p className="font-semibold">Lời Nhật, furigana và bản dịch Việt</p>
             <p className="mt-1 text-sm leading-6 text-muted">
-              Miễn phí trong hạn mức chung. Chọn video công khai cho phép nhúng, tối đa 30 phút. Hanami lưu lời theo
-              từng câu và liên kết, không tải video.
+              Miễn phí trong hạn mức chung. Chọn video công khai cho phép nhúng, tối đa 30 phút. Video dài được chia
+              nhỏ, dùng nhiều lượt miễn phí. Giữ trang mở để có thể tiếp tục nếu bị gián đoạn. Hanami lưu lời theo từng
+              câu và liên kết, không tải video.
             </p>
           </div>
           <p className="text-sm leading-6 text-muted" id="video-consent">
@@ -87,13 +92,8 @@ export function VideoImport({
             dung nhạy cảm.
           </p>
           <div>
-            <Button
-              type="button"
-              disabled={!id || busy}
-              aria-describedby="video-consent"
-              onClick={() => id && execute((task) => createLesson(id, task))}
-            >
-              <Languages /> Đồng ý và tạo phụ đề
+            <Button type="button" disabled={!id || busy} aria-describedby="video-consent" onClick={start}>
+              <Languages /> {resume ? "Tiếp tục phần đang dở" : "Đồng ý và tạo phụ đề"}
             </Button>
           </div>
         </>
@@ -107,7 +107,7 @@ export function VideoImport({
           type="button"
           variant="ghost"
           onClick={() => {
-            resetError();
+            reset();
             setManual(!manual);
           }}
         >

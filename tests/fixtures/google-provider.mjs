@@ -17,11 +17,23 @@ globalThis.fetch = async (input, options) => {
   const url = input instanceof Request ? input.url : String(input);
   if (url.startsWith("https://www.googleapis.com/youtube/v3/videos?")) {
     const id = new URL(url).searchParams.get("id");
+    if (id === "longvideo01") return Response.json({items:[{id,
+      status:{privacyStatus:"public",embeddable:true}, contentDetails:{duration:"PT13M35S"},
+      snippet:{title:"Trò chuyện cuối tuần",liveBroadcastContent:"none"}
+    }]});
     if (id === "abcdefghijk") return Response.json({items:[{id,
       status:{privacyStatus:"public",embeddable:true}, contentDetails:{duration:"PT15S"},
       snippet:{title:"Ngày mưa ở Nhật",liveBroadcastContent:"none"}
     }]});
     if (process.env.HANAMI_YOUTUBE_TEST !== "1" || id !== process.env.HANAMI_YOUTUBE_ID) return Response.json({items:[]});
+  }
+  if (url.startsWith("https://generativelanguage.googleapis.com/") && String(options?.body).includes("watch?v=longvideo01")) {
+    const [{videoMetadata}]=JSON.parse(options.body).contents[0].parts;
+    const offset=parseInt(videoMetadata.startOffset,10);
+    const stamp=(s)=>new Date((offset+s)*1000).toISOString().slice(14,19);
+    return Response.json({candidates:[{finishReason:"STOP",content:{parts:[{
+      text: JSON.stringify([{start:stamp(10),end:stamp(12),ja:"二人で三重県へ。",vi:"Hai người đến Mie.",readings:["三重県=みえけん"]}])
+    }]}}]});
   }
   if (url.startsWith("https://generativelanguage.googleapis.com/") &&
       (process.env.HANAMI_YOUTUBE_TEST !== "1" || !String(options?.body).includes("watch?v=" + process.env.HANAMI_YOUTUBE_ID)))

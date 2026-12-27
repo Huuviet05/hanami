@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contextualTokens, type Reading } from "./reading-hints";
 import { checkTrack, maxDuration, type Cue } from "./captions";
 
 export function youtubeId(value: string) {
@@ -72,12 +73,12 @@ export function pastedTranscript(raw: string, duration = maxDuration) {
   return rows;
 }
 
-export type Reading = [string, string];
+export type { Reading } from "./reading-hints";
 const kana = (text: string) => text.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));
 // Strip okurigana, keeping irregular compounds such as 今日 together.
-export function rubyParts(text: string, tokens: Reading[]): Reading[] {
+export function rubyParts(text: string, tokens: Reading[], hints: string[] = []): Reading[] {
   if (tokens.map(([base]) => base).join("") !== text) return [[text, ""]];
-  return tokens.flatMap(([base, pronunciation]) => {
+  return contextualTokens(text, tokens, hints).flatMap(([base, pronunciation]) => {
     let word = base,
       reading = kana(pronunciation),
       left = "",

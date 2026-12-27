@@ -12,6 +12,11 @@ export const cue = z.strictObject({
   autoJa: z.boolean().optional(),
   autoVi: z.boolean().optional(),
   manualTiming: z.literal(true).optional(),
+  estimated: z.literal(true).optional(),
+  readings: z
+    .array(z.string().regex(/^[\p{Script=Han}々]{1,16}=[ぁ-ゖー]{1,32}$/u))
+    .max(12)
+    .optional(),
 });
 export type Cue = z.infer<typeof cue>;
 export const track = z.array(cue).max(1200);

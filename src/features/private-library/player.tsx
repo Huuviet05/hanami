@@ -263,6 +263,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
               {active.autoJa ? "Lời tự động" : ""}
               {active.autoJa && active.autoVi ? " · " : ""}
               {active.autoVi ? "Dịch máy" : ""}
+              {active.estimated && " · Mốc ước tính"}
             </p>
           )}
           <div className="library-controls my-3">
@@ -376,6 +377,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                     <button onClick={() => jump(c)} aria-current={c.id === active?.id ? "step" : undefined}>
                       <span className="mb-1 flex items-center gap-2 text-sm font-semibold tabular-nums text-accent">
                         {c.id === source.bookmark ? <Bookmark size={16} /> : <Play size={14} />} {time(c.start)}
+                        {c.estimated && <span className="font-normal text-muted">Ước tính</span>}
                       </span>
                       <span lang="ja" className="block text-lg leading-8">
                         <Japanese cue={c} parts={readings?.get(c.id)} />

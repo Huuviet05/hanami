@@ -19,13 +19,14 @@ export function supportsFreeVideo(country: string | null, vercel: boolean) {
 }
 
 // Bound parallel requests per server instance. Google enforces the shared project quota.
-const slots = new Map<string, { busy: boolean; until: number; used: number }>();
-export function reserveVideo(user: string, now = Date.now()) {
+const slots = new Map<string, { busy: boolean; until: number; used: number; calls: number }>();
+export function reserveVideo(user: string, now = Date.now(), continuing = false) {
   for (const [id, slot] of slots) if (slot.until <= now && !slot.busy) slots.delete(id);
-  const slot = slots.get(user) ?? { busy: false, until: now + 600000, used: 0 };
-  if (slot.busy || slot.used >= 5) return null;
+  const slot = slots.get(user) ?? { busy: false, until: now + 600000, used: 0, calls: 0 };
+  if (slot.busy || slot.calls >= 15 || (!continuing && slot.used >= 5)) return null;
   slot.busy = true;
-  slot.used++;
+  slot.calls++;
+  if (!continuing) slot.used++;
   slots.set(user, slot);
   return () => {
     slot.busy = false;
