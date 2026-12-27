@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 12.1](#wave-12-1) bổ sung phụ đề tự động, dịch tại máy, furigana và YouTube. [Đợt 12](#wave-12) đã triển khai MED-02 và MED-10, kiểm tra thư viện riêng trên Supabase và phục hồi hai bản sao. Đạt 66/164 mục của [đặc tả 2.0](#wave-8), gồm 21/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 12.2](#wave-12-2) cho phép tạo phụ đề YouTube không cần khóa cá nhân. [Đợt 12.1](#wave-12-1) bổ sung phụ đề tự động, dịch tại máy, furigana và YouTube. [Đợt 12](#wave-12) đã triển khai MED-02 và MED-10, kiểm tra thư viện riêng trên Supabase và phục hồi hai bản sao. Đạt 66/164 mục của [đặc tả 2.0](#wave-8), gồm 21/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -664,3 +664,18 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Đã đẩy [b1bb03b](https://github.com/Huuviet05/hanami/commit/b1bb03bb49bf79418e0dfac8c07a6c625b005e31) và kiểm tra 345 tệp trong gói phát hành. [Vercel READY](https://vercel.com/veito/hanami-nihongo/GGgcTyz6uZx3EM98J5KCS52oiaPu) trên [Hanami Beta](https://hanami-nihongo.vercel.app/thu-vien). `pnpm beta:check` đạt, bao gồm chặn khách truy cập học liệu riêng.
 - Chrome chạy trực tiếp hai worker trên tên miền Beta với mẫu MP3 N3 của dự án. Thu được lời 「大雨のせいで電車が止まってしまいました」 từ 0 đến 3.285 mili giây, dịch thành “Xe lửa dừng lại vì trời mưa lớn.” Từ điển nhận đúng cách đọc 今日 và 学校. Phép thử này chỉ kiểm tra xử lý trong trình duyệt, không tạo thêm tài khoản hay ghi tệp vào kho thật.
+
+<a id="wave-12-2"></a>
+
+## Đợt 12.2 · Tạo bài học từ liên kết YouTube
+
+- Dán URL rồi xác nhận quyền xử lý. Máy chủ kiểm tra video công khai, cho nhúng và dài 1 giây đến 30 phút. Tự đặt tên, tạo lời Nhật có mốc và dịch tiếng Việt theo ngữ cảnh. Từ điển tạo furigana trong trình duyệt. Video vẫn phát bằng YouTube. Có thể sửa, xuất phụ đề hoặc dán bản chép lời có sẵn.
+- Google Cloud của Hanami chưa bật thanh toán. Tách hai khóa theo API, lưu ở phạm vi Production trên Vercel. Không gửi liên kết riêng tư tới Gemini. Dùng lại kho cá nhân và sao lưu hiện có, không đổi schema hoặc tài khoản học viên.
+- Dịch vụ dành cho người đủ 18 tuổi trong khu vực hỗ trợ. Hạn mức dùng chung, không tự thử lại. Còn thiếu theo dõi tác vụ AI bền vững giữa các máy chủ nên giữ nguyên số mục hoàn thành.
+- API thật đã tạo 6 câu song ngữ cho video 16 giây. Với video 9 phút 37 giây, một lần dữ liệu bị từ chối khi kiểm tra và lần chạy riêng tiếp theo trả 85 câu hợp lệ. Đây là kiểm tra cấu trúc, chưa xác minh độ chính xác của từng lời dịch hoặc toàn bộ 30 phút.
+
+### Kiểm thử 12.2
+
+- Đạt lint, typecheck, build và 134 kiểm thử Node. Đã kiểm tra gói Vercel gồm 359 tệp. Các khóa chỉ có ở phạm vi máy chủ, không đưa giá trị vào Git.
+- Chrome với Firebase Auth Emulator và kho thử đạt 4 ca thư viện. Lần thử xuyên suốt với API Google thật và video 16 giây cho 7 câu, 18 chú thích furigana, hiển thị bản dịch, mở trình phát nhúng. Số câu có thể thay đổi theo cách mô hình tách lời.
+- Chạy lại 3 ca không phụ thuộc API Google, gồm màn hình 360 px, desktop, phóng 200%, bàn phím, kiểm tra URL giả, trùng nguồn, lỗi, xác nhận quyền, nhập thủ công và đồng bộ câu. Muốn lặp lại ca trực tuyến trong môi trường thử, đặt `HANAMI_YOUTUBE_TEST=1`, `HANAMI_YOUTUBE_ID` là ID video được phép dùng, cấp hai biến máy chủ theo [kiến trúc](./ARCHITECTURE.md#phụ-đề-youtube--122) rồi chạy `pnpm test:accounts tests/library.account.ts` sau build. Ca trực tuyến dùng hạn mức thật.

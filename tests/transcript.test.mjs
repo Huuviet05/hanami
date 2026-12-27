@@ -10,7 +10,8 @@ import {
   linkedVideo,
   videoOrigin,
 } from "../src/features/private-library/transcript.ts";
-import { generateVideo } from "../src/features/private-library/youtube.ts";
+import { reserveVideo, supportsFreeVideo } from "../src/features/private-library/video-limit.ts";
+import { generateVideo, parseVideo } from "../src/features/private-library/youtube.ts";
 import { command } from "../src/features/private-library/model.ts";
 
 test("Furigana · giữ nguyên chữ, tách okurigana và không gán nhầm âm khi chuỗi thay đổi", () => {
@@ -118,23 +119,88 @@ test("Bản chép lời · dòng mốc riêng, lời nhiều dòng và mốc cu�
     assert.throws(() => pastedTranscript(text, 10000));
 });
 
-test("Gemini · không gửi thiếu khóa, hủy đúng lúc, hết hạn mức không tự thử lại hoặc lưu dở", async (t) => {
-  const id = "abcdefghijk";
-  const controller = new AbortController();
-  let code = 429;
-  const send = t.mock.method(
-    globalThis,
-    "fetch",
-    async () => new Response(JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }] }), { status: code }),
-  );
-  await assert.rejects(generateVideo(id, "", controller.signal));
+test("YouTube · chỉ gửi ID chuẩn cho YouTube rồi gửi URL chuẩn cho Gemini", async (t) => {
+  const id = "abcdefghijk",
+    signal = new AbortController().signal;
+  const keys = { youtube: "yt-test", gemini: "gem-test" };
+  let duration = "PT1M5S",
+    privacyStatus = "public",
+    code = 429;
+  const send = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.hostname === "www.googleapis.com") {
+      assert.equal(url.searchParams.get("id"), id);
+      assert.equal(options.headers["x-goog-api-key"], keys.youtube);
+      return Response.json({
+        items: [
+          {
+            id,
+            status: { privacyStatus, embeddable: true },
+            contentDetails: { duration },
+            snippet: { title: "Đoạn nghe", liveBroadcastContent: "none" },
+          },
+        ],
+      });
+    }
+    assert.equal(url.hostname, "generativelanguage.googleapis.com");
+    assert.equal(options.headers["x-goog-api-key"], keys.gemini);
+    assert.equal(
+      JSON.parse(options.body).contents[0].parts[0].fileData.fileUri,
+      "https://www.youtube.com/watch?v=" + id,
+    );
+    return Response.json({ candidates: [{ finishReason: "MAX_TOKENS" }] }, { status: code });
+  });
+  await assert.rejects(generateVideo(id, {}, signal), /Tạm ngưng/);
+  await assert.rejects(generateVideo(id + "&list=x", keys, signal));
+  await assert.rejects(generateVideo(id, keys, AbortSignal.abort()), { name: "AbortError" });
   assert.equal(send.mock.callCount(), 0);
-  await assert.rejects(generateVideo(id, "key", controller.signal), /hạn mức/);
-  assert.equal(send.mock.callCount(), 1);
+  await assert.rejects(generateVideo(id, keys, signal), /miễn phí/);
+  assert.equal(send.mock.callCount(), 2);
   code = 200;
-  await assert.rejects(generateVideo(id, "key", controller.signal), /nhận đủ/);
-  controller.abort();
-  await assert.rejects(generateVideo(id, "key", controller.signal), { name: "AbortError" });
+  await assert.rejects(generateVideo(id, keys, signal), /nhận đủ/);
+  privacyStatus = "unlisted";
+  await assert.rejects(generateVideo(id, keys, signal), /công khai/);
+  privacyStatus = "public";
+  duration = "PT30M1S";
+  await assert.rejects(generateVideo(id, keys, signal), /30 phút/);
+  assert.equal(send.mock.callCount(), 6);
+});
+
+test("YouTube · bỏ suy luận nội bộ, từ chối dịch thiếu và mốc sai", () => {
+  const line = { start: "00:03.45", end: "0:06", ja: "水です。", vi: "Nước đây." };
+  const parse = (rows) =>
+    parseVideo(
+      { finishReason: "STOP", content: { parts: [{ thought: true, text: "hidden" }, { text: JSON.stringify(rows) }] } },
+      7000,
+    );
+  assert.deepEqual(parse([line])[0], {
+    id: "a0",
+    start: 3450,
+    end: 6000,
+    ja: line.ja,
+    vi: line.vi,
+    autoJa: true,
+    autoVi: true,
+  });
+  for (const rows of [
+    [],
+    [line, line],
+    [{ ...line, vi: "" }],
+    [{ ...line, end: "00:09.000" }],
+    [{ ...line, start: "0:90" }],
+  ])
+    assert.throws(() => parse(rows));
+});
+
+test("YouTube · giữ hạn mức khi gửi trùng và chặn khu vực yêu cầu thanh toán", () => {
+  const release = reserveVideo("one", 0);
+  assert.equal(reserveVideo("one", 1), null);
+  release();
+  for (let i = 1; i < 5; i++) reserveVideo("one", i)();
+  assert.equal(reserveVideo("one", 10), null);
+  reserveVideo("two", 10)();
+  reserveVideo("one", 600001)();
+  for (const country of ["DE", "CH", "GB", "ZZ", "CN", null]) assert.equal(supportsFreeVideo(country, true), false);
+  assert.equal(supportsFreeVideo("VN", true), true);
 });
 
 test("Chỉ bổ sung dấu câu vào đầu vào mô hình dịch, giữ nguyên dấu câu đã có", () => {

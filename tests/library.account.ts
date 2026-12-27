@@ -60,7 +60,7 @@ test("Thư viện · nhập SRT, tìm, đánh dấu, sửa và xuất VTT ở 36
   await fit();
 });
 
-test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngoài Hanami", async ({ page }) => {
+test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngoài trình duyệt", async ({ page }) => {
   let payload = "",
     calls = 0;
   await page.route("**/api/v1/library", async (r) => {
@@ -81,39 +81,43 @@ test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngo�
   `,
     }),
   );
-  await page.route("https://generativelanguage.googleapis.com/**", async (r) => {
+  await page.route("**/api/v1/library/youtube", async (r) => {
     calls++;
-    expect(r.request().headers()["x-goog-api-key"]).toBe("example-no-secret");
-    expect(r.request().postDataJSON().contents[0].parts[0].fileData.fileUri).toBe(
-      "https://www.youtube.com/watch?v=abcdefghijk",
-    );
-    await r.fulfill({
-      json: {
-        candidates: [
-          {
-            finishReason: "STOP",
-            content: {
-              parts: [
-                { text: JSON.stringify([{ start: 2200, end: 5000, ja: "今日は雨です。", vi: "Hôm nay trời mưa." }]) },
-              ],
-            },
-          },
-        ],
-      },
-    });
+    expect(r.request().headers()["x-goog-api-key"]).toBeUndefined();
+    expect(r.request().postDataJSON()).toEqual({ id: "abcdefghijk", consent: true });
+    await r.continue();
   });
   const by = (name: string) => page.getByRole("button", { name, exact: true });
+  const create = by("Đồng ý và tạo phụ đề");
   await by("Thêm học liệu").click();
   await by("YouTube").click();
   const url = page.getByLabel("Liên kết YouTube");
   await url.fill("https://youtube.com.invalid/watch?v=abcdefghijk");
-  await expect(by("Mở video")).toBeDisabled();
+  await expect(create).toBeDisabled();
   await url.fill("https://youtu.be/abcdefghijk?t=17");
-  await by("Mở video").click();
-  await page.getByLabel("Khóa Gemini API").fill("example-no-secret");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(create).toBeEnabled();
+  if (process.env.HANAMI_ARTIFACTS) {
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/yt-desktop.png" });
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (process.env.HANAMI_ARTIFACTS) await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/yt-mobile.png" });
   expect(calls).toBe(0);
-  await page.getByRole("checkbox").check();
-  await by("Tạo phụ đề song ngữ").click();
+  await page.setViewportSize({ width: 720, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  await expect(create).toBeEnabled();
+  expect(await page.locator('[role="dialog"]').evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "";
+  });
+  await create.press("Enter");
+  await expect(page.getByRole("heading", { name: "Ngày mưa ở Nhật" })).toBeVisible();
+  await expect(page.locator(".private-lines rt").first()).toHaveText("きょう", { timeout: 30000 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator(".private-lines")).toContainText("Hôm nay trời mưa.");
   await page.locator(".private-lines button").click();
   await expect(page.getByText("Mốc 2.2")).toBeVisible();
@@ -130,8 +134,79 @@ test("YouTube · chỉ nhận URL đúng, đồng bộ câu và giữ khóa ngo�
   await expect(speed).toContainText("1.25×");
 
   expect(calls).toBe(1);
-  expect(payload).not.toContain("example-no-secret");
+  expect(payload).not.toMatch(/gemini-demo|youtube-demo|\?t=17/);
+  const endpoint = "/api/v1/library/youtube";
+  const headers = { origin: "http://127.0.0.1:3210" };
+  const data = { id: "abcdefghijk", consent: true };
+  const signed = page.request;
+  const repeat = await signed.post(endpoint, { headers, data });
+  expect((await repeat.json()).existing).toBe(page.url().split("/").at(-1));
+  for (const bad of [
+    { ...data, consent: false },
+    { ...data, id: "https://example.org" },
+    { ...data, prompt: "x" },
+  ])
+    expect((await signed.post(endpoint, { headers, data: bad })).status()).toBe(400);
+  expect((await signed.post(endpoint, { headers: { origin: "https://example.org" }, data })).status()).toBe(403);
 });
+
+test("YouTube · nguồn không khả dụng vẫn cho dán lời riêng", async ({ page }) => {
+  const by = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.route("https://www.youtube.com/iframe_api", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `
+    window.YT={Player:class {
+      constructor(el,options){setTimeout(()=>options.events.onReady({target:this}),10)}
+      getDuration(){return 15} getPlayerState(){return 2} destroy(){}
+    }}; window.onYouTubeIframeAPIReady();
+  `,
+    }),
+  );
+  await by("Thêm học liệu").click();
+  await by("YouTube").click();
+  await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/notavideo12");
+  await by("Đồng ý và tạo phụ đề").click();
+  await expect(page.getByText(/Chọn video công khai, cho phép nhúng/)).toBeVisible();
+  await by("Dán bản chép lời có sẵn").click();
+  await page.getByLabel("Bản chép lời có mốc").fill("0:00 水です。");
+  await page.getByLabel("Dịch Việt trên máy").uncheck();
+  await page.getByLabel("Tôi có quyền dùng bản chép lời").check();
+  await by("Nhập bản chép lời").click();
+  await expect(page.locator(".private-lines ruby rt").first()).toHaveText("みず", { timeout: 30000 });
+});
+
+if (process.env.HANAMI_YOUTUBE_TEST === "1")
+  test("YouTube thật · nhận diện, dịch Việt và thêm furigana", async ({ page }) => {
+    test.setTimeout(210000);
+    const id = process.env.HANAMI_YOUTUBE_ID!;
+    expect(id).toMatch(/^[\w-]{11}$/);
+    const by = (name: string) => page.getByRole("button", { name, exact: true });
+    await by("Thêm học liệu").click();
+    await by("YouTube").click();
+    await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/" + id);
+    const reply = page.waitForResponse((r) => r.url().endsWith("/api/v1/library/youtube"), { timeout: 180000 });
+    await by("Đồng ý và tạo phụ đề").click();
+    const res = await reply;
+    const data = await res.json();
+    expect(res.status(), data?.error).toBe(200);
+    expect(data.cues.length).toBeGreaterThan(0);
+    expect(data.cues.every((c: { autoJa: boolean; autoVi: boolean; vi: string }) => c.autoJa && c.autoVi && c.vi)).toBe(
+      true,
+    );
+    await expect(page.locator(".private-lines rt").first()).toBeVisible({ timeout: 30000 });
+    await expect(page.locator(".private-lines")).toContainText(data.cues[0].vi);
+    await expect(page.locator("iframe[src*='youtube-nocookie.com']").first()).toBeVisible();
+    console.log(
+      "YouTube OK",
+      data.duration,
+      "ms,",
+      data.cues.length,
+      "câu,",
+      await page.locator(".private-lines rt").count(),
+      "furigana",
+    );
+  });
 
 if (process.env.HANAMI_SPEECH_TEST === "1")
   test("WAV thật · nhận giọng Nhật, dịch Việt và furigana trong trình duyệt", async ({ page }) => {
@@ -141,9 +216,7 @@ if (process.env.HANAMI_SPEECH_TEST === "1")
         await page.screenshot({ path: process.env.HANAMI_ARTIFACTS + "/" + name + ".png", fullPage: true });
     };
     await page.getByRole("button", { name: "Thêm học liệu" }).click();
-    await page
-      .getByLabel("Âm thanh hoặc video")
-      .setInputFiles("seed/n3/media/lesson-audio/hanami-n3-001-s-01-v1.wav");
+    await page.getByLabel("Âm thanh hoặc video").setInputFiles("seed/n3/media/lesson-audio/hanami-n3-001-s-01-v1.wav");
     await page.getByLabel(/Tôi có quyền dùng tệp/).check();
     await shot("import");
     await page.getByRole("button", { name: "Tạo phụ đề và nhập" }).click();

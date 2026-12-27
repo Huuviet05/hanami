@@ -7,10 +7,27 @@ if (process.env.FIREBASE_PROJECT_ID !== "demo-hanami" ||
     process.env.APP_ORIGIN !== "http://127.0.0.1:3210") throw Error("Expected isolated Auth Emulator");
 
 const direct = globalThis.fetch;
+if (!process.env.HANAMI_YOUTUBE_TEST) {
+  process.env.HANAMI_YOUTUBE_KEY = "youtube-demo";
+  process.env.HANAMI_GEMINI_KEY = "gemini-demo";
+}
 const prefix = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:";
 const attempts = new Map();
 globalThis.fetch = async (input, options) => {
   const url = input instanceof Request ? input.url : String(input);
+  if (url.startsWith("https://www.googleapis.com/youtube/v3/videos?")) {
+    const id = new URL(url).searchParams.get("id");
+    if (id === "abcdefghijk") return Response.json({items:[{id,
+      status:{privacyStatus:"public",embeddable:true}, contentDetails:{duration:"PT15S"},
+      snippet:{title:"Ngày mưa ở Nhật",liveBroadcastContent:"none"}
+    }]});
+    if (process.env.HANAMI_YOUTUBE_TEST !== "1" || id !== process.env.HANAMI_YOUTUBE_ID) return Response.json({items:[]});
+  }
+  if (url.startsWith("https://generativelanguage.googleapis.com/") &&
+      (process.env.HANAMI_YOUTUBE_TEST !== "1" || !String(options?.body).includes("watch?v=" + process.env.HANAMI_YOUTUBE_ID)))
+    return Response.json({candidates:[{finishReason:"STOP", content:{parts:[{
+      text: JSON.stringify([{start:"00:02.200",end:"00:05.000",ja:"今日は雨です。",vi:"Hôm nay trời mưa."}])
+    }]}}]});
   if (!url.startsWith(prefix)) return direct(input, options);
   const method = url.slice(prefix.length).split("?")[0];
   if (!["createAuthUri", "signInWithIdp"].includes(method)) return direct(input, options);

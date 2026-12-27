@@ -56,6 +56,11 @@ try {
     assert.equal(response.status(), 401, path);
   }
   console.log("PASS Bảy API học tập và quản trị yêu cầu đăng nhập");
+  const youtube = await context.request.post("/api/v1/library/youtube", {
+    headers: { origin: betaOrigin }, data: { id: "abcdefghijk", consent: true },
+  });
+  assert.equal(youtube.status(), 401);
+  console.log("PASS Tạo phụ đề YouTube yêu cầu đăng nhập");
   const course = await context.request.post("/api/v1/course-progress", {
     headers: { origin: betaOrigin },
     data: { action: "read", owner: "10000000-0000-4000-8000-000000000001", since: 0 },

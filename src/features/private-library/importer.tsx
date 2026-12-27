@@ -155,7 +155,7 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
         </div>
       )}
       {video ? (
-        <VideoImport execute={execute} busy={busy} />
+        <VideoImport execute={execute} busy={busy} resetError={() => setError("")} />
       ) : (
         <form
           onSubmit={(e) => {

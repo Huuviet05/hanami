@@ -169,9 +169,9 @@ Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 1. Vào **Thư viện cá nhân → Thêm học liệu → Tệp trên máy**. Chọn MP3 hoặc MP4, giữ **Tự tạo lời Nhật và dịch Việt**, xác nhận quyền rồi bấm **Tạo phụ đề và nhập**. WAV, M4A và MOV được chuyển sang MP3 tại máy nếu trình duyệt giải mã được. Với MOV, chỉ lưu âm thanh.
 2. Giữ tab mở trong lúc tải mô hình và xử lý. Lần đầu có thể cần hơn 310 MB gồm mô hình, bộ chạy và từ điển. Máy tính dùng Chrome được khuyến nghị. Nhận diện và dịch cục bộ không cần khóa. Tệp được lưu riêng trong Supabase như khi nhập thủ công.
 3. Trên nguồn cũ còn trống, chọn **Tạo phụ đề tự động**. Nếu đã có câu tiếng Nhật, chọn **Dịch câu còn thiếu**. Kiểm tra câu và mốc trước khi lưu. Bật **Furigana** để đọc chữ nhỏ trên kanji. Tắt **Dịch Việt** để luyện nghe.
-4. Với video YouTube công khai được phép sử dụng, chọn **YouTube → Mở video**. Tự nhận diện bằng liên kết cần khóa [Gemini](https://aistudio.google.com/apikey) của dự án chưa bật thanh toán và còn hạn mức miễn phí. Không dán khóa vào chat hoặc Git. Nếu không có khóa, chọn **Dán bản chép lời** và lấy nội dung kèm mốc từ YouTube. Bản này có thể dịch tại máy. Video cần cho phép phát nhúng.
+4. Với video YouTube, chọn **YouTube**, dán liên kết rồi nhấn **Đồng ý và tạo phụ đề**. Dành cho người đủ 18 tuổi có quyền xử lý video công khai cho phép nhúng, tối đa 30 phút. Máy chủ kiểm tra video, tạo lời Nhật và dịch Việt qua Google. Trình duyệt thêm furigana. Không cần khóa cá nhân. Khi nguồn không được hỗ trợ hoặc hết lượt miễn phí, chọn **Dán bản chép lời có sẵn** để nhập lời kèm mốc và dịch tại máy.
 
-Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-1).
+Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-2) và [cấu hình máy chủ](./docs/ARCHITECTURE.md#phụ-đề-youtube--122).
 
 ### Nhập thủ công
 
