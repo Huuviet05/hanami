@@ -679,3 +679,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Đạt lint, typecheck, build và 134 kiểm thử Node. Đã kiểm tra gói Vercel gồm 359 tệp. Các khóa chỉ có ở phạm vi máy chủ, không đưa giá trị vào Git.
 - Chrome với Firebase Auth Emulator và kho thử đạt 4 ca thư viện. Lần thử xuyên suốt với API Google thật và video 16 giây cho 7 câu, 18 chú thích furigana, hiển thị bản dịch, mở trình phát nhúng. Số câu có thể thay đổi theo cách mô hình tách lời.
 - Chạy lại 3 ca không phụ thuộc API Google, gồm màn hình 360 px, desktop, phóng 200%, bàn phím, kiểm tra URL giả, trùng nguồn, lỗi, xác nhận quyền, nhập thủ công và đồng bộ câu. Muốn lặp lại ca trực tuyến trong môi trường thử, đặt `HANAMI_YOUTUBE_TEST=1`, `HANAMI_YOUTUBE_ID` là ID video được phép dùng, cấp hai biến máy chủ theo [kiến trúc](./ARCHITECTURE.md#phụ-đề-youtube--122) rồi chạy `pnpm test:accounts tests/library.account.ts` sau build. Ca trực tuyến dùng hạn mức thật.
+
+### Phát hành Beta 12.2
+
+- Mã [b65cd11](https://github.com/Huuviet05/hanami/commit/b65cd11cb412c75af178a632cfe1209e89aeb2b1) đã lên nhánh main. [Vercel READY](https://vercel.com/veito/hanami-nihongo/8tLWd6rwZX2RGYS8B6kvr2ERn4XB) và chuyển [thư viện Beta](https://hanami-nihongo.vercel.app/thu-vien) sang bản mới.
+- `pnpm beta:check` đạt trên tên miền chính. API tạo lời từ chối khách (401) và yêu cầu từ nguồn khác (403). Chrome đọc đúng 今日 và 学校 bằng worker của Beta. Thử nhập với Google thật trong môi trường kiểm thử tài khoản cách ly. Chưa nhập bằng tài khoản thật trên Beta.
