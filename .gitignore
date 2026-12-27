@@ -28,3 +28,4 @@ backup.env
 hanami-database-*/
 hanami-deletions-*/
 hanami-media-*/
+/public/hanami-runtime/

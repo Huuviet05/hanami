@@ -164,6 +164,17 @@ Xem [tiến độ và kiểm thử đợt 11](./docs/PROGRESS.md#wave-11).
 
 ## Thư viện cá nhân
 
+### Tự tạo lời Nhật, dịch Việt và furigana
+
+1. Vào **Thư viện cá nhân → Thêm học liệu → Tệp trên máy**. Chọn MP3 hoặc MP4, giữ **Tự tạo lời Nhật và dịch Việt**, xác nhận quyền rồi bấm **Tạo phụ đề và nhập**. WAV, M4A và MOV được chuyển sang MP3 tại máy nếu trình duyệt giải mã được. Với MOV, chỉ lưu âm thanh.
+2. Giữ tab mở trong lúc tải mô hình và xử lý. Lần đầu có thể cần hơn 310 MB gồm mô hình, bộ chạy và từ điển. Máy tính dùng Chrome được khuyến nghị. Nhận diện và dịch cục bộ không cần khóa. Tệp được lưu riêng trong Supabase như khi nhập thủ công.
+3. Trên nguồn cũ còn trống, chọn **Tạo phụ đề tự động**. Nếu đã có câu tiếng Nhật, chọn **Dịch câu còn thiếu**. Kiểm tra câu và mốc trước khi lưu. Bật **Furigana** để đọc chữ nhỏ trên kanji. Tắt **Dịch Việt** để luyện nghe.
+4. Với video YouTube công khai được phép sử dụng, chọn **YouTube → Mở video**. Tự nhận diện bằng liên kết cần khóa [Gemini](https://aistudio.google.com/apikey) của dự án chưa bật thanh toán và còn hạn mức miễn phí. Không dán khóa vào chat hoặc Git. Nếu không có khóa, chọn **Dán bản chép lời** và lấy nội dung kèm mốc từ YouTube. Bản này có thể dịch tại máy. Video cần cho phép phát nhúng.
+
+Máy có thể nhận sai giọng nói, cách đọc tên riêng, nghĩa câu và thời điểm chuyển câu. Chọn **Chỉnh phụ đề** để sửa. Xem [giới hạn đã kiểm tra](./docs/PROGRESS.md#wave-12-1).
+
+### Nhập thủ công
+
 Sau khi đăng nhập, vào **Công cụ → [Thư viện cá nhân](https://hanami-nihongo.vercel.app/thu-vien) → Thêm học liệu**. Chọn tệp bạn có quyền dùng, ghi nguồn và xác nhận học riêng. Bạn có thể nhập MP3 hoặc MP4 kèm phụ đề, nhập phụ đề độc lập hoặc thêm lời sau.
 
 - Giới hạn mỗi tệp nghe hoặc xem là 100 MB và 30 phút. Phụ đề SRT, WebVTT dùng UTF-8, tối đa 1 MB và 1.200 câu. Đặt lời Nhật trước, bản dịch Việt ở dòng tiếp theo.

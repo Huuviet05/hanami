@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { normalize } from "../study/text";
 import type { Summary } from "./model";
 import { time } from "./captions";
+import { linkedVideo } from "./transcript";
 import { Importer } from "./importer";
 import { send } from "./client";
 
@@ -81,7 +82,7 @@ export function Shelf({ sources }: { sources: Summary[] }) {
             <>
               <h2>Nghe theo từng câu</h2>
               <p className="mt-2 max-w-sm leading-7 text-muted">
-                Chọn MP3 hoặc MP4 để nghe, kết hợp phụ đề SRT hoặc WebVTT để lặp câu và lưu thẻ.
+                Chọn tệp để tự tạo lời Nhật, furigana và bản dịch Việt. Bạn cũng có thể học từ video YouTube.
               </p>
               <p className="mt-2 text-sm text-muted">Tối đa 100 MB và 30 phút mỗi nguồn.</p>
             </>
@@ -130,7 +131,7 @@ export function Shelf({ sources }: { sources: Summary[] }) {
       )}
       <ul className="divide-y">
         {results.map((s) => {
-          const Icon = icon[s.kind];
+          const Icon = linkedVideo(s) ? Film : icon[s.kind];
           const ready = s.state === "done" && !s.expired;
           return (
             <li key={s.id} className="flex items-center gap-3 py-4">
@@ -148,8 +149,8 @@ export function Shelf({ sources }: { sources: Summary[] }) {
                   <p className="break-all font-semibold">{s.title}</p>
                 )}
                 <p className="text-sm leading-6 text-muted">
-                  {s.kind === "text" ? "Phụ đề" : s.kind.toUpperCase()} · {time(s.duration_ms).slice(0, 8)} ·{" "}
-                  {s.count} câu · {s.expired ? "Hết quyền" : status[s.state]}
+                  {linkedVideo(s) ? "YouTube" : s.kind === "text" ? "Phụ đề" : s.kind.toUpperCase()} ·{" "}
+                  {time(s.duration_ms).slice(0, 8)} · {s.count} câu · {s.expired ? "Hết quyền" : status[s.state]}
                 </p>
                 {!ready && (
                   <p className="break-all text-sm text-muted">

@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { Source } from "../../src/features/private-library/model";
 
-// Standalone captions for UI tests. Storage and access rules run in the SQL suite.
+// Simulate a single private source. Access rules run in the SQL suite.
 export function libraryFixture() {
   let source: Source | undefined;
-  return (cmd: Partial<Source> & { action: string; duration: number; position: number; job: string }) => {
+  let fingerprint = "";
+  return (
+    cmd: Partial<Source> & { action: string; duration: number; position: number; job: string; fingerprint: string },
+  ) => {
     if (cmd.action === "list") return source ? [source] : [];
     if (cmd.action === "begin") {
+      fingerprint = cmd.fingerprint;
       source = {
         ...cmd,
         id: randomUUID(),
@@ -23,7 +27,7 @@ export function libraryFixture() {
     if (!source || cmd.id !== source.id) return null;
     switch (cmd.action) {
       case "upload":
-        return { bytes: 0, kind: "text", fingerprint: "a".repeat(64) };
+        return { bytes: source.bytes, kind: source.kind, fingerprint };
       case "finish":
         source.state = "done";
         return { ok: true };

@@ -182,6 +182,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 10 · Quản lý bộ thẻ | DEK-04–07 | Nhập, sửa nhiều ghi chú, tạo thẻ nghe và điền khuyết, xuất lại mà không đổi ID hoặc lịch thẻ cũ. Đã kiểm tra ở [đợt 10](./docs/PROGRESS.md#wave-10). |
 | 11 · Học từ phụ đề | MED-09, MED-08, QUI-04, MED-07 | Chạm cụm → lưu thẻ → nghe lại đúng đoạn. Chép chính tả bằng IME và thử thu hồi nguồn. Đã kiểm tra ở [đợt 11](./docs/PROGRESS.md#wave-11). |
 | 12 · Thư viện cá nhân | OPS-07, CMS-09, MED-02, MED-10 | Nhập nguồn hợp lệ, chỉnh mốc, tiếp tục ở máy khác và kiểm tra người khác không đọc được. [Đợt 12](./docs/PROGRESS.md#wave-12) hoàn tất MED-02 và MED-10. OPS-07 và CMS-09 còn một phần. |
+| 12.1 · Tự tạo phụ đề | AID-01, AID-02, AID-08, MED-10 | [Đã thử](./docs/PROGRESS.md#wave-12-1) nhận diện và dịch cục bộ, furigana, kết nối YouTube. Chưa đủ điều kiện đóng tác vụ AI có hạn mức và dịch theo ngữ cảnh. |
 | 13 · Quiz | QUI-05–10 | Nhiều kiểu đáp án, gợi ý, quiz từ thẻ, thời gian theo câu và báo cáo sau nộp. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
@@ -240,7 +241,8 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [CMS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-08) Theo dõi độ phủ — Cần CMS-02, JLT-09
 - [ ] [OPS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-04) Học ngoại tuyến có giới hạn — Cần OPS-02, OPS-03
 - [ ] [OPS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-05) Xuất dữ liệu cá nhân — Cần ACC-06
-- [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06. Đã lưu trạng thái nhập và mã xuất phụ đề. Còn xử lý nền độc lập, dịch và quản lý tác vụ chung.
+- [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06
+  Đã lưu trạng thái nhập và mã xuất phụ đề. Còn xử lý nền độc lập, dịch và quản lý tác vụ chung.
 - [ ] [PLN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-04) Điều chỉnh khi bỏ buổi — Cần PLN-03
 - [ ] [KAN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-06) Xem và tô theo nét — Cần KAN-05
 - [ ] [GRM-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-05) Tự luyện chia động từ — Cần GRM-04, QUI-04
@@ -256,7 +258,8 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [OUT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-07) So sánh hai bản viết — Cần OUT-05
 - [ ] [ERR-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-07) Kiểm tra bằng ngữ cảnh mới — Cần ERR-03, JLT-02
 - [ ] [CMS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-04) Quy trình phản biện — Cần CMS-03
-- [ ] [CMS-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-09) Quyền sử dụng và nguồn gốc từng tài nguyên — Cần CMS-02, CMS-07. Đã có sổ quyền, phạm vi cá nhân và chặn một số đường phát khi hết hạn. Còn rà soát quyền toàn kho và báo cáo các liên kết bị ảnh hưởng.
+- [ ] [CMS-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-09) Quyền sử dụng và nguồn gốc từng tài nguyên — Cần CMS-02, CMS-07
+  Đã có sổ quyền, phạm vi cá nhân và chặn một số đường phát khi hết hạn. Còn rà soát quyền toàn kho và báo cáo các liên kết bị ảnh hưởng.
 - [ ] [CMS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-05) Lắp ráp đề hoàn chỉnh — Cần CMS-03, JLT-09, CMS-09
 - [ ] [AID-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-08) Đồng ý và hạn mức AI — Cần ACC-06, OPS-07
 - [x] [MED-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-05) Nhại sau hoặc nói đuổi — Cần MED-04

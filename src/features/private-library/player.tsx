@@ -8,6 +8,10 @@ import { normalize } from "../study/text";
 import { send } from "./client";
 import { exportTrack, time, type Cue } from "./captions";
 import { Edit } from "./edit";
+import { Generate } from "./generate";
+import { linkedVideo } from "./transcript";
+import { Japanese, useReadings } from "./reading";
+import { VideoPlayer, type Playback } from "./youtube-player";
 import type { Source } from "./model";
 
 export function Player({ initial, seek }: { initial: Source; seek?: number }) {
@@ -21,7 +25,9 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const [edit, setEdit] = useState(false);
   const [error, setError] = useState(false);
   const [rate, setRate] = useState(1);
-  const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
+  const media = useRef<Playback | null>(null);
+  const [furigana, setFurigana] = useState(true);
+  const { readings, pending, failed } = useReadings(source.cues, furigana);
   const previewEnd = useRef<number | null>(null);
   const last = useRef(position);
   const savedAt = useRef(0);
@@ -29,7 +35,8 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
   const { id, version, cues, kind, title, origin } = source;
   const active = cues.findLast((c) => position >= c.start && position < c.end);
   const results = cues.filter((c) => normalize(c.ja + " " + c.vi).includes(normalize(query)));
-  const text = kind === "text";
+  const videoId = linkedVideo(source);
+  const text = kind === "text" && !videoId;
   const key = { id, version };
   const [savingCard, setSavingCard] = useState(false);
   const list = useRef<HTMLOListElement>(null);
@@ -139,7 +146,9 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
     "aria-label": title,
     controls: true,
     preload: "metadata",
-    ref: media,
+    ref: (element: HTMLMediaElement | null) => {
+      media.current = element;
+    },
     onLoadedMetadata: () => {
       if (media.current) {
         media.current.currentTime = last.current / 1000;
@@ -164,7 +173,9 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
       </header>
       <div className="private-workspace">
         <section className="min-w-0">
-          {kind === "mp4" ? (
+          {videoId ? (
+            <VideoPlayer id={videoId} api={media} onTick={tick} onPause={controls.onPause} start={position} />
+          ) : kind === "mp4" ? (
             <video {...controls} playsInline className="aspect-video w-full rounded-xl bg-black" />
           ) : kind === "mp3" ? (
             <audio {...controls} className="w-full" />
@@ -181,16 +192,45 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
             {active ? (
               <>
                 <p lang="ja" className="my-4 break-words text-2xl leading-loose font-medium">
-                  {active.ja}
+                  <Japanese cue={active} parts={readings?.get(active.id)} />
                 </p>
                 {showVi && active.vi && <p className="break-words leading-7 text-muted">{active.vi}</p>}
               </>
             ) : (
               <p className="my-6 text-muted">
-                {cues.length ? "Chọn một câu trong phụ đề." : "Thêm lời Nhật bằng nút Chỉnh phụ đề."}
+                {cues.length
+                  ? "Chọn một câu trong phụ đề."
+                  : "Tạo phụ đề tự động hoặc chọn Chỉnh phụ đề để thêm lời."}
               </p>
             )}
           </div>
+          {!!cues.length && (
+            <div className="reading-bar">
+              <Button variant="ghost" aria-pressed={furigana} onClick={() => setFurigana(!furigana)}>
+                <span lang="ja">あ</span> Furigana
+              </Button>
+              <Button variant="ghost" aria-pressed={showVi} onClick={() => setShowVi(!showVi)}>
+                <Languages /> Dịch Việt
+              </Button>
+            </div>
+          )}
+          {pending && (
+            <p className="text-sm text-muted" role="status">
+              Đang tra cách đọc…
+            </p>
+          )}
+          {failed && (
+            <p className="text-sm text-muted" role="alert">
+              Chưa tải được từ điển. Tải lại trang để thử lại.
+            </p>
+          )}
+          {active && (active.autoVi || active.autoJa) && (
+            <p className="text-sm text-muted">
+              {active.autoJa ? "Lời tự động" : ""}
+              {active.autoJa && active.autoVi ? " · " : ""}
+              {active.autoVi ? "Dịch máy" : ""}
+            </p>
+          )}
           <div className="library-controls my-3">
             {!text && (
               <>
@@ -223,10 +263,6 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                 </select>
               </>
             )}
-            <Button variant="ghost" aria-pressed={showVi} onClick={() => setShowVi(!showVi)}>
-              <Languages />
-              Dịch Việt
-            </Button>
             <Button
               variant="outline"
               disabled={!active}
@@ -267,6 +303,15 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
         <section className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Phụ đề · {cues.length}</h2>
+            <Generate
+              source={source}
+              pause={() => media.current?.pause()}
+              accept={(rows) => {
+                job.current = null;
+                setSource({ ...source, cues: rows, version: version + 1 });
+                setStatus("Đã lưu phụ đề.");
+              }}
+            />
             <Button
               variant="outline"
               onClick={() => {
@@ -300,7 +345,7 @@ export function Player({ initial, seek }: { initial: Source; seek?: number }) {
                         {c.id === source.bookmark ? <Bookmark size={16} /> : <Play size={14} />} {time(c.start)}
                       </span>
                       <span lang="ja" className="block text-lg leading-8">
-                        {c.ja}
+                        <Japanese cue={c} parts={readings?.get(c.id)} />
                       </span>
                       {showVi && c.vi && <span className="text-sm text-muted">{c.vi}</span>}
                     </button>

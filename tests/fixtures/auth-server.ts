@@ -124,6 +124,7 @@ export function fixture() {
   const isAdmin = (actorId: string) => actorId === user.id && state.role === "admin";
   const contentStore = createContentLibraryStore(() => state.assets, () => state.revisions);
 
+  const libraryParts=new Map<string,Buffer>();
   const server = createServer(async (req, res) => {
     const url = new URL(req.url!, "http://127.0.0.1:3211");
     const path = url.pathname;
@@ -956,6 +957,17 @@ export function fixture() {
         updated_at: rev.updated_at,
         issues: rev.body.rights_status === "approved" ? [] : ["Chưa xác nhận quyền sử dụng."],
       });
+    }
+    const part=/^\/storage\/v1\/object\/(?:authenticated\/)?private-library\/([\w-]+\.bin)$/.exec(path)?.[1];
+    if(part&&req.method==="POST"){
+      libraryParts.set(part,rawBuf);
+      return send({Key:part});
+    }
+    if(part&&req.method==="GET"){
+      const bytes=libraryParts.get(part);
+      if(!bytes)return send(null,404);
+      res.writeHead(200,{"Content-Type":"application/octet-stream"});
+      return res.end(bytes);
     }
     if (path.startsWith("/storage/v1/object/") && req.method === "POST") {
       if (!isStaff(actor.id)) return send({ message: "forbidden" }, 403);

@@ -1,27 +1,46 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileAudio, Captions, Upload } from "lucide-react";
+import { FileAudio, Captions, Upload, Film, Languages, Link2 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { time } from "./captions";
-import { fingerprint, prepare, send, upload, type Preview } from "./client";
+import { checkTrack, time } from "./captions";
+import { prepare, type Preview } from "./client";
+import { asMp3, transcribe, translateMissing } from "./local-ai";
+import { storeSource } from "./import-job";
+import { VideoImport, type Execute } from "./video-import";
 
+export const localNotice =
+  "Xử lý ngay trên thiết bị, không cần khóa hoặc phí AI. Lần đầu máy tải mô hình từ Hugging Face (khoảng 310 MB). Giữ trang mở. Tệp và phụ đề được lưu riêng trong Hanami.";
 export function Importer({ close, initial }: { close: () => void; initial?: string }) {
   const router = useRouter();
+  const [video, setVideo] = useState(false);
   const [title, setTitle] = useState("");
   const [files, setFiles] = useState<{ media?: File; subtitles?: File }>({});
   const [preview, setPreview] = useState<Preview>();
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(!initial);
   const [overlap, setOverlap] = useState(false);
   const request = useRef<AbortController | null>(null);
-  const counter = useRef(0);
+  const choice = useRef<AbortController | null>(null);
+  const needsSpeech = !!preview?.media && !preview.cues.length;
+  const missing = needsSpeech || preview?.cues.some((c) => !c.vi);
+  const generate = auto && missing && !initial;
+  useEffect(
+    () => () => {
+      request.current?.abort();
+      choice.current?.abort();
+    },
+    [],
+  );
   async function choose(key: "media" | "subtitles", file?: File) {
+    choice.current?.abort();
+    const handle = new AbortController();
+    choice.current = handle;
     const next = { ...files, [key]: file };
-    const generation = ++counter.current;
     setFiles(next);
     setPreview(undefined);
     setError("");
@@ -30,192 +49,268 @@ export function Importer({ close, initial }: { close: () => void; initial?: stri
       setProgress("");
       return;
     }
-    if (!title && file) setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 140));
-    setProgress("Đang đọc tệp…");
+    if (file && (!title || title === files[key]?.name.replace(/\.[^.]+$/, "")))
+      setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 140));
     try {
-      const data = await prepare(next.media, next.subtitles);
-      if (counter.current === generation) setPreview(data);
+      let media = next.media;
+      setProgress("Đang đọc tệp…");
+      if (media && /\.(wav|m4a|mov)$/i.test(media.name)) {
+        setProgress("Đang chuyển âm thanh sang MP3 tại máy…");
+        media = await asMp3(media, handle.signal);
+      }
+      const data = await prepare(media, next.subtitles);
+      if (!handle.signal.aborted) setPreview(data);
     } catch (e) {
-      if (counter.current === generation) setError((e as Error).message);
+      if (!handle.signal.aborted) setError((e as Error).message);
     } finally {
-      if (counter.current === generation) setProgress("");
+      if (!handle.signal.aborted) setProgress("");
     }
   }
-  async function submit(form: FormData) {
-    if (!preview || request.current) return;
-    const { duration, kind, media, cues } = preview;
+  const execute: Execute = async (job) => {
+    if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    const { signal } = controller;
     setBusy(true);
     setError("");
-    setProgress("Đang kiểm tra trùng…");
     try {
-      const hash = await fingerprint(media, cues);
-      const expiry = String(form.get("expires") || "");
-      const rights = form.get("rights");
-      const start = await send(
-        {
-          action: "begin",
-          resume: initial,
-          bytes: media?.size ?? 0,
-          kind,
-          title,
-          confirmed: true,
-          duration,
-          cues,
-          origin: String(form.get("origin") || ""),
-          rights: rights === "licensed" || rights === "own" ? rights : "personal",
-          expires_at: expiry ? new Date(expiry + "T23:59:59").toISOString() : null,
-          fingerprint: hash,
-        },
-        signal,
-      );
-      if (!start.id) throw Error("Chưa nhận được mã nhập.");
-      if (start.state !== "done") {
-        if (media) {
-          setProgress("Đang tải 0%");
-          await upload(start.id, media, signal, (n) => setProgress("Đang tải " + n + "%"));
-        }
-        setProgress("Đang xác minh nguồn…");
-        await send({ action: "finish", id: start.id, duration }, signal);
+      const path = await job({ signal: controller.signal, status: setProgress });
+      if (!controller.signal.aborted) {
+        close();
+        router.push(path);
+        router.refresh();
       }
-      if (signal.aborted) return;
-      close();
-      router.push("/thu-vien/" + start.id + (start.state === "done" ? "?trung=1" : ""));
-      router.refresh();
     } catch (e) {
-      if (!signal.aborted) setError((e as Error).message);
+      if (!controller.signal.aborted) setError((e as Error).message);
       router.refresh();
     } finally {
       setBusy(false);
       setProgress("");
       request.current = null;
     }
+  };
+  function submit(form: FormData) {
+    if (!preview) return;
+    execute(async (task) => {
+      let cues = preview.cues;
+      const expiry = String(form.get("expires") || "");
+      if (expiry && new Date(expiry + "T23:59:59").getTime() <= Date.now()) throw Error("Ngày sử dụng đã hết hạn.");
+      if (generate) {
+        try {
+          if (needsSpeech && preview.media) {
+            cues = await transcribe(preview.media, preview.duration, task);
+            task.signal.throwIfAborted();
+            setPreview({ ...preview, cues });
+          }
+          cues = await translateMissing(cues, task);
+          task.signal.throwIfAborted();
+          const warnings = checkTrack(cues, preview.duration);
+          setPreview({ ...preview, cues, warnings });
+          if (warnings.length && !overlap) throw Error("Có câu chồng mốc. Kiểm tra trước khi nhập.");
+        } catch (e) {
+          if (!task.signal.aborted) setAuto(false);
+          throw Error((e as Error).message + " Có thể bật lại tự động hoặc nhập trước và bổ sung sau.");
+        }
+      }
+      const rights = form.get("rights");
+      return storeSource(
+        { ...preview, cues },
+        {
+          title,
+          origin: String(form.get("origin") || "").trim() || files.media?.name.slice(0, 240) || title,
+          rights: rights === "licensed" || rights === "own" ? rights : "personal",
+          expires_at: expiry ? new Date(expiry + "T23:59:59").toISOString() : null,
+          resume: initial,
+        },
+        task,
+      );
+    });
   }
   return (
     <Dialog
       open
       title={initial ? "Tiếp tục nhập" : "Thêm học liệu"}
-      description="Chỉ bạn có quyền mở nguồn này."
+      description="Riêng tư trong tài khoản của bạn."
       onClose={() => {
         if (!busy) close();
       }}
       size="wide"
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(new FormData(e.currentTarget));
-        }}
-        className="space-y-4"
-      >
-        <fieldset className="private-fields grid min-w-0 gap-4 sm:grid-cols-2" disabled={busy}>
-          {(["media", "subtitles"] as const).map((key) => (
-            <div className="library-file" key={key}>
-              <label>
-                {key === "media" ? <FileAudio /> : <Captions />}
-                <span>{key === "media" ? "Âm thanh hoặc video" : "Phụ đề"}</span>
-                <small>{key === "media" ? "MP3, MP4 · 100 MB, 30 phút" : "SRT, WebVTT · UTF-8, 1 MB"}</small>
-                <input
-                  className={files[key] ? "library-picked" : undefined}
-                  type="file"
-                  aria-label={key === "media" ? "Âm thanh hoặc video" : "Phụ đề"}
-                  accept={key === "media" ? ".mp3,.mp4" : ".srt,.vtt"}
-                  onChange={(e) => {
-                    void choose(key, e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-              {files[key] && (
-                <button
-                  type="button"
-                  className="min-h-11 max-w-full break-all text-left text-sm font-medium text-accent underline"
-                  onClick={() => void choose(key)}
-                >
-                  Bỏ {files[key]?.name}
-                </button>
-              )}
-            </div>
-          ))}
-          <label>
-            Tên học liệu
-            <input required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label>
-            Nguồn và ghi công
-            <input name="origin" required maxLength={240} placeholder="Tác giả, nơi lấy tệp hoặc bản tự thu" />
-          </label>
-          <label>
-            Quyền sử dụng
-            <select name="rights">
-              <option value="personal">Chỉ học cá nhân</option>
-              <option value="own">Tự biên soạn</option>
-              <option value="licensed">Được cấp phép</option>
-            </select>
-          </label>
-          <label>
-            Hạn sử dụng (nếu có)
-            <input type="date" name="expires" />
-          </label>
-        </fieldset>
-        {preview && (
-          <div className="space-y-2 text-sm">
-            <p className="font-semibold">
-              {time(preview.duration)} · {preview.cues.length} câu
-            </p>
-            <ol className="max-h-40 divide-y overflow-auto">
-              {preview.cues.map((c) => (
-                <li key={c.id} className="py-2">
-                  <span className="mr-3 tabular-nums text-muted">
-                    {time(c.start)} – {time(c.end)}
-                  </span>
-                  <span lang="ja">{c.ja}</span> {c.vi}
-                </li>
-              ))}
-            </ol>
-            {!!preview.warnings.length && (
-              <label className="library-check text-accent">
-                <input type="checkbox" checked={overlap} onChange={(e) => setOverlap(e.target.checked)} required />
-                {preview.warnings[0]} Tôi đã kiểm tra và muốn giữ mốc.
-              </label>
-            )}
-          </div>
-        )}
-        <label className="library-check">
-          <input type="checkbox" disabled={busy} required />
-          Tôi có quyền sử dụng tệp để học riêng. Không chia sẻ hoặc gửi AI.
-        </label>
-        <p className="text-sm text-muted">Giữ trang mở khi tải. Bạn có thể nhập riêng phụ đề hoặc bổ sung lời sau.</p>
-        {error && (
-          <p role="alert" className="text-accent">
-            {error}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" disabled={!preview || busy || !title.trim()}>
-            <Upload />
-            Nhập vào thư viện
-          </Button>
-          {busy && (
-            <Button
+      {!initial && (
+        <div className="source-switch">
+          {[false, true].map((yt) => (
+            <button
               type="button"
-              variant="outline"
+              disabled={busy}
+              key={String(yt)}
+              aria-pressed={yt === video}
               onClick={() => {
-                request.current?.abort();
-                close();
-                router.refresh();
+                setVideo(yt);
+                setError("");
               }}
             >
-              Dừng tải
-            </Button>
-          )}
-          <span role="status" className="text-sm text-muted">
-            {progress}
-          </span>
+              {yt ? <Link2 /> : <Film />}
+              {yt ? "YouTube" : "Tệp trên máy"}
+            </button>
+          ))}
         </div>
-      </form>
+      )}
+      {video ? (
+        <VideoImport execute={execute} busy={busy} />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(new FormData(e.currentTarget));
+          }}
+          className="space-y-3"
+        >
+          <fieldset disabled={busy} className="private-fields grid min-w-0 gap-3">
+            <div className="grid min-w-0 gap-3 sm:grid-cols-[1.25fr_1fr]">
+              {(["media", "subtitles"] as const).map((key) => (
+                <div key={key} className="library-file library-pick">
+                  <label>
+                    {key === "media" ? <FileAudio /> : <Captions />}
+                    <span>{key === "media" ? "Chọn âm thanh hoặc video" : "Thêm phụ đề có sẵn"}</span>
+                    <small>
+                      {key === "media"
+                        ? "MP3, MP4, WAV, M4A, MOV · 100 MB · 30 phút"
+                        : "Tùy chọn · SRT hoặc WebVTT, tối đa 1 MB"}
+                    </small>
+                    <input
+                      className="picker-input"
+                      type="file"
+                      aria-label={key === "media" ? "Âm thanh hoặc video" : "Phụ đề"}
+                      accept={key === "media" ? ".mp3,.mp4,.m4a,.wav,.mov" : ".srt,.vtt"}
+                      onChange={(e) => {
+                        void choose(key, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {files[key] && (
+                    <button type="button" className="remove-chosen" onClick={() => void choose(key)}>
+                      {files[key]?.name} · Bỏ tệp
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {!!files.media && /\.(wav|m4a|mov)$/i.test(files.media.name) && (
+              <p className="text-sm text-muted">Chỉ lưu phần âm thanh dưới dạng MP3. Để giữ hình, chọn video MP4.</p>
+            )}
+            {!initial && (!preview || missing) && (
+              <div className="local-caption">
+                <label className="library-check">
+                  <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+                  <strong>
+                    {!preview || needsSpeech ? "Tự tạo lời Nhật và dịch Việt" : "Dịch những câu còn thiếu"}
+                  </strong>
+                </label>
+                <p className="text-sm leading-6 text-muted">
+                  {auto ? localNotice : "Nhập nguyên bản. Sau đó có thể tạo lời và bản dịch trong trình học."}
+                </p>
+              </div>
+            )}
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <label>
+                Tên học liệu
+                <input
+                  required
+                  maxLength={140}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Theo tên tệp"
+                />
+              </label>
+              <label>
+                Nguồn và ghi công
+                <input name="origin" maxLength={240} placeholder="Mặc định theo tên tệp" />
+              </label>
+            </div>
+            <details>
+              <summary className="cursor-pointer py-3 text-sm font-medium">Quyền và hạn sử dụng</summary>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label>
+                  Quyền sử dụng
+                  <select name="rights">
+                    <option value="personal">Chỉ học cá nhân</option>
+                    <option value="own">Tự biên soạn</option>
+                    <option value="licensed">Được cấp phép</option>
+                  </select>
+                </label>
+                <label>
+                  Hạn sử dụng (nếu có)
+                  <input type="date" name="expires" />
+                </label>
+              </div>
+            </details>
+            {preview && (
+              <div className="text-sm">
+                <p>
+                  {time(preview.duration)} ·{" "}
+                  {preview.cues.length
+                    ? preview.cues.length + " câu"
+                    : generate
+                      ? "Sẵn sàng nhận diện tiếng Nhật"
+                      : "Chưa có phụ đề"}
+                </p>
+                {!!preview.cues.length && (
+                  <ol className="mt-2 max-h-28 divide-y overflow-auto">
+                    {preview.cues.map((c) => (
+                      <li key={c.id} className="py-2">
+                        <span className="mr-2 tabular-nums text-muted">{time(c.start)}</span>{" "}
+                        <span lang="ja">{c.ja}</span> {c.vi}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {!!preview.warnings.length && (
+                  <label className="library-check">
+                    <input
+                      type="checkbox"
+                      checked={overlap}
+                      onChange={(e) => setOverlap(e.target.checked)}
+                      required
+                    />
+                    {preview.warnings[0]} Tôi muốn giữ mốc.
+                  </label>
+                )}
+              </div>
+            )}
+            <label className="library-check">
+              <input type="checkbox" key={String(!!generate)} required />
+              Tôi có quyền dùng tệp để học riêng{generate ? " và đồng ý xử lý tự động tại máy" : ""}.
+            </label>
+          </fieldset>
+          <Button type="submit" disabled={!preview || busy || !title.trim()}>
+            {generate ? <Languages /> : <Upload />}
+            {generate ? "Tạo phụ đề và nhập" : "Nhập vào thư viện"}
+          </Button>
+        </form>
+      )}
+      <div className="job-feedback flex flex-wrap items-center gap-3">
+        {busy && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              request.current?.abort();
+              close();
+              router.refresh();
+            }}
+          >
+            Hủy xử lý
+          </Button>
+        )}
+        <span role="status" className="text-sm text-muted">
+          {video && !busy ? "" : progress}
+        </span>
+      </div>
+      {error && (
+        <p role="alert" className="text-accent">
+          {error}
+        </p>
+      )}
     </Dialog>
   );
 }

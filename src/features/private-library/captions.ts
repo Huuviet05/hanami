@@ -9,6 +9,8 @@ export const cue = z.strictObject({
   end: z.int().positive(),
   ja: z.string().trim().min(1).max(500),
   vi: z.string().trim().max(700),
+  autoJa: z.boolean().optional(),
+  autoVi: z.boolean().optional(),
 });
 export type Cue = z.infer<typeof cue>;
 export const track = z.array(cue).max(1200);

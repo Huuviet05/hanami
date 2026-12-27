@@ -5,6 +5,7 @@ import { Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { checkTrack, milliseconds, time, type Cue } from "./captions";
+import { linkedVideo } from "./transcript";
 import { readCaptions, send } from "./client";
 import type { Source } from "./model";
 
@@ -149,17 +150,21 @@ export function Edit({
                 lang="ja"
                 maxLength={500}
                 value={current.ja}
-                onChange={(e) => update({ ja: e.target.value })}
+                onChange={(e) => update({ ja: e.target.value, autoJa: false })}
               />
             </label>
             <label>
               Dịch Việt
-              <textarea maxLength={700} value={current.vi} onChange={(e) => update({ vi: e.target.value })} />
+              <textarea
+                maxLength={700}
+                value={current.vi}
+                onChange={(e) => update({ vi: e.target.value, autoVi: false })}
+              />
             </label>
           </>
         )}
         <div className="flex flex-wrap gap-2">
-          {current && source.kind !== "text" && (
+          {current && (source.kind !== "text" || !!linkedVideo(source)) && (
             <Button
               variant="soft"
               onClick={() => {

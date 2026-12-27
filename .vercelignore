@@ -38,3 +38,4 @@ seed/*
 seed/bo-tu-vung-N5-N4-N3/*
 !seed/bo-tu-vung-N5-N4-N3/Tu-vung-N5-N4-N3.json
 !seed/bo-tu-vung-N5-N4-N3/mucluc.json
+/public/hanami-runtime/

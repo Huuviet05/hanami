@@ -1,6 +1,6 @@
 # Tiến độ Hanami
 
-**Hiện tại** · [Đợt 12](#wave-12) đã triển khai MED-02 và MED-10, kiểm tra thư viện riêng trên Supabase và phục hồi hai bản sao. Đạt 66/164 mục của [đặc tả 2.0](#wave-8), gồm 21/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
+**Hiện tại** · [Đợt 12.1](#wave-12-1) bổ sung phụ đề tự động, dịch tại máy, furigana và YouTube. [Đợt 12](#wave-12) đã triển khai MED-02 và MED-10, kiểm tra thư viện riêng trên Supabase và phục hồi hai bản sao. Đạt 66/164 mục của [đặc tả 2.0](#wave-8), gồm 21/84 P1 và 0/35 P2. Đã hoàn thành 45/45 yêu cầu P0 theo [BACKLOG.md](../BACKLOG.md). [OPS-06](#ops06-live) đã bật lịch trên Windows và phục hồi bản thật trong Docker. Đã [xuất bản 10 bài N5 và kiểm thử trên Supabase thật](#n5-wave-3). Đã có một quản trị viên và một người học. [Đợt 7](#n3-wave-7) đã mở lộ trình 5 chặng, luyện nghe và shadowing cho [10 bài N3](#n3-wave-6). Ngân hàng có 150 câu đang hoạt động, gồm 50 câu N5 và 100 câu N3. Beta chạy trên [Vercel Hobby](https://hanami-nihongo.vercel.app/dang-nhap) với Google, Email Link và Supabase thật. Các mục bên dưới ghi lại từng mốc theo thời gian.
 
 ## 1. Phân tích
 
@@ -645,3 +645,17 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Chrome trên tên miền Beta, chế độ sáng và tối, cửa sổ 360, 640 và 1.366 px. Hai tài khoản kỹ thuật dùng phiên Hanami, không dùng tài khoản thật của chủ dự án. Thử MP3 + SRT và MP4 + WebVTT. Ngắt phần thứ hai của video 3.181.061 byte rồi gửi lại, cùng UUID, đủ hai phần. Đọc qua biên 3 MiB trả đúng từng byte. Cả hai nguồn đều lặp câu, mở lại dấu trang, giữ bản nháp khi xung đột và chặn tài khoản khác ở API lẫn Storage. Chưa thử tệp sát mức tối đa 100 MB hoặc thiết bị di động vật lý.
 - Nghe thử mốc sửa trên video dừng đúng cuối đoạn, lưu bản mới, nhập riêng cùng SRT hai lần vẫn một nguồn và xuất WebVTT giữ nguyên câu song ngữ. Sau khi xóa ba nguồn thử, bốn ghi chú vẫn còn và cả bốn liên kết cũ không thể phát. Sau đó đã dọn đúng hai danh tính kỹ thuật cùng dữ liệu thử. Supabase còn 2 hồ sơ, 1 quản trị viên, 20 bài, 112 tệp chung. Không còn tệp, nguồn hoặc thẻ thử. Tiến độ học phát sinh của tài khoản thật được giữ nguyên.
 - Sau khi dọn, chạy lại chính tác vụ lúc 01 giờ 41. Mã thoát 0. Bản sao được phục hồi và ghi nhận `verified` lúc 01 giờ 42 ngày 27/12/2026 giờ Việt Nam với đủ 10 bài N5, 10 bài N3 và 112 tệp. So sánh toàn bộ 42 tệp của bộ chạy với mã đã commit, không có khác biệt. Lần chạy tự động kế tiếp lúc 03 giờ.
+
+<a id="wave-12-1"></a>
+
+## Đợt 12.1 · Tự tạo học liệu từ giọng nói và video
+
+- Tự tạo phụ đề Nhật cho MP3, MP4 tại máy mà không cần SRT hoặc khóa dịch vụ. WAV, M4A và MOV dùng phần âm thanh khi trình duyệt giải mã được. Nguồn cũ có thể bổ sung lời và dịch các câu còn trống. Người học kiểm tra, sửa và xuất như trước, bật tắt furigana và bản dịch riêng.
+- Có thể mở video YouTube qua trình phát nhúng, dán bản chép lời theo thời gian và dịch trên máy. Tùy chọn gửi liên kết công khai tới Gemini dùng khóa riêng của người học. Không đưa khóa vào Supabase hay Vercel. Cần chọn khóa chưa bật thanh toán. Đã kiểm tra trình phát thật đọc thời lượng. Yêu cầu và kết quả Gemini được kiểm thử mô phỏng vì chưa có khóa miễn phí để gọi trực tiếp.
+- Không cần migration. Dùng cờ máy tạo trong JSON phụ đề hiện có, không thay quyền, không sửa lịch FSRS hay nguồn đã duyệt. Chưa đánh dấu xong AID-01, AID-02 và AID-08 vì còn tác vụ nền, hạn mức theo tài khoản, dịch theo ngữ cảnh và khóa tên riêng. Tiến độ giữ ở 66/164.
+
+### Kiểm thử 12.1
+
+- Tách bản phát hành từ `3c566d0`, giữ riêng thay đổi trên máy về giao diện và bộ từ vựng N5–N1. Đưa hai ghi chú OPS-07, CMS-09 xuống dòng theo định dạng kiểm tra đặc tả. `pnpm install --frozen-lockfile`, lint, typecheck, build, kiểm tra đặc tả và 121 kiểm thử Node đạt trên cây phát hành.
+- Chrome đạt 8 ca thư viện và luyện nghe gồm nhập SRT, kiểm tra trên 360 px, furigana, YouTube mô phỏng và WAV thật không kèm lời. Dùng Firebase Auth Emulator và kho dữ liệu thử. Đặt `HANAMI_SPEECH_TEST=1` rồi chạy `pnpm test:accounts tests/library.account.ts` sau build để thử tải mô hình thật.
+- Với âm thanh N3 của dự án, Whisper Base nhận đúng câu đầu. Bổ sung dấu kết câu trước khi dịch đã sửa lỗi dịch ngược nghĩa về tàu dừng do mưa lớn. Trình xử lý cũng chạy với MP3 và MP4 ba câu. Video có ba mốc riêng nhưng nhầm từ đồng âm trong câu cuối. Thử mô hình lớn hơn vẫn có lỗi. Giữ bản Base để giảm dung lượng tải. Dịch cục bộ qua ngôn ngữ trung gian có thể sai chủ ngữ hoặc ngữ cảnh. Chưa thử hết 30 phút hay điện thoại vật lý.

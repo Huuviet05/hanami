@@ -1,0 +1,126 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Languages } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { fromLibrary, translateMissing } from "./local-ai";
+import { time, checkTrack, type Cue } from "./captions";
+import { send } from "./client";
+import type { Source } from "./model";
+import { localNotice } from "./importer";
+
+export function Generate({
+  source,
+  accept,
+  pause,
+}: {
+  source: Source;
+  accept: (rows: Cue[]) => void;
+  pause: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<Cue[]>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const job = useRef<AbortController | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
+  if (source.cues.length && source.cues.every((c) => c.vi)) return null;
+  const title = source.cues.length ? "Dịch câu còn thiếu" : "Tạo phụ đề tự động";
+  async function run(save: boolean) {
+    if (job.current) return;
+    const controller = new AbortController();
+    job.current = controller;
+    const task = { signal: controller.signal, status: setStatus };
+    setBusy(true);
+    setError("");
+    try {
+      if (save && draft) {
+        setStatus("Đang lưu…");
+        await send({ action: "edit", id: source.id, version: source.version, cues: draft }, task.signal);
+        accept(draft);
+        setOpen(false);
+      } else {
+        const rows = draft ?? (await fromLibrary(source, task));
+        task.signal.throwIfAborted();
+        if (!source.cues.length) setDraft(rows);
+        const translated = await translateMissing(rows, task);
+        task.signal.throwIfAborted();
+        const warnings = checkTrack(translated, source.duration_ms);
+        setDraft(translated);
+        setStatus(warnings[0] ?? "Đã tạo xong. Kiểm tra trước khi lưu.");
+      }
+    } catch (e) {
+      if (!task.signal.aborted) {
+        setStatus("");
+        setError((e as Error).message);
+      }
+    } finally {
+      job.current = null;
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Button
+        variant="soft"
+        onClick={() => {
+          pause();
+          setOpen(true);
+          setDraft(undefined);
+          setError("");
+          setStatus("");
+        }}
+      >
+        <Languages />
+        {title}
+      </Button>
+      {open && (
+        <Dialog
+          open
+          title={title}
+          description="Chỉ điền phần còn thiếu. Câu và bản dịch bạn đã sửa được giữ nguyên."
+          onClose={() => {
+            if (!busy) setOpen(false);
+          }}
+        >
+          <p className="text-sm leading-6 text-muted">{localNotice}</p>
+          <p className="text-sm" role="status">
+            {status}
+          </p>
+          {error && (
+            <p role="alert" className="text-accent">
+              {error}
+            </p>
+          )}
+          {draft && (
+            <ol className="max-h-60 divide-y overflow-auto">
+              {draft.map((row) => (
+                <li className="py-2" key={row.id}>
+                  <span className="mr-2 text-xs text-muted">{time(row.start)}</span>
+                  <span lang="ja">{row.ja}</span>
+                  <p>{row.vi}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {!busy && (!draft || error) && (
+              <Button onClick={() => void run(false)}>{error ? "Thử lại" : "Đồng ý và bắt đầu"}</Button>
+            )}
+            {!busy && draft && <Button onClick={() => void run(true)}>Lưu phụ đề</Button>}
+            <Button
+              variant="outline"
+              onClick={() => {
+                job.current?.abort();
+                setOpen(false);
+              }}
+            >
+              Hủy
+            </Button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

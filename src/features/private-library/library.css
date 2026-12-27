@@ -178,3 +178,130 @@
 .private-fields input.library-picked[type="file"] {
   color: transparent;
 }
+
+.source-switch,
+.reading-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.source-switch {
+  border-bottom: 1px solid var(--line);
+}
+.source-switch button,
+.reading-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.source-switch button {
+  border-bottom: 2px solid transparent;
+}
+.source-switch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.source-switch svg {
+  width: 18px;
+}
+.reading-bar {
+  margin-block: 0.75rem;
+}
+.reading-bar button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.local-caption {
+  border-inline-start: 3px solid var(--accent);
+  padding: 0.15rem 0.9rem 0.8rem;
+  background: var(--tint);
+}
+.popup .private-fields .library-check input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+  margin: 0;
+}
+.private-fields label {
+  display: block;
+}
+.ruby-line {
+  line-height: 2.25;
+  overflow-wrap: anywhere;
+}
+.ruby-line ruby {
+  ruby-position: over;
+}
+.ruby-line rt {
+  font-size: 0.56em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.private-workspace iframe {
+  max-width: 100%;
+  border: 0;
+}
+@media (max-width: 520px) {
+  .library-controls button:last-child:not(:nth-child(4)) {
+    grid-column: 1/-1;
+  }
+  .library-controls button:last-child:nth-child(4) {
+    grid-column: auto;
+  }
+}
+
+.library-pick {
+  position: relative;
+  padding: 0;
+  align-self: stretch;
+  min-width: 0;
+}
+.library-pick label {
+  position: relative;
+  cursor: pointer;
+  padding: 0.95rem;
+  line-height: 1.65;
+  font-weight: 600;
+}
+.library-pick small {
+  margin: 0.25rem 0 0;
+  font-weight: 400;
+}
+.library-pick label .picker-input[type="file"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.library-pick:hover,
+.library-pick:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.library-pick .remove-chosen {
+  margin: 0 0.9rem 0.3rem;
+  min-height: 44px;
+  width: calc(100% - 1.8rem);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.job-feedback:has(button) {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.private-fields :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
