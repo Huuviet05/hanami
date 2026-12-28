@@ -1,8 +1,9 @@
+import {AnimalFace,furs} from "./animal-face";
 import {decode} from "./outfit";
 
 const ink="#26233c";
 const cream="#fff4d9";
-const palette=["#ffb45d","#fff5ef","#ffe088","#ff8066","#ff9db7","#85c6f0"];
+const palette=["#ffb45d","#fff5ef","#ffe088","#ff8066","#ff9db7","#85c6f0",...furs];
 function Face({id}:{id:number}){
   const color=palette[id];
   return <>
@@ -97,7 +98,7 @@ export function Avatar({value=0}:{value?:number}){
   return <span className="live-avatar festival-avatar" data-avatar={character} data-look={value} aria-hidden="true">
     <svg viewBox="0 0 160 178" fill="none" stroke={ink} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
       <Jacket id={style} fur={palette[character]}/>
-      <Face id={character}/>
+      {character<6?<Face id={character}/>:<AnimalFace id={character}/>}
       <Hat id={hat}/>
       <Glasses id={glasses}/>
     </svg>

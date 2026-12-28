@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Phòng thi, đợt 13.5.** Tác vụ 03:00 dùng `ops-06\runtime-classroom35` với 35 migration. Migration mới cập nhật các hàm điều phối. Báo cáo và lượt đã lưu vẫn nằm trong `quiz_reports`, `quiz_runs` và `quiz_run_answers`. Giữ trường thời gian xem khi có, chấp nhận bản cũ thiếu trường này. Phòng PIN và phiên chữa tạm thời không được phục hồi. Tệp Excel được tạo lại khi chủ phòng tải báo cáo.
+**Tủ đồ theo tài khoản, đợt 13.7.** Tác vụ 03:00 dùng `ops-06\runtime-wardrobe36` với 36 migration. Dữ liệu tủ đồ nằm trong bản sao mã hóa của bảng tài khoản. Khi phục hồi cách ly, kiểm tra `wardrobe_digest` trên mã tài khoản, bộ đã lưu và phiên bản. Chỉ chấp nhận bản cũ thiếu trường đối soát nếu cả hai cột mới đều bằng 0. Bài diễn tập dùng bộ 2999, phiên bản 3 để phát hiện lỗi khôi phục về mặc định.
+
+**Phòng thi, đợt 13.5.** Tác vụ trước đây dùng `ops-06\runtime-classroom35` với 35 migration. Migration mới cập nhật các hàm điều phối. Báo cáo và lượt đã lưu vẫn nằm trong `quiz_reports`, `quiz_runs` và `quiz_run_answers`. Giữ trường thời gian xem khi có, chấp nhận bản cũ thiếu trường này. Phòng PIN và phiên chữa tạm thời không được phục hồi. Tệp Excel được tạo lại khi chủ phòng tải báo cáo.
 
 **Lượt làm quiz, đợt 13.4.** Trước đó tác vụ 03:00 dùng `ops-06\runtime-journal34` với 34 migration. Kiểm tra số dòng `quiz_runs`, `quiz_run_answers` và ba dấu kiểm tra trong `journal` cho hai bảng cùng các khoảng thời gian của `attempt_items`. Bản trước đợt 13.4 chỉ được thiếu trường này khi chưa có lượt mới và chưa ghi khoảng đo.
 
@@ -51,7 +53,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-classroom35\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-wardrobe36\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

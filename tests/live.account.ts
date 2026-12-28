@@ -7,8 +7,10 @@ import { login } from "./fixtures/auth-emulator";
 
 import {checkJournal} from "./fixtures/quiz-journal";
 import { checkQuizImport } from "./fixtures/quiz-bulk";
+import {wardrobe} from "./fixtures/live-wardrobe";
 import { runLoad } from "./fixtures/live-load";
 
+const looks=new Map<string,{avatar:number;revision:number}>();
 const games=new Map<string,{game:unknown;revision:string}>();
 const {state,server}=fixture(async (payload,rpc,token)=>{
   const p=payload as {op:string;pin:string;issuer:string;game:unknown;revision:string};
@@ -16,6 +18,16 @@ const {state,server}=fixture(async (payload,rpc,token)=>{
   if (process.env.HANAMI_LIVE_SQL==="1") {
     const reply=await fetch("http://127.0.0.1:3214/",{method:"POST",body:JSON.stringify({rpc,token,payload:p})});
     return reply.json();
+  }
+  if(rpc==="quiz_wardrobe"){
+    if(!token)return {error:"denied"};
+    const saved=looks.get(token)??{avatar:0,revision:0};
+    if(p.op==="save"){
+      const input=payload as {avatar:number;revision:number};
+      if(input.revision!==saved.revision)return {...saved,conflict:true};
+      looks.set(token,{avatar:input.avatar,revision:saved.revision+1});
+    }
+    return {...looks.get(token)??saved,conflict:false};
   }
   if (rpc==="quiz_studio") return {mine:[],public:[],queue:[]};
   const before=games.get(p.pin);
@@ -404,4 +416,10 @@ test("QUI-10 · journal, per-item time, private retry and deck snapshots",async(
   test.skip(process.env.HANAMI_LIVE_SQL!=="1","Isolated PostgreSQL required");
   test.setTimeout(120000);
   await checkJournal(page);
+});
+
+test("LIV-13.7 · wardrobe across devices and accounts, stale edits, retry and room seats",async({page,browser,baseURL})=>{
+  test.skip(process.env.HANAMI_LIVE_SQL!=="1","Isolated PostgreSQL required");
+  test.setTimeout(140000);
+  await wardrobe(page,browser,baseURL);
 });

@@ -62,3 +62,31 @@ test("Live entry · PIN, keyboard, language and compact layouts",async({page})=>
   const response=await page.request.get("/api/v1/live/reports/00000000-0000-4000-8000-000000000000");
   expect(response.status()).toBe(401);
 });
+
+test("Wardrobe · 30 distinct mascots, mobile groups and anonymous isolation",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/phong");
+  await expect(page.locator(".look-status")).toHaveCount(0);
+  await page.getByRole("button",{name:"Phối đồ"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByRole("button",{name:"Linh vật",exact:true}).click();
+  const groups=dialog.getByLabel("Nhóm linh vật");
+  const names=new Set<string>();
+  for(let i=0;i<5;i++){
+    await groups.selectOption(String(i));
+    const list=dialog.locator(".look-grid");
+    const buttons=list.getByRole("button");
+    await expect(buttons).toHaveCount(6);
+    for(const name of await buttons.allTextContents())names.add(name);
+    expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    expect(await buttons.evaluateAll(els=>els.every(el=>el.clientWidth>=44&&el.clientHeight>=44))).toBe(true);
+    await list.screenshot({path:test.info().outputPath("collection-"+i+".png")});
+  }
+  expect(names.size).toBe(30);
+  await dialog.getByRole("button",{name:"Gấu koala"}).click();
+  await dialog.getByRole("button",{name:"Mặc bộ này"}).click();
+  await expect(page.locator(".avatar-line [aria-pressed=true]")).toHaveAccessibleName("Gấu koala");
+  await page.reload();
+  await expect(page.locator(".avatar-line [aria-pressed=true]")).toHaveAccessibleName("Mèo");
+});

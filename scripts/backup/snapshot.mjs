@@ -30,7 +30,7 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
@@ -75,6 +75,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
       ${fingerprint("quiz_run_answers","to_jsonb(quiz_run_answers)","owner_id,run_id,turn")},
       ${fingerprint("attempt_items","id,active_windows","id","active_windows is not null")}
     )`);
+  if (!ledger && includeWardrobe)
+    fields.push(`'wardrobe_digest',${fingerprint("accounts","id,quiz_look,quiz_look_revision","id")}`);
   if (!ledger && includeAssignments)
     fields.push(`'assignment_digest',${fingerprint("quiz_assignments","to_jsonb(quiz_assignments)","id")}`);
   if (!ledger && includeStudio)
@@ -107,8 +109,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal, includeWardrobe)};`));
 }
 
 const mediaInventory = `(

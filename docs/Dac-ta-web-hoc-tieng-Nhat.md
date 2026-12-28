@@ -1542,9 +1542,9 @@ Chủ phòng chọn quiz, tối đa 30 người, thời gian mỗi câu và ch�
 
 ### LIV-02 · Sảnh chờ và điều phối (P2)
 
-Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo. Người chơi được đổi linh vật và phụ kiện của mình trước trận. Chủ phòng có thể sửa số giây mỗi câu và luật thưởng trong sảnh, che mã mời trên màn hình đang chiếu, tạm dừng, gia hạn và ẩn xếp hạng giữa các câu.
+Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo. Người chơi được đổi linh vật và phụ kiện của mình trước trận. Tài khoản lưu một bộ mặc định để dùng khi tạo phòng, xin vào phòng hoặc tái đấu trên mọi thiết bị. Khách chỉ chọn tạm. Trong sảnh, người chơi có thể mặc bộ đã lưu từ thiết bị khác. Chủ phòng có thể sửa số giây mỗi câu và luật thưởng trong sảnh, che mã mời trên màn hình đang chiếu, tạm dừng, gia hạn và ẩn xếp hạng giữa các câu.
 
-**Nghiệm thu** — Chỉ chủ phòng chuyển được trạng thái. Người bị mời ra không thể gửi đáp án trong phiên đó.
+**Nghiệm thu** — Chỉ chủ phòng chuyển được trạng thái. Người bị mời ra không thể gửi đáp án trong phiên đó. Lựa chọn cũ không được ghi đè bộ mới hơn từ thiết bị khác. Đổi trang phục không làm thay đổi trận đã bắt đầu hoặc báo cáo cũ.
 
 **Cần trước** — [LIV-01](#liv-01).
 

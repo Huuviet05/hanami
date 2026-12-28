@@ -12,6 +12,14 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Tủ đồ theo tài khoản · 13.7
+
+Mỗi nhóm 6 linh vật chiếm 600 mã cố định. Nhóm Hanami giữ nguyên mã 0–599. Bốn nhóm mới dùng mã 600–2999. Mỗi linh vật có 5 trang phục, 5 lựa chọn mũ hoặc nơ và 4 lựa chọn kính, kể cả tháo phụ kiện. Khi mở rộng, thêm nhóm ở cuối và cập nhật đồng thời giới hạn của ứng dụng, RPC và cơ sở dữ liệu.
+
+Migration 36 thêm `quiz_look` và `quiz_look_revision` vào `hanami_private.accounts`. Tài khoản cũ bắt đầu với Mèo và phiên bản 0. Không suy diễn sở thích từ lịch sử trận. Máy chủ kiểm tra phiên, nguồn yêu cầu và tài khoản đang mở trước khi gọi `quiz_wardrobe`. RPC xác định chủ sở hữu từ phiên đã xác thực. Cập nhật chỉ thành công khi phiên bản khớp. Gửi lại cùng bộ không tăng phiên bản. Khi có xung đột, máy chủ trả về bộ đang lưu và yêu cầu người chơi xem lại.
+
+Trang `/phong` nạp bộ mặc định từ máy chủ. Khi trang chọn phòng hoặc sảnh đang hiển thị, ứng dụng đọc lại sau mỗi 20 giây, khi quay lại trang hoặc khi có mạng. Nếu lưu thất bại, giữ lựa chọn chờ thử lại. Khi tạo, xin vào hoặc tái đấu, máy chủ ưu tiên bộ mới nhất. Nếu dịch vụ tủ đồ gián đoạn, phòng vẫn dùng được bộ gửi kèm hoặc bộ của trận vừa chơi. Trong sảnh, người chơi chủ động mặc bộ đã lưu từ máy khác. Khi trận bắt đầu, phòng dùng mã đã chốt. Khách chỉ giữ lựa chọn tạm trên trang và trong phòng.
+
 ## Linh vật, bảng điều phối và điểm tốc độ · 13.6
 
 - `outfit.ts` mã hóa linh vật, kiểu áo, mũ và kính thành một trong 600 giá trị nguyên của trường `avatar`. Các mã 0–5 giữ nguyên nhân vật. Không đổi thứ tự các danh sách đã phát hành. `mascot.tsx` vẽ từng lớp bằng SVG của Hanami. Khi sửa trong sảnh, máy chủ lấy người gửi từ phiên của họ, chỉ đổi bộ đồ của chỗ đã được duyệt và khóa khi bắt đầu. Bộ đồ đi cùng trận, không tạo hồ sơ hay tệp mới.

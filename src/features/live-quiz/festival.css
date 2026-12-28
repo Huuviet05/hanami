@@ -137,3 +137,20 @@
   #host-tools .arena-scroll {max-height:26vh}
   .arena-control[data-expanded=true] {padding-bottom:.75rem}
 }
+
+.look-groups {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.35rem;align-items:center}
+.look-chooser .look-groups {margin-top:.35rem}
+.look-groups button,.look-groups select,.arena .look-groups select {min-height:44px;min-width:0;margin:0;background-color:var(--soft);border-radius:10px}
+.look-groups button {display:grid;place-items:center}
+.look-groups select,.arena .look-groups select {text-align:center;font-size:.9rem;font-weight:650;padding:.45rem 1.65rem .45rem .5rem;width:100%;border:0}
+.look-groups button:hover,.look-chooser .live-line strong span {color:var(--accent)}
+.look-groups svg {width:18px}
+.look-status {display:flex;align-items:center;gap:.4rem;margin-top:.55rem;font-size:.85rem;color:var(--muted);min-width:0;flex-basis:100%;line-height:1.45}
+.look-status svg {color:var(--success);flex:none}
+.look-status[role=alert] {color:var(--accent)}
+.look-mirror strong {position:absolute;bottom:.8rem;left:.65rem;color:white;background:#182744ec;padding:.24rem .6rem;border-radius:8px;font-size:.85rem;max-width:43%}
+.look-room:has(.look-groups) {gap:.65rem}
+.look-room .live-muted {font-size:.85rem}
+.look-room:has(.look-groups) .look-mirror .live-avatar {width:min(17dvh,148px)}
+.look-room>.live-line {position:sticky;bottom:-1.25rem;padding-block:.4rem;background:var(--panel);z-index:1}
+@media(max-height:720px){.look-mirror {min-height:108px}.look-room .look-mirror .live-avatar {width:110px}.look-grid .live-avatar {width:52px}}

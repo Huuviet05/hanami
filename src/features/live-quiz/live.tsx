@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/client";
 import { errors, type View } from "./model";
 import { Entry, type Options } from "./entry";
+import {useOutfit} from "./use-outfit";
 import { useRoom } from "./use-room";
 import {Lobby} from "./lobby";
 import {Review} from "./review";
@@ -24,6 +25,7 @@ export function Live(props:Options) {
   const [wide,expand]=useState(false);
   const correcting=view?.phase==="finished"&&view.review!==undefined&&!!view.report;
   const screen=view?.phase;
+  const closet=useOutfit(props.account,props.initialLook,!view||screen==="lobby");
   const turn=view?.turn;
   useEffect(()=>{
     if(!screen||screen==="reveal")return;
@@ -39,7 +41,7 @@ export function Live(props:Options) {
   return <div className="live-wrap arena" data-wide={wide&&!!view} ref={stage}>
     {failure && <p role="alert" className="live-notice">{tr(errors[failure])}</p>}
     {disconnected&&!failure&&<p role="status" className="live-notice">{tr("Chưa kết nối được phòng. Đang thử lại…")}</p>}
-    {!view ? <Entry {...props} busy={busy} send={send}/> : <>
+    {!view ? <Entry {...props} closet={closet} busy={busy} send={send}/> : <>
       <div className="live-line arena-top">
         <strong>{view.title}</strong>
         <div className="arena-actions">
@@ -52,7 +54,7 @@ export function Live(props:Options) {
         <h1>{tr("Đang chờ chủ phòng duyệt")}</h1>
         <p className="live-muted">{tr("Giữ trang mở. Bạn sẽ tự vào sảnh khi được duyệt.")}</p>
         <Button variant="outline" disabled={busy} onClick={()=>send({action:"leave",pin:view.pin})}>{tr("Rời phòng")}</Button>
-      </section> : view.phase==="lobby" ? <Lobby view={view} busy={busy} send={send}/> :
+      </section> : view.phase==="lobby" ? <Lobby view={view} closet={closet} busy={busy} send={send}/> :
         view.phase==="closed" ? <section className="surface live-panel">
           <h1>{tr("Phòng đã đóng.")}</h1><a className={buttonVariants()} href="/phong">{tr("Phòng quiz")}</a>
         </section> : correcting?<Review view={view} busy={busy} send={send}/>:<>

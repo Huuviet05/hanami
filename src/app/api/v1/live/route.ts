@@ -5,6 +5,7 @@ import { client, cookieOptions, settings, serverDb } from "@/lib/supabase/client
 import type { Json } from "@/lib/supabase/database";
 import { session } from "@/features/account/session";
 import { change, createGame, present, materialize, type RoomSnapshot } from "@/features/live-quiz/game";
+import {accountOutfit} from "@/features/live-quiz/outfit-store";
 import { makeCards } from "@/features/live-quiz/cards";
 import { command, type Reply, type Failure } from "@/features/live-quiz/model";
 
@@ -58,15 +59,16 @@ export async function POST(req: Request) {
       const game=read.game;
       if(game.host!==key||game.phase!=="finished"||game.matchId!==cmd.match)return reply({error:"denied"});
       const host=game.players.find(p=>p.key===key)!;
-      const next=createGame(key,{action:"create",name:host.name,avatar:host.avatar,teams:game.teams,source:"",
+      const saved=await accountOutfit(user);
+      const next=createGame(key,{action:"create",name:host.name,avatar:saved?.avatar??host.avatar,teams:game.teams,source:"",
         count:game.cards.length,seconds:game.seconds as 10|20|30|60,bonus:game.bonus},game.title,game.cards,Date.now());
       return create(next);
     }
     if (cmd.action === "create") {
-      const built=await makeCards(cmd,key,settingsNow.secret);
+      const [built,saved]=await Promise.all([makeCards(cmd,key,settingsNow.secret),user?accountOutfit(user):null]);
       if(!built) return reply({error:"changed"});
       const {cards,title}=built;
-      const game = createGame(key,cmd,title,cards,Date.now());
+      const game = createGame(key,{...cmd,avatar:saved?.avatar??cmd.avatar},title,cards,Date.now());
       return create(game);
     }
     async function create(game:RoomSnapshot["game"]){
@@ -83,8 +85,9 @@ export async function POST(req: Request) {
     }
     const { pin } = cmd;
     if (cmd.action==="read" || cmd.action==="answer" || cmd.action==="join") {
+      const saved=cmd.action==="join"&&user?await accountOutfit(user):null;
       const data=await store(cmd.action==="join"
-        ? {op:"join",pin,key,name:cmd.name,avatar:cmd.avatar??0}
+        ? {op:"join",pin,key,name:cmd.name,avatar:saved?.avatar??cmd.avatar??0}
         : cmd.action==="answer" ? {op:"answer",pin,key,turn:cmd.turn,choice:cmd.choice,activeMs:cmd.activeMs??null}
         : {op:"watch",pin,key});
       if ("error" in data) return reply({error:data.error==="conflict"?"changed":data.error});

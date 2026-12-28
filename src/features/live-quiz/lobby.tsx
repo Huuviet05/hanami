@@ -4,6 +4,7 @@ import {useI18n} from "@/i18n/client";
 import {Button} from "@/components/ui/button";
 import {Dialog} from "@/components/ui/dialog";
 import {Settings,RankSwitch} from "./settings";
+import type {Closet} from "./use-outfit";
 import {Wardrobe} from "./wardrobe";
 import {Invite} from "./invite";
 import {Avatar} from "./celebration";
@@ -22,7 +23,7 @@ function Expiry({ms}:{ms:number}){
   const seconds=Math.ceil(left/1000);
   return <time>{String(Math.floor(seconds/60)).padStart(2,"0")}:{String(seconds%60).padStart(2,"0")}</time>;
 }
-export function Lobby({view:v,busy,send}:Controls) {
+export function Lobby({view:v,busy,send,closet}:Controls & {closet:Closet}) {
   const tr=useI18n();
   const {pin,host}=v;
   const [concealed,conceal]=useState(false);
@@ -61,7 +62,7 @@ export function Lobby({view:v,busy,send}:Controls) {
           {v.locked?<Unlock/>:<Lock/>}{tr(v.locked?"Mở sảnh":"Khóa sảnh")}</Button>}
       </div>
       <div className="arena-actions host-lobby">
-        {mine&&<Wardrobe compact disabled={busy} value={mine.avatar??0} onChange={avatar=>send({action:"dress",pin,avatar})}/>}
+        {mine&&<Wardrobe compact closet={closet} disabled={busy} value={mine.avatar??0} onChange={avatar=>send({action:"dress",pin,avatar})}/>}
         {host&&<><Settings view={v} send={send} busy={busy}/><RankSwitch view={v} send={send} busy={busy}/></>}
       </div>
       {host&&v.players.length+v.queue.length>=5&&<label className="arena-search"><Search size={18}/>
@@ -96,7 +97,7 @@ export function Lobby({view:v,busy,send}:Controls) {
         </div>)}
         {!pending.length&&!v.players.some(match)&&<p>{tr("Không tìm thấy người chơi.")}</p>}
       </div>
-      {host?<Button disabled={busy||v.players.length<2||!!v.queue.length} onClick={()=>send({action:"start",pin})}>
+      {host?<Button disabled={busy||closet.status==="saving"||v.players.length<2||!!v.queue.length} onClick={()=>send({action:"start",pin})}>
         <Play/>{tr(v.players.length<2?"Chờ thêm người chơi":v.queue.length?"Duyệt danh sách trước khi chơi":"Bắt đầu trận")}
       </Button>:<Button variant="outline" disabled={busy} onClick={()=>send({action:"leave",pin})}>{tr("Rời phòng")}</Button>}
       <Dialog open={!!target} title={tr("Mời {0} ra khỏi phòng?",target?.name??"")} onClose={()=>remove("")}>

@@ -4,6 +4,7 @@ import { assign } from "../assignments/actions";
 import { problems, type duration } from "../assignments/model";
 import type { z } from "zod";
 import {RoomSide} from "./side";
+import type {Closet} from "./use-outfit";
 import {Wardrobe} from "./wardrobe";
 import {durations} from "./timing";
 import { useState } from "react";
@@ -13,8 +14,9 @@ import { useI18n } from "@/i18n/client";
 import type { Source } from "../deck-quiz/model";
 import type { Controls } from "./use-room";
 
-export type Options = {units: Source[]; signedIn: boolean; source: string; selfPaced:boolean; initialPin: string};
-export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Options & Omit<Controls,"view">) {
+export type SavedLook={avatar:number;revision:number};
+export type Options = {account?:string;initialLook?:SavedLook;units: Source[]; signedIn: boolean; source: string; selfPaced:boolean; initialPin: string};
+export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,closet}:Options & {closet:Closet} & Omit<Controls,"view">) {
   const tr=useI18n();
   const [create,setCreate]=useState(signedIn && !initialPin);
   const [name,setName]=useState("");
@@ -28,7 +30,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
   const [self,setSelf]=useState(selfPaced);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
-  const [avatar,setAvatar]=useState(0);
+  const avatar=closet.avatar;
   const [hours,setHours]=useState<z.infer<typeof duration>>(24);
   const homework=create && self;
   const maximum=capacity;
@@ -51,7 +53,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
     <div className="arena-entry-form">
     <form className="surface live-panel" onKeyDown={event=>{if(event.nativeEvent.isComposing&&event.key==="Enter")event.preventDefault();}} onSubmit={e=>{
       e.preventDefault();
-      if (busy||pending)return;
+      if (busy||pending||(!homework&&closet.status==="saving"))return;
       if(homework && signedIn)void createAssignment();
       else if (create && signedIn) send({action:"create",source:deck,name,count:total,seconds,bonus,teams,avatar});
       else if (!create) send({action:"join",pin,name,avatar});
@@ -71,7 +73,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
         {homework?<p className="live-muted">{tr("Chia sẻ liên kết để mỗi người tự làm trước hạn. Bạn có thể thoát sau khi giao bài.")}</p>:<>
         <label>{tr("Tên hiển thị")}<input required maxLength={20} autoComplete="nickname" placeholder={tr("Biệt danh trong phòng")}
           value={name} onChange={e=>setName(e.target.value)}/></label>
-        <Wardrobe value={avatar} onChange={setAvatar}/></>}
+        <Wardrobe value={avatar} closet={closet}/></>}
         {create && <>
           <label>{tr("Chọn quiz")}<select value={deck} onChange={e=>{
             const next=units.find(s=>s.id===e.target.value)!;
@@ -107,7 +109,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
         </>}
         <p className="live-muted">{tr("Chủ phòng lưu báo cáo gồm biệt danh, lựa chọn và thời gian trả lời. Hãy dùng biệt danh không chứa thông tin riêng.")}</p>
         {error && homework && <p role="alert">{tr(error)}</p>}
-        <Button type="submit" disabled={busy || pending || (!homework && !name.trim()) || (!create && pin.length!==8)}>
+        <Button type="submit" disabled={busy || pending || (!homework && (closet.status==="saving"||closet.status==="expired"||!name.trim())) || (!create && pin.length!==8)}>
           {tr(homework ? "Tạo liên kết giao bài" : create ? "Tạo PIN" : "Xin vào phòng")}<ArrowRight/></Button>
       </fieldset>}
     </form>

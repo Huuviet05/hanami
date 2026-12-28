@@ -61,6 +61,7 @@ try {
         ('lesson-media','picture.png',jsonb_build_object('size',3,'mimetype','image/png','eTag','"picture"'));
       `);
       await db.sql(`
+        update hanami_private.accounts set quiz_look=2999,quiz_look_revision=3 where firebase_uid='drill-1';
         update hanami_private.decks set is_inbox=true where is_default;
         insert into hanami_private.decks(owner_id,name) select id,'Parent' from hanami_private.accounts;
         insert into hanami_private.decks(owner_id,name,parent_id,archived,archived_by)
@@ -183,6 +184,7 @@ try {
       assert.equal(after.row_counts.lesson_revisions, 1);
       assert.equal(await db.sql("select score from public.attempts;"), "4");
       assert.equal(await db.sql("select firebase_uid from hanami_private.accounts;"), "drill-1");
+      assert.equal(await db.sql("select quiz_look||':'||quiz_look_revision from hanami_private.accounts;"), "2999:3");
       assert.equal(await db.sql("select count(*) from hanami_private.sessions;"), "0");
       await db.sql(`
       insert into hanami_private.session_issuer(digest) values(sha256(convert_to('fresh issuer','UTF8')));

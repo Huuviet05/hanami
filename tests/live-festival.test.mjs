@@ -44,8 +44,11 @@ test("LIV-04 · countdown excluded, five full seconds and linear reduction on ev
   assert.equal(old.players[1].points,115);
 });
 
-test("LIV-02 · 600 valid outfits, own seat only, locked when the game starts",()=>{
-  assert.equal(variants,600);
+test("LIV-02 · 3,000 valid outfits, own seat only, locked when the game starts",()=>{
+  assert.equal(variants,3000);
+  for(let i=0;i<600;i++){
+    assert.deepEqual(decode(i),{character:i%6,hat:Math.floor(i/6)%5,glasses:Math.floor(i/30)%4,style:Math.floor(i/120)});
+  }
   for(let i=0;i<variants;i++)assert.equal(encode(decode(i)),i);
   const cmd={action:"dress",pin,avatar:579};
   for(const avatar of [-1,variants,1.2,"5",null])assert.equal(command.safeParse({...cmd,avatar}).success,false);
