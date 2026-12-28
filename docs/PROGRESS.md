@@ -1094,3 +1094,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Tham khảo [tùy chỉnh nhân vật](https://support.kahoot.com/hc/en-us/articles/10712953904147-How-to-use-game-characters) và [điều phối trận trực tiếp](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game) từ Kahoot. Hình SVG được vẽ riêng cho Hanami. Mốc 5 giây là luật riêng của Hanami.
 - `pnpm test:live:load` đạt 7/7 kịch bản trên Chrome với Firebase Emulator và PostgreSQL cách ly. Hai trận 30 phiên đồng thời lưu đủ 450/450 và 5.640/5.640 đáp án với mã trang phục khác nhau. Mỗi trận thử thêm 90 lần gửi trùng. Trận 188 câu lược đoạn chờ 2,5 giây trước câu. Đây là số liệu chạy cách ly.
 - Lint, typecheck, build và 222/222 kiểm thử tự động đều đạt. Bản build cuối đã chạy lại 2/2 luồng phòng với PostgreSQL cách ly và 2/2 kịch bản Chrome cho khách. Đã thử đổi đồ từ sảnh, đồng bộ hai màn hình, chặn đổi sau khi bắt đầu, hiển thị thanh điểm sau 5 giây, tạm dừng, gia hạn, ẩn hạng, che PIN/QR, thao tác bàn phím, sự kiện Enter khi đang soạn chữ, ba ngôn ngữ, màn hình 360 px, 640 px và máy tính.
+
+### Xác minh phát hành 13.6
+
+- Đã đẩy [d1c1879](https://github.com/Huuviet05/hanami/commit/d1c18791c74acef496aba0d93d883d8ec053b0cd) lên main. [Vercel xác nhận phát hành](https://vercel.com/veito/hanami-nihongo/8XHQexuzg83JV9pLX4agPpvW6WVB) tại [Phòng quiz Beta](https://hanami-nihongo.vercel.app/phong).
+- Trên Beta đạt 40/40 kiểm tra công khai và 2/2 kịch bản Chrome cho khách. Đã kiểm tra thư viện, bộ lọc, nhập PIN, mở và hủy phối đồ bằng bàn phím, chuyển ngôn ngữ và quyền tải Excel. Không tạo tài khoản hoặc ghi trận thử vào dữ liệu thật.
