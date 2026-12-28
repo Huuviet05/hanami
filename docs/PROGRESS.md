@@ -1148,5 +1148,12 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Chỉ triển khai phần quiz của PLN-09 và PLN-10. Các nhiệm vụ ngoài quiz, hoàn tác XP, ẩn điểm và đổi nhiệm vụ còn trong backlog.
 - Migration 38 bổ sung sổ XP riêng, ánh xạ ghế tạm và kiểm tra quyền mở khóa. Sao lưu thêm sổ XP có kiểm tra nội dung, không lưu ghế tạm. Đã thử phục hồi cách ly 19 XP và bộ 31680 phiên bản 3.
 - Chrome với Firebase Emulator và PostgreSQL cách ly đã xác minh hai người chơi nhận XP, tải lại không cộng trùng, chặn thay đồ trái quyền và mặc được Chồi non trên phiên thứ hai. 5/5 kịch bản Chrome cho khách và phòng mô phỏng đạt, gồm xem trước nhưng không mặc món khóa, phối ngẫu nhiên và chuyển tiếng Việt, Anh, Nhật.
-- Lint, typecheck, build, 224/224 kiểm thử tự động và 27 nhóm SQL đạt. Đã kiểm tra trần XP, hai mốc ngày và tuần, nộp trùng, xem thử bản nháp, cách ly giữa tài khoản và đối chiếu mã mở khóa. Trước khi chạy migration 38, máy chủ bản 37 chưa ghi XP. Bản web có thể xem trước món mới trong lúc chờ nâng cấp.
+- Lint, typecheck, build, 224/224 kiểm thử tự động và 27 nhóm SQL đạt. Đã kiểm tra trần XP, hai mốc ngày và tuần, nộp trùng, xem thử bản nháp, cách ly giữa tài khoản và đối chiếu mã mở khóa.
 - 8/8 kịch bản phòng quiz đạt trên PostgreSQL cách ly. Hai trận 30 người chơi đồng thời lưu đủ 450/450 và 5.640/5.640 đáp án, mỗi trận xử lý 90 lượt gửi trùng. Trận 188 câu rút ngắn đếm ngược trước mỗi câu trong môi trường thử.
+
+### Xác minh phát hành 13.9
+
+- Đã phát hành [bản `dbf3b39`](https://github.com/Huuviet05/hanami/commit/dbf3b3963f379959acf2c51c54fe1b54a7bf25b0) lên [Vercel Beta](https://hanami-nihongo.vercel.app/phong). Đăng nhập, mở **Nhiệm vụ và phần thưởng** để xem tiến độ hoặc mặc món đã mở.
+- Supabase Hanami đã áp dụng migration 38 `20261228184703_quiz_rewards.sql`. Hai tài khoản, hai lượt làm và 114 tệp vẫn còn sau nâng cấp. Không phát sinh XP hồi tố. Hai bảng mới bật RLS. Supabase nêu thông tin về bảng tạm `quiz_seats` không có chính sách truy cập, đúng với thiết kế chỉ cho phép hàm nội bộ quản lý ghế.
+- Beta đạt 40/40 kiểm tra và 4/4 kịch bản Chrome cho khách. API trả 401 khi thiếu phiên, 400 nếu tự khai XP hoặc chủ tài khoản, cả ba phản hồi đều không lưu đệm. Đã kiểm thử nhận thưởng bằng tài khoản giả lập trong môi trường cách ly, không chơi thay người học trên Beta.
+- Ngày 29/12/2026 (giờ Việt Nam), đã tạo và phục hồi cách ly hai bản sao mã hóa trước và sau nâng cấp, xác minh lần lượt lúc 01:45 và 01:49. Mỗi lần đều đối chiếu đủ 114 tệp với 23.067.694 byte. Tác vụ Windows `HanamiDailyBackup` dùng `runtime-rewards38` lúc 03:00 hằng ngày. Chạy thử trả mã 0, `verify-latest` và `pnpm backup:status` đều xác nhận thành công.

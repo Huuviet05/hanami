@@ -1,8 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Sao lưu XP, đợt 13.9.** Sau khi áp dụng migration 38, dùng bộ chạy `ops-06\runtime-rewards38` có 38 migration. Bản sao mã hóa bao gồm `quiz_xp` với số dòng và dấu kiểm tra `rewards_digest`. Bảng ghế phòng tạm `quiz_seats` không được sao lưu hoặc phục hồi. Bản cũ thiếu dấu kiểm tra chỉ hợp lệ nếu chưa có XP hoặc bộ trên mã 31679. Diễn tập phục hồi 19 XP và mã 31680 phiên bản 3. Khi chuyển lịch, kiểm tra lại `verify-latest` và `pnpm backup:status`.
+**Sao lưu XP, đợt 13.9.** Tác vụ 03:00 dùng `ops-06\runtime-rewards38` có 38 migration. Bản sao mã hóa bao gồm `quiz_xp` với số dòng và dấu kiểm tra `rewards_digest`. Bảng ghế phòng tạm `quiz_seats` không được sao lưu hoặc phục hồi. Bản cũ thiếu dấu kiểm tra chỉ hợp lệ nếu sổ XP trống và chưa có bộ nào vượt mã 31679. Diễn tập phục hồi 19 XP và mã 31680 phiên bản 3. Khi chuyển lịch, kiểm tra lại `verify-latest` và `pnpm backup:status`.
 
-**Tủ đồ theo tài khoản, đợt 13.8.** Tác vụ 03:00 dùng `ops-06\runtime-festival37` với 37 migration. Dùng lược đồ 37 khi phục hồi mã trang phục trên 2999. Dữ liệu tủ đồ nằm trong bản sao mã hóa của bảng tài khoản. Khi phục hồi cách ly, kiểm tra `wardrobe_digest` trên mã tài khoản, bộ đã lưu và phiên bản. Chỉ chấp nhận bản cũ thiếu trường đối soát nếu cả hai cột mới đều bằng 0. Bài diễn tập dùng bộ 31679, phiên bản 3 để phát hiện lỗi khôi phục về mặc định.
+**Tủ đồ theo tài khoản, đợt 13.8.** Tác vụ trước đây dùng `ops-06\runtime-festival37` với 37 migration. Dùng lược đồ 37 khi phục hồi mã trang phục trên 2999. Dữ liệu tủ đồ nằm trong bản sao mã hóa của bảng tài khoản. Khi phục hồi cách ly, kiểm tra `wardrobe_digest` trên mã tài khoản, bộ đã lưu và phiên bản. Chỉ chấp nhận bản cũ thiếu trường đối soát nếu cả hai cột mới đều bằng 0. Bài diễn tập dùng bộ 31679, phiên bản 3 để phát hiện lỗi khôi phục về mặc định.
 
 **Phòng thi, đợt 13.5.** Tác vụ trước đây dùng `ops-06\runtime-classroom35` với 35 migration. Migration mới cập nhật các hàm điều phối. Báo cáo và lượt đã lưu vẫn nằm trong `quiz_reports`, `quiz_runs` và `quiz_run_answers`. Giữ trường thời gian xem khi có, chấp nhận bản cũ thiếu trường này. Phòng PIN và phiên chữa tạm thời không được phục hồi. Tệp Excel được tạo lại khi chủ phòng tải báo cáo.
 
@@ -55,7 +55,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-festival37\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-rewards38\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }
