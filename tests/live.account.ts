@@ -78,6 +78,9 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
     await expect(host.locator('.live-row [data-avatar="1"]')).toHaveCount(1);
     await host.locator(".invite-qr svg").screenshot({path:test.info().outputPath("pin.png")});
     await shot(host,"lobby");
+    await button(host,"Đổi đội cho Vân").click();
+    await button(host,"Đổi đội cho Minh").click();
+    await expect(host.locator('.live-row .team-tag').first()).toHaveAttribute("data-team","2");
     await button(host,"Bắt đầu trận").click();
     for(let i=0;i<3;i++){
       const word=host.locator(".live-word h1");
@@ -86,6 +89,12 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
       await expect(guest.locator(".live-choices button").first()).toBeEnabled({timeout:10000});
       if (i===0) {
         await shot(guest,"mobile");
+        await shot(host,"console");
+        await button(host,"Tạm dừng").click();
+        await expect(guest.locator(".live-choices button").first()).toBeHidden({timeout:9000});
+        await expect(guest.locator(".live-choices [data-result=right]")).toHaveCount(0);
+        await button(host,"Tiếp tục").click();
+        await expect(guest.locator(".live-choices button").first()).toBeEnabled({timeout:9000});
         await host.locator(".live-choices button").first().click();
         await expect(host.locator(".live-wrap")).toContainText("Đã chốt đáp án");
         await host.reload();
@@ -93,7 +102,7 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
         await expect(host.locator(".live-choices [data-result=right]")).toHaveCount(0);
         await guest.locator(".live-choices button").first().click();
       } else {
-        await Promise.all([host,guest].map(page=>page.locator(".live-choices button").nth(i).click()));
+        await Promise.all([host,guest].map(page=>page.locator(".live-choices button").nth(i===1?3:i).click()));
       }
       await expect(guest.locator(".live-choices [data-result=right]")).toHaveCount(1,{timeout:10000});
       await expect(host.locator(".live-rank")).toHaveCount(2,{timeout:10000});
@@ -113,7 +122,53 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
     await button(guest,"Đổi chế độ sáng tối").click();
     await expect(guest.locator(".live-podium li b")).toHaveText(["#1","#1"]);
     await shot(guest,"scores");
+    const practice=guest.getByRole("button",{name:/^Luyện lại [0-9]+ câu/});
     if(sql){
+      await practice.click();
+      await guest.locator(".arena-practice .live-choices button").first().click();
+      await expect(guest.locator(".arena-practice [role=status]")).toBeVisible();
+      await button(guest,"Quay lại bảng điểm").click();
+      await button(host,"Chữa bài cùng nhau").click();
+      await expect(guest.locator(".arena-review")).toBeVisible({timeout:10000});
+      await host.getByLabel("Câu đang chữa").selectOption("2");
+      await expect(guest.locator(".arena-review .live-word h1")).toHaveText("秋",{timeout:10000});
+      await guest.reload();
+      await expect(guest.locator(".arena-review .live-word h1")).toHaveText("秋",{timeout:10000});
+      await expect(guest.locator(".arena-review")).not.toContainText("Vân");
+      await shot(guest,"correction");
+      await shot(host,"review");
+      await button(host,"Dừng chữa bài").click();
+      await expect(guest.locator(".live-rank")).toHaveCount(2,{timeout:10000});
+      const [file]=await Promise.all([host.waitForEvent("download"),button(host,"Xuất Excel").click()]);
+      const Excel=(await import("exceljs")).default;
+      const book=new Excel.Workbook();
+      await book.xlsx.readFile(await file.path());
+      expect(book.worksheets).toHaveLength(5);
+      expect(book.getWorksheet("Chi tiết")!.rowCount).toBe(7);
+      const match=(await host.getByRole("link",{name:"Mở báo cáo đã lưu"}).getAttribute("href"))!.split("/").pop();
+      const url="/api/v1/live/reports/"+match;
+      expect((await guest.request.get(url)).status()).toBe(401);
+      const observer=await browser.newPage({baseURL});
+      try{
+        await login(observer,"other@example.invalid");
+        expect((await observer.request.get(url)).status()).toBe(404);
+      }finally{await observer.close();}
+      const save={headers:{origin:baseURL!},data:{action:"save-result",match,pin}};
+      expect(await (await guest.request.post("/api/v1/live",save)).json()).toEqual({error:"signin"});
+      const saved=await (await host.request.post("/api/v1/live",save)).json();
+      expect(saved.saved).toBeTruthy();
+      expect(await (await host.request.post("/api/v1/live",save)).json()).toEqual(saved);
+      await host.goto("/phong?pin="+pin);
+      await button(host,"Lưu vào lượt làm").click();
+      await expect(host.locator(".jr-line")).toHaveCount(3);
+      await host.goto("/phong?pin="+pin);
+      await button(host,"Luyện lại 1 câu").click();
+      await expect(host.locator(".dq-prompt")).toHaveText("夏");
+      await host.locator(".dq-options label").nth(1).click();
+      await button(host,"Kiểm tra đáp án").click();
+      await host.getByRole("link",{name:"Xem báo cáo chi tiết"}).click();
+      await expect(host.locator(".jr-score")).toHaveText("100%");
+      await host.goto("/phong?pin="+pin);
       await host.getByRole("link",{name:"Mở báo cáo đã lưu"}).click();
       await expect(host).toHaveURL(/quiz\/bao-cao\//);
       await host.reload();
@@ -122,6 +177,10 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
       await host.locator(".match-report summary").first().click();
       await expect(host.locator(".report-option").first()).toBeVisible();
       await shot(host,"report");
+      await host.goto("/phong?pin="+pin);
+      await button(host,"Tạo PIN mới với cùng bộ câu").click();
+      await expect(host.locator(".live-code")).toBeVisible();
+      expect(new URL(host.url()).searchParams.get("pin")).not.toBe(pin);
     }
   } finally {await guest.close();}
 });

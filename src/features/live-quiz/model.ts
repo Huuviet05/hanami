@@ -15,14 +15,20 @@ export const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("join"), pin, name, avatar }),
   z.strictObject({ action: z.literal("member"), pin, id: z.uuid(), approve: z.boolean() }),
   z.strictObject({ action: z.literal("lock"), pin, locked: z.boolean() }),
-  z.strictObject({ action: z.literal("answer"), pin, turn, choice: z.number().int().min(0).max(15) }),
+  z.strictObject({ action: z.literal("answer"), pin, turn, activeMs:z.int().min(0).max(60000).optional(), choice: z.number().int().min(0).max(15) }),
   z.strictObject({ action: z.literal("next"), pin, turn }),
+  z.strictObject({action:z.literal("admit"),pin,ids:z.array(z.uuid()).min(1).max(29)}),
+  z.strictObject({action:z.literal("swap"),pin,a:z.uuid(),b:z.uuid()}),
+  z.strictObject({action:z.enum(["pause","resume","seal"]),pin,turn}),
+  z.strictObject({action:z.literal("review"),pin,match:z.uuid(),index:z.int().min(-1).max(499)}),
+  z.strictObject({action:z.literal("replay"),pin,match:z.uuid()}),
   z.strictObject({ action: z.enum(["read","start","close","leave"]), pin }),
 ]);
 export type Command = z.infer<typeof command>;
 export type Phase = "lobby" | "playing" | "reveal" | "finished" | "closed" | "waiting";
 export type Score = { avatar?:number; team?: Team; id: string; name: string; right: number; points: number; rank: number; answered: boolean };
 export type View = {
+  match?:string; review?:number; paused?:boolean; joinUntil?:number;
   teams?: boolean; report?: Report; reportId?: string; explanation?: string;
   pin: string; title: string; host: boolean; me: string; phase: Phase; locked: boolean;
   now: number; start: number; end: number; turn: number; count: number; seconds: number; bonus: boolean;

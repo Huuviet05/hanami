@@ -3,9 +3,10 @@ import { useRouter } from "next/navigation";
 import { assign } from "../assignments/actions";
 import { problems, type duration } from "../assignments/model";
 import type { z } from "zod";
+import {RoomSide} from "./side";
 import { Avatars } from "./celebration";
 import { useState } from "react";
-import { ArrowRight, Gamepad2, Plus, Users } from "lucide-react";
+import { ArrowRight, Plus, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { Source } from "../deck-quiz/model";
@@ -44,9 +45,9 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
   }
   const [seconds,setSeconds]=useState<10|20|30|60>(20);
   const [bonus,setBonus]=useState(false);
-  return <>
-    <header className="live-intro"><Gamepad2 size={36}/><h1>{tr("Phòng quiz")}</h1></header>
-    <p className="live-muted">{tr("Cùng thi từ vựng Nhật – Việt với tối đa 30 người. Mỗi câu đúng được 100 điểm.")}</p>
+  return <div className="arena-entry">
+    <RoomSide signedIn={signedIn}/>
+    <div className="arena-entry-form">
     <form className="surface live-panel" onSubmit={e=>{
       e.preventDefault();
       if (busy||pending)return;
@@ -111,5 +112,6 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
     <div className="live-line"><Link className="live-link" href="/quiz">{tr("Thư viện quiz")}</Link>
     {signedIn && <Link className="live-link" href="/quiz/bai-giao">{tr("Bài đã giao")}</Link>}
     <Link className="live-link" href={custom ? "/quiz/choi/"+deck.split(":")[1]+(deck.startsWith("draft:")?"?draft=1":"") : "/luyen-tap/bo-the?deck="+deck}>{tr("Luyện một mình")} <ArrowRight size={17}/></Link></div>
-  </>;
+    </div>
+  </div>;
 }

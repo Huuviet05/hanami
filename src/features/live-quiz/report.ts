@@ -3,7 +3,7 @@ import type { Question } from "../deck-quiz/model";
 
 export type Team = 1 | 2;
 export type Card = { question: Question & Format; correct: number; reading: string; explanation?: string };
-export type Mark = { choice: number; elapsed: number; bonus: number };
+export type Mark = { choice: number; elapsed: number; activeMs?:number; bonus: number };
 export type Result = {
   id: string; name: string; status: "in"|"waiting"|"out"; right: number; points: number;
   team?: Team; marks?: (Mark|null)[];
@@ -32,13 +32,13 @@ export function report(game:RecordGame, viewer?:string) {
     const submitted = marks.filter((m):m is Mark=>m!==null);
     return { id:p.id, name:p.name, team:p.team, right:p.right, points:p.points,
       bonus:p.points-100*p.right, answered:submitted.length, marks,
-      average:mean(submitted.map(m=>m.elapsed)) };
+      average:mean(submitted.map(m=>m.elapsed)),active:mean(submitted.flatMap(m=>m.activeMs??[])) };
   });
   const items = game.cards.map((card,i)=>{
     const answers = players.flatMap(p=>p.marks?.[i] ?? []);
     const distribution = card.question.options.map((_,j)=>answers.filter(a=>includesOption(card.question,a.choice,j)).length);
     return { ...card, distribution, right:answers.filter(a=>a.choice===card.correct).length,
-      skipped:players.length-answers.length, average:mean(answers.map(m=>m.elapsed)) };
+      skipped:players.length-answers.length, average:mean(answers.map(m=>m.elapsed)),active:mean(answers.flatMap(m=>m.activeMs??[])) };
   });
   return { title:game.title, size:players.length, items, details, teams:game.teams ? teamScores(players) : [],
     right:players.reduce((n,p)=>n+p.right,0), answered:items.reduce((n,q)=>n+players.length-q.skipped,0) };

@@ -28,3 +28,28 @@ test("Quiz library · public filters, guest access, keyboard and Japanese layout
   await page.setViewportSize({width:640,height:400});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test("Live entry · PIN, keyboard, language and compact layouts",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto("/phong");
+  await expect(page.locator(".arena-poster h1")).toHaveText("Phòng quiz");
+  await expect(page.getByLabel("Mã PIN")).toHaveValue("");
+  await page.getByLabel("Mã PIN").fill("0123 4567");
+  await expect(page.getByLabel("Mã PIN")).toHaveValue("01234567");
+  await page.getByRole("button",{name:"Tạo phòng",exact:true}).press("Enter");
+  await expect(page.locator(".arena-entry-form a[href='/dang-nhap']")).toBeVisible();
+  await page.getByRole("button",{name:"Vào phòng",exact:true}).press("Enter");
+  await page.getByRole("button",{name:"Đổi chế độ sáng tối"}).press("Enter");
+  await page.screenshot({path:test.info().outputPath("night.png"),fullPage:true});
+  for(const [width,language] of [[640,"English"],[360,"日本語"]] as const){
+    await page.setViewportSize({width,height:740});
+    await page.locator(".language-trigger").press("Enter");
+    await page.getByRole("menuitemradio",{name:language}).press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("lang",language==="English"?"en":"ja");
+    await expect(page.locator(".arena-poster h1")).not.toHaveText("Phòng quiz");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  const response=await page.request.get("/api/v1/live/reports/00000000-0000-4000-8000-000000000000");
+  expect(response.status()).toBe(401);
+});

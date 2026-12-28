@@ -6,10 +6,36 @@ export function useRoom(initialPin: string) {
   const [failure,setFailure] = useState<Failure>();
   const [busy,setBusy] = useState(false);
   const [remaining,setRemaining] = useState(0);
+  const [disconnected,setDisconnected]=useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const clock = useRef(0);
   const serial = useRef(0);
   const locked = useRef(false);
+  const active=useRef({id:"",ms:0,from:0});
+  const playing=!!view&&view.phase==="playing"&&!view.paused&&view.answer===undefined&&remaining>0&&remaining<=view.seconds*1000;
+  const round=view?.pin+":"+view?.turn;
+  useEffect(()=>{
+    if(!playing)return;
+    if(active.current.id!==round)active.current={id:round,ms:0,from:0};
+    const track=active.current;
+    function stop(){
+      if(track.from)track.ms+=Math.max(0,performance.now()-track.from);
+      track.from=0;
+    }
+    function update(){
+      stop();
+      if(!document.hidden&&navigator.onLine)track.from=performance.now();
+    }
+    update();
+    const events=["online","offline","pageshow","pagehide"];
+    document.addEventListener("visibilitychange",update);
+    for(const name of events)window.addEventListener(name,name==="pagehide"?stop:update);
+    return ()=>{
+      document.removeEventListener("visibilitychange",update);
+      for(const name of events)window.removeEventListener(name,name==="pagehide"?stop:update);
+      stop();
+    };
+  },[playing,round]);
   const send = useCallback(async function send(cmd:Command):Promise<void> {
     if (locked.current) return;
     const poll = cmd.action==="read";
@@ -20,6 +46,10 @@ export function useRoom(initialPin: string) {
       timer.current = setTimeout(()=>void send({action:"read",pin}),ms);
     };
     try {
+      if(cmd.action==="answer"){
+        const {ms,from}=active.current;
+        cmd={...cmd,activeMs:Math.max(0,Math.min(60000,Math.round(ms+(from?performance.now()-from:0))))};
+      }
       const res = await fetch("/api/v1/live",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(cmd),signal:AbortSignal.timeout(12000)});
       const data:Reply = await res.json();
@@ -32,6 +62,7 @@ export function useRoom(initialPin: string) {
         setFailure(data.error==="needJoin" ? undefined : data.error);
         return;
       }
+      setDisconnected(false);
       const v = data.view;
       if (location.search!=="?pin="+v.pin) history.replaceState(null,"","/phong?pin="+v.pin);
       clock.current = performance.now() + v.end-v.now;
@@ -44,7 +75,7 @@ export function useRoom(initialPin: string) {
       }
     } catch {
       if (serial.current!==token) return;
-      setFailure("unavailable");
+      setDisconnected(true);setFailure("unavailable");
       if ("pin" in cmd && cmd.action!=="join") schedule(cmd.pin,2200);
     } finally {
       if (!poll) { locked.current=false; setBusy(false); }
@@ -56,10 +87,36 @@ export function useRoom(initialPin: string) {
     return cancel;
   },[initialPin,send]);
   useEffect(()=>{
-    if (view?.phase!=="playing") return;
+    if (view?.phase!=="playing"||view.paused) return;
     const id=setInterval(()=>setRemaining(clock.current-performance.now()),125);
     return ()=>clearInterval(id);
-  },[view?.phase]);
-  return {view,busy,failure,remaining,send};
+  },[view?.phase,view?.paused]);
+  const pin=view?.pin,match=view?.match;
+  useEffect(()=>{
+    if(!pin||!match||view?.phase!=="finished")return;
+    let stopped=false;
+    let handle:ReturnType<typeof setTimeout>;
+    async function signal(){
+      const seen=serial.current;
+      try{
+        if(document.hidden||locked.current)return;
+        const res=await fetch("/api/v1/live",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({action:"signal",pin,match}),signal:AbortSignal.timeout(6500)});
+        const data=await res.json();
+        if(stopped||seen!==serial.current||locked.current)return;
+        if(data.error==="closed"||data.error==="expired"){
+          stopped=true;
+          setView(old=>old&&{...old,review:undefined,match:undefined});
+        }else if("review" in data){
+          setDisconnected(false);
+          setView(old=>old&&old.review!==(data.review??undefined)?{...old,review:data.review??undefined}:old);
+        }else setDisconnected(true);
+      }catch{if(!stopped)setDisconnected(true);}
+      finally{if(!stopped)handle=setTimeout(signal,1900);}
+    }
+    handle=setTimeout(signal,1700);
+    return ()=>{stopped=true;clearTimeout(handle);};
+  },[pin,match,view?.phase]);
+  return {view,busy,failure,remaining,send,disconnected};
 }
 export type Controls = {view: View; busy: boolean; send: (cmd:Command)=>void};

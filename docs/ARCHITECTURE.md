@@ -12,6 +12,15 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Điều phối và chữa bài trực tiếp · 13.5
+
+- Chủ phòng trở lại qua danh sách phòng đang mở hoặc PIN. Duyệt nhóm chỉ áp dụng cho đúng danh sách mã chỗ đã nhìn thấy. Đổi đội hoán vị hai người khác đội. Khi thêm hoặc loại người sau đó, đội được cân bằng lại. Người mất kết nối sau khi bắt đầu vẫn nằm trong mẫu số.
+- `/api/v1/live` lấy danh tính từ phiên máy chủ hoặc cookie khách. Khi điều khiển, máy chủ đọc toàn bộ trận và ghép những lựa chọn đã lưu của câu hiện tại trước khi so phiên bản để ghi. Trong lúc tạm dừng, PostgreSQL từ chối đáp án mới. Tiếp tục dời cả mốc bắt đầu lẫn hạn chốt, giữ nguyên thời gian tính điểm. Chốt sớm cần xác nhận và giữ nguyên hạn gốc để tính thưởng.
+- Thời gian trả lời theo đồng hồ máy chủ, thời gian xem do trình duyệt ước tính khi trang hiện, có mạng và câu đang nhận đáp án. Tải lại có thể mất phần đã xem trước đó. Số đo giới hạn theo thời gian trả lời, không tham gia chấm điểm. Trung bình loại số đo thiếu. Câu trống vẫn thuộc mẫu số đúng và hoàn thành.
+- Sau khi chốt trận, chủ phòng có thể đổi chỉ số câu chữa. Các máy đang hiện trang hỏi `signal` khoảng 1,9 giây một lần, chỉ nhận chỉ số. Màn chữa hiện phân bố và lời giải chung. Chỉ chủ phòng nhận chi tiết mọi chỗ và tải Excel từ `/api/v1/live/reports/[id]` qua quyền đọc báo cáo cũ. Tệp tạo khi tải, dùng ô văn bản cho nội dung người dùng và không lưu vào Storage.
+- Người đã đăng nhập chọn lưu hoặc luyện lại trong thời hạn phòng. `save_live_result` dùng chỗ ngồi hiện tại làm mã lượt, kiểm tra chủ tài khoản và trận đã kết thúc, lấy nội dung từ máy chủ kể cả lựa chọn nhiều đáp án. Nhấn lại không tạo thêm lượt. Luyện lại tạo lượt riêng qua QUI-10. Khách luyện tạm trên trang kết quả. Cả hai giữ nguyên điểm trận và lịch FSRS.
+- Migration 35 cập nhật hàm xử lý phòng, giữ bảng, PIN, báo cáo và dữ liệu cũ. Ứng dụng đọc được cả lựa chọn cũ không có thời gian xem. Cần nâng cấp cơ sở dữ liệu trước khi triển khai giao diện mới.
+
 ## Lịch sử quiz cá nhân · 13.4
 
 - Đường dẫn /quiz/luot-lam lấy 30 lượt đã hoàn thành mỗi trang qua quiz_journal. Máy chủ nhận diện chủ sở hữu qua phiên tài khoản, kiểm tra khóa phát hành riêng và giới hạn truy cập bằng RLS. Chỉ máy chủ chuyển dữ liệu sang giao diện. Khách luyện thử không lưu lịch sử trên tài khoản.

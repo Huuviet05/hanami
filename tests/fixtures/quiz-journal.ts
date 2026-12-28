@@ -10,6 +10,8 @@ export async function checkJournal(page:Page){
     await page.screenshot({path:test.info().outputPath(name+".png"),fullPage:true});
   };
   await login(page);
+  await page.goto("/quiz/luot-lam");
+  const previous=await page.locator(".jr-run").count();
   await page.goto("/quiz/soan");
   await page.getByLabel("Tên quiz").fill("五つの季節");
   await button("Nhập câu hỏi").click();
@@ -56,8 +58,12 @@ export async function checkJournal(page:Page){
   await link("Xem báo cáo chi tiết").click();
   await expect(page.locator(".jr-score")).toHaveText("100%");
   expect(page.url()).not.toBe(original);
+  const retry=page.url();
   await link("Lượt làm của tôi").last().click();
-  await expect(page.locator(".jr-run")).toHaveCount(2);
+  await expect(page.locator(".jr-run")).toHaveCount(previous+2);
+  for(const url of [original,retry]){
+    await expect(page.locator('.jr-run[href="'+new URL(url).pathname+'"]')).toHaveCount(1);
+  }
   await fit("history");
   await page.goto(original);
   await expect(page.locator(".jr-score")).toHaveText("60%");

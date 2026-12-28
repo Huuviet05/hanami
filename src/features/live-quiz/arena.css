@@ -1,0 +1,115 @@
+.live-wrap.arena {max-width:66rem;grid-template-columns:minmax(0,1fr);align-content:start}
+.arena[data-wide=true] {position:fixed;inset:0;margin:0;max-width:none;z-index:40;background:var(--bg);padding:1.5rem max(1rem,calc((100vw - 79rem)/2));overflow:auto;overscroll-behavior:contain}
+.arena-entry,.arena-lobby,.arena-round {display:grid;align-items:start;gap:clamp(1rem,2.5vw,2rem);grid-template-columns:minmax(0,1fr)}
+.arena-entry>*,.arena-lobby>*,.arena-round>* {min-width:0}
+.arena-side,.arena-entry-form,.arena-resume,.arena-finish,.arena-control,.arena-options:not([hidden]) {display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.arena-poster {overflow:hidden;border-radius:22px;background:#172443;color:#fff}
+.arena-landscape {background:url(/quiz-fuji.svg) center/cover;aspect-ratio:1.5}
+.arena-poster>div+div {padding:1.3rem clamp(1rem,3vw,1.9rem) 1.8rem}
+.arena-poster h1 {font-size:clamp(1.65rem,4vw,2.65rem);line-height:1.15;letter-spacing:-.04em;color:inherit}
+.arena-poster p {margin-top:.65rem;line-height:1.6;color:#e0e8ff;text-wrap:pretty}
+.arena-quick,.arena-actions,.arena-roster h2,.arena-review h2,.arena-control .live-check {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.arena-resume a,.arena-quick a,.arena-search {display:flex;align-items:center;gap:.55rem;min-height:46px}
+.arena-quick a {font-size:.9rem;font-weight:650;padding-inline:.7rem;border-radius:10px;background:var(--soft)}
+.arena-quick svg,.arena-resume svg {color:var(--accent);flex:none}
+.arena-resume {gap:0}
+.arena-resume a {padding:.75rem 0;border-bottom:1px solid var(--line)}
+.arena-resume a div {flex:1;display:grid;gap:.2rem}
+.arena-resume small {color:var(--muted);font-variant-numeric:tabular-nums}
+.arena .live-pin {width:100%;border:1px solid var(--line);padding:.55rem}
+.arena-entry .live-fields {min-width:0;grid-template-columns:minmax(0,1fr)}
+.arena .arena-top {flex-wrap:nowrap}
+.arena-top .arena-actions {flex:none}
+.arena .arena-top strong {font-size:1.1rem}
+.arena .arena-ticket .live-invite {padding:0 0 1.2rem;overflow:hidden}
+.arena-ticket .invite-ticket {grid-template-columns:minmax(0,1fr)}
+.arena-ticket .invite-copy {grid-row:1;background:linear-gradient(#111e42df,#131e3bd9),url(/quiz-fuji.svg) center/cover;color:white;text-align:center;padding:1.5rem .5rem;gap:.2rem}
+.arena-ticket .invite-copy :is(h1,.live-code) {text-align:center;color:white}
+.arena-ticket .invite-copy .live-code {font-size:clamp(1.9rem,4.5vw,2.6rem)}
+.arena-ticket .invite-copy .live-muted {color:#dfebff}
+.arena-ticket time {font-variant-numeric:tabular-nums;font-weight:700}
+.arena-ticket .live-invite>:not(.invite-ticket) {margin-inline:1rem}
+.arena-roster {align-content:start}
+.arena-roster .live-row strong svg {display:inline;margin-inline-end:.32rem;vertical-align:middle}
+.arena-roster .live-row:has([aria-pressed=true]) {background:var(--tint)}
+.arena-queue {padding:.8rem;background:var(--soft);border-radius:14px;max-height:17rem;overflow:auto}
+.arena-queue .live-row {flex-wrap:wrap}
+.arena-search {padding-inline:.75rem;background:var(--soft);border-radius:12px;color:var(--muted)}
+.arena-search input {background:none;width:100%;border:0;padding:.55rem;min-width:0;color:var(--ink)}
+.arena-scroll {max-height:min(44vh,26rem);overflow:auto;padding:0 .25rem .25rem}
+.arena-control {gap:.65rem;padding:1rem}
+.arena-count {padding:.3rem .6rem;font-weight:700;border-radius:10px;background:var(--tint);color:var(--accent);font-variant-numeric:tabular-nums}
+.arena-control .arena-actions>* {flex:1;padding-inline:.55rem}
+.arena-control .live-row>svg {color:var(--muted)}
+.arena-control .live-row>svg.text-success {color:var(--success)}
+.arena .arena-game progress {appearance:none;border:none;background:var(--soft)}
+.arena-game progress::-webkit-progress-bar {background:var(--soft)}
+.arena-game progress::-webkit-progress-value {background:var(--accent)}
+.arena-game progress::-moz-progress-bar {background:var(--accent)}
+.arena-game .live-clock {border-radius:10px;background:var(--soft);color:var(--ink);padding:.2rem .7rem}
+.arena-game .live-clock[data-urgent=true] {background:var(--tint);color:var(--accent)}
+.arena .live-word {display:grid;align-content:center;min-height:clamp(8rem,16vw,12rem);padding:1rem;color:#fff;background:#192846;border-radius:16px}
+.arena .live-word h1 {color:inherit;text-wrap:balance}
+.arena .live-word h1 svg {margin:0 auto .6rem}
+.arena .live-word span {color:#ffe0de}
+.arena .live-choices button {--choice:#315cb0;background:color-mix(in srgb,var(--choice) 8%,var(--panel));gap:.85rem}
+.arena .live-choices button:nth-child(2) {--choice:#b73056}
+.arena .live-choices button:nth-child(3) {--choice:#0d7460}
+.arena .live-choices button:nth-child(4) {--choice:#99521e}
+.arena .live-choices b {color:white;background:var(--choice)}
+.arena .live-choices [data-result=chosen] {border-color:var(--accent);background:var(--tint)}
+.arena .live-choices [data-result=right] {background:color-mix(in srgb,var(--success) 9%,var(--panel))}
+.arena .live-choices [data-result=wrong] {background:var(--tint)}
+.arena-game [role=status] {font-size:.94rem}
+.arena .live-awards {background:linear-gradient(90deg,#192846a8,#192846 34%,#192846 66%,#192846a8),url(/quiz-fuji.svg) center 43%/cover;color:#fff;padding-bottom:0}
+.arena .live-awards h1,.arena .live-awards h1 svg {color:#ffdc9d}
+.arena .live-podium li b {background:#394767;color:#fff}
+.arena .live-podium li[data-rank="1"] b {background:#ffdaa1;color:#553616}
+.arena .live-podium li[data-rank="2"] b {background:#d7e6ff;color:#253955}
+.arena-finish .arena-actions {justify-content:center}
+.arena-finish>p {text-align:center}
+.arena-practice h2 {padding-block:1rem;text-align:center;font-size:2rem}
+.arena-jump {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem}
+.arena .arena-jump select {margin:0}
+.arena-bars {display:grid;gap:.6rem}
+.arena-bars>div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;position:relative;isolation:isolate;overflow:hidden;border:2px solid transparent;border-radius:12px;padding:.9rem;background:var(--soft);font-variant-numeric:tabular-nums}
+.arena-bars i {position:absolute;inset:0;z-index:-1;background:var(--blue);opacity:.13}
+.arena-bars [data-correct=true] {border-color:var(--success)}
+.arena-bars [data-correct=true] i {background:var(--success)}
+.arena-bars svg {display:inline;color:var(--success)}
+.arena-note {line-height:1.7;padding:1rem;background:var(--soft);border-left:4px solid var(--accent)}
+@media (min-width:820px) {
+  .arena-entry,.arena-lobby {grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .arena-round[data-control=true] {grid-template-columns:minmax(0,1fr) 20rem}
+  .arena-control {position:sticky;top:1rem}
+  .arena-round[data-control=false],.arena .arena-review {width:min(100%,52rem);margin:auto}
+}
+@media (max-width:819px) {
+  .arena-poster {display:flex;align-items:stretch}
+  .arena-landscape {width:32%;flex:none;aspect-ratio:auto;background-position:65% center}
+  .arena-poster>div+div {padding:1rem}
+  .arena-poster p {font-size:.84rem;margin-top:.3rem}
+  .arena-side,.arena-entry,.arena-lobby {gap:.65rem}
+  .arena-ticket .invite-copy {padding:.85rem .45rem}
+  .arena-ticket .invite-qr svg {width:132px}
+  .arena .live-word {min-height:7rem}
+  .arena-roster .live-line {gap:.4rem}
+}
+@media (max-width:540px) {
+  .arena .live-panel {padding:1rem}
+  .arena .arena-top {flex-wrap:wrap}
+  .arena .arena-top .arena-actions {margin-left:auto}
+  .arena-game>.live-line {font-size:.84rem;gap:.3rem}
+  .arena-game .live-clock {font-size:.95rem;padding:.3rem .45rem}
+  .arena .live-choices button {min-height:56px}
+  .arena-finish .arena-actions>* {width:100%}
+  .arena-bars>div {gap:.5rem;padding:.7rem;font-size:.92rem}
+}
+@media (hover:hover) {
+  .arena .live-choices button:enabled:hover {border-color:var(--choice)}
+  .arena-resume a:hover,.arena-quick a:hover {color:var(--accent)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .arena-bars i {transition:width .28s var(--ease-out)}
+  .arena .arena-review .live-word {animation:live-reveal .18s var(--ease-out)}
+}

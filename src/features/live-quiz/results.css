@@ -22,3 +22,14 @@
 .report-option svg {display:inline-block;margin-inline:.3rem}
 .report-option[data-correct=true],.report-option[data-correct=true] progress {color:var(--success);accent-color:var(--success)}
 @media(min-width:540px){.match-report dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.arena-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;background:#192846;color:white;padding:1.1rem .4rem;text-align:center}
+.arena-stats>div+div {border-left:1px solid #ffffff42}
+.arena-stats>div {padding-inline:.25rem}
+.arena-stats b {display:block;font-size:clamp(1.15rem,4vw,1.75rem);font-variant-numeric:tabular-nums}
+.arena-stats span {font-size:.85rem;color:#dee9ff}
+.arena-hard h3 {margin-block:.5rem}
+.arena-hard button {display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:start;gap:.8rem;width:100%;min-height:48px;border-top:1px solid var(--line);padding:.45rem 0}
+.arena-hard b {background:var(--soft);padding:.2rem .45rem;border-radius:7px}
+.arena-hard button span:last-child {color:var(--accent);font-weight:650;font-size:.9rem}
+.arena-hard button:hover span[lang] {text-decoration:underline;text-underline-offset:.25rem}

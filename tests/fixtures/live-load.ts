@@ -53,7 +53,7 @@ export async function runLoad(host:Page,playwright:{request:APIRequest},baseURL:
     expect(queue.every(v=>v.phase==="waiting")).toBe(true);
     expect(new Set(queue.map(v=>v.me)).size).toBe(29);
     expect(await post(guests[29],{action:"join",name:"full"})).toEqual({error:"full"});
-    for(const person of queue)await play(host.request,{action:"member",id:person.me,approve:true});
+    await play(host.request,{action:"admit",ids:queue.map(person=>person.me)});
     let view=await play(host.request,{action:"start"});
     expect(view.players).toHaveLength(30);
     expect(view.players.filter(p=>p.team===1)).toHaveLength(15);
@@ -64,7 +64,7 @@ export async function runLoad(host:Page,playwright:{request:APIRequest},baseURL:
         throw Error("Unexpected question or early solution "+turn);
       words.add(view.question!.prompts[0]);
       if(view.start>view.now)await new Promise(r=>setTimeout(r,view.start-view.now+20));
-      const send=(ctx:APIRequestContext,i:number)=>play(ctx,{action:"answer",turn,choice:(i+turn)%4});
+      const send=(ctx:APIRequestContext,i:number)=>play(ctx,{action:"answer",turn,choice:(i+turn)%4,activeMs:130});
       // All 30 requests are in flight together. Never retry failed submissions here.
       const batch=await Promise.all(players.map(send));
       if(!batch.every((v,i)=>v.turn===turn && v.answer===(i+turn)%4 &&
@@ -92,6 +92,12 @@ export async function runLoad(host:Page,playwright:{request:APIRequest},baseURL:
       expect(p.answered).toBe(total);
       expect(p.points).toBe(100*p.right+p.marks.reduce((s,m)=>s+m!.bonus,0));
     }
+    const match=view.match;
+    await play(host.request,{action:"review",index:total-1,match});
+    const sync=await Promise.all(players.map(ctx=>post(ctx,{action:"signal",match})));
+    expect(sync).toEqual(players.map(()=>({review:total-1})));
+    const after=await play(host.request,{action:"review",index:-1,match});
+    expect(after.report).toEqual(view.report);
     const guest=await play(players[12],read);
     expect(guest.report!.details).toHaveLength(1);
     expect(guest.report!.details[0].name).toBe("P12");

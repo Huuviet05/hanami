@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Lượt làm quiz, đợt 13.4.** Tác vụ 03:00 dùng `ops-06\runtime-journal34` với 34 migration. Kiểm tra số dòng `quiz_runs`, `quiz_run_answers` và ba dấu kiểm tra trong `journal` cho hai bảng cùng các khoảng thời gian của `attempt_items`. Bản trước đợt 13.4 chỉ được thiếu trường này khi chưa có lượt mới và chưa ghi khoảng đo.
+**Phòng thi, đợt 13.5.** Tác vụ 03:00 dùng `ops-06\runtime-classroom35` với 35 migration. Migration mới cập nhật các hàm điều phối. Báo cáo và lượt đã lưu vẫn nằm trong `quiz_reports`, `quiz_runs` và `quiz_run_answers`. Giữ trường thời gian xem khi có, chấp nhận bản cũ thiếu trường này. Phòng PIN và phiên chữa tạm thời không được phục hồi. Tệp Excel được tạo lại khi chủ phòng tải báo cáo.
+
+**Lượt làm quiz, đợt 13.4.** Trước đó tác vụ 03:00 dùng `ops-06\runtime-journal34` với 34 migration. Kiểm tra số dòng `quiz_runs`, `quiz_run_answers` và ba dấu kiểm tra trong `journal` cho hai bảng cùng các khoảng thời gian của `attempt_items`. Bản trước đợt 13.4 chỉ được thiếu trường này khi chưa có lượt mới và chưa ghi khoảng đo.
 
 **Nhập quiz, đợt 13.3.2.** Trước đó tác vụ 03:00 chạy từ `ops-06\runtime-bulk33` với 33 migration. Dùng bộ này để phục hồi bản chứa quiz trên 10 câu. Phiên bản 32 có thể từ chối các bản nháp mới. Tệp nhập gốc chỉ được đọc trong trình duyệt. Bản sao lưu bao gồm dữ liệu quiz đã lưu.
 
@@ -49,7 +51,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-journal34\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-classroom35\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

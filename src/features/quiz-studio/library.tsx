@@ -15,7 +15,10 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
   const shown=items.filter(q=>(!level || q.level===level) && (!community || q.revision>0)
     && fold(q.level+" "+q.title).includes(fold(query.trim())));
   return <section className="studio-stack">
-    <h1>{tr(mode==="mine"?"Quiz của tôi":mode==="queue"?"Chờ duyệt":"Tìm bài theo cấp độ")}</h1>
+    {mode==="public"?<header className="studio-horizon">
+      <h1>{tr("Tìm bài theo cấp độ")}</h1>
+      <p>{tr("Luyện một mình hoặc chọn một bộ câu để thi cùng bạn.")}</p>
+    </header>:<h1>{tr(mode==="mine"?"Quiz của tôi":"Chờ duyệt")}</h1>}
     <div className="studio-search">
       <label className="studio-query"><Search size={18}/><input type="search" aria-label={tr("Tìm quiz")} placeholder={tr("Tìm quiz")}
         value={query} onChange={e=>{setQuery(e.target.value);setLimit(12);}}/></label>

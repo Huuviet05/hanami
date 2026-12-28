@@ -1,4 +1,6 @@
 "use client";
+import {Button} from "@/components/ui/button";
+import {difficult,letter,pct} from "./insights";
 import { includesOption } from "../quiz-studio/choices";
 import { useState } from "react";
 import { Check, Flag, Timer } from "lucide-react";
@@ -27,11 +29,10 @@ export function TeamBoard({scores}:{scores:Pick<Score,"points"|"right"|"team">[]
     </div>)}</div>
   </div>;
 }
-const pct=(value:number,total:number)=>Math.round(value*100/total)+"%";
-const letter=(n:number)=>String.fromCharCode(65+n);
-export function Results({data,host,archive=false,selfPaced=false}:{data:Report;host:boolean;archive?:boolean;selfPaced?:boolean}) {
+export function Results({data,host,archive=false,selfPaced=false,onReview}:{onReview?:(index:number)=>void;data:Report;host:boolean;archive?:boolean;selfPaced?:boolean}) {
   const tr=useI18n();
   const [selected,setSelected]=useState("");
+  const [hard,setHard]=useState(false);
   const [missed,setMissed]=useState(false);
   const player=data.details.find(p=>p.id===selected) ?? data.details[0];
   const count=data.items.length;
@@ -41,6 +42,23 @@ export function Results({data,host,archive=false,selfPaced=false}:{data:Report;h
     <h2>{tr(host ? "Báo cáo sau trận" : "Kết quả của bạn")}</h2>
     {archive && data.teams.length>0 && <TeamBoard scores={data.details}/>}
     <p className="report-summary">{tr("Cả phòng · {0} người · đúng {1} · hoàn thành {2}",data.size,pct(data.right,data.size*count),pct(data.answered,data.size*count))}</p>
+    {!selfPaced&&<div className="arena-stats">
+      <div><b>{pct(data.right,data.size*count)}</b><span>{tr("Tỷ lệ đúng")}</span></div>
+      <div><b>{pct(data.answered,data.size*count)}</b><span>{tr("Hoàn thành")}</span></div>
+      <div><b>{data.size*count-data.answered}</b><span>{tr("Bỏ trống")}</span></div>
+    </div>}
+    {!selfPaced&&host&&<div className="arena-hard">
+      <h3>{tr("Câu nhiều người chưa đúng")}</h3>
+      {difficult(data).filter(d=>d.item.right<data.size).slice(0,3).map(({item,index})=>
+        <button key={index} onClick={()=>{
+          setMissed(false);
+          requestAnimationFrame(()=>{
+            const row=document.getElementById("answer-line-"+index) as HTMLDetailsElement|null;
+            if(row){row.open=true;row.querySelector("summary")?.focus();row.scrollIntoView({block:"center"});}
+          });
+        }}><b>{index+1}</b><span lang="ja">{item.question.prompts[0]}</span><span>{pct(item.right,data.size)} {tr("Đúng")}</span></button>)}
+      {data.right===data.size*count&&<p>{tr("Đã đúng tất cả các câu.")}</p>}
+    </div>}
     {host && <label>{tr("Xem theo người chơi")}
       <select value={player.id} onChange={e=>setSelected(e.target.value)}>
         {data.details.map(p=><option key={p.id} value={p.id}>{p.name} · {p.right}/{count} · {p.points}</option>)}
@@ -52,15 +70,19 @@ export function Results({data,host,archive=false,selfPaced=false}:{data:Report;h
       [tr("Thời gian trung bình"),time(player.average)],[tr("Bỏ trống"),count-player.answered]].map(([label,n])=>
       <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
     <p className="report-summary">{tr(selfPaced?"Thời gian tự làm tính từ khi nhận câu đến khi gửi đáp án, kể cả lúc đóng trang.":"Thời gian tính từ khi mở câu đến lúc máy chủ nhận đáp án. Bỏ qua câu không trả lời khi tính trung bình.")}</p>
+    {!selfPaced&&<p className="report-summary">{tr("Thời gian xem trung bình")} · {time(player.active)}. {tr("Chỉ tính khi trang hiển thị và có mạng. Số đo này không dùng để tính điểm.")}</p>}
+    <label className="report-filter"><input type="checkbox" checked={hard} onChange={e=>setHard(e.target.checked)}/>{tr("Xếp câu khó trước")}</label>
     <label className="report-filter"><input type="checkbox" checked={missed} onChange={e=>setMissed(e.target.checked)}/>{tr("Chỉ xem câu sai và bỏ trống")}</label>
     {missed && player.right===count && <p>{tr("Đã đúng tất cả các câu.")}</p>}
-    {data.items.map((item,i)=>{
+    {(hard?difficult(data):data.items.map((item,index)=>({item,index}))).map(({item,index:i})=>{
       const mark=player.marks[i], right=mark?.choice===item.correct;
       if(missed && right) return null;
-      return <details key={i}>
+      return <details key={i} id={"answer-line-"+i}>
         <summary>{tr("Câu {0}",i+1)} · <span lang="ja">{item.question.prompts[0]}</span>
           <b>{tr(!mark ? "Bỏ trống" : right ? "Đúng" : "Sai")}</b></summary>
         <p>{tr("Đã chọn")} · {mark ? item.question.options.flatMap((_,j)=>includesOption(item.question,mark.choice,j)?[letter(j)]:[]).join(", ") : "—"} · {time(mark?.elapsed)} · +{mark?.bonus ?? 0} {tr("Thưởng tốc độ")}</p>
+        {!selfPaced&&<p className="report-summary">{tr("Thời gian xem")} · {time(mark?.activeMs)} · {tr("Trung bình cả phòng")} · {time(item.active)}</p>}
+        {onReview&&<Button variant="outline" onClick={()=>onReview(i)}>{tr("Chữa câu này")}</Button>}
         <p className="report-summary">{tr("Cả phòng · đúng {0} · bỏ trống {1}",pct(item.right,data.size),item.skipped)}</p>
         {item.question.options.map((opt,j)=><div key={j} className="report-option" data-correct={includesOption(item.question,item.correct,j)}>
           <span>{letter(j)} · <span lang="vi">{item.question.kind==="boolean"?tr(opt):opt}</span>{includesOption(item.question,item.correct,j) && <Check size={18} aria-label={tr("Đúng")}/>}</span>
