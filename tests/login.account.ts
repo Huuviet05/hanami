@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 import { cardFixture } from "./fixtures/cards";
 import { wav } from "./fixtures/study";
@@ -22,21 +23,6 @@ test.beforeEach(() => {
   state.reports = 0;
   state.pulses = 0;
 });
-async function login(page: Page) {
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill("test@example.invalid");
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  const codes = await inbox.json();
-  const latest = codes.oobCodes.at(-1);
-  expect(latest.requestType).toBe("EMAIL_SIGNIN");
-  const action = new URL(latest.oobLink);
-  expect(action.origin).toBe("http://127.0.0.1:9099");
-  const link = action.href;
-  await page.goto(link);
-  return link;
-}
 const fit = async (page: Page) =>
   expect(await page.evaluate(() => innerWidth >= document.documentElement.scrollWidth)).toBe(true);
 
@@ -154,7 +140,7 @@ test("Mở bài đã duyệt, ẩn đáp án cho tới khi chấm và từ chố
 
 test("T01 và ACC-03 · mục tiêu vẫn còn sau đăng xuất và đăng nhập lại", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  const link = await login(page);
+  const replayEmail = await login(page);
   await expect(page).toHaveURL(/muc-tieu$/);
   await fit(page);
   await page.locator("main").getByText("N3", { exact: true }).click();
@@ -163,7 +149,7 @@ test("T01 và ACC-03 · mục tiêu vẫn còn sau đăng xuất và đăng nh�
   await page.getByRole("button", { name: "Lưu mục tiêu" }).click();
   await expect(page.getByText("Chưa có bài N3 được xuất bản.")).toBeVisible();
   await fit(page);
-  await page.goto(link);
+  await replayEmail();
   await expect(page.getByText("Xin liên kết mới", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Hồ sơ cá nhân" }).click();
   await page.getByRole("button", { name: "Đăng xuất" }).click();

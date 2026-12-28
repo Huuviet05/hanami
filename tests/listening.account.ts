@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { readFileSync } from "node:fs";
 import { fixture } from "./fixtures/auth-server";
 
@@ -27,12 +28,7 @@ test.beforeEach(async ({ page }) => {
     if (!/^hanami-n3-\d{3}-s-0[1-6]-v1\.wav$/.test(file)) return r.abort();
     return r.fulfill({ contentType: "audio/wav", path: "seed/n3/media/lesson-audio/" + file });
   });
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill("test@example.invalid");
-  await by(page, "Gửi liên kết đăng nhập").click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  await page.goto((await inbox.json()).oobCodes.at(-1).oobLink);
+  await login(page);
 });
 
 test("N3 · lộ trình và lời thoại ở 360 px, desktop, bàn phím và chế độ tối", async ({ page }) => {

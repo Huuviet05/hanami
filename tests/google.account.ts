@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 
 const { state, server } = fixture();
@@ -41,12 +42,7 @@ test("Google lần đầu tự chuyển vị trí khách trước khi đặt m�
 
 test("Google dùng đúng UID Email Link, giữ tiến độ, thu hồi phiên và chặn dùng lại", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill("test@example.invalid");
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  await page.goto((await inbox.json()).oobCodes.at(-1).oobLink);
+  await login(page);
   await expect(page).toHaveURL(/muc-tieu$/);
   const uid = state.lastFirebaseUid;
   expect(uid).toBeTruthy();

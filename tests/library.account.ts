@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 import { runInterview } from "./fixtures/youtube-playback";
 
@@ -12,12 +13,7 @@ test.afterAll(() => {
 });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill("test@example.invalid");
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  await page.goto((await inbox.json()).oobCodes.at(-1).oobLink);
+  await login(page);
   await page.goto("/thu-vien");
 });
 

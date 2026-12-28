@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 import { cardFixture } from "./fixtures/cards";
 import { readFileSync } from "node:fs";
@@ -36,18 +37,6 @@ test.beforeEach(() => {
   state.savedSenseIds = new Set();
   state.useUnifiedLessonQuiz = false;
 });
-
-async function login(page: Page, email = "test@example.invalid") {
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  const codes = await inbox.json();
-  const latest = [...codes.oobCodes].reverse().find((c: { email: string }) => c.email === email);
-  expect(latest.requestType).toBe("EMAIL_SIGNIN");
-  await page.goto(new URL(latest.oobLink).href);
-}
 
 const fit = async (page: Page) =>
   expect(await page.evaluate(() => innerWidth >= document.documentElement.scrollWidth)).toBe(true);

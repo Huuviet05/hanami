@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 
 const { state, server, contentStore } = fixture();
@@ -22,17 +23,6 @@ test.beforeEach(() => {
   state.cardsOther.enableSharedMode();
   contentStore.resetAll();
 });
-
-async function loginAs(page: Page, email: string) {
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  const codes = await inbox.json();
-  const latest = [...codes.oobCodes].reverse().find((c: { email: string }) => c.email === email);
-  await page.goto(new URL(latest.oobLink).href);
-}
 
 const sampleJson = [
   {
@@ -88,7 +78,7 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
 
   // 1. Admin nhập bộ từ qua trình nhập /quan-tri/hoc-lieu/nhap
   state.role = "admin";
-  await loginAs(page, "test@example.invalid");
+  await login(page, "test@example.invalid");
   await page.goto("/quan-tri/hoc-lieu/nhap");
   await page.getByRole("button", { name: "Tiếp tục tải tệp" }).click();
   await page.locator('input[type="file"]').setInputFiles({
@@ -234,7 +224,7 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
   // 6. Tài khoản B (browser context riêng): thấy cùng bộ đã xuất bản với tiến độ 0%, /bo-the và /on-the không bị ảnh hưởng bởi A, bị chặn RBAC workflow
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
-  await loginAs(pageB, "other@example.invalid");
+  await login(pageB, "other@example.invalid");
   expect(
     (
       await pageB.request.post("/api/v1/admin/content/workflow", {

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { login } from "./fixtures/auth-emulator";
 import { fixture } from "./fixtures/auth-server";
 import { choices } from "../src/features/word-sets/course-review";
 import type { Term } from "../src/features/word-sets/course";
@@ -19,20 +20,9 @@ test.beforeAll(async () => {
 test.afterAll(() => { server.close(); });
 test.beforeEach(() => { resetCourse(); });
 
-async function signIn(page: Page, email = "test@example.invalid") {
-  await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Gửi liên kết đăng nhập" }).click();
-  await expect(page.locator("h1")).toHaveText("Kiểm tra hộp thư");
-  const inbox = await page.request.get("http://127.0.0.1:9099/emulator/v1/projects/demo-hanami/oobCodes");
-  const messages = await inbox.json();
-  const latest = [...messages.oobCodes].reverse().find((c: { email: string }) => c.email === email);
-  await page.goto(latest.oobLink);
-}
-
 test("Thẻ tài khoản · màn hình rộng, công cụ và lịch Dễ đầu tiên", async ({ page }) => {
   await page.setViewportSize({ width: 1863, height: 930 });
-  await signIn(page);
+  await login(page);
   await page.goto(url + "&tu=10");
   await synced(page);
   await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
@@ -76,7 +66,7 @@ test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, l�
       localStorage.setItem(key, "N3/1/5");
       localStorage.setItem("hanami:vocab:v1:guest:fsrs", JSON.stringify(guest));
     }, { key, old, guest });
-    await signIn(page);
+    await login(page);
     await imported(page);
     await page.goto(url);
     await synced(page);
@@ -86,7 +76,7 @@ test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, l�
     expect(await page.evaluate(() => localStorage.getItem("hanami:vocab:v1:guest:fsrs"))).toEqual(JSON.stringify(guest));
     expect((await post(page, { ...read, owner: "10000000-0000-4000-8000-000000000009" })).status()).toBe(403);
     expect((await post(page, { ...read, action: "position", last: "N3/1/999" })).status()).toBe(400);
-    await signIn(phone);
+    await login(phone);
     await phone.goto(url);
     await synced(phone);
     await expect(totals(phone)).toContainText("2 đã học");
@@ -136,7 +126,7 @@ test("Lịch tài khoản · hai thiết bị, giữ lịch cũ, hoàn tác, l�
     await expect(totals(phone)).toContainText("3 đã học");
     expect(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    await signIn(other, "other@example.invalid");
+    await login(other, "other@example.invalid");
     await other.goto(url);
     await synced(other);
     await expect(totals(other)).toContainText("0 đã học");
@@ -161,7 +151,7 @@ test("N2 và N1 · đồng bộ khách, chấm và hoàn tác không đổi lị
   await page.keyboard.press("4");
   await expect(page).toHaveURL(/tu=372$/);
   await expect.poll(() => page.evaluate(k => localStorage.getItem(k), guestKey)).toBe("N2/4/372");
-  await signIn(page);
+  await login(page);
   await imported(page);
   const original = await read();
   expect(original.last).toBe("N2/4/372");
@@ -196,7 +186,7 @@ test("Tự động nhập khi đăng nhập lần đầu và giữ nguyên lịc
   const original = await page.evaluate(k => localStorage.getItem(k + ":fsrs"), guestKey);
   const requests: string[] = [];
   page.on("request", req => { if (req.url().endsWith(endpoint)) requests.push(req.postDataJSON().action); });
-  await signIn(page);
+  await login(page);
   await imported(page);
   await noConfirmation(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -215,7 +205,7 @@ test("Tự động nhập khi đăng nhập lần đầu và giữ nguyên lịc
   await synced(page);
   await noConfirmation(page);
   await page.context().clearCookies();
-  await signIn(page, "other@example.invalid");
+  await login(page, "other@example.invalid");
   await page.goto(url);
   await synced(page);
   await expect(totals(page)).toContainText("0 đã học");
@@ -231,7 +221,7 @@ test("Tự gửi lại sau mất mạng · ưu tiên lịch tài khoản và ch�
   const local = choices(second, undefined, Date.now() - 3600000)[2].entry;
   const guest = Object.fromEntries([first, second, third].map(t => [t.id, choices(t, undefined, Date.now())[0].entry]));
   const other = await browser.newPage({ baseURL });
-  await signIn(other);
+  await login(other);
   const post = async (cmd: object) => (await other.request.post(endpoint, { headers: { origin: baseURL! },
     data: { owner: accountId, since: 0, ...cmd } })).json();
   await post({ action: "import", last: "N3/1/9", cards: { [first.id]: old } });
@@ -249,7 +239,7 @@ test("Tự gửi lại sau mất mạng · ưu tiên lịch tài khoản và ch�
       await route.abort();
     } else await route.continue();
   });
-  await signIn(page);
+  await login(page);
   await expect(page.getByText(/sẽ tự thử đồng bộ lại/)).toBeVisible();
   expect(await page.evaluate(k => localStorage.getItem(k + ":imported"), guestKey)).toBeNull();
   await noConfirmation(page);
@@ -283,18 +273,18 @@ test("Đổi tài khoản giữa lúc lỗi mạng không được nhận nhầm
     localStorage.setItem(guestKey, "N3/1/2");
   }, { guestKey, guest });
   await page.route("**" + endpoint, route => route.abort());
-  await signIn(page);
+  await login(page);
   await expect(page.getByText(/sẽ tự thử đồng bộ lại/)).toBeVisible();
   await page.goto("/dang-nhap?loi=phien");
   await page.context().clearCookies();
   await page.unroute("**" + endpoint);
-  await signIn(page, "other@example.invalid");
+  await login(page, "other@example.invalid");
   await page.goto(url);
   await synced(page);
   await expect(totals(page)).toContainText("0 đã học");
   await expect(page.getByText(/Học tiếp N3/)).toHaveCount(0);
   await page.context().clearCookies();
-  await signIn(page);
+  await login(page);
   await imported(page);
   await page.goto(url);
   await synced(page);

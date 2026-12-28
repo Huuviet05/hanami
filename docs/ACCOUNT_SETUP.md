@@ -104,7 +104,13 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:e2e
-pnpm test:accounts
+pnpm test:accounts --retries=0
 ```
 
-Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211 (chạy tuần tự 1 worker). Không gửi email thật. Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql), [p0c.sql](../supabase/tests/p0c.sql), [p0d.sql](../supabase/tests/p0d.sql) và [p0e.sql](../supabase/tests/p0e.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata media trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.
+Lệnh cuối khởi động Firebase Auth Emulator, Next production và máy chủ PostgREST mô phỏng ở các cổng 9099, 3210, 3211 (chạy tuần tự 1 worker). Không gửi email thật. Playwright chờ hộp thư của dự án `demo-hanami` sẵn sàng trước khi chạy.
+
+[Luồng đăng nhập dùng chung](../tests/fixtures/auth-emulator.ts) đọc thư của đúng người nhận, mở liên kết bằng cùng trình khách HTTP của Playwright và yêu cầu Firebase trả chuyển hướng 303. Trước khi mở trang xác thực, bộ thử kiểm tra nguồn, đường dẫn, mã, trạng thái và mục đích của liên kết. Chrome mở `/auth/callback` trên cổng 3210 trong đúng phiên đã yêu cầu thư. Firebase Emulator vẫn là nơi xác thực mã.
+
+Nếu thấy `Auth Emulator inbox` hoặc `Auth Emulator action`, kiểm tra tiến trình nghe trên 127.0.0.1 cổng 9099. Chỉ hai yêu cầu đọc này được thử lại tối đa ba lần khi có `ECONNREFUSED` hoặc `ECONNRESET`. Mỗi lần thử lại có cảnh báo. Lỗi HTTP, chuyển hướng sai hoặc lỗi tại callback không tự thử lại. Nếu báo lỗi callback, kiểm tra Next trên cổng 3210 và máy chủ thử ở 3211. Khi báo lỗi, chỉ ghi tên bước và mã lỗi, tránh sao chép liên kết đăng nhập hoặc cookie.
+
+Để chạy kiểm thử quyền, chạy riêng từng tệp [p0a.sql](../supabase/tests/p0a.sql), [p0c.sql](../supabase/tests/p0c.sql), [p0d.sql](../supabase/tests/p0d.sql) và [p0e.sql](../supabase/tests/p0e.sql) từ đầu đến cuối ở SQL Editor của cơ sở dữ liệu phát triển riêng. Script dùng phiên thử, vai trò thử và metadata media trong giao dịch rồi ROLLBACK. Không chạy từng đoạn riêng.

@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { authInbox } from "./tests/fixtures/auth-emulator";
 
 const production = process.env.TEST_PRODUCTION === "1";
 const accounts = process.env.TEST_ACCOUNTS === "1" || process.env.npm_lifecycle_event === "test:accounts";
@@ -22,7 +23,8 @@ export default defineConfig({
                   command:
                     "pnpm dlx firebase-tools@16.0.1 emulators:start --only auth --project demo-hanami --config tests/firebase.json --non-interactive" +
                     (process.platform === "win32" ? " >NUL" : ""),
-                  port: 9099,
+                  // Wait for the demo project inbox, not just an open TCP socket.
+                  url: authInbox,
                   timeout: 120000,
                   stdout: "ignore" as const,
                 },
