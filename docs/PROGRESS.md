@@ -1112,3 +1112,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Lint, typecheck, build, 222/222 kiểm thử tự động, 26 nhóm kiểm thử SQL, diễn tập phục hồi và 3/3 ca Chrome cho khách đều đạt. Đã kiểm tra chiều rộng 360 px, giao diện sáng và tối, điều hướng bàn phím, nhập tiếng Nhật, chuyển ngôn ngữ và giảm chuyển động.
 - Kiểm thử tải trong môi trường cách ly với 30 phiên đồng thời mỗi trận. Lưu đủ 450/450 và 5.640/5.640 đáp án, mỗi trận xử lý đúng 90 yêu cầu gửi trùng. Trận dài rút ngắn thời gian đếm ngược trong cơ sở dữ liệu thử. Không tạo tải lên Beta.
 - `pnpm test:live:load` đạt 8/8 kịch bản với Chrome, Firebase Emulator và PostgreSQL cách ly. Dùng ba phiên trình duyệt và hai tài khoản thử để kiểm tra đồng bộ, xung đột, lỗi lưu và thử lại, đổi bộ khi đang chờ, tự mặc khi tạo và xin vào phòng.
+
+### Xác minh phát hành 13.7
+
+- Đã đẩy [c893dce](https://github.com/Huuviet05/hanami/commit/c893dce6cd639fbf625732be6f236f32786abdc4) lên main. [Vercel xác nhận phát hành](https://vercel.com/veito/hanami-nihongo/G9KjjtmYjuozbD6ehYdJbBj7wKLz) tại [Phòng quiz](https://hanami-nihongo.vercel.app/phong).
+- Beta đạt 40/40 kiểm tra công khai và 3/3 kịch bản Chrome dành cho khách. Kiểm tra thêm bằng bàn phím ở 640 × 450, mật độ điểm ảnh 2×, chọn Kỳ giông Mexico với kính trái tim đúng mã 1894, không tràn ngang. API tủ đồ trả 401 và không lưu đệm với khách. Phần đồng bộ đăng nhập được kiểm thử cách ly, chưa dùng hai thiết bị vật lý với tài khoản cá nhân trên Beta.
