@@ -845,3 +845,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Ba con hạc lần lượt bay từ trái sang phải, lượn lên trên Phú Sĩ và ra khỏi khung. Mỗi lượt dài 11,2 giây. Nhịp cánh riêng, kích thước chim và hiệu ứng lá phong được giữ nguyên. Khi bật giảm chuyển động, cả đàn đứng yên trong khung.
 - Kiểm thử đo quãng bay thực của từng con hạc ở sáu thời điểm thay vì chỉ kiểm tra tên hiệu ứng. Đã qua build, lint các tệp liên quan, 10 ca Chrome học thử và 3 ca tài khoản giả lập. Ở 320, 360, 390, 640 và 1366 px, đã kiểm tra 81 vị trí mỗi đường bay trên thẻ học thử, không chồng tiêu đề hay thanh tiến độ.
+
+### Hạc bay trọn chiều ngang thẻ JLPT
+
+- Trên trang Hôm nay và bản học thử, mỗi con hạc bay trong 14 giây từ ngoài mép trái đến khi khuất hẳn bên phải. Cả đàn lượn trên khoảng trời chừa riêng phía trên chữ rồi hạ dần về phía Phú Sĩ. Chế độ giảm chuyển động giữ nguyên cảnh tĩnh.
+- Đã qua build, kiểm tra kiểu, lint các tệp liên quan và 18 ca Chrome. Đo 101 vị trí mỗi con trên bản học thử ở 6 chiều rộng từ 320 đến 1920 px với tiếng Việt, Anh và Nhật. Khoảng cách nhỏ nhất tới chữ trong các mẫu là 8 px.

@@ -72,7 +72,8 @@ function Cranes() {
   );
 }
 
-export function FujiBackdrop({ className }: { className?: string }) {
+export function FujiBackdrop({ className, panorama = false }: { className?: string; panorama?: boolean }) {
+  const frame = className ? `fuji-backdrop ${className}` : "fuji-backdrop";
   const uid = useId().replace(/:/g, "");
   const pineId = `${uid}-pine`;
   const mistId = `${uid}-mist`;
@@ -82,9 +83,9 @@ export function FujiBackdrop({ className }: { className?: string }) {
   const mistBandId = `${uid}-mband`;
   const skyMoteId = `${uid}-smote`;
 
-  return (
+  const landscape = (
     <svg
-      className={className ? `fuji-backdrop ${className}` : "fuji-backdrop"}
+      className={panorama ? undefined : frame}
       viewBox="0 -42 340 208"
       preserveAspectRatio="xMaxYMax meet"
       fill="none"
@@ -238,6 +239,16 @@ export function FujiBackdrop({ className }: { className?: string }) {
           ))}
         </g>
       </g>
+      {!panorama && <Cranes />}
+    </svg>
+  );
+
+  if (!panorama) return landscape;
+  // The mountain keeps its aspect ratio. The birds use the full card's
+  // viewport so percentage translations reach both edges at every width.
+  return (
+    <svg className={frame} fill="none" aria-hidden="true">
+      {landscape}
       <Cranes />
     </svg>
   );

@@ -289,7 +289,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
 
           <section className="jlpt" aria-label={tr("Tiến độ JLPT {0}", target)}>
             <div className="jlpt-scene">
-              <FujiBackdrop />
+              <FujiBackdrop panorama />
               <h2>{tr("Tiến độ JLPT")} {target}</h2>
               {levelPercent === null ? (
                 <p className="mt-3 text-sm">

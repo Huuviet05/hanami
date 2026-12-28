@@ -98,6 +98,12 @@
 @container jlpt (width < 310px) {
   .jlpt-actions a svg { display: none; }
 }
+/* Leave open sky above all text, including long localized headings. */
+.jlpt .jlpt-scene { padding-top: 68px; }
+.jlpt .crane-route { transform-box: view-box; }
+.jlpt .crane-route:nth-child(1) { transform: translate(19%, 42px); }
+.jlpt .crane-route:nth-child(2) { transform: translate(82%, 46px); }
+.jlpt .crane-route:nth-child(3) { transform: translate(52%, 34px); }
 @media(max-width:995px) {
   .due-row p { font-size:.85rem; }
   .time-summary b { font-size:1.65rem; }

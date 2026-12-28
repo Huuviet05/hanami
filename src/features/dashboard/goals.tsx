@@ -74,7 +74,7 @@ export function Level({ complete, level }: { complete: boolean; level: string })
   return (
     <section className="jlpt">
       <div className="jlpt-scene">
-        <FujiBackdrop />
+        <FujiBackdrop panorama />
         <h2>{tr("Tiến độ JLPT")} {level}</h2>
         <div className="level-progress tabular">
           <strong>{percent}%</strong>

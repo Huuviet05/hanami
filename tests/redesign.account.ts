@@ -122,33 +122,40 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
     await fit(page);
     await expect(page.locator(".home-petal:visible")).toHaveCount(vp.w <= 640 ? 11 : 22);
     const scene = page.locator(".jlpt-scene");
-    const sky = await scene.boundingBox();
-    const tracks = await scene.locator(".crane-route").evaluateAll((birds) => birds.map((bird) => {
-      // Sample the rendered path without waiting for a full flight or relying
-      // on the wall clock when Chrome happens to capture the dashboard.
-      const flight = bird.getAnimations()[0];
-      const { delay = 0, duration } = flight.effect!.getComputedTiming();
-      const current = flight.currentTime;
-      const samples = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75].map((phase) => {
-        flight.currentTime = delay + Number(duration) * (1 + phase);
-        const { x, y, width, height } = bird.getBoundingClientRect();
-        return { x, y, width, height, opacity: getComputedStyle(bird).opacity };
+    const paths = await scene.evaluate(card => {
+      const bounds = card.getBoundingClientRect();
+      const text = [...card.querySelectorAll("h2, .level-progress, .track, :scope > p")]
+        .map(el => el.getBoundingClientRect());
+      return [...card.querySelectorAll(".crane-route")].map(bird => {
+        const animations = bird.getAnimations({ subtree: true });
+        const crossing = animations.find(a => (a as CSSAnimation).animationName === "crane-traverse")!;
+        const { delay = 0, duration } = crossing.effect!.getComputedTiming();
+        const saved = animations.map(a => a.currentTime);
+        const samples = Array.from({ length: 41 }, (_, i) => {
+          // Seek the whole bird together, including both wings. Stop just
+          // before the next iteration so we can check the trailing edge.
+          const at = Number(duration) * (1 + Math.min(i / 40, .999)) + delay;
+          animations.forEach(a => { a.currentTime = at; });
+          const r = bird.getBoundingClientRect();
+          return {
+            left: r.left - bounds.left, right: r.right - bounds.right, width: r.width,
+            clear: r.top >= bounds.top && r.bottom < bounds.bottom &&
+              text.every(t => r.bottom <= t.top || r.left >= t.right || r.top >= t.bottom),
+            opaque: getComputedStyle(bird).opacity === "1",
+          };
+        });
+        animations.forEach((a, index) => { a.currentTime = saved[index]; });
+        return samples;
       });
-      flight.currentTime = current;
-      return samples;
-    }));
-    expect(tracks).toHaveLength(3);
-    const bar = await scene.locator(".track").boundingBox();
-    for (const path of tracks) {
-      expect(path.at(-1)!.x - path[0].x).toBeGreaterThan(110);
-      for (const [index, sample] of path.entries()) {
-        if (index) expect(sample.x).toBeGreaterThan(path[index - 1].x);
-        expect(Number(sample.opacity)).toBeGreaterThan(.95);
-        expect(sample.y).toBeGreaterThan(sky!.y);
-        expect(sample.y + sample.height).toBeLessThan(bar!.y);
-      }
+    });
+    expect(paths).toHaveLength(3);
+    for (const path of paths) {
+      expect(path[0].left + path[0].width).toBeLessThan(0);
+      expect(path.at(-1)!.right - path.at(-1)!.width).toBeGreaterThan(0);
+      expect(path.every((point, i) => !i || point.left > path[i - 1].left)).toBe(true);
+      expect(path.filter(p => !p.clear || !p.opaque)).toEqual([]);
     }
-    expect(tracks[2][3].width).toBeGreaterThan(49);
+    expect(paths[2][20].width).toBeGreaterThan(49);
     for (const link of await page.locator(".jlpt-actions a").all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }

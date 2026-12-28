@@ -541,6 +541,25 @@
   }
   .fuji-wing-l { --stroke: wing-flap-l; transform-origin: 87% 96%; }
   .fuji-wing-r { --stroke: wing-flap-r; transform-origin: 56% 96%; }
+  /* The horizontal speed stays constant while each bird banks gently.
+     Descend towards Fuji only after clearing the title. */
+  .jlpt .crane-route {
+    animation: crane-traverse 14s linear infinite, crane-arc 14s ease-in-out infinite;
+    animation-delay: var(--entry);
+  }
+  .jlpt .crane-route:nth-child(1) { --entry: -3.4s; --high: 25px; --low: 42px; --dip: 63px; }
+  .jlpt .crane-route:nth-child(2) { --entry: -10.6s; --high: 38px; --low: 49px; --dip: 80px; }
+  .jlpt .crane-route:nth-child(3) { --entry: -7.1s; --high: 34px; --low: 40px; --dip: 58px; }
+  @keyframes crane-traverse {
+    from { transform: translateX(-46px); }
+    to { transform: translateX(calc(100% + 46px)); }
+  }
+  @keyframes crane-arc {
+    0%, 44% { translate: 0 var(--low); }
+    23%, 64% { translate: 0 var(--high); }
+    86% { translate: 0 var(--dip); }
+    100% { translate: 0 var(--high); }
+  }
   @keyframes crane-crossing {
     0%    { transform: translate(142px, 48px); opacity: 0; }
     12.5% { transform: translate(172px, 46px); opacity: 1; }
