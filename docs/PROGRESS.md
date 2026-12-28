@@ -1225,3 +1225,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Tập 1 có 27 đoạn nghe theo câu. Tập 2 có đủ 28 câu nghe, đáp án và lời thoại, thiếu MP3 do cả 5 nguồn JLPT chuyển sang trang bảo trì. Có thể chọn bản nghe riêng theo nhóm. Chưa có bộ đề nguyên kỳ đã xác minh. Không tự sinh nội dung và không tính điểm chuẩn hóa.
 - Gói cá nhân, tài liệu gốc, đáp án và âm thanh nằm ngoài kho mã. Không phân phối kèm Beta. Kiểm tra chỉ mục và dấu SHA-256 từng tệp khi đọc, chặn sai gói, không tải lên máy chủ.
 - Kiểm thử cục bộ với gói thật đạt 240/240, gồm 201 đáp án, các trang và 27 tệp nghe. Chrome với Firebase Emulator đạt 11/11 ca liên quan, gồm phát nghe, đọc thời lượng cả 27 đoạn, hủy/nộp bài, xem lời thoại, lưu nháp, bàn phím, dark mode, 360 px và phóng chữ 200%. Đã chờ xác nhận đúng cấp trước khi chọn năm trong ca tra cứu. Lint, typecheck, build đạt.
+
+### Xác minh phát hành trình làm bài N3
+
+- [Mã 4b5e308](https://github.com/Huuviet05/hanami/commit/4b5e3080b6c29557de326f6638a6b5340d5c160c) đã lên [Vercel](https://vercel.com/veito/hanami-nihongo/5wWc6uTfbmrk6h877JauwyDRPuZF). Đã kiểm tra danh sách triển khai, không có đề, đáp án, MP3 hoặc ZIP cá nhân.
+- `pnpm beta:check` đạt 47/47 với phiên khách, gồm chuyển hướng đăng nhập từ [trang N3](https://hanami-nihongo.vercel.app/jlpt/n3). Thử làm bài với tài khoản giả lập trên máy. Chrome giải mã đủ 27 tệp có tín hiệu âm thanh, tổng khoảng 29 phút 27 giây. Chưa dùng tài khoản cá nhân trên Beta.
