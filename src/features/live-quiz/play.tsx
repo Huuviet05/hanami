@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Choices } from "./choices";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { Controls } from "./use-room";
@@ -17,23 +17,15 @@ export function Play({view:v,busy,send,remaining}:Controls & {remaining:number})
     </div>
     {!closed && <progress aria-label={tr("Thời gian còn lại")} max={v.seconds} value={Math.max(0,remaining/1000)}/>}
     <div className="live-word" aria-live="polite">
-      <h1 lang="ja">{q.prompts[0]}</h1>
+      <h1 lang="ja" data-long={q.prompts[0].length>18}>{q.prompts[0]}</h1>
       {closed && v.reading && <span lang="ja">{v.reading}</span>}
     </div>
-    <div className="live-choices">{q.options.map((word,i)=>{
-      const right=closed && i===correct;
-      const chosen=i===answer;
-      return <button key={turn+"-"+i} lang="vi" aria-pressed={chosen}
-        data-result={right ? "right" : chosen ? closed ? "wrong" : "chosen" : ""}
-        disabled={busy || closed || wait>0 || remaining<=0 || answer!==undefined}
-        onClick={()=>send({action:"answer",pin,turn,choice:i})}>
-        <b>{String.fromCharCode(65+i)}</b>{word}{right ? <Check aria-label={tr("Đúng")}/> : chosen && closed ? <X aria-label={tr("Sai")}/> : null}
-      </button>;
-    })}</div>
-    <p role="status" className="text-center font-semibold">
+    <Choices q={q} correct={correct} answer={answer} disabled={busy||closed||wait>0||remaining<=0}
+      submit={choice=>send({action:"answer",pin,turn,choice})}/>
+    <p role="status" className="text-center font-semibold" data-revealed={closed}>
       {closed ? tr(answer===correct ? "Chính xác" : answer===undefined ? "Hết giờ" : "Chưa đúng") :
         wait>0 ? tr("Bắt đầu sau {0} giây",wait) : answer!==undefined ? tr("Đã chốt đáp án. Chờ cả phòng…") :
-        remaining<=0 ? tr("Hết giờ") : tr("Chọn một đáp án. Lựa chọn đầu tiên sẽ được chốt.")}
+        remaining<=0 ? tr("Hết giờ") : q.kind==="multi"?null:tr("Chọn một đáp án. Lựa chọn đầu tiên sẽ được chốt.")}
     </p>
     {closed && v.explanation && <p className="live-muted" lang="vi">{v.explanation}</p>}
     {closed && (v.host ?

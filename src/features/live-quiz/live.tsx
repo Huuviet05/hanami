@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy, Crown, Lock, Trophy, Unlock, X } from "lucide-react";
+import { Crown, Lock, Trophy, Unlock, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/client";
@@ -9,6 +9,8 @@ import { Entry, type Options } from "./entry";
 import { useRoom, type Controls } from "./use-room";
 import Link from "next/link";
 import { Results, TeamBoard, TeamTag } from "./results";
+import { Avatar, Podium } from "./celebration";
+import { Invite } from "./invite";
 import { Play } from "./play";
 
 export function Live(props:Options) {
@@ -30,7 +32,8 @@ export function Live(props:Options) {
         view.phase==="closed" ? <section className="surface live-panel">
           <h1>{tr("Phòng đã đóng.")}</h1><a className={buttonVariants()} href="/phong">{tr("Phòng quiz")}</a>
         </section> : <>
-          {view.phase!=="finished" && <Play view={view} remaining={remaining} busy={busy} send={send}/>}
+          {view.phase!=="finished" && <Play key={view.turn} view={view} remaining={remaining} busy={busy} send={send}/>}
+          {view.phase==="finished" && <Podium players={view.players}/>}
           {(view.phase==="reveal" || view.phase==="finished") && <Board view={view}/>}
           {view.report && <Results data={view.report} host={view.host}/>}
           {view.reportId && <Link className="live-link" href={"/quiz/bao-cao/"+view.reportId}>{tr("Mở báo cáo đã lưu")}</Link>}
@@ -48,32 +51,22 @@ export function Live(props:Options) {
 
 function Lobby({view:v,busy,send}:Controls) {
   const tr=useI18n();
-  const [copied,setCopied]=useState(false);
-  const [manual,setManual]=useState("");
   const {pin,host}=v;
-  async function share() {
-    try { await navigator.clipboard.writeText(location.href); setCopied(true); }
-    catch { setManual(location.href); }
-  }
   return <>
-    <section className="surface live-panel live-invite">
+    <Invite path={"/phong?pin="+pin}>
       <h1>{tr("Mã PIN")}</h1>
       {v.teams && <strong>{tr("Thi theo đội")}</strong>}
       <strong className="live-code">{pin.slice(0,4)} {pin.slice(4)}</strong>
       <p>{tr("{0} câu · {1} giây mỗi câu",v.count,v.seconds)} · {tr(v.bonus ? "Có thưởng tốc độ" : "Không thưởng tốc độ")}</p>
       <p className="live-muted">{tr("PIN vào sảnh có hiệu lực 20 phút từ lúc tạo.")}</p>
-      <div className="live-line justify-center">
-        <Button variant="outline" onClick={share}>{copied?<Check/>:<Copy/>}{tr(copied ? "Đã sao chép" : "Sao chép liên kết mời")}</Button>
-        {host && <Button variant="outline" disabled={busy} onClick={()=>send({action:"lock",pin,locked:!v.locked})}>
-          {v.locked?<Unlock/>:<Lock/>}{tr(v.locked ? "Mở sảnh" : "Khóa sảnh")}</Button>}
-      </div>
-      {manual && <input aria-label={tr("Liên kết mời")} value={manual} readOnly onFocus={e=>e.target.select()}/>}
-    </section>
+    </Invite>
     <section className="surface live-panel">
+      {host && <Button variant="outline" disabled={busy} onClick={()=>send({action:"lock",pin,locked:!v.locked})}>
+        {v.locked?<Unlock/>:<Lock/>}{tr(v.locked ? "Mở sảnh" : "Khóa sảnh")}</Button>}
       {!!v.queue.length && <div>
         <h2>{tr("Chờ duyệt")} · {v.queue.length}</h2>
         {v.queue.map(p=><div key={p.id} className="live-row">
-          <strong>{p.name}</strong>
+          <Avatar value={p.avatar}/><strong>{p.name}</strong>
           <Button disabled={busy} onClick={()=>send({action:"member",pin,id:p.id,approve:true})}>{tr("Duyệt")}</Button>
           <Button variant="outline" aria-label={tr("Từ chối {0}",p.name)} disabled={busy} onClick={()=>send({action:"member",pin,id:p.id,approve:false})}><X/></Button>
         </div>)}
@@ -81,7 +74,7 @@ function Lobby({view:v,busy,send}:Controls) {
       <div>
         <h2>{tr("Trong sảnh")} · {v.players.length}/30</h2>
         {v.players.map((p,i)=><div className="live-row" key={p.id}>
-          {i===0 && <Crown size={20} aria-label={tr("Chủ phòng")}/>}
+          <Avatar value={p.avatar}/>{i===0 && <Crown size={20} aria-label={tr("Chủ phòng")}/>}
           <strong>{p.name}{p.id===v.me && " · "+tr("Bạn")}</strong>
           {p.team && <TeamTag team={p.team}/>}
           {host && i>0 && <Button disabled={busy} variant="ghost" onClick={()=>send({action:"member",pin,id:p.id,approve:false})}>{tr("Mời ra")}</Button>}

@@ -80,3 +80,23 @@ test("Deck quiz · pair with keyboard, undo, verify 3/4 and fit 360px with no mo
   await button(page,"Xem kết quả").click();
   await expect(page.locator(".dq-score")).toContainText("0%");
 });
+
+test("N5 · chọn từ 1 đến tối đa theo dạng câu, bắt đầu đủ 15 câu",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/luyen-tap/bo-the?deck=N5-1");
+  const count=page.locator("#dq-count");
+  await expect(count.locator("option")).toHaveCount(15);
+  await count.selectOption("1");
+  await page.getByRole("button",{name:"Chọn tất cả",exact:true}).click();
+  await expect(count).toHaveValue("15");
+  await page.screenshot({path:test.info().outputPath("n5-count.png"),fullPage:true});
+  await page.getByRole("button",{name:"Ghép cặp",exact:true}).click();
+  await expect(count.locator("option")).toHaveCount(9);
+  await expect(count).toHaveValue("9");
+  await page.getByRole("button",{name:"Chọn nhiều",exact:true}).click();
+  await expect(count.locator("option")).toHaveCount(15);
+  await count.selectOption("15");
+  await fit(page);
+  await page.getByRole("button",{name:"Bắt đầu luyện"}).click();
+  await expect(page.locator(".dq-counter")).toContainText("15");
+});

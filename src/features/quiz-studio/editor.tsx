@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Copy, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { errors, levels, quiz, states, type Document, type Quiz } from "./model";
+import { includesOption, toggleChoice } from "./choices";
 import { saveQuiz } from "./actions";
 import { Moderate } from "./moderate";
 
@@ -83,16 +84,25 @@ export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:b
             }}><Trash2/></Button>
           </div>}
         </div>
+        <label>{tr("Dạng câu hỏi")}<select value={current.kind??"single"} onChange={e=>{
+          const kind=e.target.value as Question["kind"];
+          const options=kind==="boolean"?["Đúng","Sai"]:current.kind==="boolean"?blank().options:current.options;
+          patch({kind,options,correct:kind==="multi"?-1:0});
+        }}>
+          <option value="single">{tr("Chọn một")}</option>
+          <option value="multi">{tr("Chọn nhiều")}</option>
+          <option value="boolean">{tr("Đúng hoặc sai")}</option>
+        </select></label>
         <label>{tr("Câu hỏi tiếng Nhật")}<textarea value={current.prompt} lang="ja" rows={2} maxLength={200}
           onChange={e=>patch({prompt:e.target.value})}/></label>
-        <p>{tr("Nhập bốn lựa chọn và đánh dấu một đáp án đúng.")}</p>
+        <p>{tr(current.kind==="multi"?"Đánh dấu hai hoặc ba đáp án đúng.":current.kind==="boolean"?"Đánh dấu nhận định đúng hay sai.":"Nhập bốn lựa chọn và đánh dấu một đáp án đúng.")}</p>
         {current.options.map((opt,i)=>{
           const letter=String.fromCharCode(65+i);
-          return <div className="studio-choice" data-active={current.correct===i} key={i}>
-            <label><input type="radio" name="correct" checked={current.correct===i} aria-label={tr("Đáp án đúng {0}",letter)}
-              onChange={()=>patch({correct:i})}/>{letter}</label>
-            <input lang="vi" maxLength={100} aria-label={tr("Lựa chọn {0}",letter)} value={opt}
-              onChange={e=>patch({options:current.options.map((old,j)=>i===j?e.target.value:old)})}/>
+          return <div className="studio-choice" data-active={includesOption(current,current.correct,i)} key={i}>
+            <label><input type={current.kind==="multi"?"checkbox":"radio"} name="correct" checked={includesOption(current,current.correct,i)} aria-label={tr("Đáp án đúng {0}",letter)}
+              onChange={()=>patch({correct:toggleChoice(current,current.correct,i)})}/>{letter}</label>
+            {current.kind==="boolean"?<span>{tr(opt)}</span>:<input lang="vi" maxLength={100} aria-label={tr("Lựa chọn {0}",letter)} value={opt}
+              onChange={e=>patch({options:current.options.map((old,j)=>i===j?e.target.value:old)})}/>}
           </div>;
         })}
         <label>{tr("Lời giải")}<textarea lang="vi" rows={2} maxLength={350} value={current.explanation} onChange={e=>patch({explanation:e.target.value})}/></label>

@@ -11,6 +11,7 @@ const personal = ["personal_media", "media_exports", "resource_rights"];
 const studio = ["quiz_sets", "quiz_reports"];
 export const tables = [
   ...studio,
+  "quiz_assignments",
   ...personal,
   ...sharing,
   ...REQUIRED_TABLES,
@@ -27,11 +28,12 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
         (t) =>
+          (includeAssignments || t !== "quiz_assignments") &&
           (includeStudio || !studio.includes(t)) &&
           (!legacy || t !== "review_presets") &&
           (includeMedia || !personal.includes(t)) &&
@@ -64,6 +66,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
         'events',${fingerprint("review_log", "to_jsonb(review_log)", "owner_id,event_id")}
       )`,
     );
+  if (!ledger && includeAssignments)
+    fields.push(`'assignment_digest',${fingerprint("quiz_assignments","to_jsonb(quiz_assignments)","id")}`);
   if (!ledger && includeStudio)
     fields.push(`'studio',jsonb_build_array(${studio.map(t=>fingerprint(t, "to_jsonb("+t+")", "id")).join(",")})`);
   if (!ledger && includeTree)
@@ -94,8 +98,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments)};`));
 }
 
 const mediaInventory = `(

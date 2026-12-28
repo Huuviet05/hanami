@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { capacity } from "./model";
 import type { Config, Question, Reply, Request, Review, Word } from "./model";
 import type { Pool } from "./pool";
 
@@ -84,8 +85,8 @@ export function play(ctx: Context, input: Request, pool: Pool, now = Date.now())
     : readTicket(ctx, input.ticket, now);
   if (!state || state.revision !== revision) return { error: "Bộ thẻ đã đổi hoặc lượt luyện đã hết hạn. Hãy tạo bài mới." };
   const { config, index } = state;
-  const max = config.kind === "pairs" ? Math.floor(pool.words.length / 4) : pool.groups.flat().length;
-  if (config.count > max) return { error: "Bộ này chưa đủ từ phù hợp. Hãy giảm số câu hoặc chọn bộ khác." };
+  const max = capacity({pairs:pool.words.length,choices:pool.groups.flat().length},config.kind);
+  if (!Number.isSafeInteger(config.count) || config.count < 1 || config.count > max) return { error: "Bộ này chưa đủ từ phù hợp. Hãy giảm số câu hoặc chọn bộ khác." };
   function getQuestion(step: Ticket) {
     const at = step.focus?.[step.index] ?? step.index;
     return question(ctx, { ...step, index: at }, pool);
@@ -100,7 +101,7 @@ export function play(ctx: Context, input: Request, pool: Pool, now = Date.now())
         config.kind === "pairs" ? i !== correct[0] : !correct.includes(i));
       clues.push(chars.length > 1 ? chars[0] : distractor!);
     }
-    return { ticket: seal(ctx, step), number: step.index + 1, total: step.config.count, question: item, clues };
+    return { ticket: seal(ctx, step.expires - now < 30 * 60_000 ? { ...step, expires: now + 60 * 60_000 } : step), number: step.index + 1, total: step.config.count, question: item, clues };
   }
   if (input.action === "hint") {
     if (!config.guided || state.hints >= 2) return { error: "Không còn gợi ý cho câu này." };

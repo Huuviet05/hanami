@@ -20,6 +20,7 @@ export function StudioNav({signedIn,admin}:{signedIn:boolean;admin:boolean}){
       <Link href="/quiz" aria-current={path==="/quiz"&&!tab?"page":undefined}>{tr("Khám phá")}</Link>
       {signedIn && <>
         <Link href="/quiz?tab=mine" aria-current={tab==="mine"?"page":undefined}>{tr("Quiz của tôi")}</Link>
+        <Link href="/quiz/bai-giao" aria-current={path==="/quiz/bai-giao"?"page":undefined}>{tr("Bài đã giao")}</Link>
         <Link href="/quiz/bao-cao" aria-current={path.startsWith("/quiz/bao-cao")?"page":undefined}>{tr("Báo cáo trận")}</Link>
       </>}
       {admin && <Link href="/quiz?tab=queue" aria-current={tab==="queue"?"page":undefined}>{tr("Chờ duyệt")}</Link>}

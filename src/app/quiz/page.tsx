@@ -9,7 +9,7 @@ export default async function Page({searchParams}:PageProps<"/quiz">) {
   const failed="error" in items;
   const list=failed ? [] : items[mode];
   const course=mode!=="public"?[]:publicUnits().map(u=>({
-    id:u.id,revision:0,title:u.name,level:u.group,count:Math.min(10,u.choices),
+    id:u.id,revision:0,title:u.name,level:u.group,count:u.choices,
   }));
   return <Library key={mode} mode={mode} items={[...list,...course]} failed={failed} signedIn={!!user} admin={user?.role==="admin"}/>;
 }

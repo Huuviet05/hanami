@@ -39,6 +39,7 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
             {mode==="mine" && <Link className="studio-link" href={"/quiz/soan?id="+q.id}>{tr("Chỉnh sửa")}</Link>}
             {admin && mode==="public" && !standard && <Moderate action="withdraw" id={q.id} revision={q.revision}/>}
             {signedIn && <Link className={buttonVariants({variant:"outline"})} href={"/phong?deck="+encodeURIComponent(source)}><Gamepad2/>{tr("Tạo phòng")}</Link>}
+            {signedIn && <Link className="studio-link" href={"/phong?mode=self&deck="+source}>{tr("Giao bài")}</Link>}
             <Link className={buttonVariants({variant:"soft"})} href={standard?"/luyen-tap/bo-the?deck="+q.id:"/quiz/choi/"+q.id+(mode==="mine"?"?draft=1":"")}>{tr("Luyện một mình")}<ArrowRight/></Link>
           </>}
         </div>

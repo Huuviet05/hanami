@@ -92,3 +92,7 @@
   .dq-pairs button { font-size: .88rem; padding: 1rem .45rem; }
   .dq-pair-id { right: 1px; top: 1px; }
 }
+
+.dq-maximum {display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:-.65rem}
+.dq-maximum button {min-height:44px;color:var(--accent);font-weight:600;font-size:.92rem;}
+.dq-maximum button:disabled {color:var(--muted);}

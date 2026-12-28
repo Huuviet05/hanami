@@ -2,12 +2,9 @@ import { cookies } from "next/headers";
 import { createHmac, randomBytes, randomInt } from "node:crypto";
 import { client, cookieOptions, settings, serverDb } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database";
-import { readQuiz } from "@/features/quiz-studio/repository";
-import type { Card } from "@/features/live-quiz/report";
 import { session } from "@/features/account/session";
-import { publicUnit } from "@/features/deck-quiz/repository";
-import { question } from "@/features/deck-quiz/engine";
 import { change, createGame, present, type Game } from "@/features/live-quiz/game";
+import { makeCards } from "@/features/live-quiz/cards";
 import { command, type Reply } from "@/features/live-quiz/model";
 
 type Snapshot = { game: Game; revision: string; now: number };
@@ -43,27 +40,9 @@ export async function POST(req: Request) {
     const key = createHmac("sha256",settingsNow.secret)
       .update(user ? "live:member:"+user.id : "live:guest:"+guest).digest("hex");
     if (cmd.action === "create") {
-      const unit = publicUnit(cmd.source);
-      let cards: Card[];
-      let title: string;
-      if (unit) {
-        if (![3,5,10].includes(cmd.count) || unit.source.choices < cmd.count) return reply({error:"invalid"});
-        const config = { ...cmd, kind:"single", direction:"ja", guided:false } as const;
-        const nonce = randomBytes(16).toString("hex");
-        cards = Array.from({length:cmd.count},(_,index) => {
-          const q = question({ owner:key, secret:settingsNow.secret },{ config,nonce,index },unit.pool);
-          return {question:q.item,correct:q.correct[0],reading:q.readings[0]};
-        });
-        title = unit.source.group+" · "+unit.source.name;
-      } else {
-        const [scope,id] = cmd.source.split(":");
-        const doc = await readQuiz(id,scope==="draft");
-        if (!doc || (scope==="draft" && !doc.mine) || doc.body.questions.length!==cmd.count)
-          return reply({error:"changed"});
-        title = doc.body.title;
-        cards = doc.body.questions.map(q=>({question:{prompts:[q.prompt],options:q.options},
-          correct:q.correct,reading:"",explanation:q.explanation}));
-      }
+      const built=await makeCards(cmd,key,settingsNow.secret);
+      if(!built) return reply({error:"changed"});
+      const {cards,title}=built;
       const game = createGame(key,cmd,title,cards,Date.now());
       for (let i=0;i<4;i++) {
         const pin = String(randomInt(100_000_000)).padStart(8,"0");

@@ -26,11 +26,11 @@
 .live-wrap progress {width:100%;height:.45rem;accent-color:var(--accent);border-radius:9px;overflow:hidden;}
 .live-clock {font-variant-numeric:tabular-nums;font-size:1.2rem;}
 .live-word {padding:1.1rem 0;text-align:center;}
-.live-word h1 {font-size:clamp(2rem,7vw,3.6rem);line-height:1.45;letter-spacing:.02em;}
+.live-word :is(h1,h2) {font-size:clamp(2rem,7vw,3.6rem);line-height:1.45;letter-spacing:.02em;}
 .live-choices button {background:var(--soft);min-height:88px;padding:.9rem;text-align:left;font-weight:600;border:2px solid transparent;border-radius:14px;}
 .live-choices b {border-radius:8px; background:var(--panel); display:grid;place-items:center;width:2rem; height:2rem;flex:none;}
 .live-choices svg {flex:none;margin-left:auto;}
-.live-choices button:enabled:hover,.live-choices [data-result=chosen] {border-color:var(--accent);}
+.live-choices [data-result=chosen] {border-color:var(--accent);}
 .live-choices [data-result=right] {color:var(--success);border-color:currentColor;}
 .live-choices [data-result=wrong] {color:var(--accent);border-color:currentColor;}
 .live-wrap button:focus-visible,.live-link:focus-visible {outline:2px solid var(--ink);outline-offset:3px;}
@@ -46,4 +46,46 @@
   .live-tabs button {font-size:.9rem;gap:.3rem;}
   .live-panel {gap:.8rem;}
   .live-word {padding:.4rem 0;}
+}
+
+.invite-ticket {display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:1rem}
+.invite-qr svg {margin:auto;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.invite-qr p {margin-top:.4rem;font-size:.8rem}
+.invite-copy {display:grid;gap:.4rem;text-align:start}
+.invite-copy .live-code {text-align:start;font-size:clamp(1.8rem,5.2vw,2.85rem)}
+.avatar-line {display:flex;gap:clamp(2px,1vw,10px);flex-wrap:wrap;margin-top:.55rem}
+.avatar-line button {padding:2px;border:2px solid transparent;border-radius:50%}
+.avatar-line button[aria-pressed=true] {border-color:var(--accent)}
+.live-avatar {display:inline-grid;width:36px;height:36px;place-items:center;background:var(--tint);color:var(--accent);border-radius:50%;flex:none}
+.live-avatar svg {width:60%;height:auto;color:inherit}
+.live-avatar:is([data-avatar="2"],[data-avatar="3"],[data-avatar="5"]) {background:var(--sky);color:var(--blue)}
+.live-awards h1 {display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.3rem}
+.live-awards h1 svg {color:var(--accent)}
+.live-podium {display:flex;align-items:end;justify-content:center;gap:.4rem;margin:0;padding:0}
+.live-podium li {flex:1;min-width:0;max-width:11rem;display:grid;gap:.35rem;justify-items:center;text-align:center;font-size:.94rem}
+.live-podium .live-avatar {width:clamp(46px,10vw,72px);height:auto;aspect-ratio:1}
+.live-podium li b {width:100%;font-size:1.7rem;line-height:1.2;border-radius:12px 12px 3px 3px;background:var(--soft);color:var(--muted);padding:.6rem 0;min-height:4rem}
+.live-podium [data-rank="1"] b {background:var(--tint);color:var(--accent);min-height:7rem}
+.live-podium [data-rank="2"] b {background:var(--sky);color:var(--blue);min-height:5.5rem}
+.live-podium:has([data-rank="3"]):has([data-rank="2"]) [data-rank="2"] {order:-1}
+.live-podium[data-many="true"] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,42%),1fr));justify-items:center}
+.live-podium[data-many="true"] li {order:0;width:100%}
+.live-podium[data-many="true"] li b {min-height:3rem}
+.live-word :is(h1,h2):has(+span),.live-word h2 {font-weight:650}
+.live-word:has(:is(h1,h2)[data-long=true]) :is(h1,h2) {font-size:clamp(1.3rem,4vw,2rem)}
+.live-choices button span {min-width:0}
+@media(hover:hover){.live-choices button:enabled:hover,.avatar-line button:hover {border-color:var(--accent)}}
+@media(max-width:570px) {
+  .invite-ticket {grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .invite-copy,.invite-copy .live-code {text-align:center}
+  .invite-copy {grid-row:1}
+  .live-row:has(.team-tag) {flex-wrap:wrap}
+  .live-row:has(.team-tag) .team-tag {font-size:.78rem}
+  .live-podium li {font-size:.82rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes live-reveal {from{transform:translateY(8%);opacity:0}}
+  .live-podium li {animation:live-reveal var(--dur-content) var(--ease-out) both}
+  .live-podium li[data-rank="1"] {animation-duration:var(--dur-achieve)}
+  .live-wrap [data-revealed=true],.live-choices [data-result=right] svg {animation:live-reveal var(--dur-hover) var(--ease-out) both}
 }

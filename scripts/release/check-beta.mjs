@@ -97,6 +97,11 @@ try {
   await page.goto("/phong");
   await expect(page.locator(".live-wrap h1")).toHaveText("Phòng quiz");
   await expect(page.getByRole("button", { name: "Xin vào phòng" })).toBeDisabled();
+  await expect(page.locator(".avatar-line button")).toHaveCount(6);
+  await page.getByRole("button",{name:"Thỏ",exact:true}).click();
+  await expect(page.locator(".avatar-line [aria-pressed=true]")).toHaveAccessibleName("Thỏ");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log("PASS Chọn ảnh đại diện tại sảnh 360 px");
   await page.getByRole("button", { name: "Tạo phòng", exact: true }).click();
   await expect(page.getByRole("link", { name: "Hãy đăng nhập để tạo phòng." })).toBeVisible();
   console.log("PASS Khách vào phòng bằng PIN, tạo phòng yêu cầu đăng nhập");
@@ -106,11 +111,15 @@ try {
   await expect(page.locator(".studio-row").first()).toBeVisible();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log("PASS Thư viện quiz công khai có nội dung, không tràn 360 px");
-  for (const path of ["/quiz/soan", "/quiz/bao-cao"]) {
+  for (const path of ["/quiz/soan", "/quiz/bao-cao", "/quiz/bai-giao"]) {
     await page.goto(path);
     await expect(page).toHaveURL(login);
     console.log("PASS Khách cần đăng nhập", path);
   }
+  await page.goto("/phong/bai/00000000-0000-4000-8000-000000000000");
+  await expect(page.locator(".live-wrap [role=alert]")).toHaveText("Không tìm thấy bài giao.");
+  await expect(page.locator(".live-choices")).toHaveCount(0);
+  console.log("PASS Kiểm tra liên kết bài giao không tồn tại trên máy chủ");
   const readRoom = await context.request.post("/api/v1/live", {
     headers: { origin: betaOrigin }, data: { action: "read", pin: "00000000" },
   });

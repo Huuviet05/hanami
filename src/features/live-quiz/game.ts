@@ -1,21 +1,22 @@
+import { validChoice } from "../quiz-studio/choices";
 import { randomUUID } from "node:crypto";
 import type { Command, Failure, View } from "./model";
 import { report, type Card, type Result } from "./report";
 
-type Player = Result & { key: string; answer?: number };
+type Player = Result & { key: string; avatar?:number; answer?: number };
 export type Game = {
   matchId?: string; teams?: boolean;
   host: string; title: string; locked: boolean; seconds: number; bonus: boolean;
   phase: "lobby" | "playing" | "finished" | "closed"; turn: number; start: number; end: number;
   players: Player[]; cards: Card[]; joinUntil: number;
 };
-function player(key: string, name: string, status: Player["status"]): Player {
-  return { id: randomUUID(), key, name, right: 0, points: 0, status };
+function player(key: string, name: string, status: Player["status"], avatar=0): Player {
+  return { id: randomUUID(), key, name, avatar, right: 0, points: 0, status };
 }
 export function createGame(host: string, options: Extract<Command,{action:"create"}>, title: string,
   cards: Card[], now: number): Game {
   return { host, title, matchId:randomUUID(), teams:!!options.teams, locked:false, seconds:options.seconds, bonus:options.bonus, phase:"lobby",
-    turn:0, start:0, end:0, players:[player(host,options.name,"in")], cards, joinUntil:now+20*60_000 };
+    turn:0, start:0, end:0, players:[player(host,options.name,"in",options.avatar)], cards, joinUntil:now+20*60_000 };
 }
 const active = (p: Player) => p.status === "in";
 function revealed(room: Game, now: number) {
@@ -42,7 +43,7 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
     if (room.phase !== "lobby" || room.locked) return "locked";
     if (room.players.filter(p => p.status !== "out").length >= 30 || room.players.length >= 90) return "full";
     if (room.players.some(p => p.status !== "out" && p.name.normalize("NFKC").toLowerCase() === cmd.name.normalize("NFKC").toLowerCase())) return "duplicate";
-    room.players.push(player(key, cmd.name, "waiting"));
+    room.players.push(player(key, cmd.name, "waiting",cmd.avatar));
     return "write";
   }
   if (!me) return "needJoin";
@@ -55,6 +56,7 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
     if (!active(me)) return "denied";
     if (room.phase !== "playing" || room.turn !== cmd.turn || now < room.start) return "changed";
     if (me.answer !== undefined || now >= room.end) return "read";
+    if (!validChoice(room.cards[room.turn].question,cmd.choice)) return "invalid";
     me.answer = cmd.choice;
     const right = cmd.choice === room.cards[room.turn].correct;
     const bonus = right && room.bonus ? Math.floor(20 * (room.end-now) / (room.end-room.start)) : 0;
@@ -96,14 +98,14 @@ export function present(room: Game, pin: string, key: string, now: number): View
     // Do not publish current points or ranks while someone can still answer.
     const scored = !open && p.answer === card.correct;
     const team = p.team ?? (room.teams ? (i%2===0 ? 1 as const : 2 as const) : undefined);
-    return { id:p.id, name:p.name, team, right:p.right - Number(scored), points:open ? p.points : 0,
+    return { id:p.id, name:p.name, avatar:p.avatar, team, right:p.right - Number(scored), points:open ? p.points : 0,
       answered:p.answer !== undefined, rank:0 };
   });
   players.sort((a,b) => b.points-a.points);
   players.forEach((p,i) => p.rank = i && players[i-1].points === p.points ? players[i-1].rank : i+1);
   return { pin, teams:room.teams, title:room.title, host, me:me.id, phase, locked:room.locked, now, start:room.start,
     end:room.end, seconds:room.seconds, bonus:room.bonus, turn:room.turn, count:room.cards.length,
-    players, queue:host ? room.players.filter(p=>p.status==="waiting").map(({id,name})=>({id,name})) : [],
+    players, queue:host ? room.players.filter(p=>p.status==="waiting").map(({id,name,avatar})=>({id,name,avatar})) : [],
     ...(phase === "playing" || phase === "reveal" ? { question:card.question, answer:me.answer } : {}),
     ...(phase === "reveal" ? { correct:card.correct, reading:card.reading, explanation:card.explanation } : {}),
     ...(phase === "finished" && room.matchId ? { report:report(room,host ? undefined : me.id), reportId:host ? room.matchId : undefined } : {}) };

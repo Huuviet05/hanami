@@ -2,30 +2,32 @@ import { z } from "zod";
 import type { Report, Team } from "./report";
 import type { Question } from "../deck-quiz/model";
 
-const name = z.string().trim().min(1).max(20).regex(/^[\p{L}\p{M}\p{N} ._-]+$/u);
+export const name = z.string().trim().min(1).max(20).regex(/^[\p{L}\p{M}\p{N} ._-]+$/u);
+export const quizSource = z.union([z.string().regex(/^N[1-5]-\d{1,3}$/), z.string().regex(/^(draft|quiz):/).refine(v=>z.uuid().safeParse(v.split(":").slice(1).join(":")).success)]);
+const avatar = z.int().min(0).max(5).optional();
 const pin = z.string().regex(/^[0-9]{8}$/);
 const turn = z.number().int().min(0).max(9);
 export const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("create"), name, source: z.union([z.string().regex(/^N[1-5]-\d{1,3}$/), z.string().regex(/^(draft|quiz):/).refine(v=>z.uuid().safeParse(v.split(":").slice(1).join(":")).success)]),
+  z.strictObject({ action: z.literal("create"), name, avatar, source: quizSource,
     teams: z.boolean().optional(),
     count: z.int().min(1).max(10), bonus: z.boolean(),
     seconds: z.union([z.literal(10),z.literal(20),z.literal(30),z.literal(60)]) }),
-  z.strictObject({ action: z.literal("join"), pin, name }),
+  z.strictObject({ action: z.literal("join"), pin, name, avatar }),
   z.strictObject({ action: z.literal("member"), pin, id: z.uuid(), approve: z.boolean() }),
   z.strictObject({ action: z.literal("lock"), pin, locked: z.boolean() }),
-  z.strictObject({ action: z.literal("answer"), pin, turn, choice: z.number().int().min(0).max(3) }),
+  z.strictObject({ action: z.literal("answer"), pin, turn, choice: z.number().int().min(0).max(15) }),
   z.strictObject({ action: z.literal("next"), pin, turn }),
   z.strictObject({ action: z.enum(["read","start","close","leave"]), pin }),
 ]);
 export type Command = z.infer<typeof command>;
 export type Phase = "lobby" | "playing" | "reveal" | "finished" | "closed" | "waiting";
-export type Score = { team?: Team; id: string; name: string; right: number; points: number; rank: number; answered: boolean };
+export type Score = { avatar?:number; team?: Team; id: string; name: string; right: number; points: number; rank: number; answered: boolean };
 export type View = {
   teams?: boolean; report?: Report; reportId?: string; explanation?: string;
   pin: string; title: string; host: boolean; me: string; phase: Phase; locked: boolean;
   now: number; start: number; end: number; turn: number; count: number; seconds: number; bonus: boolean;
-  players: Score[]; queue: { id: string; name: string }[];
-  question?: Question; answer?: number; correct?: number; reading?: string;
+  players: Score[]; queue: { avatar?:number; id: string; name: string }[];
+  question?: Question & import("../quiz-studio/choices").Format; answer?: number; correct?: number; reading?: string;
 };
 export const errors = {
   unavailable: "Chưa kết nối được phòng. Đang thử lại…",

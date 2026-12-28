@@ -65,10 +65,13 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
       +(select count(*) from public.cards where trashed_at is not null)
       +(select count(*) from hanami_private.notes where import_batch is not null)`) !== "0")
       throw Error("Thiếu đối soát cây bộ thẻ");
+    const includesAssignments = Object.hasOwn(dbCopy.manifest, "assignment_digest");
+    if (!includesAssignments && await db.sql("select count(*) from hanami_private.quiz_assignments") !== "0")
+      throw Error("Thiếu đối soát bài giao");
     const includesStudio = Object.hasOwn(dbCopy.manifest, "studio");
     if (!includesStudio && await db.sql("select (select count(*) from hanami_private.quiz_sets)+(select count(*) from hanami_private.quiz_reports)") !== "0")
       throw Error("Thiếu đối soát quiz và kết quả trận");
-    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio);
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio, includesAssignments);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")

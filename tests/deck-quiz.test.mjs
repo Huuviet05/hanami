@@ -119,3 +119,22 @@ test("Multi · unique prompt pairs and a safe second hint for one-character answ
   }
   assert.equal(seen.size, words.length);
 });
+
+test("Quiz length follows usable words and complete groups of four, including long retry tickets", () => {
+  const p=preparePool(Array.from({length:401},(_,i)=>({ja:"語"+i,vi:"từ "+i,pos:"noun",kana:""})));
+  for (const [kind,count] of [["single",401],["multi",401],["pairs",100]]) {
+    const begin=n=>play(ctx,request.parse({action:"start",config:{...config,kind,count:n}}),p,100);
+    assert.ok(begin(count+1).error);
+    assert.equal(begin(count).total,count);
+  }
+  let turn=play(ctx,{action:"start",config:{...config,kind:"single",count:401}},p,100);
+  const seen=new Set();
+  for(let i=0;i<401;i++){
+    seen.add(turn.question.prompts[0]);
+    const result=play(ctx,request.parse({action:"check",ticket:turn.ticket,selected:[]}),p,100+10000*i);
+    turn=result.next??result.retry;
+  }
+  assert.equal(seen.size,401);
+  assert.equal(turn.total,401);
+  assert.ok(request.safeParse({action:"hint",ticket:turn.ticket}).success);
+});

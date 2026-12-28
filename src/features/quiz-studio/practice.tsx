@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
+import { includesOption, labelsFor, toggleChoice } from "./choices";
 import { checkQuestion } from "./actions";
 import { errors, type questionView } from "./model";
 
@@ -28,13 +29,14 @@ export function Practice({id,revision,draft,title,count,first}:Props){
     <p>{title} · {tr("Câu {0}",index+1)} / {count}</p>
     <h1 lang="ja">{q.prompt}</h1>
     <fieldset disabled={busy||!!result} className="studio-stack">
-      {q.options.map((value,i)=><label className="studio-choice" data-active={selected===i} key={i}>
-        <input type="radio" name="choice" checked={selected===i} onChange={()=>choose(i)}/><span lang="vi">{value}</span>
+      {q.kind==="multi" && <p>{tr("Chọn tất cả đáp án đúng.")}</p>}
+      {q.options.map((value,i)=><label className="studio-choice" data-active={includesOption(q,selected,i)} key={i}>
+        <input type={q.kind==="multi"?"checkbox":"radio"} name="choice" checked={includesOption(q,selected,i)} onChange={()=>choose(toggleChoice(q,selected,i))}/><span lang="vi">{q.kind==="boolean"?tr(value):value}</span>
       </label>)}
     </fieldset>
     {error && <p role="alert">{tr(error)}</p>}
     {result && result.correct!==undefined ? <>
-      <strong role="status">{tr(result.right?"Chính xác":"Chưa đúng")} · <span lang="vi">{q.options[result.correct]}</span></strong>
+      <strong role="status">{tr(result.right?"Chính xác":"Chưa đúng")} · <span lang="vi">{labelsFor(q,result.correct).map(v=>q.kind==="boolean"?tr(v):v).join(" · ")}</span></strong>
       <p lang="vi">{result.explanation}</p>
       {!result.next && <h2>{tr("Đúng {0}/{1} câu",right,count)} · {Math.round(right*100/count)}%</h2>}
       <Button onClick={()=>{

@@ -4,6 +4,14 @@
 
 Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh đăng nhập Google hoặc Email Link, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
 
+## Bài giao và phòng trực tiếp · LIV-09
+
+- /phong tạo PIN đồng bộ hoặc liên kết giao bài một lần với hạn 1 giờ, 24 giờ hay 7 ngày. Hai đường dẫn và hai loại lệnh riêng biệt. QR được tạo cục bộ từ đường dẫn mời, không chứa thông tin phiên. Chỉ máy chủ lấy được bộ câu đầy đủ qua makeCards.
+- /phong/bai/[id] dùng bảng riêng quiz_assignments với RLS, khóa ngoại chủ sở hữu và RPC quiz_assignment yêu cầu khóa máy chủ. Chủ phòng theo dõi trong /quiz/bai-giao. Mỗi tài khoản có tối đa 3 bài còn hạn, mỗi bài tối đa 30 người. Tựa đề và câu hỏi được cố định khi giao. Khách chỉ cần liên kết và biệt danh. Định danh người làm được dẫn xuất riêng theo bài từ tài khoản hoặc cookie khách HttpOnly có hạn 30 ngày. Khi mất cookie, khách mất khả năng tiếp tục lượt cũ.
+- Trước mỗi lần ghi, máy chủ so khớp vị trí của người gửi. PostgreSQL khóa dòng, kiểm tra phiên bản và hạn. Gửi lại một câu đã lưu không tăng điểm. Hai người có thể ở hai câu khác nhau. Trước hạn, chủ chỉ nhận tiến độ, người học chỉ nhận câu hiện tại. Sau hạn hoặc khi chủ kết thúc, máy chủ tính báo cáo từ các câu đã chốt, trả cho người học phần cá nhân và thống kê chung. Thời gian tính cả lúc đóng trang. Không ghi vào FSRS.
+- Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
+- Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
+
 ## Thư viện quiz và báo cáo thi đội
 
 - `/quiz` gộp mục lục giáo trình với các bản đã duyệt từ Supabase. `src/features/quiz-studio` tách kiểm tra dữ liệu, đọc qua RPC, thao tác máy chủ và giao diện. Danh mục chỉ chứa thông tin tóm tắt. Bản soạn đầy đủ chỉ được gửi tới tác giả hoặc quản trị duyệt đúng bản chờ. Trang tự luyện gửi từng câu, trả đáp án và giải thích sau khi người chơi kiểm tra hoặc bỏ qua.

@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Quiz và báo cáo, đợt 13.2.** Tác vụ 03:00 dùng `ops-06\runtime-studio30` với 30 migration. Hai bảng `quiz_sets` và `quiz_reports` nằm trong bản mã hóa. Trường `studio` lưu hai dấu đối soát toàn bộ dòng theo thứ tự id. Đọc được bản cũ nếu cả hai bảng mới đều trống khi nạp. Đã chạy diễn tập với quiz, báo cáo và truy hồi yêu cầu xóa tài khoản.
+**Bài giao, đợt 13.3.** Tác vụ 03:00 dùng `ops-06\runtime-assignments31` với 31 migration. Bảng `quiz_assignments` lưu câu, hạn, biệt danh và tiến độ. Bản mã hóa kiểm tra số dòng cùng dấu `assignment_digest` của toàn bộ bảng. Nếu phục hồi bản cũ, chỉ chấp nhận thiếu trường này khi bảng trống. Xóa tài khoản chủ sẽ xóa các bài do tài khoản đó giao.
+
+**Quiz và báo cáo, đợt 13.2.** Trước đó tác vụ 03:00 dùng `ops-06\runtime-studio30` với 30 migration. Hai bảng `quiz_sets` và `quiz_reports` nằm trong bản mã hóa. Trường `studio` lưu hai dấu đối soát toàn bộ dòng theo thứ tự id. Đọc được bản cũ nếu cả hai bảng mới đều trống khi nạp. Đã chạy diễn tập với quiz, báo cáo và truy hồi yêu cầu xóa tài khoản.
 
 **Phòng quiz ngày 28/12/2026.** Bảng `hanami_private.live_rooms` có trong danh sách kiểm tra schema nhưng không được cấp cho vai trò sao lưu. Mỗi phòng chỉ dùng trong phiên. Khi phục hồi, migration tạo lại bảng rỗng và trình kiểm tra từ chối nếu có bất kỳ phòng cũ nào. Cả bản trước và sau nâng cấp đã phục hồi cách ly với 114 đối tượng Storage.
 
@@ -41,7 +43,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-studio30\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-assignments31\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

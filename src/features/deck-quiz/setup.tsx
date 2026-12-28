@@ -4,7 +4,7 @@ import { ArrowRight, Check, CheckCheck, Link2, Lightbulb, Layers3 } from "lucide
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { directions } from "../cards/model";
-import { kinds, labels, type Config, type Source } from "./model";
+import { capacity, kinds, labels, type Config, type Source } from "./model";
 
 const icons = { single: Check, multi: CheckCheck, pairs: Link2 };
 
@@ -16,8 +16,7 @@ export function Setup({ sources, config, update, start, busy, signedIn, unavaila
   const current = sources.find(s => s.id === config.source)!;
   const groups = [...new Set(sources.map(s => s.group))];
   const match = config.kind === "pairs";
-  const capacity = match ? Math.floor(current.pairs / 4) : current.choices;
-  const maximum = Math.min(10, capacity);
+  const maximum = capacity(current, config.kind);
   const change = (next: Partial<Config>) => update({ ...config, ...next });
   const name = (s: Source) => s.name === "Chưa phân bộ" ? tr("Chưa phân bộ") : s.name;
   return <div className="dq-setup">
@@ -60,19 +59,23 @@ export function Setup({ sources, config, update, start, busy, signedIn, unavaila
         <p className="dq-small mt-2">{tr(match ? "Ghép bốn cặp mỗi câu. Chạm lại một ô để tháo cặp." :
           config.kind === "multi" ? "Chọn đủ hai đáp án tương ứng với hai từ, không chọn dư." : "Chọn một đáp án trong bốn phương án.")}</p>
       </fieldset>
-      <div className="grid grid-cols-[1fr_auto] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         <label>{tr("Hướng kiểm tra")}
           <select value={config.direction} onChange={e => change({ direction: e.target.value === "ja" ? "ja" : "vi" })}>
             <option value="ja">{tr(directions.ja)}</option><option value="vi">{tr(directions.vi)}</option>
           </select>
         </label>
         <label>{tr("Số câu")}
-          <select disabled={!maximum} value={Math.min(config.count, maximum)} onChange={e => change({ count: Number(e.target.value) })}>
+          <select id="dq-count" disabled={!maximum} value={Math.min(config.count, maximum)} onChange={e => change({ count: Number(e.target.value) })}>
             {!maximum && <option value={0}>0</option>}
             {Array.from({length: maximum}, (_, i) => <option key={i} value={i+1}>{i+1}</option>)}
           </select>
         </label>
       </div>
+      {maximum>0 && <div className="dq-maximum">
+        <span className="dq-small">{tr("Tối đa {0} câu",maximum)}</span>
+        <button type="button" disabled={config.count>=maximum} onClick={()=>change({count:maximum})}>{tr("Chọn tất cả")}</button>
+      </div>}
       <label className="dq-guided">
         <Lightbulb size={20} /><span>{tr("Cho phép gợi ý")}<small>{tr("Câu đúng nhờ gợi ý được tính riêng.")}</small></span>
         <input type="checkbox" checked={config.guided} onChange={e => change({ guided: e.target.checked })} />

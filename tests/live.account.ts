@@ -38,6 +38,7 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
   await host.getByLabel("Tên hiển thị").fill("Vân",{timeout:5000});
   await host.getByRole("combobox",{name:"Số câu",exact:true}).selectOption("3",{timeout:5000});
   await host.getByRole("checkbox",{name:"Thi theo đội"}).check();
+  await button(host,"Thỏ").click();
   await shot(host,"host");
   await button(host,"Tạo PIN").click();
   await expect(host.locator(".live-code")).toBeVisible();
@@ -55,6 +56,8 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
     await expect(guest.locator(".live-code")).toBeVisible({timeout:10000});
     await button(host,"Khóa sảnh").click();
     await expect(button(host,"Mở sảnh")).toBeVisible();
+    await expect(host.locator('.live-row [data-avatar="1"]')).toHaveCount(1);
+    await host.locator(".invite-qr svg").screenshot({path:test.info().outputPath("pin.png")});
     await shot(host,"lobby");
     await button(host,"Bắt đầu trận").click();
     for(let i=0;i<3;i++){
@@ -89,6 +92,7 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
     await expect(guest.locator(".match-report select")).toHaveCount(0);
     await expect(guest.locator(".match-report details")).toHaveCount(3);
     await button(guest,"Đổi chế độ sáng tối").click();
+    await expect(guest.locator(".live-podium li b")).toHaveText(["#1","#1"]);
     await shot(guest,"scores");
     if(sql){
       await host.getByRole("link",{name:"Mở báo cáo đã lưu"}).click();
@@ -140,3 +144,70 @@ async function publish(host:Page,browser:import("@playwright/test").Browser,base
     await expect(host.getByRole("combobox",{name:"Chọn quiz"})).toHaveValue(/^quiz:/);
   } finally {await author.close();}
 }
+test("LIV-09 · tự làm sau khi chủ phòng thoát, nộp riêng, khóa đáp án tới khi kết thúc",async({page:host,browser,baseURL})=>{
+  test.skip(process.env.HANAMI_LIVE_SQL!=="1","SQL isolation only");
+  test.setTimeout(110000);
+  await login(host);
+  await host.goto("/quiz/soan");
+  await host.getByLabel("Tên quiz").fill("色と季節");
+  await host.getByLabel("Dạng câu hỏi").selectOption("multi");
+  await host.getByLabel("Câu hỏi tiếng Nhật").fill("色を選んでください。");
+  for(const [i,opt] of ["Đỏ","Gió","Xanh","Hạ"].entries())
+    await host.getByLabel("Lựa chọn "+"ABCD"[i]).fill(opt);
+  for(const word of ["A","C"])await host.getByLabel("Đáp án đúng "+word).check();
+  await host.getByLabel("Lời giải",{exact:true}).fill("Đỏ và xanh là màu.");
+  await button(host,"Thêm câu").click();
+  await host.getByLabel("Dạng câu hỏi").selectOption("boolean");
+  await host.getByLabel("Câu hỏi tiếng Nhật").fill("冬は寒いです。");
+  await host.getByLabel("Lời giải",{exact:true}).fill("Mùa đông lạnh.");
+  await host.getByRole("checkbox",{name:/Tôi tự biên soạn/}).check();
+  await button(host,"Lưu quiz").click();
+  await host.getByRole("link",{name:"Tạo phòng",exact:true}).click();
+  await host.getByLabel("Cách chơi").selectOption("self");
+  await host.getByLabel("Thời hạn").selectOption("168");
+  await button(host,"Tạo liên kết giao bài").click();
+  await expect(host.locator(".invite-qr svg")).toBeVisible({timeout:15000});
+  await host.locator(".invite-qr svg").screenshot({path:test.info().outputPath("assignment-qr.png")});
+  const link=host.url();
+  expect(link).toMatch(/phong\/bai\/[a-f0-9-]+$/);
+  await shot(host,"assignment");
+  await host.goto("/quiz/bai-giao");
+  const guest=await browser.newPage({baseURL,viewport:{width:360,height:780},reducedMotion:"reduce"});
+  const other=await browser.newPage({baseURL,viewport:{width:640,height:400}});
+  try {
+    for(const [page,n] of [[guest,"Minh"],[other,"An"]] as const){
+      await page.goto(link);
+      await page.getByLabel("Tên hiển thị").fill(n);
+      await button(page,"Bắt đầu làm bài").click();
+      await expect(page.locator(".live-choices button")).toHaveCount(4);
+      expect(await page.content()).not.toContain("Đỏ và xanh là màu.");
+    }
+    await guest.locator(".live-choices button").first().click();
+    await guest.locator(".live-choices button").nth(2).click();
+    await shot(guest,"multiple");
+    await button(guest,"Chốt đáp án").click();
+    await expect(guest.locator(".live-choices button")).toHaveCount(2);
+    await guest.reload();
+    await expect(guest.locator(".live-choices button")).toHaveCount(2);
+    await expect(other.locator(".live-choices button")).toHaveCount(4);
+    await guest.locator(".live-choices button").first().click();
+    await expect(guest.getByText("Đã nộp",{exact:true})).toBeVisible();
+    await expect(guest.locator(".match-report")).toHaveCount(0);
+    await host.reload();
+    await host.locator(".studio-row").filter({hasText:"色と季節"}).getByRole("link").first().click();
+    await expect(host.locator(".live-row")).toHaveCount(2);
+    await expect(host.locator(".match-report")).toHaveCount(0);
+    await button(host,"Kết thúc bài").click();
+    await button(host,"Xác nhận").click();
+    await expect(host.locator(".match-report select option")).toHaveCount(2);
+    await guest.reload();
+    await expect(guest.locator(".match-report")).toContainText("100%");
+    await expect(guest.locator(".match-report select")).toHaveCount(0);
+    await guest.locator(".match-report summary").first().click();
+    await expect(guest.locator(".report-option[data-correct=true]")).toHaveCount(3);
+    await shot(guest,"assignment-result");
+    await other.reload();
+    await expect(other.locator(".live-choices")).toHaveCount(0);
+    await expect(other.locator(".match-report")).toContainText("0%");
+  }finally{await guest.close();await other.close();}
+});

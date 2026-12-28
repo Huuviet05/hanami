@@ -1,7 +1,8 @@
+import { includesOption, type Format } from "../quiz-studio/choices";
 import type { Question } from "../deck-quiz/model";
 
 export type Team = 1 | 2;
-export type Card = { question: Question; correct: number; reading: string; explanation?: string };
+export type Card = { question: Question & Format; correct: number; reading: string; explanation?: string };
 export type Mark = { choice: number; elapsed: number; bonus: number };
 export type Result = {
   id: string; name: string; status: "in"|"waiting"|"out"; right: number; points: number;
@@ -35,8 +36,8 @@ export function report(game:RecordGame, viewer?:string) {
   });
   const items = game.cards.map((card,i)=>{
     const answers = players.flatMap(p=>p.marks?.[i] ?? []);
-    const distribution = card.question.options.map((_,j)=>answers.filter(a=>a.choice===j).length);
-    return { ...card, distribution, right:distribution[card.correct],
+    const distribution = card.question.options.map((_,j)=>answers.filter(a=>includesOption(card.question,a.choice,j)).length);
+    return { ...card, distribution, right:answers.filter(a=>a.choice===card.correct).length,
       skipped:players.length-answers.length, average:mean(answers.map(m=>m.elapsed)) };
   });
   return { title:game.title, size:players.length, items, details, teams:game.teams ? teamScores(players) : [],

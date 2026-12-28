@@ -9,7 +9,7 @@ import { Setup } from "./setup";
 import { Answers } from "./answers";
 import { Feedback, Results, type Entry } from "./review";
 import { quizStep } from "./actions";
-import { labels, type Config, type Outcome, type Request, type Round, type Source } from "./model";
+import { capacity, labels, type Config, type Outcome, type Request, type Round, type Source } from "./model";
 
 export function DeckQuiz(props: { sources: Source[]; initial: string; unavailable: boolean; signedIn: boolean }) {
   const tr = useI18n();
@@ -77,7 +77,7 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
     }
   }
   function start() {
-    const max = pairs ? Math.floor(current.pairs / 4) : current.choices;
+    const max = capacity(current, config.kind);
     void run({ action: "start", config: { ...config, count: Math.min(config.count, max) } });
   }
   const clue = round?.clues;

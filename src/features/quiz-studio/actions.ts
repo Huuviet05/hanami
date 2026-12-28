@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { attempt, errors, mutation, questionView } from "./model";
+import { validChoice } from "./choices";
 import { readQuiz, studio } from "./repository";
 
 export async function saveQuiz(input:unknown) {
@@ -19,7 +20,7 @@ export async function checkQuestion(input:unknown) {
   const doc=await readQuiz(id,draft);
   if (!doc || doc.revision!==revision) return {error:errors.changed};
   const q=doc.body.questions[index], next=doc.body.questions[index+1];
-  if (!q) return {error:errors.invalid};
+  if (!q || (choice!==-1 && !validChoice(q,choice))) return {error:errors.invalid};
   return {correct:q.correct, right:q.correct===choice, explanation:q.explanation,
     next:next ? questionView(next) : null};
 }

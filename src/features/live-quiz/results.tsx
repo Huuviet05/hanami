@@ -1,4 +1,5 @@
 "use client";
+import { includesOption } from "../quiz-studio/choices";
 import { useState } from "react";
 import { Check, Flag, Timer } from "lucide-react";
 import { useI18n } from "@/i18n/client";
@@ -28,7 +29,7 @@ export function TeamBoard({scores}:{scores:Pick<Score,"points"|"right"|"team">[]
 }
 const pct=(value:number,total:number)=>Math.round(value*100/total)+"%";
 const letter=(n:number)=>String.fromCharCode(65+n);
-export function Results({data,host,archive=false}:{data:Report;host:boolean;archive?:boolean}) {
+export function Results({data,host,archive=false,selfPaced=false}:{data:Report;host:boolean;archive?:boolean;selfPaced?:boolean}) {
   const tr=useI18n();
   const [selected,setSelected]=useState("");
   const [missed,setMissed]=useState(false);
@@ -50,7 +51,7 @@ export function Results({data,host,archive=false}:{data:Report;host:boolean;arch
       [tr("Điểm thi đua"),player.points],[tr("Thưởng tốc độ"),"+"+player.bonus],
       [tr("Thời gian trung bình"),time(player.average)],[tr("Bỏ trống"),count-player.answered]].map(([label,n])=>
       <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
-    <p className="report-summary">{tr("Thời gian tính từ khi mở câu đến lúc máy chủ nhận đáp án. Bỏ qua câu không trả lời khi tính trung bình.")}</p>
+    <p className="report-summary">{tr(selfPaced?"Thời gian tự làm tính từ khi nhận câu đến khi gửi đáp án, kể cả lúc đóng trang.":"Thời gian tính từ khi mở câu đến lúc máy chủ nhận đáp án. Bỏ qua câu không trả lời khi tính trung bình.")}</p>
     <label className="report-filter"><input type="checkbox" checked={missed} onChange={e=>setMissed(e.target.checked)}/>{tr("Chỉ xem câu sai và bỏ trống")}</label>
     {missed && player.right===count && <p>{tr("Đã đúng tất cả các câu.")}</p>}
     {data.items.map((item,i)=>{
@@ -59,10 +60,10 @@ export function Results({data,host,archive=false}:{data:Report;host:boolean;arch
       return <details key={i}>
         <summary>{tr("Câu {0}",i+1)} · <span lang="ja">{item.question.prompts[0]}</span>
           <b>{tr(!mark ? "Bỏ trống" : right ? "Đúng" : "Sai")}</b></summary>
-        <p>{tr("Đã chọn")} · {mark ? letter(mark.choice) : "—"} · {time(mark?.elapsed)} · +{mark?.bonus ?? 0} {tr("Thưởng tốc độ")}</p>
+        <p>{tr("Đã chọn")} · {mark ? item.question.options.flatMap((_,j)=>includesOption(item.question,mark.choice,j)?[letter(j)]:[]).join(", ") : "—"} · {time(mark?.elapsed)} · +{mark?.bonus ?? 0} {tr("Thưởng tốc độ")}</p>
         <p className="report-summary">{tr("Cả phòng · đúng {0} · bỏ trống {1}",pct(item.right,data.size),item.skipped)}</p>
-        {item.question.options.map((opt,j)=><div key={j} className="report-option" data-correct={item.correct===j}>
-          <span>{letter(j)} · <span lang="vi">{opt}</span>{j===item.correct && <Check size={18} aria-label={tr("Đúng")}/>}</span>
+        {item.question.options.map((opt,j)=><div key={j} className="report-option" data-correct={includesOption(item.question,item.correct,j)}>
+          <span>{letter(j)} · <span lang="vi">{item.question.kind==="boolean"?tr(opt):opt}</span>{includesOption(item.question,item.correct,j) && <Check size={18} aria-label={tr("Đúng")}/>}</span>
           <b>{item.distribution[j]} · {pct(item.distribution[j],data.size)}</b>
           <progress value={item.distribution[j]} max={data.size} aria-label={opt}/>
         </div>)}

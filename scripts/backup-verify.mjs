@@ -80,6 +80,11 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
       errors.push("Thiếu hoặc sai số dòng bảng bộ từ vựng dùng chung.");
     }
   }
+  if (manifest.assignment_digest !== undefined || counts?.quiz_assignments !== undefined) {
+    if (!Number.isSafeInteger(counts?.quiz_assignments) || counts.quiz_assignments < 0 ||
+        typeof manifest.assignment_digest !== "string" || !/^[a-f0-9]{64}$/.test(manifest.assignment_digest))
+      errors.push("Thiếu đối soát bài giao.");
+  }
   if (manifest.studio !== undefined || counts?.quiz_sets !== undefined || counts?.quiz_reports !== undefined) {
     if (!["quiz_sets","quiz_reports"].every(k=>Number.isSafeInteger(counts?.[k]) && counts[k]>=0) ||
         !Array.isArray(manifest.studio) || manifest.studio.length !== 2 ||
