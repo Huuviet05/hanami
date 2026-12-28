@@ -1131,3 +1131,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Kiểm thử 223/223 đạt, bao gồm mã hóa hai chiều cho 31.680 cách phối và so sánh chính xác kết quả thắng, hòa, đồng hạng và 0 điểm. Kiểm tra lint, TypeScript và build đạt.
 - Chrome, Firebase Emulator và PostgreSQL cách ly đạt 8/8 kịch bản phòng quiz. Hai trận 30 phiên đồng thời lưu đủ 450/450 và 5.640/5.640 đáp án, xử lý 90 yêu cầu trùng mỗi trận. Chỉ rút ngắn đếm ngược trước câu trong trận dài. Đã kiểm tra thêm bộ 31679 trên hai phiên cùng tài khoản và một người cùng sảnh. Không sử dụng tài khoản cá nhân trên Beta để ghi thử.
 - Khi thử trên máy tải nặng, thao tác chọn nhóm trước khi React sẵn sàng có thể bị bỏ qua. Tủ đồ giờ chỉ cho chọn sau khi đã gắn xử lý sự kiện. Hiệu ứng cập nhật khi bật giảm chuyển động giữa trận, không cần tải lại trang.
+
+### Xác minh phát hành 13.8
+
+- Đã đẩy [11d5658](https://github.com/Huuviet05/hanami/commit/11d565896054209610f3a89c97b6a8dff65e028d) và [e8e9fdf](https://github.com/Huuviet05/hanami/commit/e8e9fdf852a77dd7eeafb9d2a4a5e60cacc15a3e) lên main. [Vercel xác nhận bản cuối](https://vercel.com/veito/hanami-nihongo/FxGCtjdoieR68DUnHHDsV8odxT75) tại [Phòng quiz](https://hanami-nihongo.vercel.app/phong).
+- Chrome trên bản build cuối đạt 5/5 kịch bản. Phòng mô phỏng kiểm tra chờ công bố, đúng, sai, bỏ trống, chiến thắng và bật tắt giảm chuyển động khi đang xem kết quả.
+- Beta đạt 40/40 kiểm tra công khai và 4/4 kịch bản Chrome cho khách. Kiểm tra 30 linh vật với bộ Đêm pháo hoa, đổi từng món, giữ nguyên linh vật khi mặc trọn bộ, nhãn tiếng Việt, Anh và Nhật ở 360 px, điều hướng bàn phím và xóa lựa chọn tạm sau tải lại. Không tạo trận hoặc thay đổi trang phục của tài khoản cá nhân trên Beta.
