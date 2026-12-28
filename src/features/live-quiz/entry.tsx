@@ -14,7 +14,8 @@ import { useI18n } from "@/i18n/client";
 import type { Source } from "../deck-quiz/model";
 import type { Controls } from "./use-room";
 
-export type SavedLook={avatar:number;revision:number};
+import type {Progress} from "./reward-model";
+export type SavedLook={avatar:number;revision:number;progress?:Progress};
 export type Options = {account?:string;initialLook?:SavedLook;units: Source[]; signedIn: boolean; source: string; selfPaced:boolean; initialPin: string};
 export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,closet}:Options & {closet:Closet} & Omit<Controls,"view">) {
   const tr=useI18n();
@@ -49,7 +50,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,clos
   const [seconds,setSeconds]=useState<10|20|30|60>(20);
   const [bonus,setBonus]=useState(true);
   return <div className="arena-entry">
-    <RoomSide signedIn={signedIn} avatar={avatar} personal={!homework}/>
+    <RoomSide closet={closet} signedIn={signedIn} avatar={avatar} personal={!homework}/>
     <div className="arena-entry-form">
     <form className="surface live-panel" onKeyDown={event=>{if(event.nativeEvent.isComposing&&event.key==="Enter")event.preventDefault();}} onSubmit={e=>{
       e.preventDefault();

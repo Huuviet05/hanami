@@ -15,13 +15,22 @@ test("Festival · browse new looks and keep the mascot when using a set",async({
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
     await dialog.screenshot({path:test.info().outputPath(label+".png"),animations:"disabled"});
   };
-  for(const [title,n,label] of [["Trang phục",12,"styles"],["Mũ và nơ",11,"hats"],["Kính",8,"glasses"],["Trọn bộ",6,"sets"]] as const){
+  for(const [title,n,label] of [["Trang phục",14,"styles"],["Mũ và nơ",13,"hats"],["Kính",10,"glasses"],["Trọn bộ",6,"sets"]] as const){
     await pick(title);
     const options=dialog.locator(".look-grid button");
     await expect(options).toHaveCount(n);
     expect(await options.evaluateAll(els=>els.every(el=>el.clientWidth>=44&&el.clientHeight>=44))).toBe(true);
     await shot(label);
   }
+  await pick("Mũ và nơ");
+  await pick("Chồi non");
+  await expect(dialog.locator(".xp-required")).toContainText("Đăng nhập");
+  await expect(dialog.getByRole("button",{name:"Mặc bộ này"})).toBeDisabled();
+  await pick("Phối ngẫu nhiên");
+  await expect(dialog.getByRole("button",{name:"Mặc bộ này"})).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await open.press("Enter");
+  await pick("Trọn bộ");
   await pick("Đêm pháo hoa");
   await shot("fireworks");
   await pick("Linh vật");
@@ -50,8 +59,10 @@ test("Festival · browse new looks and keep the mascot when using a set",async({
   await expect(page.locator(".avatar-line [aria-pressed=true] [data-look]")).toHaveAttribute("data-look",chosen!);
   await page.reload();
   await expect(page.locator(".avatar-line [aria-pressed=true] [data-look]")).toHaveAttribute("data-look","0");
+  await expect(page.locator(".language-trigger")).toBeEnabled();
   for(const [language,button,tab,option] of [["English","Dress up","Sets","Edo warrior"],["日本語","着替える","セット","江戸の侍"]]){
-    await page.locator(".language-trigger").press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await page.locator(".language-trigger").click();
     await page.getByRole("menuitemradio",{name:language}).press("Enter");
     await page.getByRole("button",{name:button,exact:true}).press("Enter");
     await pick(tab);

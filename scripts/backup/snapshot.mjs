@@ -12,6 +12,7 @@ const studio = ["quiz_sets", "quiz_reports"];
 export const tables = [
   ...studio,
   "quiz_assignments",
+  "quiz_xp",
   "quiz_runs",
   "quiz_run_answers",
   ...personal,
@@ -30,11 +31,12 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
         (t) =>
+          (includeRewards || t !== "quiz_xp") &&
           (includeJournal || (t !== "quiz_runs" && t !== "quiz_run_answers")) &&
           (includeAssignments || t !== "quiz_assignments") &&
           (includeStudio || !studio.includes(t)) &&
@@ -75,6 +77,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
       ${fingerprint("quiz_run_answers","to_jsonb(quiz_run_answers)","owner_id,run_id,turn")},
       ${fingerprint("attempt_items","id,active_windows","id","active_windows is not null")}
     )`);
+  if (!ledger && includeRewards)
+    fields.push(`'rewards_digest',${fingerprint("quiz_xp","to_jsonb(quiz_xp)","owner_id,kind,event_id")}`);
   if (!ledger && includeWardrobe)
     fields.push(`'wardrobe_digest',${fingerprint("accounts","id,quiz_look,quiz_look_revision","id")}`);
   if (!ledger && includeAssignments)
@@ -109,8 +113,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal, includeWardrobe)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal, includeWardrobe, includeRewards)};`));
 }
 
 const mediaInventory = `(
@@ -174,7 +178,7 @@ export async function withSnapshot(db, ledger, consume) {
     }
     if (!info.media_complete) throw Error("Thiếu bucket hoặc tệp Storage của bài đã xuất bản");
     // Recreate the empty live-room schema on restore. Never replay temporary PINs or scores.
-    const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer", "hanami_private.live_rooms"];
+    const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer", "hanami_private.live_rooms", "hanami_private.quiz_seats"];
     if (!ledger && (relations.length !== expected.length || relations.some((t) => !expected.includes(t))))
       throw Error("Cần cập nhật danh sách bảng trước khi sao lưu");
     if (!/^[0-9a-f-]+$/i.test(snapshot)) throw Error("Snapshot không hợp lệ");

@@ -1,4 +1,5 @@
 "use client";
+import {QuizReceipt} from "@/features/live-quiz/rewards";
 import {useFocus} from "../quiz-journal/use-focus";
 import {base} from "../quiz-journal/model";
 import Link from "next/link";
@@ -94,6 +95,7 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
     <div ref={top} tabIndex={-1} className="dq-stage">
       {!round ? <Setup {...props} config={config} update={v => { setConfig(v); setError(""); }} busy={busy} start={start} />
         : finished ? <>
+          {outcome?.reportId&&<QuizReceipt event={outcome.reportId} kind="solo"/>}
           {outcome?.reportId&&<Link href={base+"/"+outcome.reportId} className="studio-link text-accent font-semibold">{tr("Xem báo cáo chi tiết")}</Link>}
           <Results entries={entries} original={original} config={config} reset={reset} again={start} busy={busy}
           retry={outcome?.retry ? () => {

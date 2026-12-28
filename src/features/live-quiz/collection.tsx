@@ -3,7 +3,7 @@ const ink="#26233c", gold="#ffce58", ivory="#fff6db", coral="#ff6576";
 export const fabrics=[
   ["#d83751","#faac46"],["#285aa0","#ffeed5"],["#f9bc49","#ff8d52"],["#fef9ee","#3d57a1"],["#558ac7","#afdef7"],
   ["#294886","#67dcd2"],["#6244a5",gold],["#ad2841",gold],["#393550",ivory],["#ffca3e","#ff832b"],
-  ["#f5e0bc","#42986e"],["#e8f4ff","#4974b7"],
+  ["#f5e0bc","#42986e"],["#e8f4ff","#4974b7"],["#177b89","#ffc85d"],["#46327c","#c49cff"],
 ] as const;
 
 function Star({x,y,size=1}:{x:number;y:number;size?:number}){
@@ -12,6 +12,18 @@ function Star({x,y,size=1}:{x:number;y:number;size?:number}){
 export function Tailoring({id}:{id:number}){
   const trim=fabrics[id][1];
   switch(id){
+    case 12:return <g strokeWidth="3">
+      <path fill="#0b445a" d="M53 109L71 114L64 156L49 153ZM107 109L89 114L96 156L111 153Z"/>
+      <path stroke={gold} d="M61 122L57 144M99 122L103 144M48 148Q80 155 112 148"/>
+      <path fill="#ff7459" d="M76 142Q64 129 83 119Q94 127 83 141L89 148L79 145L71 149Z"/>
+      <path stroke={ivory} d="M75 131L85 134M29 125L42 118M118 118L131 125"/>
+    </g>;
+    case 13:return <g strokeWidth="3">
+      <path fill="#292557" d="M39 100L121 100L106 121L80 136L54 121Z"/>
+      <path fill="#9e70f0" d="M52 114L38 144L74 128L80 121L86 128L122 144L108 114Q80 126 52 114Z"/>
+      <path stroke="#97ecff" d="M50 151Q80 138 99 147L111 151"/>
+      <Star x={80} y={127}/><Star x={60} y={143} size={.57}/><Star x={101} y={139} size={.42}/>
+    </g>;
     case 5:return <g strokeWidth="3">
       <path stroke={trim} d="M27 126Q34 114 43 126M31 129Q34 122 39 129M117 126Q126 114 133 126M121 129Q126 122 129 129M47 134Q56 118 65 134M95 134Q104 118 113 134" fill="none"/>
       <path fill={ivory} d="M50 107L78 141L89 137L65 107M110 107L81 140L68 138L95 107"/>
@@ -60,6 +72,18 @@ export function Tailoring({id}:{id:number}){
 
 export function Headpiece({id}:{id:number}){
   switch(id){
+    case 11:return <g>
+      <path d="M80 40Q80 15 59 12M80 29L102 12"/>
+      <path fill="#9ed64f" d="M79 28Q51 34 45 9Q70 2 79 28Z"/>
+      <path fill="#46cdb0" d="M81 26Q84 1 116 6Q110 32 81 26Z"/>
+      <path stroke="#418e65" strokeWidth="2.5" d="M61 18L72 23M88 21L102 14"/>
+    </g>;
+    case 12:return <g transform="rotate(15 108 35)" strokeWidth="3.5">
+      <path fill={ivory} d="M79 33L82 6L99 19L118 19L132 6L137 34Q136 52 108 57Q79 52 79 33Z"/>
+      <path stroke={coral} d="M87 32L98 37M129 32L118 37M108 24V30M85 40L92 43M131 40L124 43"/>
+      <path d="M90 36L99 40M126 36L117 40M105 45L108 47L111 45"/>
+      <circle cx="137" cy="44" r="5" fill={gold}/>
+    </g>;
     case 5:return <g transform="translate(117 39)" strokeWidth="3">
       <path d="M3 4L16 18M10 -8L24 -20" stroke={gold} strokeWidth="6"/>
       {[0,72,144,216,288].map(angle=><path key={angle} transform={"rotate("+angle+")"} fill="#ff91b6" d="M0 3Q-20 -15 -5 -22L0 -18L5 -22Q20 -15 0 3Z"/>)}
@@ -100,6 +124,18 @@ export function Headpiece({id}:{id:number}){
 }
 
 export function Spectacles({id}:{id:number}){
+  if(id===8)return <g strokeWidth="3">
+    <path d="M33 67L41 73H118L128 67"/>
+    {[58,102].map(x=><g key={x} transform={"translate("+x+" 74)"}>
+      <path fill="#ff709e" d="M-9 -9Q-7 -25 6 -15Q20 -19 17 -5Q26 6 13 10Q6 24 -3 14Q-18 19 -16 6Q-27 -7 -9 -9Z"/>
+      <circle r="11" fill="#ffdd87"/><path stroke={ivory} d="M-5 2L0 -4"/>
+    </g>)}
+  </g>;
+  if(id===9)return <g>
+    <path fill="#593c8c" d="M31 61Q80 54 129 61L122 81Q120 94 94 86L80 78L66 86Q40 94 38 81Z"/>
+    <path fill="#62ddd4" stroke="none" d="M37 65L77 61L54 84L43 82ZM104 63L121 65L106 84L90 78Z"/>
+    <path stroke="#fff" strokeWidth="3" d="M48 74L55 66M56 78L61 73M105 74L112 67"/>
+  </g>;
   if(id===7)return <g strokeWidth="3.5"><circle cx="102" cy="74" r="17" fill="#ccfaff" fillOpacity=".36"/>
     <circle cx="102" cy="74" r="14" stroke={gold} strokeWidth="3"/>
     <path d="M116 84Q137 91 116 110" stroke={ink} strokeWidth="5"/>

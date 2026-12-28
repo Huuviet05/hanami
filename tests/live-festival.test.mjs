@@ -3,7 +3,7 @@ import test from "node:test";
 import {change,createGame,materialize,present} from "../src/features/live-quiz/game.ts";
 import {command} from "../src/features/live-quiz/model.ts";
 import {podiumOutcome} from "../src/features/live-quiz/report.ts";
-import {decode,encode,variants} from "../src/features/live-quiz/outfit.ts";
+import {decode,encode,variants,level,requiredXP,wearableRandom,prizes} from "../src/features/live-quiz/outfit.ts";
 import {clockState,speed,windowMs} from "../src/features/live-quiz/timing.ts";
 
 const pin="10002000";
@@ -45,13 +45,13 @@ test("LIV-04 · countdown excluded, five full seconds and linear reduction on ev
   assert.equal(old.players[1].points,115);
 });
 
-test("LIV-02 · 31,680 valid outfits, own seat only, locked when the game starts",()=>{
-  assert.equal(variants,31680);
+test("LIV-02 · 54,600 valid outfits, own seat only, locked when the game starts",()=>{
+  assert.equal(variants,54600);
   for(let i=0;i<3000;i++){
     assert.deepEqual(decode(i),{character:Math.floor(i/600)*6+i%6,hat:Math.floor(i/6)%5,glasses:Math.floor(i/30)%4,style:Math.floor(i/120)%5});
   }
-  for(let character=0;character<30;character++)for(let hat=0;hat<11;hat++)
-    for(let glasses=0;glasses<8;glasses++)for(let style=0;style<12;style++){
+  for(let character=0;character<30;character++)for(let hat=0;hat<13;hat++)
+    for(let glasses=0;glasses<10;glasses++)for(let style=0;style<14;style++){
       const outfit={character,hat,glasses,style};
       const id=encode(outfit);
       assert.ok(id>=0&&id<variants);
@@ -118,4 +118,16 @@ test("LIV-04/05 · separate solo, shared, zero-point and team outcomes",()=>{
   assert.equal(podiumOutcome(scores,"missing",true),"complete");
   assert.equal(podiumOutcome([scores[0],player("d",2,200)],"d"),"tie");
   for(const mode of [true,false])assert.equal(podiumOutcome([player("x",1,0),player("y",2,0)],"x",mode),"complete");
+});
+
+test("LIV · the first 31,680 looks remain free and random dress respects every unlock",()=>{
+  for(let i=0;i<31680;i++)assert.equal(requiredXP(decode(i)),0);
+  for(let i=31680;i<variants;i++)assert.ok(requiredXP(decode(i))>0);
+  assert.equal(level(0),1);
+  prizes.forEach(({xp},i)=>{
+    assert.equal(level(xp-1),i+1);
+    assert.equal(level(xp),i+2);
+    for(let j=0;j<100;j++)assert.ok(requiredXP(decode(wearableRandom(0,xp-1)))<xp);
+  });
+  assert.equal(requiredXP(decode(54599)),380);
 });

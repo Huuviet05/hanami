@@ -3,12 +3,12 @@ import {variants} from "./outfit";
 import type {SavedLook} from "./entry";
 
 type Status="ready"|"loading"|"saving"|"saved"|"conflict"|"unavailable"|"failed"|"expired";
-type State={avatar:number;revision:number;status:Status};
+type State=SavedLook&{status:Status};
 type Change={avatar:number;revision:number};
 export type Closet=ReturnType<typeof useOutfit>;
 
 export function useOutfit(account:string|undefined,initial:SavedLook|undefined,enabled:boolean){
-  const [info,set]=useState<State>({avatar:initial?.avatar??0,revision:initial?.revision??0,
+  const [info,set]=useState<State>({progress:initial?.progress,avatar:initial?.avatar??0,revision:initial?.revision??0,
     status:account&&!initial?"loading":"ready"});
   const serial=useRef(0);
   const saving=useRef(false);
@@ -40,7 +40,7 @@ export function useOutfit(account:string|undefined,initial:SavedLook|undefined,e
         !Number.isInteger(data.revision)||data.revision<0||typeof data.conflict!=="boolean")throw Error();
       if(change)pending.current=null;
       set(old=>data.revision<old.revision?old:{
-        avatar:data.avatar,revision:data.revision,
+        avatar:data.avatar,revision:data.revision,progress:data.progress,
         status:data.conflict?"conflict":change?"saved":
           old.status==="conflict"&&data.revision===old.revision?"conflict":"ready",
       });

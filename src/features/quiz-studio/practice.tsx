@@ -1,4 +1,5 @@
 "use client";
+import {QuizReceipt} from "@/features/live-quiz/rewards";
 import Link from "next/link";
 import {base} from "../quiz-journal/model";
 import {useFocus} from "../quiz-journal/use-focus";
@@ -47,6 +48,7 @@ export function Practice({member,id,revision,draft,title,count,first}:Props){
       <strong role="status">{tr(result.right?"Chính xác":"Chưa đúng")} · <span lang="vi">{labelsFor(q,result.correct).map(v=>q.kind==="boolean"?tr(v):v).join(" · ")}</span></strong>
       <p lang="vi">{result.explanation}</p>
       {!result.next && <h2>{tr("Đúng {0}/{1} câu",right,count)} · {Math.round(right*100/count)}%</h2>}
+      {!result.next&&member&&!draft&&<QuizReceipt event={run} kind="solo"/>}
       {!result.next && (member
         ? <Link className="studio-link" href={base+"/"+run}>{tr("Xem báo cáo chi tiết")}</Link>
         : <Link className="studio-link" href="/dang-nhap">{tr("Đăng nhập để lưu lượt làm sau")}</Link>)}

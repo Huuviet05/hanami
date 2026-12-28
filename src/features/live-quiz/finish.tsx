@@ -1,3 +1,4 @@
+import {QuizReceipt} from "@/features/live-quiz/rewards";
 import {useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
@@ -51,6 +52,7 @@ export function Finish({view:v,send,busy,signedIn}:{signedIn:boolean}&Controls){
     }catch{save(false);error(true);}
   }
   return <div className="arena-finish">
+    {signedIn&&v.match&&<QuizReceipt event={v.match} kind="live"/>}
     {retry?<GuestRetry items={missed} close={()=>start(false)}/>:<>
       <div className="arena-actions">
         {v.host&&v.match&&<Button disabled={busy} onClick={()=>send({action:"review",pin:v.pin,match:v.match!,index:difficult(v.report!)[0].index})}>

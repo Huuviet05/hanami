@@ -5,6 +5,7 @@ import { client, cookieOptions, settings, serverDb } from "@/lib/supabase/client
 import type { Json } from "@/lib/supabase/database";
 import { session } from "@/features/account/session";
 import { change, createGame, present, materialize, type RoomSnapshot } from "@/features/live-quiz/game";
+import {freeLooks} from "@/features/live-quiz/outfit";
 import {accountOutfit} from "@/features/live-quiz/outfit-store";
 import { makeCards } from "@/features/live-quiz/cards";
 import { command, type Reply, type Failure } from "@/features/live-quiz/model";
@@ -45,6 +46,9 @@ export async function POST(req: Request) {
     if (!user && (!guest || !/^[0-9a-f]{64}$/.test(guest))) return reply({error:"needJoin"});
     const key = createHmac("sha256",settingsNow.secret)
       .update(user ? "live:member:"+user.id : "live:guest:"+guest).digest("hex");
+    // Premium looks must match the signed-in player's server-validated wardrobe.
+    if(cmd.action==="dress"&&cmd.avatar>=freeLooks&&(!user||(await accountOutfit(user))?.avatar!==cmd.avatar))
+      return reply({error:"denied"});
     if(cmd.action==="rooms"||cmd.action==="signal"||cmd.action==="save-result"){
       if(!user&&cmd.action!=="signal")return reply({error:"signin"});
       const result=await store(cmd.action==="rooms"?{op:"rooms",key}:{op:cmd.action,pin:cmd.pin,match:cmd.match,key});
@@ -67,6 +71,7 @@ export async function POST(req: Request) {
     if (cmd.action === "create") {
       const [built,saved]=await Promise.all([makeCards(cmd,key,settingsNow.secret),user?accountOutfit(user):null]);
       if(!built) return reply({error:"changed"});
+      if(!saved&&(cmd.avatar??0)>=freeLooks)return reply({error:"denied"});
       const {cards,title}=built;
       const game = createGame(key,{...cmd,avatar:saved?.avatar??cmd.avatar},title,cards,Date.now());
       return create(game);
@@ -86,6 +91,7 @@ export async function POST(req: Request) {
     const { pin } = cmd;
     if (cmd.action==="read" || cmd.action==="answer" || cmd.action==="join") {
       const saved=cmd.action==="join"&&user?await accountOutfit(user):null;
+      if(cmd.action==="join"&&!saved&&(cmd.avatar??0)>=freeLooks)return reply({error:"denied"});
       const data=await store(cmd.action==="join"
         ? {op:"join",pin,key,name:cmd.name,avatar:saved?.avatar??cmd.avatar??0}
         : cmd.action==="answer" ? {op:"answer",pin,key,turn:cmd.turn,choice:cmd.choice,activeMs:cmd.activeMs??null}

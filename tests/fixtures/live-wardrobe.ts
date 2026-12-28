@@ -76,6 +76,7 @@ export async function wardrobe(host:Page,browser:Browser,baseURL:string|undefine
     }});
     expect(wrongAccount.status()).toBe(403);
     await host.getByLabel("Tên hiển thị").fill("Mai");
+    await host.getByRole("combobox",{name:"Số câu",exact:true}).selectOption("1");
     await click(host,"Tạo PIN");
     await expect(host.locator(".live-code")).toBeVisible();
     await expect(host.locator(".live-row [data-look='2682']")).toHaveCount(1);
@@ -110,6 +111,47 @@ export async function wardrobe(host:Page,browser:Browser,baseURL:string|undefine
     await expect(friend.locator(".live-row [data-look='31679']")).toHaveCount(1,{timeout:10000});
     await phone.reload();
     await expect(preview(phone)).toHaveAttribute("data-look","31679");
+    if(process.env.HANAMI_LIVE_SQL==="1"){
+      const score=phone.locator(".xp-line strong");
+      const before=Number((await score.innerText()).split(" ")[0]);
+      const forged=await host.request.post("/api/v1/live",{headers:{origin:baseURL!},data:{action:"dress",pin,avatar:54599}});
+      expect(await forged.json()).toEqual({error:"denied"});
+      await click(host,"Bắt đầu trận");
+      for(const player of [host,friend]){
+        const first=player.locator(".live-choices button").first();
+        await expect(first).toBeEnabled({timeout:11000});
+        await first.click();
+      }
+      await click(host,"Kết thúc trận");
+      for(const player of [host,friend])await expect(player.locator(".xp-ticket")).toContainText("XP",{timeout:11000});
+      const gain=Number((await host.locator(".xp-ticket strong").innerText()).split(" ")[0]);
+      await snap(host,"reward");
+      await host.reload();
+      await expect(host.locator(".xp-ticket")).toContainText("XP");
+      await phone.reload();
+      await expect(score).toContainText((before+gain)+" ");
+      await phone.locator(".xp-track summary").click();
+      await expect(phone.locator(".xp-collection li")).toHaveCount(6);
+      await phone.setViewportSize({width:360,height:1220});
+      await phone.locator(".xp-track").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      await phone.locator(".xp-track").screenshot({path:test.info().outputPath("missions.png")});
+      await expect(phone.locator(".xp-collection button").first()).toBeEnabled();
+      await expect(phone.locator(".xp-collection button").last()).toBeDisabled();
+      await phone.setViewportSize({width:360,height:800});
+      await phone.locator(".xp-collection button").first().click();
+      await saved(phone);
+      await expect(preview(phone)).toHaveAttribute("data-look","37409");
+      await click(phone,"Phối đồ");
+      await click(phone,"Mũ và nơ");
+      await click(phone,"Chồi non");
+      await phone.getByRole("dialog").screenshot({path:test.info().outputPath("sprout.png")});
+      await click(phone,"Mặc bộ này");
+      await saved(phone);
+      await expect(preview(phone)).toHaveAttribute("data-look","37409");
+      await phone.reload();
+      await expect(preview(phone)).toHaveAttribute("data-look","37409");
+      await expect(score).toContainText((before+gain)+" ");
+    }
   }finally{
     await phone.close();
     await friend.close();

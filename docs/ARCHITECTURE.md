@@ -12,6 +12,27 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Cấp độ linh vật và nhiệm vụ quiz · 13.9
+
+Migration 38 thêm sổ XP riêng `hanami_private.quiz_xp` có RLS. Khóa chính gồm tài khoản, loại hoạt động và mã sự kiện. Điểm chỉ được cấp trong giao dịch chốt kết quả. Hàm cấp XP nội bộ khóa dòng tài khoản để hai phiên không thể nhận hai lần cùng một thưởng ngày hay tuần. Lưu phiên bản quy tắc, ngày theo múi giờ hồ sơ (mặc định Asia/Ho_Chi_Minh), số đúng, số XP trước lượt, XP cơ bản, ba cờ thưởng và tổng XP của lượt. Không ghi đề, đáp án hay tên người chơi vào sổ XP.
+
+- Phòng trực tiếp dùng mã trận. Bảng tạm `quiz_seats` nối ghế với phiên tài khoản khi tạo hoặc vào phòng. Chỉ ghế còn trong trận và có lựa chọn đã chốt nhận XP khi chủ phòng kết thúc. Bảng này không tham gia báo cáo hoặc bản sao lưu. Dọn ánh xạ khi kết thúc, đóng hoặc xóa phòng và khi xóa tài khoản.
+- Quiz bộ thẻ, quiz đã công bố và luyện lại qua nhật ký dùng mã lượt, chỉ khi lượt đã kết thúc với ít nhất một câu có trả lời. Không tính lượt xem thử bản nháp hoặc bản sao trận trực tiếp lưu vào lịch sử.
+- Bài làm có kết quả chuẩn của hệ thống dùng mã `attempts` khi nộp lần đầu và có câu đúng hoặc sai. Không cấp bù cho các lượt đã có trước migration.
+- Mỗi lượt được 5 XP và thêm 2 XP cho mỗi câu đúng, tối đa 10 câu đúng mỗi lượt và 100 XP cơ bản mỗi ngày. Ngoài hạn mức này, lượt đầu ngày thêm 10 XP, tích lũy 5 câu đúng trong ngày thêm 15 XP, tham gia 3 ngày khác nhau từ thứ Hai tới Chủ nhật thêm 40 XP. XP tích lũy không hết hạn khi đổi ngày hay tuần.
+- API `/api/v1/live/rewards` chỉ đọc kết quả theo phiên hiện tại. Không nhận số điểm từ trình duyệt. Tủ đồ tải tiến độ cùng bộ đã lưu. Máy chủ đối chiếu bộ đã lưu khi đổi món thưởng trong sảnh. Khách chỉ xem thử món thưởng. Quyền mở khóa được tính từ tổng XP, không làm thay đổi điểm thi, lịch FSRS hay quyền học.
+- 31.680 mã gốc vẫn miễn phí. Cột `quiz_look` chuyển sang integer. Dải 31680–37439 dành cho mũ mới với áo và kính cũ, 37440–46799 cho kính mới với áo cũ, 46800–54599 cho áo mới. Dùng ngưỡng cao nhất của các món phối chung.
+
+| Cấp | XP tích lũy | Món mở khóa |
+|---|---:|---|
+| 1 | 0 | Toàn bộ tủ đồ 13.8 |
+| 2 | 15 | Chồi non |
+| 3 | 40 | Kính hoa mai |
+| 4 | 90 | Happi cá chép |
+| 5 | 160 | Mũ hồ ly |
+| 6 | 250 | Kính cực quang |
+| 7 | 380 | Áo choàng thiên hà |
+
 ## Trang phục và hiệu ứng phòng quiz · 13.8
 
 Tủ đồ có 30 linh vật × 12 kiểu áo × 11 lựa chọn đội đầu × 8 lựa chọn kính. Sáu bộ phối sẵn dùng chính các món lẻ, giữ nguyên linh vật. Thành phần `collection.tsx` vẽ các chi tiết SVG trên cùng hệ tọa độ với linh vật gốc.

@@ -1,4 +1,5 @@
 "use client";
+import {QuizReceipt} from "@/features/live-quiz/rewards";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
@@ -182,6 +183,7 @@ export function QuizResultView({
           </div>
         </div>
 
+        {fresh&&<QuizReceipt event={result.attempt_id} kind="classic"/>}
         <div className="result-metrics">
           <div className="result-metric" data-tone="success">
             <strong>{result.correct}</strong>

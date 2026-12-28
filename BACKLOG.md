@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.8 đã đánh dấu 79 mục, gồm 45/45 P0, 26/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.9 đã đánh dấu 79 mục, gồm 45/45 P0, 26/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -202,6 +202,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 13.6 · Linh vật và điểm tốc độ | LIV-02–05 | [Phối đồ, đổi luật trong sảnh, che mã, ẩn xếp hạng và gia hạn](./docs/PROGRESS.md#wave-13-6). Thanh thưởng xuất hiện sau 5 giây thực chơi. |
 | 13.7 · Tủ đồ theo tài khoản | LIV-02 | [24 động vật mới, 30 linh vật và 3.000 cách phối](./docs/PROGRESS.md#wave-13-7). Dùng bộ đã lưu trên các thiết bị, ngăn bản cũ ghi đè. |
 | 13.8 · Phối đồ và phản hồi | LIV-02–05 | [17 món mới, 6 bộ phối sẵn và phản hồi theo kết quả](./docs/PROGRESS.md#wave-13-8). Giữ 3.000 mã cũ, hỗ trợ giảm chuyển động. |
+| 13.9 · Hành trình linh vật | LIV-02, LIV-04, một phần PLN-09–10 | [7 cấp, 3 nhiệm vụ, 6 món mở khóa theo XP quiz](./docs/PROGRESS.md#wave-13-9). PLN-09–10 còn phạm vi ngoài quiz, hoàn tác và đổi nhiệm vụ. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |

@@ -1,0 +1,44 @@
+.xp-track {display:grid;gap:.7rem;padding:1rem;min-width:0;align-content:start}
+.xp-line,.xp-medal,.xp-goal,.xp-next,.xp-track summary,.xp-ticket,.xp-collection small {display:flex;align-items:center;gap:.45rem}
+.xp-line {justify-content:space-between;font-size:.95rem;font-variant-numeric:tabular-nums}
+.xp-medal {font-weight:750;color:var(--accent)}
+.xp-track progress {display:block;width:100%;height:8px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--accent);background:var(--soft)}
+.xp-track progress::-webkit-progress-bar {background:var(--soft)}
+.xp-track progress::-webkit-progress-value {background:var(--accent);border-radius:8px}
+.xp-next {gap:.8rem}
+.xp-next .festival-avatar {width:60px}
+.xp-next div,.xp-ticket div {display:grid;gap:.12rem;min-width:0}
+.xp-track small,.xp-ticket small,.xp-goals p {color:var(--muted);font-size:.82rem;line-height:1.45}
+.xp-track summary {min-height:46px;cursor:pointer;font-weight:650;font-size:.92rem;border-top:1px solid var(--line);padding-top:.4rem}
+.xp-track summary::-webkit-details-marker {display:none}
+.xp-track summary svg:last-child {margin-left:auto}
+.xp-track details[open] summary svg:last-child {transform:rotate(180deg)}
+.xp-goals {display:grid;gap:.55rem;font-size:.86rem}
+.xp-goal {font-variant-numeric:tabular-nums;gap:.35rem}
+.xp-goal svg,.xp-ticket>svg,.xp-track summary svg {flex:none;color:var(--accent)}
+.xp-goal span:first-of-type {flex:1;min-width:0;overflow-wrap:anywhere}
+.xp-goal b {font-size:.8rem}
+.xp-goal[data-done=true] svg,.xp-goal[data-done=true] b,.xp-collection [data-open=true] small {color:var(--success)}
+.xp-goals h4 {font-size:.82rem;color:var(--muted);margin-block:.55rem}
+.xp-collection {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:1rem 0 .4rem;gap:6px}
+.xp-rewards-title {margin-top:1rem;font-size:.9rem;font-weight:650}
+.xp-collection li button {width:100%;height:100%;min-height:44px;display:grid;justify-items:center;align-items:start;grid-template-rows:auto 1fr auto;gap:.25rem;padding:.5rem .15rem;background:var(--soft);border-radius:10px;text-align:center;font-size:.8rem;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.xp-collection button:disabled {opacity:1;cursor:default}
+.xp-collection button:not(:disabled):hover,.xp-collection button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--accent);background:var(--tint)}
+.xp-collection small {font-size:.76rem;gap:.2rem}
+.xp-collection .festival-avatar {width:58px}
+.xp-link {color:var(--accent);min-height:44px;display:inline-flex;align-items:center;font-size:.88rem;font-weight:650}
+.xp-link:hover {text-decoration:underline}
+.xp-ticket {color:var(--ink);background:var(--tint);border-radius:12px;gap:.7rem;padding:.65rem 1rem;flex-wrap:wrap;line-height:1.35}
+.xp-ticket .xp-link {margin-inline-start:auto}
+.xp-ticket small {color:var(--ink)}
+.xp-ticket strong {font-size:1rem}
+.look-grid .prize-tier {display:flex;align-items:center;gap:3px;font-size:.77rem;color:var(--muted)}
+.prize-tier[data-open=true] {color:var(--success)}
+.look-footer .xp-required {font-weight:600;font-size:.87rem;color:var(--accent);display:flex;gap:.4rem;align-items:center}
+.xp-required svg {flex:none}
+@media(prefers-reduced-motion:no-preference){
+  .xp-ticket>svg {animation:xp-arrive .5s ease-out both}
+  .xp-track summary svg:last-child {transition:transform .18s ease-out}
+}
+@keyframes xp-arrive {0% {transform:rotate(-15deg) scale(.8)}60% {transform:rotate(8deg) scale(1.15)}100% {transform:rotate(0) scale(1)}}
