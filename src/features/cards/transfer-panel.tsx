@@ -1,4 +1,6 @@
 "use client";
+
+import { serviceErrorKey } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useMemo, useState } from "react";
 import { IMPORT_LIMITS, ImportParseError } from "../content/import/parsers/csv";
@@ -56,7 +58,7 @@ export function ImportPanel({ notes, decks, parent, submit }: { notes: Note[]; d
       const result = readTable(source.bytes, source.name, withHeader);
       setSheet(result);
       setMapping(result.mapping);
-    } catch (e) { setError(e instanceof ImportParseError ? e : e instanceof Error ? e.message : "Không đọc được tệp."); }
+    } catch (e) { setError(e instanceof ImportParseError ? e : serviceErrorKey(e, "Không đọc được tệp.")); }
   }
   return <div className="grid min-w-0 gap-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">

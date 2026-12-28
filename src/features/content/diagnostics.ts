@@ -1,3 +1,4 @@
+import { localizedError } from "../../i18n/service-errors";
 import type { translator } from "@/i18n/messages";
 
 type Translate = ReturnType<typeof translator>;
@@ -128,7 +129,7 @@ export function diagnostic(tr: Translate, text: string, depth = 0): string {
     } else if (key === "Sheet {0}, dòng {1}, cột {2} — {3}.") {
       values[3] = tr(values[3]);
     } else if (key === "Còn {0} điều kiện chặn từ máy chủ: {1}") {
-      values[1] = diagnostic(tr, values[1], depth + 1);
+      values[1] = diagnosticError(tr, values[1], depth + 1);
     } else if (key === "trong tệp ({0})" || /^(Trùng|Cùng|Đồng âm) /.test(key)) {
       values[0] = diagnostic(tr, values[0], depth + 1);
     } else if (key === "Tệp vượt quá giới hạn {0} dòng dữ liệu.") {
@@ -137,4 +138,13 @@ export function diagnostic(tr: Translate, text: string, depth = 0): string {
     return tr(key, ...values);
   }
   return text;
+}
+
+// Select the strict fallback only at error boundaries. Other diagnostic
+// fields may contain a file name, label or example supplied by the author.
+export function diagnosticError(tr: Translate, value: unknown, depth = 0): string {
+  if (!value) return "";
+  if (typeof value !== "string") return localizedError(tr, value);
+  const text = diagnostic(tr, value, depth);
+  return text === value ? localizedError(tr, value) : text;
 }

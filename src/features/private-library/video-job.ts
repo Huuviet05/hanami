@@ -1,3 +1,5 @@
+import { serviceErrorKey, UserFacingError } from "../../i18n/service-errors";
+import { videoMessages, type VideoIssue } from "./video-errors";
 import { z } from "zod";
 import { maxDuration, track, type Cue } from "./captions";
 import { joinParts, maxParts, partCount } from "./video-parts";
@@ -39,21 +41,30 @@ export async function collectVideo(draft: VideoDraft, task: Task) {
       body: JSON.stringify({ id, consent: true, cursor: draft.next }),
       signal: task.signal,
       cache: "no-store",
-    }).catch(() => null);
-    const body = await response?.json().catch(() => null);
+    }).catch((error: unknown) => {
+      task.signal.throwIfAborted();
+      throw new UserFacingError(serviceErrorKey(error, "Kết nối bị gián đoạn. Thử lại khi có mạng."));
+    });
+    const body = await response.json().catch(() => null);
     task.signal.throwIfAborted();
-    if (response?.status === 401 || response?.status === 403) throw Error("Đăng nhập lại để tạo phụ đề.");
-    if (response?.status === 410) {
+    if (response.status === 401 || response.status === 403) throw new UserFacingError("Đăng nhập lại để tạo phụ đề.");
+    if (response.status === 410) {
       draft.parts.length = 0;
       draft.next = undefined;
       draft.duration = undefined;
-      throw Error("Phiên tạo đã hết hạn. Hãy bắt đầu lại.");
+      throw new UserFacingError(videoMessages.EXPIRED);
     }
     const data = result.safeParse(body).data;
-    if (!response?.ok || !data)
-      throw Error(
-        typeof body?.error === "string" ? body.error : "Không nhận được phụ đề. Thử lại hoặc dán bản chép lời.",
-      );
+    if (!response.ok || !data) {
+      const code = body?.code;
+      // Older deployments sent only a Vietnamese message. Accept exact matches only.
+      const known = typeof code === "string" && Object.hasOwn(videoMessages, code)
+        ? videoMessages[code as VideoIssue]
+        : Object.values(videoMessages).find(key => key === body?.error);
+      throw new UserFacingError(known ?? serviceErrorKey(
+        body?.error, "Không nhận được phụ đề. Thử lại hoặc dán bản chép lời.", response.status,
+      ));
+    }
     if ("existing" in data) return data;
     if (
       data.total !== partCount(data.duration) ||
@@ -61,7 +72,7 @@ export async function collectVideo(draft: VideoDraft, task: Task) {
       !!data.next !== data.index + 1 < data.total ||
       (draft.duration && data.duration !== draft.duration)
     )
-      throw Error("Các phần video không khớp. Kiểm tra lại liên kết.");
+      throw new UserFacingError("Các phần video không khớp. Kiểm tra lại liên kết.");
     parts.push(data.cues);
     draft.duration = data.duration;
     draft.title = data.title;

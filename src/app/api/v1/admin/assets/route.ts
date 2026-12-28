@@ -1,3 +1,4 @@
+import { serviceErrorKey } from "@/i18n/service-errors";
 import { z } from "zod";
 import { session } from "@/features/account/session";
 import { editorial } from "@/features/account/model";
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
         code: duplicate ? "DUPLICATE_ASSET" : "UPLOAD_FAILED",
         message_vi: duplicate
           ? `Tệp ${file.name} đã tồn tại. Đổi tên tệp mới để tránh ghi đè.`
-          : "Chưa tải tệp lên được. Kiểm tra kết nối và thử lại.",
+          : serviceErrorKey(error, "Chưa tải tệp lên được. Kiểm tra kết nối và thử lại."),
       },
       { status: duplicate ? 409 : 503, headers },
     );

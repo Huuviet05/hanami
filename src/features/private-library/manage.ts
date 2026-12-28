@@ -1,3 +1,4 @@
+import { serviceErrorKey, UserFacingError } from "../../i18n/service-errors";
 import type { Operation } from "./catalog";
 
 const messages: Record<string, string> = {
@@ -17,7 +18,11 @@ export async function manage(op: Operation): Promise<{ id?: string; token?: stri
     cache: "no-store",
   });
   const data = await r.json().catch(() => null);
-  if (!r.ok || !data) throw Error(messages[data?.error] ?? "Chưa cập nhật được thư viện. Tải lại và thử lại.");
+  if (!r.ok || !data) {
+    const code = data?.error;
+    const known = typeof code === "string" && Object.hasOwn(messages, code) ? messages[code] : undefined;
+    throw new UserFacingError(known ?? serviceErrorKey(null, "Chưa cập nhật được thư viện. Tải lại và thử lại.", r.status));
+  }
   return data;
 }
 export async function placeUpload(path: string, parent: string | null) {
@@ -26,6 +31,6 @@ export async function placeUpload(path: string, parent: string | null) {
   try {
     await manage({ action: "move", kind: "file", id, parent });
   } catch {
-    throw Error("Đã nhập ở thư mục gốc. Hãy di chuyển tệp từ đó.");
+    throw new UserFacingError("Đã nhập ở thư mục gốc. Hãy di chuyển tệp từ đó.");
   }
 }

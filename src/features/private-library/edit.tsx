@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceErrorKey, UserFacingError } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { libraryFeedback } from "./feedback";
 import { useState } from "react";
@@ -63,7 +64,7 @@ export function Edit({
     );
   }
   function verified() {
-    if (!draft.length && source.kind === "text") throw Error("Cần ít nhất một câu.");
+    if (!draft.length && source.kind === "text") throw new UserFacingError("Cần ít nhất một câu.");
     return checkTrack(draft, source.duration_ms);
   }
   async function save() {
@@ -78,7 +79,7 @@ export function Edit({
       await send({ action: "edit", id: source.id, version: source.version, cues: draft });
       accept(draft);
     } catch (e) {
-      setMessage((e as Error).message);
+      setMessage(serviceErrorKey(e));
     } finally {
       setBusy(false);
     }
@@ -106,7 +107,7 @@ export function Edit({
                 change(result.rows, 0);
                 setMessage(result.warnings[0] ?? "");
               } catch (e) {
-                setMessage((e as Error).message);
+                setMessage(serviceErrorKey(e));
               }
             }}
           />
@@ -176,7 +177,7 @@ export function Edit({
                   setMessage(warnings[0] ?? "");
                   preview(current);
                 } catch (e) {
-                  setMessage((e as Error).message);
+                  setMessage(serviceErrorKey(e));
                 }
               }}
             >

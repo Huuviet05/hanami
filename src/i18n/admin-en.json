@@ -1109,5 +1109,6 @@
   "Không tải được báo cáo lỗi. Vui lòng thử lại.": "Could not download the error report. Please try again.",
   "Lỗi khi gắn tài nguyên": "Asset linking errors",
   "Giá trị phải có tối đa {0} ký tự.": "Use at most {0} characters.",
-  "Giá trị phải có ít nhất {0} ký tự.": "Enter at least {0} characters."
+  "Giá trị phải có ít nhất {0} ký tự.": "Enter at least {0} characters.",
+  "Không tạo được bản sao lưu đầy đủ. Hãy kiểm tra tác vụ sao lưu.": "Full backup failed. Check the backup job."
 }

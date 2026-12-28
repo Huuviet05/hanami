@@ -1,4 +1,6 @@
 "use client";
+
+import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -225,7 +227,7 @@ export function KanaPractice() {
 
       {error && (
         <p role="alert" className="text-sm font-medium text-accent">
-          {tr(error)}
+          {localizedError(tr, error)}
         </p>
       )}
 

@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { automaticRows, fillTranslations, translationInput } from "./transcript";
 import { maxBytes, maxDuration, type Cue } from "./captions";
 import type { Source } from "./model";
@@ -18,7 +19,7 @@ function run(input: { samples: Float32Array<ArrayBuffer> } | { texts: string[] }
     task.signal.addEventListener("abort", cancel, { once: true });
     worker.onerror = () => {
       stop();
-      reject(Error("Không mở được bộ xử lý. Thử dùng Chrome trên máy tính."));
+      reject(new UserFacingError("Không mở được bộ xử lý. Thử dùng Chrome trên máy tính."));
     };
     worker.onmessage = ({ data }) => {
       if (data.status) {
@@ -26,7 +27,7 @@ function run(input: { samples: Float32Array<ArrayBuffer> } | { texts: string[] }
         return;
       }
       stop();
-      if (data.error) reject(Error(data.error));
+      if (data.error) reject(new UserFacingError("Máy chưa tải hoặc chạy được mô hình. Kiểm tra mạng và bộ nhớ rồi thử lại."));
       else resolve(data.result);
     };
     worker.postMessage(input, "samples" in input ? [input.samples.buffer] : []);
@@ -34,11 +35,11 @@ function run(input: { samples: Float32Array<ArrayBuffer> } | { texts: string[] }
 }
 
 async function decode(file: Blob, rate: number) {
-  if (!file.size || file.size > maxBytes) throw Error("Tệp cần có âm thanh và nhỏ hơn hoặc bằng 100 MB.");
+  if (!file.size || file.size > maxBytes) throw new UserFacingError("Tệp cần có âm thanh và nhỏ hơn hoặc bằng 100 MB.");
   const audio = new OfflineAudioContext(1, 1, rate);
   const raw = await audio.decodeAudioData(await file.arrayBuffer()).catch(() => null);
-  if (!raw?.length) throw Error("Trình duyệt không đọc được âm thanh. Thử tệp MP3 hoặc video MP4 có tiếng.");
-  if (raw.duration * 1000 > maxDuration + 100) throw Error("Chọn đoạn tối đa 30 phút.");
+  if (!raw?.length) throw new UserFacingError("Trình duyệt không đọc được âm thanh. Thử tệp MP3 hoặc video MP4 có tiếng.");
+  if (raw.duration * 1000 > maxDuration + 100) throw new UserFacingError("Chọn đoạn tối đa 30 phút.");
   const mono = new Float32Array(raw.length);
   for (let c = 0; c < raw.numberOfChannels; c++) {
     const channel = raw.getChannelData(c);
@@ -68,7 +69,7 @@ export async function asMp3(file: File, signal: AbortSignal) {
 export async function transcribe(blob: Blob, duration: number, task: Task) {
   task.status("Đang tách tiếng trên thiết bị…");
   const samples = await decode(blob, 16000);
-  if (!samples.some((n) => Math.abs(n) > 0.003)) throw Error("Không nghe thấy giọng nói. Kiểm tra âm lượng của tệp.");
+  if (!samples.some((n) => Math.abs(n) > 0.003)) throw new UserFacingError("Không nghe thấy giọng nói. Kiểm tra âm lượng của tệp.");
   const raw = await run({ samples }, task);
   return automaticRows(raw, duration);
 }
@@ -102,7 +103,7 @@ export async function translateMissing(rows: Cue[], task: Task) {
     }
   }
   const result = await run({ texts }, task);
-  if (!Array.isArray(result)) throw Error("Không nhận được bản dịch.");
+  if (!Array.isArray(result)) throw new UserFacingError("Không nhận được bản dịch.");
   return fillTranslations(rows, result);
 }
 
@@ -113,6 +114,6 @@ export async function fromLibrary(source: Source, task: Task) {
     signal: task.signal,
     cache: "no-store",
   });
-  if (!res.ok) throw Error("Tệp đã đổi hoặc không còn quyền phát.");
+  if (!res.ok) throw new UserFacingError("Tệp đã đổi hoặc không còn quyền phát.");
   return transcribe(await res.blob(), source.duration_ms, task);
 }

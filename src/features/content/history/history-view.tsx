@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
@@ -225,7 +225,7 @@ export function HistoryView({
       {error && (
         <div role="alert" className="danger-zone flex items-center gap-2 p-3.5 text-sm text-accent">
           <AlertTriangle size={16} />
-          {diagnostic(tr, error)}
+          {diagnosticError(tr, error)}
         </div>
       )}
 
@@ -445,7 +445,7 @@ export function HistoryView({
                       <td className="tabular">
                         {it.previous_version ?? "—"} → {it.resulting_version ?? "—"}
                       </td>
-                      <td className="text-xs text-muted">{it.error_message_vi ? diagnostic(tr, it.error_message_vi) : "—"}</td>
+                      <td className="text-xs text-muted">{it.error_message_vi ? diagnosticError(tr, it.error_message_vi) : "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -464,7 +464,7 @@ export function HistoryView({
         <div className="grid gap-4 text-sm">
           {undoState.loading && <p className="text-muted">{tr("Đang kiểm tra điều kiện an toàn…")}</p>}
           {undoState.error && (
-            <p role="alert" className="danger-zone p-3 text-accent">{diagnostic(tr, undoState.error)}</p>
+            <p role="alert" className="danger-zone p-3 text-accent">{diagnosticError(tr, undoState.error)}</p>
           )}
           {undoState.preview && (
             <>
@@ -477,7 +477,7 @@ export function HistoryView({
                   <strong>{tr("Không thể hoàn tác vì có điều kiện chặn:")}</strong>
                   <ul className="list-disc pl-4">
                     {undoState.preview.blockers.slice(0, 6).map((bl, idx) => (
-                      <li key={idx}><strong>{bl.code}:</strong> {diagnostic(tr, bl.reason_vi)}</li>
+                      <li key={idx}><strong>{bl.code}:</strong> {diagnosticError(tr, bl.reason_vi)}</li>
                     ))}
                   </ul>
                 </div>

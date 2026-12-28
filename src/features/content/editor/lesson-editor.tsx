@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ContentItem } from "../shared/types";
 import Link from "next/link";
@@ -56,7 +56,7 @@ export function LessonEditor({
   const [section, setSection] = useState<EditorSectionId>("general");
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveStatusKind>("saved");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<string | [string, number | string]>("");
   const [picked, setPicked] = useState<ContentItem[]>([]);
   const savingRef = useRef(false);
 
@@ -163,7 +163,7 @@ export function LessonEditor({
         setSaveState("conflict");
         setMessage(
           data?.message_vi ??
-            tr("Phiên khác đã cập nhật lên bản lưu #{0}. Hãy tải lại để không ghi đè.", data?.current_edit_version ?? "?"),
+            ["Phiên khác đã cập nhật lên bản lưu #{0}. Hãy tải lại để không ghi đè.", data?.current_edit_version ?? "?"],
         );
         return;
       }
@@ -177,7 +177,7 @@ export function LessonEditor({
       if (Array.isArray(data?.issues)) setServerIssues(data.issues);
       setDirty(false);
       setSaveState("saved");
-      setMessage(tr("Đã lưu bản nháp (bản lưu #{0}).", data?.edit_version ?? editVersion + 1));
+      setMessage(["Đã lưu bản nháp (bản lưu #{0}).", data?.edit_version ?? editVersion + 1]);
     } catch {
       setSaveState("offline");
       setMessage("Mất kết nối khi lưu. Thay đổi vẫn được giữ trên màn hình để bạn thử lại.");
@@ -202,7 +202,7 @@ export function LessonEditor({
       setServerIssues(data.issues ?? []);
       setDirty(false);
       setSaveState("saved");
-      setMessage(tr("Đã tải lại phiên bản mới nhất (bản lưu #{0}).", data.edit_version));
+      setMessage(["Đã tải lại phiên bản mới nhất (bản lưu #{0}).", data.edit_version]);
     } catch {
       setSaveState("error");
       setMessage("Chưa tải lại được phiên bản mới nhất.");
@@ -252,7 +252,7 @@ export function LessonEditor({
           }`}
         >
           {saveState === "saved" ? <ShieldCheck size={17} className="mt-0.5 shrink-0" /> : <AlertTriangle size={17} className="mt-0.5 shrink-0" />}
-          <span>{diagnostic(tr, message)}</span>
+          <span>{Array.isArray(message) ? tr(...message) : diagnosticError(tr, message)}</span>
         </p>
       )}
 

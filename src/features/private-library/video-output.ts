@@ -1,3 +1,4 @@
+import { videoMessages, type VideoIssue } from "./video-errors";
 import { z } from "zod";
 import { automaticRows } from "./transcript";
 import { readingHints } from "./reading-hints";
@@ -6,8 +7,10 @@ import { windowFor } from "./video-parts";
 
 export class VideoError extends Error {
   status: number;
-  constructor(message: string, status = 422) {
-    super(message);
+  readonly code: VideoIssue;
+  constructor(code: VideoIssue, status = 422) {
+    super(videoMessages[code]);
+    this.code = code;
     this.status = status;
   }
 }
@@ -71,7 +74,7 @@ export function parseVideo(candidate: unknown, duration: number, clip: Clip = wi
       content: z.object({ parts: z.array(z.object({ thought: z.boolean().optional(), text: z.string() })) }),
     })
     .safeParse(candidate);
-  if (!reply.success) throw new VideoError("Chưa nhận đủ lời. Thử lại phần này hoặc dán bản chép lời.");
+  if (!reply.success) throw new VideoError("INCOMPLETE");
   try {
     const text = reply.data.content.parts
       .filter((p) => !p.thought)
@@ -82,7 +85,7 @@ export function parseVideo(candidate: unknown, duration: number, clip: Clip = wi
     const rows = parsed
       .map((r, i) => timed(r, parsed[i + 1]?.start))
       .filter((r) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(r.ja));
-    if (!rows.length) throw new VideoError("Không nhận ra lời thoại tiếng Nhật. Thử video khác hoặc dán bản chép lời.");
+    if (!rows.length) throw new VideoError("NO_SPEECH");
     if (rows.length < parsed.length * 0.9) throw Error();
     // Allocate distinct slots only when the provider rounded several short
     // turns into the same second. People may answer with the same brief
@@ -133,14 +136,14 @@ export function parseVideo(candidate: unknown, duration: number, clip: Clip = wi
       if (i) {
         const previous = rows[i - 1];
         if (previous.start >= line.start || previous.end - line.start > 250)
-          throw new VideoError("Các câu bị trùng hoặc đảo mốc. Hãy thử tạo lại phần này.");
+          throw new VideoError("DUPLICATE_CUES");
         previous.end = Math.min(previous.end, line.start);
       }
     }
     // Reject dense output squeezed into a fraction of a clip, not a time shift
     // inferred by stretching individual words across an arbitrary silence.
     if (clip.total > 1 && rows.length >= 30 && rows.at(-1)!.end - rows[0].start < (clip.end - clip.start) * 0.5)
-      throw new VideoError("Các câu bị dồn mốc trong đoạn này. Hãy thử lại phần đang dở.");
+      throw new VideoError("CROWDED_CUES");
     return automaticRows(rows, duration).map((cue, i) => {
       const readings = readingHints(cue.ja, rows[i].readings);
       return {
@@ -152,6 +155,6 @@ export function parseVideo(candidate: unknown, duration: number, clip: Clip = wi
     });
   } catch (error) {
     if (error instanceof VideoError) throw error;
-    throw new VideoError("Lời dịch hoặc mốc thời gian chưa hợp lệ. Thử lại hoặc dán bản chép lời.");
+    throw new VideoError("BAD_TIMING");
   }
 }

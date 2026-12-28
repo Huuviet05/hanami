@@ -26,8 +26,8 @@ async function google(url: URL, key: string, signal: AbortSignal, body?: object)
     signal,
   });
   if (res.status === 429 || (!body && res.status === 403))
-    throw new VideoError("Hết lượt miễn phí tạm thời. Thử lại sau hoặc dán bản chép lời.", 429);
-  if (!res.ok) throw new VideoError("Google chưa đọc được video này. Thử video khác hoặc dán bản chép lời.", 502);
+    throw new VideoError("VIDEO_QUOTA", 429);
+  if (!res.ok) throw new VideoError("VIDEO_READ", 502);
   return res.json();
 }
 
@@ -45,10 +45,10 @@ async function metadata(id: string, key: string, signal: AbortSignal) {
     video.status.embeddable !== true ||
     video.snippet?.liveBroadcastContent !== "none"
   )
-    throw new VideoError("Chọn video công khai, cho phép nhúng và đã kết thúc phát trực tiếp.");
+    throw new VideoError("VIDEO_PRIVATE");
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(video.contentDetails?.duration);
   const duration = m && (Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) * 1000;
-  if (!duration || duration > maxDuration) throw new VideoError("Chọn video có thời lượng từ 1 giây đến 30 phút.");
+  if (!duration || duration > maxDuration) throw new VideoError("VIDEO_DURATION");
   return {
     duration,
     title:
@@ -123,9 +123,9 @@ export async function generateVideo(
   signal: AbortSignal,
   cursor?: Continuation,
 ) {
-  if (!videoRequest.shape.id.safeParse(id).success) throw new VideoError("Mã video không hợp lệ.", 400);
+  if (!videoRequest.shape.id.safeParse(id).success) throw new VideoError("VIDEO_ID", 400);
   if (!keys.youtube || !keys.gemini)
-    throw new VideoError("Tạm ngưng tự tạo phụ đề. Bạn vẫn có thể dán bản chép lời.", 503);
+    throw new VideoError("VIDEO_DISABLED", 503);
   const { title, duration } =
     cursor ?? (await metadata(id, keys.youtube, AbortSignal.any([signal, AbortSignal.timeout(10000)])));
   const clip = windowFor(duration, cursor?.index ?? 0);

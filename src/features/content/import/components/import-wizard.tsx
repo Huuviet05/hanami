@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useMemo, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import {
@@ -92,7 +92,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
   const [strategy, setStrategy] = useState<DuplicateStrategy>("skip");
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | [string, number, number]>("");
   const [notice, setNotice] = useState("");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [commitResult, setCommitResult] = useState<CommitResult | null>(null);
@@ -354,7 +354,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
           setError(json.message_vi || (res.status === 413 ? importTooLarge :
-            tr("Lỗi ở lô {0}/{1}. Nhấn Xác nhận nhập để thử lại an toàn.", i + 1, totalChunks)));
+            ["Lỗi ở lô {0}/{1}. Nhấn Xác nhận nhập để thử lại an toàn.", i + 1, totalChunks]));
           return;
         }
         batchId = json.batch_id;
@@ -420,7 +420,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       {error && (
         <div role="alert" className="danger-zone flex items-start gap-2 p-4 text-sm text-accent">
           <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-          <span>{diagnostic(tr, error)}</span>
+          <span>{Array.isArray(error) ? tr(...error) : diagnosticError(tr, error)}</span>
         </div>
       )}
       {notice && (
@@ -818,7 +818,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                 {!isLesson && (
                   <p aria-live="polite">{tr("Dự kiến tạo")} {plan.create}{tr(", cập nhật")} {plan.update}{tr(", bỏ qua")} {plan.skip} {tr("dòng.")}</p>
                 )}
-                {!isLesson && plan.conflict && <p role="alert" className="text-accent">{diagnostic(tr, plan.conflict)}</p>}
+                {!isLesson && plan.conflict && <p role="alert" className="text-accent">{diagnosticError(tr, plan.conflict)}</p>}
                 {summary.error > 0 && (
                   <p className="text-accent">
                     {tr("Lưu ý:")} {summary.error} {tr("dòng đang có lỗi sẽ không được gửi nhập.")}

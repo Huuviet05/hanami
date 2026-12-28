@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -263,11 +264,11 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
                 <p className="text-sm leading-6 text-muted">
                   {linkedVideo(s) ? "YouTube" : s.kind === "text" ? tr("Phụ đề") : s.kind.toUpperCase()} ·{" "}
                   {time(s.duration_ms).slice(0, 8)} · {s.count} {tr("câu ·")}{" "}
-                  {s.expired ? tr("Hết quyền") : ready ? visibility(data, s) : status[s.state]}
+                  {s.expired ? tr("Hết quyền") : tr(ready ? visibility(data, s) : status[s.state])}
                 </p>
                 {!ready && (
                   <p className="break-all text-sm text-muted">
-                    {tr("Mã")} {s.id.slice(0, 8)} · {s.failure ?? s.origin}
+                    {tr("Mã")} {s.id.slice(0, 8)} · {s.failure ? localizedError(tr, s.failure, "Kiểm tra loại tệp, thời lượng, mốc cuối và tải lại tệp gốc.") : s.origin}
                   </p>
                 )}
                 {!s.expired && ["processing", "queued", "failed"].includes(s.state) && (
@@ -313,7 +314,7 @@ export function Shelf({ sources, data, folder }: { sources: Summary[]; data: Cat
         <p className="mb-4 break-words">
           {tr("Xóa “")}{discard?.title}{tr("” cùng tệp và phụ đề trên mọi thiết bị. Thẻ đã lưu giữ phần chữ và lịch ôn, mất liên kết phát.")}
         </p>
-        {error && <p role="alert">{tr(error)}</p>}
+        {error && <p role="alert">{localizedError(tr, error)}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setDiscard(undefined)}>
             {tr("Giữ lại")}

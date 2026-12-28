@@ -1,4 +1,6 @@
 "use client";
+
+import { serviceErrorKey } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { libraryFeedback } from "./feedback";
 import { useState, useEffect, useRef } from "react";
@@ -58,7 +60,7 @@ export function BatchUpload({
         } catch (e) {
           update({
             failed: true,
-            message: controller.signal.aborted ? "Đã dừng. Có thể thử lại." : (e as Error).message,
+            message: controller.signal.aborted ? "Đã dừng. Có thể thử lại." : serviceErrorKey(e),
           });
         }
       }

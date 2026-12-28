@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { z } from "zod";
 import { contextualTokens, type Reading } from "./reading-hints";
 import { checkTrack, maxDuration, type Cue } from "./captions";
@@ -35,18 +36,18 @@ const segment = z.object({
 });
 export function automaticRows(raw: unknown, duration: number) {
   const result = z.array(segment).min(1).max(1200).safeParse(raw);
-  if (!result.success) throw Error("Không nhận được câu tiếng Nhật hợp lệ. Thử đoạn có giọng nói rõ hơn.");
+  if (!result.success) throw new UserFacingError("Không nhận được câu tiếng Nhật hợp lệ. Thử đoạn có giọng nói rõ hơn.");
   const rows: Cue[] = [];
   for (const part of result.data) {
     if (part.start < 0 || part.end <= part.start || part.start >= duration || part.end > duration + 1000)
-      throw Error("Mốc tự tạo vượt thời lượng. Thử đoạn ngắn hơn.");
+      throw new UserFacingError("Mốc tự tạo vượt thời lượng. Thử đoạn ngắn hơn.");
     const start = Math.round(part.start),
       end = Math.min(duration, Math.round(part.end));
     const ja = part.ja.replace(/\s+/g, " ");
     if (!/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(ja)) continue;
     rows.push({ id: "a" + rows.length, start, end, ja, vi: part.vi ?? "", autoJa: true, autoVi: !!part.vi });
   }
-  if (!rows.length) throw Error("Chưa nhận ra tiếng Nhật trong đoạn này.");
+  if (!rows.length) throw new UserFacingError("Chưa nhận ra tiếng Nhật trong đoạn này.");
   checkTrack(rows, duration);
   return rows;
 }
@@ -62,13 +63,13 @@ export function pastedTranscript(raw: string, duration = maxDuration) {
     if (stamp) {
       const start = (Number(stamp[1] ?? 0) * 3600 + Number(stamp[2]) * 60 + Number(stamp[3])) * 1000;
       if (start >= duration || (prev && start <= prev.start))
-        throw Error("Dòng " + (n + 1) + " cần mốc tăng dần trong video.");
+        throw new UserFacingError("Dòng " + (n + 1) + " cần mốc tăng dần trong video.");
       if (prev) prev.end = start;
       rows.push({ id: "y" + n, start, end: Math.min(start + 6000, duration), ja: stamp[4] ?? "", vi: "" });
     } else if (prev) prev.ja += (prev.ja ? " " : "") + text;
-    else throw Error("Dòng " + (n + 1) + " cần mốc thời gian, ví dụ 0:12.");
+    else throw new UserFacingError("Dòng " + (n + 1) + " cần mốc thời gian, ví dụ 0:12.");
   }
-  if (!rows.length) throw Error("Dán bản chép lời kèm mốc thời gian.");
+  if (!rows.length) throw new UserFacingError("Dán bản chép lời kèm mốc thời gian.");
   checkTrack(rows, duration);
   return rows;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceErrorKey, UserFacingError } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkPlus, ChevronRight, Download, Languages, Pencil, Play, Repeat2, Search } from "lucide-react";
@@ -101,7 +102,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
       }
       return seq === savedAt.current;
     } catch (e) {
-      if (seq === savedAt.current) setStatus((e as Error).message);
+      if (seq === savedAt.current) setStatus(serviceErrorKey(e));
       return false;
     }
   }
@@ -177,7 +178,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
     try {
       job.current ??= crypto.randomUUID();
       const data = await send({ action: "export", job: job.current, ...key });
-      if (!data.cues) throw Error("Chưa xuất được phụ đề.");
+      if (!data.cues) throw new UserFacingError("Chưa xuất được phụ đề.");
       const url = URL.createObjectURL(new Blob([exportTrack(data.cues, srt)], { type: "text/plain;charset=utf-8" }));
       const link = document.createElement("a");
       link.href = url;
@@ -187,7 +188,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
       setStatus((tr("Đã xuất phụ đề ·") + " ") + job.current.slice(0, 8));
     } catch (e) {
       job.current = null;
-      setStatus((e as Error).message);
+      setStatus(serviceErrorKey(e));
     }
   }
   const controls = {
@@ -422,7 +423,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
                       await send({ action: "card", line: active.id, ...key });
                       setStatus("Câu đã có trong bộ thẻ mặc định.");
                     } catch (e) {
-                      setStatus((e as Error).message);
+                      setStatus(serviceErrorKey(e));
                     } finally {
                       setSavingCard(false);
                     }

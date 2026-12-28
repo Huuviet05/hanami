@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Save } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -242,7 +242,7 @@ export function ItemEditorDialog({
           <div role="alert" className="danger-zone flex items-start gap-2 p-3 text-sm text-accent">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>
-              {diagnostic(tr, error)}
+              {diagnosticError(tr, error)}
               {conflictVersion !== null && (
                 <span className="mt-1 block text-xs text-muted">
                   {tr("Phiên bản mới nhất trên máy chủ: v")}{conflictVersion}.

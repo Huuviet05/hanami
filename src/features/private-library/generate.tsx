@@ -1,4 +1,6 @@
 "use client";
+
+import { serviceErrorKey } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { libraryFeedback } from "./feedback";
 import { useEffect, useRef, useState } from "react";
@@ -56,7 +58,7 @@ export function Generate({
     } catch (e) {
       if (!task.signal.aborted) {
         setStatus("");
-        setError((e as Error).message);
+        setError(serviceErrorKey(e));
       }
     } finally {
       job.current = null;

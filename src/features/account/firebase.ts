@@ -1,4 +1,5 @@
 import "server-only";
+import { serviceErrorKey } from "../../i18n/service-errors";
 import { z } from "zod";
 import type { Settings } from "@/lib/supabase/client";
 
@@ -25,9 +26,9 @@ async function auth(
       redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
-    return { ok: res.ok, body: await res.json().catch(() => null) };
-  } catch {
-    return { ok: false, body: null };
+    return { ok: res.ok, status: res.status, failure: null, body: await res.json().catch(() => null) };
+  } catch (error) {
+    return { ok: false, status: 0, failure: serviceErrorKey(error, "Chưa gửi được liên kết. Hãy thử lại sau."), body: null };
   }
 }
 
@@ -48,14 +49,14 @@ export async function sendEmail(
   });
   if (result.ok) return null;
   const reason = String(result.body?.error?.message ?? "");
-  if (/TOO_MANY_ATTEMPTS|QUOTA_EXCEEDED/.test(reason))
+  if (result.status === 429 || /TOO_MANY_ATTEMPTS|QUOTA_EXCEEDED/.test(reason))
     return process.env.ENABLE_GOOGLE_SIGN_IN === "1"
       ? "Đã đạt giới hạn gửi thư. Bạn có thể tiếp tục với Google bằng cùng địa chỉ email."
       : "Đã đạt giới hạn gửi thư. Vui lòng thử lại sau.";
   if (/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN|INVALID_CONTINUE_URI/.test(reason))
     return "Firebase chưa bật đăng nhập bằng liên kết cho địa chỉ trang này.";
   if (/EMAIL_NOT_FOUND|USER_DISABLED/.test(reason)) return null;
-  return "Chưa gửi được liên kết. Hãy thử lại sau.";
+  return result.failure ?? serviceErrorKey(null, "Chưa gửi được liên kết. Hãy thử lại sau.", result.status >= 500 ? result.status : undefined);
 }
 
 const user = z.object({
@@ -127,5 +128,6 @@ export async function deleteFirebaseAccount(
   if (result.ok) return { ok: true };
   const reason = String(result.body?.error?.message ?? "FIREBASE_DELETE_FAILED");
   if (reason.includes("USER_NOT_FOUND")) return { ok: true };
-  return { ok: false, errorCode: reason.slice(0, 64) };
+  const code = /^(TOKEN_EXPIRED|INVALID_ID_TOKEN|CREDENTIAL_TOO_OLD_LOGIN_AGAIN|TOO_MANY_ATTEMPTS_TRY_LATER)\b/.exec(reason);
+  return { ok: false, errorCode: code?.[1] ?? "FIREBASE_DELETE_FAILED" };
 }

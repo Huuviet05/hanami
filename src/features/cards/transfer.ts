@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { detectDelimiter, parseDelimitedText } from "../content/import/parsers/csv";
 import { stripVietnameseDiacritics as fold } from "../content/shared/text";
 import type { Note } from "./model";
@@ -13,14 +14,14 @@ const aliases = [
   ["nhan", "tags", "tag", "タグ"],
 ];
 export function readTable(bytes: Uint8Array, name: string, header: boolean) {
-  if (bytes.length > 1024 * 1024) throw Error("Tệp vượt 1 MB. Hãy chia nhỏ rồi nhập.");
+  if (bytes.length > 1024 * 1024) throw new UserFacingError("Tệp vượt 1 MB. Hãy chia nhỏ rồi nhập.");
   let text;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
-  catch { throw Error("Hãy lưu tệp với mã hóa UTF-8."); }
+  catch { throw new UserFacingError("Hãy lưu tệp với mã hóa UTF-8."); }
   const { rows } = parseDelimitedText(text, detectDelimiter(text, name));
   const first = rows[0]?.values;
-  if (!first?.length || rows.length <= Number(header)) throw Error("Tệp chưa có dòng dữ liệu.");
-  if (rows.length - Number(header) > 1000) throw Error("Mỗi lần nhập tối đa 1.000 ghi chú.");
+  if (!first?.length || rows.length <= Number(header)) throw new UserFacingError("Tệp chưa có dòng dữ liệu.");
+  if (rows.length - Number(header) > 1000) throw new UserFacingError("Mỗi lần nhập tối đa 1.000 ghi chú.");
   const headers = first.map((h) => header ? h : "");
   // Folding Vietnamese also decomposes kana such as グ. Recompose only the lookup keys.
   const keys = headers.map((name) => fold(name).normalize("NFC"));

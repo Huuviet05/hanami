@@ -1,4 +1,6 @@
 "use client";
+
+import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Flag, ShieldCheck } from "lucide-react";
@@ -164,7 +166,7 @@ export function ReportContentButton({
               {tr("Hệ thống không tự động đính kèm email, ghi chú riêng, đáp án cá nhân, token hoặc bản ghi âm.")}
             </p>
             {status && status !== "saved" && (
-              <SaveStatusBadge status={status} detail={errorMsg || undefined} />
+              <SaveStatusBadge status={status} detail={errorMsg ? localizedError(tr, errorMsg) : undefined} />
             )}
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="outline" disabled={status === "saving"} onClick={() => setOpen(false)}>

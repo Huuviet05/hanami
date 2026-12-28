@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { fingerprint, send, upload, type Preview } from "./client";
 import { linkedVideo } from "./transcript";
 import type { Task } from "./local-ai";
@@ -28,7 +29,7 @@ export async function storeSource(preview: Preview, details: Request, { signal, 
     },
     signal,
   );
-  if (!start.id) throw Error("Chưa nhận được mã nhập.");
+  if (!start.id) throw new UserFacingError("Chưa nhận được mã nhập.");
   if (start.state !== "done") {
     if (media) {
       status("Đang tải 0%");

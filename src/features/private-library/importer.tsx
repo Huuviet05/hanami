@@ -1,5 +1,6 @@
 "use client";
 
+import { serviceErrorKey, UserFacingError } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { libraryFeedback } from "./feedback";
 import { useEffect, useRef, useState } from "react";
@@ -36,6 +37,7 @@ export function Importer({
   const [preview, setPreview] = useState<Preview>();
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
+  const [showAutoHint, setShowAutoHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(!initial);
   const [overlap, setOverlap] = useState(false);
@@ -58,6 +60,7 @@ export function Importer({
     const next = { ...files, [key]: file };
     setFiles(next);
     setPreview(undefined);
+    setShowAutoHint(false);
     setError("");
     setOverlap(false);
     if (!next.media && !next.subtitles) {
@@ -76,7 +79,7 @@ export function Importer({
       const data = await prepare(media, next.subtitles);
       if (!handle.signal.aborted) setPreview(data);
     } catch (e) {
-      if (!handle.signal.aborted) setError((e as Error).message);
+      if (!handle.signal.aborted) setError(serviceErrorKey(e));
     } finally {
       if (!handle.signal.aborted) setProgress("");
     }
@@ -86,6 +89,7 @@ export function Importer({
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
+    setShowAutoHint(false);
     setError("");
     try {
       const path = await job({ signal: controller.signal, status: setProgress });
@@ -96,7 +100,7 @@ export function Importer({
         router.refresh();
       }
     } catch (e) {
-      if (!controller.signal.aborted) setError((e as Error).message);
+      if (!controller.signal.aborted) setError(serviceErrorKey(e));
       router.refresh();
     } finally {
       setBusy(false);
@@ -109,7 +113,7 @@ export function Importer({
     execute(async (task) => {
       let cues = preview.cues;
       const expiry = String(form.get("expires") || "");
-      if (expiry && new Date(expiry + "T23:59:59").getTime() <= Date.now()) throw Error("Ngày sử dụng đã hết hạn.");
+      if (expiry && new Date(expiry + "T23:59:59").getTime() <= Date.now()) throw new UserFacingError("Ngày sử dụng đã hết hạn.");
       if (generate) {
         try {
           if (needsSpeech && preview.media) {
@@ -121,10 +125,13 @@ export function Importer({
           task.signal.throwIfAborted();
           const warnings = checkTrack(cues, preview.duration);
           setPreview({ ...preview, cues, warnings });
-          if (warnings.length && !overlap) throw Error("Có câu chồng mốc. Kiểm tra trước khi nhập.");
+          if (warnings.length && !overlap) throw new UserFacingError("Có câu chồng mốc. Kiểm tra trước khi nhập.");
         } catch (e) {
-          if (!task.signal.aborted) setAuto(false);
-          throw Error(libraryFeedback(tr, (e as Error).message) + " " + tr("Có thể bật lại tự động hoặc nhập trước và bổ sung sau."));
+          if (!task.signal.aborted) {
+            setAuto(false);
+            setShowAutoHint(true);
+          }
+          throw e;
         }
       }
       const rights = form.get("rights");
@@ -334,6 +341,7 @@ export function Importer({
       {error && !readError && (
         <p role="alert" className="text-accent">
           {libraryFeedback(tr, error)}
+          {showAutoHint && " " + tr("Có thể bật lại tự động hoặc nhập trước và bổ sung sau.")}
         </p>
       )}
     </Dialog>

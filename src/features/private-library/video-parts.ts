@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { splitTurns } from "./video-sentences";
 import { checkTrack, type Cue } from "./captions";
 
@@ -6,7 +7,7 @@ export const maxParts = partCount(1800000);
 
 export function windowFor(duration: number, index: number) {
   const total = partCount(duration);
-  if (!Number.isInteger(index) || index < 0 || index >= total) throw Error("Phần video không hợp lệ.");
+  if (!Number.isInteger(index) || index < 0 || index >= total) throw new UserFacingError("Phần video không hợp lệ.");
   const boundary = (i: number) => Math.round((duration * i) / total / 1000) * 1000;
   const from = boundary(index),
     until = Math.min(duration, boundary(index + 1));
@@ -135,17 +136,17 @@ function append(left: Cue[], right: Cue[], boundary: number) {
 }
 
 export function joinParts(parts: Cue[][], duration: number) {
-  if (parts.length !== partCount(duration)) throw Error("Thiếu một phần video.");
+  if (parts.length !== partCount(duration)) throw new UserFacingError("Thiếu một phần video.");
   const rows = parts
     .map((part) => part.flatMap(splitTurns))
     .reduce((all, part, i) => append(all, part, windowFor(duration, i).from), [] as Cue[])
     .map((c, i) => ({ ...c, id: "a" + i }));
-  if (!rows.length) throw Error("Không nhận ra lời thoại tiếng Nhật.");
+  if (!rows.length) throw new UserFacingError("Không nhận ra lời thoại tiếng Nhật.");
   for (let i = 1; i < rows.length; i++) {
     const previous = rows[i - 1],
       next = rows[i];
     if (previous.start >= next.start || previous.end - next.start > 4000)
-      throw Error("Mốc nối giữa các đoạn chưa khớp. Thử dán bản chép lời.");
+      throw new UserFacingError("Mốc nối giữa các đoạn chưa khớp. Thử dán bản chép lời.");
     previous.end = Math.min(previous.end, next.start);
   }
   checkTrack(rows, duration);

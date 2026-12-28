@@ -1,4 +1,6 @@
 "use client";
+
+import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import Link from "next/link";
@@ -161,7 +163,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
 
         {error && (
           <p role="alert" className="text-sm text-accent">
-            {tr(error)}
+            {localizedError(tr, error)}
           </p>
         )}
 

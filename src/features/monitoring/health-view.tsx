@@ -1,4 +1,5 @@
 "use client";
+import { serviceErrorKey } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { diagnostic } from "@/features/content/diagnostics";
 import { useState } from "react";
@@ -64,6 +65,15 @@ const backupStatusLabels: Record<string, { label: string; tone: string }> = {
   running: { label: "Đang chạy", tone: "consolidating" },
   failed: { label: "Thất bại", tone: "wrong" },
 };
+
+// Keep incident identifiers for support, never print free-form service responses.
+function opsFailure(tr: ReturnType<typeof useI18n>, raw: string, status?: number | null) {
+  const code = /^[A-Z][A-Z0-9_]{1,79}$|^\d{5}$/.test(raw) ? raw : "";
+  const reason = code === "FULL_ARCHIVE_FAILED" ? "Không tạo được bản sao lưu đầy đủ. Hãy kiểm tra tác vụ sao lưu."
+    : serviceErrorKey({ code, message: raw }, "", status ?? undefined);
+  const id = code ? tr("Mã: {0}", code) : tr("Không rõ mã");
+  return reason ? tr(reason) + " · " + id : id;
+}
 
 export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
   const tr = useI18n();
@@ -222,7 +232,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                       ) : (
                         <span>{tr("Chưa xác minh phục hồi")}</span>
                       )}
-                      {run.error_summary && <span className="text-accent">{tr("Mã lỗi:")} {run.error_summary}</span>}
+                      {run.error_summary && <span className="text-accent">{opsFailure(tr, run.error_summary)}</span>}
                     </p>
                   </article>
                 );
@@ -310,7 +320,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                   </span>
                 </div>
                 <p className="text-xs text-muted">
-                  {it.error_code ? tr("Mã: {0}", it.error_code) : tr("Không rõ mã")}
+                  {opsFailure(tr, it.error_code ?? "", it.http_status)}
                   {it.http_status ? ` · HTTP ${it.http_status}` : ""}
                   {it.severity ? (" " + tr("· Mức {0}", it.severity)) : ""}
                 </p>

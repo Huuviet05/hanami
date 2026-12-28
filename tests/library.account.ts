@@ -183,6 +183,50 @@ test("YouTube · nguồn không khả dụng vẫn cho dán lời riêng", async
   await expect(page.locator(".private-lines ruby rt").first()).toHaveText("みず", { timeout: 30000 });
 });
 
+for (const messages of [
+  {
+    language: "English", locale: "en", add: "Add material", link: "YouTube link", generate: "Agree and generate",
+    quota: "Free quota temporarily exhausted. Try later or paste a transcript.",
+    timeout: "The request timed out. Please try again.",
+    fallback: "No subtitles received. Try again or paste a transcript.",
+  },
+  {
+    language: "日本語", locale: "ja", add: "教材を追加", link: "YouTubeリンク", generate: "同意して生成",
+    quota: "無料枠の上限に達しました。後で試すか、文字起こしを貼り付けてください。",
+    timeout: "応答がタイムアウトしました。もう一度お試しください。",
+    fallback: "字幕を取得できません。再試行するか、文字起こしを貼り付けてください。",
+  },
+]) {
+  test("Lỗi dịch vụ phụ đề · " + messages.locale + " · ẩn chi tiết kỹ thuật và thử lại ở 360 px", async ({ page }) => {
+    const raw = "Provider exception · dữ liệu riêng · private-test-id";
+    const responses = [
+      { status: 429, json: { code: "VIDEO_QUOTA", error: raw } },
+      { status: 504, json: { error: { message: raw } } },
+      { status: 422, json: { code: "constructor", error: raw } },
+    ];
+    await page.route("**/api/v1/library/youtube", (route) => route.fulfill(responses.shift()!));
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.locator(".language-trigger").press("Enter");
+    await page.getByRole("menuitemradio", { name: messages.language }).press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("lang", messages.locale);
+    const by = (name: string) => page.getByRole("button", { name, exact: true });
+    await by(messages.add).click();
+    await by("YouTube").click();
+    const link = page.getByLabel(messages.link);
+    const url = "https://youtu.be/longvideo01";
+    await link.fill(url);
+    const dialog = page.getByRole("dialog");
+    for (const feedback of [messages.quota, messages.timeout, messages.fallback]) {
+      await by(messages.generate).press("Enter");
+      await expect(dialog.getByRole("alert")).toHaveText(feedback);
+      await expect(dialog).not.toContainText("private-test-id");
+      await expect(link).toHaveValue(url);
+      expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    }
+    expect(responses).toHaveLength(0);
+  });
+}
+
 test("YouTube · tiếp tục đoạn bị ngắt, chỉ lưu khi đã ghép đủ và mở lại được", async ({ page }) => {
   const by = (name: string) => page.getByRole("button", { name, exact: true });
   const cursors: (string | undefined)[] = [];
@@ -202,7 +246,7 @@ test("YouTube · tiếp tục đoạn bị ngắt, chỉ lưu khi đã ghép đ�
   });
   await page.route("**/api/v1/library/youtube", async (r) => {
     cursors.push(r.request().postDataJSON().cursor);
-    if (cursors.length === 2) return r.fulfill({ status: 429, json: { error: "Hết lượt tạm thời." } });
+    if (cursors.length === 2) return r.fulfill({ status: 429, json: { code: "VIDEO_QUOTA", error: "quota exceeded" } });
     await r.continue();
   });
   await page.setViewportSize({ width: 360, height: 780 });
@@ -210,7 +254,7 @@ test("YouTube · tiếp tục đoạn bị ngắt, chỉ lưu khi đã ghép đ�
   await by("YouTube").click();
   await page.getByLabel("Liên kết YouTube").fill("https://youtu.be/longvideo01");
   await by("Đồng ý và tạo phụ đề").click();
-  await expect(page.getByText("Hết lượt tạm thời.")).toBeVisible();
+  await expect(page.getByText("Hết lượt miễn phí tạm thời. Thử lại sau hoặc dán bản chép lời.")).toBeVisible();
   expect(writes).toBe(0);
   await by("Tiếp tục phần đang dở").press("Enter");
   await expect(page.locator(".private-lines li")).toHaveCount(4);

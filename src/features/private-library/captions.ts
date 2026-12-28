@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { z } from "zod";
 
 export const maxBytes = 100 * 1024 * 1024;
@@ -33,18 +34,18 @@ export function milliseconds(raw: string) {
   return m ? (Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3])) * 1000 + Number(m[4]) : -1;
 }
 export function checkTrack(rows: Cue[], duration: number, numbers?: number[]) {
-  if (rows.length > 1200) throw Error("Tối đa 1.200 câu. Hãy chia nhỏ phụ đề.");
+  if (rows.length > 1200) throw new UserFacingError("Tối đa 1.200 câu. Hãy chia nhỏ phụ đề.");
   const warnings: string[] = [];
   const seen = new Set<string>();
   let last = 0;
   rows.forEach((row, i) => {
     const place = numbers ? "Dòng " + numbers[i] : "Câu " + (i + 1);
-    if (row.start < 0 || row.end < 0) throw Error(place + " cần mốc phút:giây.mili giây hợp lệ.");
-    if (row.start >= row.end) throw Error(place + " cần kết thúc sau khi bắt đầu.");
-    if (row.end > duration) throw Error(place + " vượt thời lượng nguồn.");
+    if (row.start < 0 || row.end < 0) throw new UserFacingError(place + " cần mốc phút:giây.mili giây hợp lệ.");
+    if (row.start >= row.end) throw new UserFacingError(place + " cần kết thúc sau khi bắt đầu.");
+    if (row.end > duration) throw new UserFacingError(place + " vượt thời lượng nguồn.");
     if (!cue.safeParse(row).success || seen.has(row.id) || /\0/.test(row.ja + row.vi))
-      throw Error(place + " cần lời Nhật 1–500 ký tự, bản dịch tối đa 700 ký tự và mã riêng.");
-    if (i && rows[i - 1].start > row.start) throw Error(place + " cần xếp theo thời gian bắt đầu.");
+      throw new UserFacingError(place + " cần lời Nhật 1–500 ký tự, bản dịch tối đa 700 ký tự và mã riêng.");
+    if (i && rows[i - 1].start > row.start) throw new UserFacingError(place + " cần xếp theo thời gian bắt đầu.");
     if (last > row.start) warnings.push(place + " chồng lên câu trước.");
     last = Math.max(last, row.end);
     seen.add(row.id);
@@ -54,7 +55,7 @@ export function checkTrack(rows: Cue[], duration: number, numbers?: number[]) {
 
 export function parseTrack(raw: string, name: string, duration = maxDuration) {
   const vtt = /\.vtt$/i.test(name);
-  if (!vtt && !/\.srt$/i.test(name)) throw Error("Chọn phụ đề .srt hoặc .vtt.");
+  if (!vtt && !/\.srt$/i.test(name)) throw new UserFacingError("Chọn phụ đề .srt hoặc .vtt.");
   const lines = raw
     .replace(/^\uFEFF/, "")
     .replace(/\r\n?/g, "\n")
@@ -63,7 +64,7 @@ export function parseTrack(raw: string, name: string, duration = maxDuration) {
     numbers: number[] = [];
   let i = 0;
   if (vtt) {
-    if (!/^WEBVTT(?:[ \t].*)?$/.test(lines[0])) throw Error("Dòng 1 thiếu WEBVTT.");
+    if (!/^WEBVTT(?:[ \t].*)?$/.test(lines[0])) throw new UserFacingError("Dòng 1 thiếu WEBVTT.");
     while (lines[i]?.trim() && !lines[i].includes("-->")) i++;
   }
   while (i < lines.length) {
@@ -78,10 +79,10 @@ export function parseTrack(raw: string, name: string, duration = maxDuration) {
     if (!lines[i].includes("-->") && (vtt || /^\d+$/.test(lines[i].trim()))) i++;
     const n = i + 1;
     const pair = /^\s*(\S+)\s+-->\s+(\S+)(?:\s+.*)?$/.exec(lines[i++] ?? "");
-    if (!pair) throw Error("Dòng " + n + " thiếu mốc đầu và cuối, ngăn bằng -->.");
+    if (!pair) throw new UserFacingError("Dòng " + n + " thiếu mốc đầu và cuối, ngăn bằng -->.");
     const text: string[] = [];
     while (lines[i]?.trim()) {
-      if (lines[i].includes("-->")) throw Error("Dòng " + (i + 1) + " cần dòng trống trước mốc mới.");
+      if (lines[i].includes("-->")) throw new UserFacingError("Dòng " + (i + 1) + " cần dòng trống trước mốc mới.");
       const s = lines[i++]
         .trim()
         .replace(/<[^>]*>/g, "")
@@ -100,7 +101,7 @@ export function parseTrack(raw: string, name: string, duration = maxDuration) {
       vi: vi < 0 ? "" : text.slice(vi).join(" "),
     });
   }
-  if (!rows.length) throw Error("Tệp chưa có câu nào.");
+  if (!rows.length) throw new UserFacingError("Tệp chưa có câu nào.");
   return { rows, warnings: checkTrack(rows, duration, numbers) };
 }
 

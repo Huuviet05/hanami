@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import {
   AlertTriangle,
@@ -258,14 +258,14 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         <div role="alert" className="text-sm text-accent wrap-anywhere">
           <strong>{tr("Lỗi khi gắn tài nguyên")}</strong>
           <ul>{linkErrors.map((item, index) => (
-            <li key={index}>{item.asset_name && <bdi>{item.asset_name} · </bdi>}{diagnostic(tr, item.reason_vi)}</li>
+            <li key={index}>{item.asset_name && <bdi>{item.asset_name} · </bdi>}{diagnosticError(tr, item.reason_vi)}</li>
           ))}</ul>
         </div>
       )}
       {error && (
         <div role="alert" className="danger-zone flex items-center gap-2 p-3.5 text-sm text-accent">
           <AlertTriangle size={16} />
-          {diagnostic(tr, error)}
+          {diagnosticError(tr, error)}
         </div>
       )}
 
@@ -333,7 +333,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
                       </span>
                       <span className="status-badge" data-tone={meta.tone}>{tr(meta.label)}</span>
                     </div>
-                    {q.message && <p className="text-xs text-muted">{diagnostic(tr, q.message)}</p>}
+                    {q.message && <p className="text-xs text-muted">{diagnosticError(tr, q.message)}</p>}
                     {q.bucket === "lesson-audio" ? (
                       <audio controls preload="none" src={q.previewUrl} className="h-8 max-w-xs" />
                     ) : (

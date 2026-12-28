@@ -1847,5 +1847,14 @@
   "Chưa xóa hết tệp.": "一部のファイルを削除できません。",
   "Tải lại phần bị thiếu.": "不足している部分をもう一度アップロードしてください。",
   "Thiếu cấu hình.": "設定が不足しています。",
-  "Không thể quản lý thư viện.": "ライブラリを管理できません。"
+  "Không thể quản lý thư viện.": "ライブラリを管理できません。",
+  "Chưa thể hoàn tất thao tác. Hãy thử lại sau.": "操作を完了できませんでした。しばらくしてからもう一度お試しください。",
+  "Dịch vụ phản hồi quá lâu. Hãy thử lại.": "応答がタイムアウトしました。もう一度お試しください。",
+  "Dịch vụ tạm thời không khả dụng. Hãy thử lại sau.": "現在サービスを利用できません。しばらくしてからもう一度お試しください。",
+  "Có quá nhiều yêu cầu. Chờ ít phút rồi thử lại.": "リクエストが集中しています。数分後にもう一度お試しください。",
+  "Bạn không có quyền thực hiện thao tác này.": "この操作を行う権限がありません。",
+  "Dữ liệu quá lớn. Hãy giảm dung lượng rồi thử lại.": "データが大きすぎます。サイズを小さくしてからもう一度お試しください。",
+  "Trình duyệt đã hết dung lượng lưu trữ. Hãy giải phóng dung lượng rồi thử lại.": "ブラウザの保存容量が不足しています。空き容量を増やしてからもう一度お試しください。",
+  "Không đọc được tệp. Hãy chọn lại tệp trên thiết bị.": "ファイルを読み込めませんでした。端末からもう一度選択してください。",
+  "Trình duyệt đã chặn thao tác. Kiểm tra quyền của trang rồi thử lại.": "ブラウザが操作をブロックしました。サイトの権限を確認してからもう一度お試しください。"
 }

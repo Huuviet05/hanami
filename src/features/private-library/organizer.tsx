@@ -1,4 +1,6 @@
 "use client";
+
+import { serviceErrorKey } from "../../i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -64,7 +66,7 @@ export function Organizer({ data, panel, sources, close, change }: Props) {
       if (result.token) setToken(result.token);
       else close();
     } catch (e) {
-      setError((e as Error).message);
+      setError(serviceErrorKey(e));
     } finally {
       setPending(false);
     }

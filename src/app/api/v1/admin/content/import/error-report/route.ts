@@ -1,5 +1,5 @@
 import { getAdminI18n } from "@/i18n/admin";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import ExcelJS from "exceljs";
 import { z } from "zod";
 import { session } from "@/features/account/session";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   const rows = parsed.data.issues.map((i) => ({
     sheet: i.sheet ?? "", row: i.row, column: i.column, code: i.code,
     severity: i.severity === "error" ? tr("Lỗi") : tr("Cảnh báo"),
-    value: i.value ?? "", reason: diagnostic(tr, i.reason_vi), guidance: diagnostic(tr, i.guidance_vi),
+    value: i.value ?? "", reason: diagnosticError(tr, i.reason_vi), guidance: diagnosticError(tr, i.guidance_vi),
   }));
   const stem = `hanami-error-report${parsed.data.batch_code ? `-${parsed.data.batch_code}` : ""}`;
   if (parsed.data.format === "csv") {

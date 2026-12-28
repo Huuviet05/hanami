@@ -1,4 +1,6 @@
 "use client";
+
+import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import {
@@ -292,7 +294,7 @@ export function QuizRunner({
 
       {sync.submitError && (
         <div role="alert" className="rounded-xl bg-tint p-4 text-sm text-accent">
-          {tr(sync.submitError)}
+          {localizedError(tr, sync.submitError)}
           {sync.incidentCode && (
             <span className="ml-2 font-semibold tabular">{tr("(Mã hỗ trợ:")} {sync.incidentCode})</span>
           )}

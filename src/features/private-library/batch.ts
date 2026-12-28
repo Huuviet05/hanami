@@ -1,3 +1,4 @@
+import { UserFacingError } from "../../i18n/service-errors";
 import { prepare } from "./client";
 import { storeSource } from "./import-job";
 import { asMp3, transcribe, translateMissing, type Task } from "./local-ai";
@@ -30,7 +31,7 @@ export async function importGroup(
   auto: boolean,
   task: Task,
 ) {
-  if (row.error) throw Error(row.error);
+  if (row.error) throw new UserFacingError(row.error);
   let media = row.media;
   if (media && /\.(wav|m4a|mov)$/i.test(media.name)) media = await asMp3(media, task.signal);
   const data = await prepare(media, row.subtitles);
@@ -39,7 +40,7 @@ export async function importGroup(
     if (media && !data.cues.length) data.cues = await transcribe(media, data.duration, task);
     if (data.cues.some((c) => !c.vi)) data.cues = await translateMissing(data.cues, task);
   }
-  if (checkTrack(data.cues, data.duration).length) throw Error("Có câu chồng mốc. Hãy nhập riêng để kiểm tra.");
+  if (checkTrack(data.cues, data.duration).length) throw new UserFacingError("Có câu chồng mốc. Hãy nhập riêng để kiểm tra.");
   const path = await storeSource(
     data,
     {

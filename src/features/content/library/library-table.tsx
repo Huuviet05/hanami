@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { diagnostic } from "@/features/content/diagnostics";
+import { diagnosticError } from "@/features/content/diagnostics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -388,8 +388,8 @@ export function LibraryTable({
         <div role="alert" className="danger-zone flex flex-wrap items-center justify-between gap-3 p-3.5 text-sm text-accent">
           <span className="flex items-center gap-2">
             <AlertTriangle size={16} />
-            {typeof error === "string" ? diagnostic(tr, error)
-              : tr("Chưa thể hoàn tất ({0} mục bị chặn): {1} — {2}", error.count, error.code, diagnostic(tr, error.reason))}
+            {typeof error === "string" ? diagnosticError(tr, error)
+              : tr("Chưa thể hoàn tất ({0} mục bị chặn): {1} — {2}", error.count, error.code, diagnosticError(tr, error.reason))}
           </span>
           <Button type="button" variant="outline" size="small" onClick={() => void fetchItems()}>
             {tr("Thử lại")}
