@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
+import { selfCheck } from "../answer-sheet";
+import type { Review, Workbook } from "./pack";
+import { plan, restoreDraft, type Edition, type Subject } from "./plan";
+import { AudioPlayer, Paper } from "./media";
+import styles from "./workbook.module.css";
+
+export function Practice({ book, year, subject, storageKey }: {
+  book: Workbook; year: Edition; subject: Subject; storageKey: string;
+}) {
+  const tr = useI18n();
+  const items = plan(year, subject);
+  const [draft, setDraft] = useState(() => {
+    try { return restoreDraft(localStorage.getItem(storageKey), items); }
+    catch { return restoreDraft(null, items); }
+  });
+  const [unsaved, setUnsaved] = useState(false);
+  const [review, setReview] = useState<Review>();
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState(false);
+  const { marks, at } = draft;
+  const item = items[at];
+  const total = marks.length;
+  const filled = marks.filter(Boolean).length;
+  const result = review && selfCheck(marks, review.key);
+
+  function update(at: number, marks = draft.marks) {
+    if (checking) return;
+    const next = { at, marks };
+    setDraft(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setUnsaved(false);
+    } catch { setUnsaved(true); }
+  }
+
+  function move(position: number) {
+    update(position);
+    const desk = document.getElementById("n3-sheet");
+    if (desk && (desk.getBoundingClientRect().top < 78 || window.matchMedia("(max-width: 850px)").matches)) {
+      desk.scrollIntoView({ block: "start" });
+    }
+  }
+
+  async function submit() {
+    if (checking || review) return;
+    if (filled < total && !window.confirm(tr("Còn {0} câu trống. Nộp phần này để xem đáp án?", total - filled))) return;
+    setChecking(true);
+    setError(false);
+    try { setReview(await book.submit(year, subject)); }
+    catch { setError(true); }
+    finally { setChecking(false); }
+  }
+
+  const status = (i: number) => {
+    if (!marks[i]) return tr("Chưa trả lời");
+    if (!review) return tr("Đã chọn {0}", marks[i]);
+    return review.key[i] === marks[i] ? tr("Đúng") : tr("Sai");
+  };
+  function retry() {
+    if (!window.confirm(tr("Xóa lựa chọn và làm lại phần này?"))) return;
+    setReview(undefined);
+    update(0, items.map(() => 0));
+  }
+
+  return (
+    <>
+      <div className={styles.desk} id="n3-sheet">
+        <Paper key={(review ? "review" : "practice") + item.group} {...{ book, year, item, subject, review }}/>
+        <div className={styles.sheet}>
+          <div className={styles.navigation}>
+            <Button variant="outline" size="icon" aria-label={tr("Câu trước")} disabled={!at || checking}
+              onClick={() => move(at - 1)}><ChevronLeft/></Button>
+            <strong aria-live="polite">{tr("Nhóm {0}", item.group)} · {tr("Câu {0}", item.number)}</strong>
+            <Button variant="outline" size="icon" aria-label={tr("Câu tiếp theo")} disabled={at === total - 1 || checking}
+              onClick={() => move(at + 1)}><ChevronRight/></Button>
+          </div>
+          {subject === "L" && <AudioPlayer {...{ book, year, item }}/>}
+          {review && result ? (
+            <div role="status" className={styles.review}>
+              <strong>{status(at)}{marks[at] ? " (" + marks[at] + ")" : ""} · {tr("Đáp án {0}", review.key[at])}</strong>
+              <p>{tr("Đúng {0}/{1} câu", result.correct, total)} · {tr("Sai {0} · Bỏ trống {1}", result.wrong, result.blank)}</p>
+              <small>{tr("Đây là kết quả tự đối chiếu, không quy đổi sang điểm JLPT.")}</small>
+            </div>
+          ) : (
+            <div className={styles.choices} role="group" aria-label={tr("Phiếu trả lời")}>
+              {Array.from({ length: item.choices }, (_, i) => i + 1).map(n => (
+                <button key={n} aria-pressed={marks[at] === n} disabled={checking}
+                  aria-label={tr("Câu {0} · Chọn {1}", item.number, n)}
+                  onClick={() => update(at, marks.map((m, i) => i !== at ? m : m === n ? 0 : n))}>{n}</button>
+              ))}
+            </div>
+          )}
+          <div className={styles.actions}>
+            <span>{tr("Đã chọn {0}/{1} câu", filled, total)}</span>
+            {review
+              ? <Button variant="outline" size="small" onClick={retry}><RotateCcw/>{tr("Làm lại")}</Button>
+              : <Button size="small" onClick={submit} disabled={checking}>{tr("Nộp phần này")}</Button>}
+          </div>
+          {error && <p role="alert">{tr("Không đọc được đáp án. Hãy mở lại gói đề nguyên gốc.")}</p>}
+          {unsaved && <p role="alert">{tr("Không lưu được trên máy. Đổi phần hoặc tải lại sẽ mất lựa chọn mới.")}</p>}
+        </div>
+        <section className={styles.overview} aria-label={tr("Danh sách câu hỏi")}>
+          {Array.from(new Set(items.map(i => i.group))).map(group => (
+            <div key={group}>
+              <h3>{tr("Nhóm {0}", group)}</h3>
+              <div className={styles.numbers}>
+                {items.map((row, i) => row.group !== group ? null : (
+                  <button key={i} aria-current={at === i ? "step" : undefined} disabled={checking}
+                    aria-label={tr("Nhóm {0}", group) + " · " + tr("Câu {0}", row.number) + " · " + status(i)}
+                    data-state={!marks[i] ? "blank" : !review ? "chosen" : marks[i] === review.key[i] ? "right" : "wrong"}
+                    onClick={() => move(i)}>
+                    {row.number}
+                    {marks[i] > 0 && (review && marks[i] !== review.key[i] ? <X size={13}/> : <Check size={13}/>)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+      <p className="mt-4 text-sm text-muted">{tr("Chỉ lưu lựa chọn và vị trí câu trên trình duyệt này. Mở lại phần đã làm và nộp để xem kết quả.")}</p>
+    </>
+  );
+}

@@ -47,6 +47,98 @@ const capture = async (page: Page, name: string) => {
   }
 };
 
+test("JLPT N3 · gói riêng, làm bài, nghe, nộp và mở lại tại máy", async ({ page }) => {
+  const pack = process.env.HANAMI_N3_PACK;
+  test.skip(!pack, "Requires the private workbook outside the repository");
+  await login(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/jlpt?level=N3&view=books");
+  await page.getByRole("link", { name: "Làm bài N3 từ tuyển tập chính thức" }).click();
+  await expect(page).toHaveURL(/\/jlpt\/n3$/);
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const pick = () => page.locator('input[type="file"][accept=".zip"]');
+  const ready = async () => {
+    await expect(page.locator('img[lang="ja"]').first()).toBeVisible();
+    await expect.poll(() => page.locator('img[lang="ja"]').first().evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(800);
+  };
+  await capture(page, "workbook-open");
+  const posts: string[] = [];
+  page.on("request", req => {
+    if (req.method() !== "GET" && req.method() !== "HEAD") posts.push(req.url());
+  });
+  await pick().setInputFiles({ name: "unrelated.zip", mimeType: "application/zip", buffer: Buffer.from("PK") });
+  await expect(page.getByText(/Không đọc được gói đề/)).toBeVisible();
+  await pick().setInputFiles(pack!);
+  await ready();
+  await btn("Câu 1 · Chọn 3").press("Space");
+  await btn("Câu tiếp theo").click();
+  await capture(page, "workbook-desk");
+  await btn("Đọc hiểu 16").click();
+  await btn("Nhóm 7 · Câu 39 · Chưa trả lời").click();
+  await expect(page.locator('img[lang="ja"]')).toHaveCount(2);
+  await btn("Từ vựng 33").click();
+  await expect(btn("Câu 2 · Chọn 1")).toBeVisible();
+  await btn("Câu trước").click();
+  await expect(btn("Câu 1 · Chọn 3")).toHaveAttribute("aria-pressed", "true");
+  await btn("Nghe hiểu 27").click();
+  const audio = page.locator("audio");
+  await expect.poll(() => audio.evaluate(a => (a as HTMLAudioElement).readyState)).toBeGreaterThanOrEqual(1);
+  await audio.evaluate(async el => { const player = el as HTMLAudioElement; player.muted = true; await player.play(); });
+  await expect.poll(() => audio.evaluate(a => (a as HTMLAudioElement).currentTime)).toBeGreaterThan(0.1);
+  await btn("Hướng dẫn").click();
+  await expect(page.getByAltText("Đề N3 · trang 3")).toBeVisible();
+  await btn("Xem đề").click();
+  const sources = new Set<string>();
+  for (let n = 1; n <= 27; n++) {
+    await expect.poll(() => audio.evaluate(a => (a as HTMLAudioElement).duration)).toBeGreaterThan(1);
+    sources.add(await audio.evaluate(a => (a as HTMLAudioElement).currentSrc));
+    if (n < 27) await btn("Câu tiếp theo").click();
+  }
+  expect(sources.size).toBe(27);
+  await expect(btn("Câu 8 · Chọn 4")).toHaveCount(0);
+  await btn("Câu 8 · Chọn 2").click();
+  await expect(btn("Xem lời thoại")).toHaveCount(0);
+  page.once("dialog", dialog => dialog.dismiss());
+  await btn("Nộp phần này").click();
+  await expect(btn("Câu 8 · Chọn 2")).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await btn("Nộp phần này").click();
+  await expect(page.getByText(/Bỏ trống 26/)).toBeVisible();
+  await btn("Xem lời thoại").click();
+  await ready();
+  await expect(page.getByAltText("Lời thoại · trang 10")).toBeVisible();
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await btn("Phóng to").click();
+  await expect(page.getByText("150%", { exact: true })).toBeVisible();
+  await fit(page);
+  await capture(page, "workbook-mobile");
+  page.once("dialog", dialog => dialog.accept());
+  await btn("Làm lại").click();
+  await expect(btn("Xem lời thoại")).toHaveCount(0);
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "false");
+  await btn("Tập 2 · 2018").click();
+  await expect(page.getByText(/Gói chưa có âm thanh tập 2/)).toBeVisible();
+  await expect(audio).toHaveCount(0);
+  await btn("Nhóm 5 · Câu 9 · Chưa trả lời").click();
+  page.once("dialog", dialog => dialog.accept());
+  await btn("Nộp phần này").click();
+  await expect(page.getByText(/Bỏ trống 28/)).toBeVisible();
+  await btn("Xem lời thoại").click();
+  await expect(page.getByAltText("Lời thoại · trang 13")).toBeVisible();
+  await btn("Ngữ pháp 23").click();
+  await ready();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await fit(page);
+  await btn("Tập 1 · 2012").click();
+  await btn("Từ vựng 33").click();
+  await btn("Đóng tài liệu").click();
+  await expect(page.locator('img[lang="ja"]')).toHaveCount(0);
+  await pick().setInputFiles(pack!);
+  await expect(btn("Câu 1 · Chọn 3")).toHaveAttribute("aria-pressed", "true");
+  expect(posts).toEqual([]);
+});
+
 test("JLPT · tra cứu theo kỳ tách biệt bài Hanami và chấm phiếu trên máy", async ({ page }) => {
   const practiceRequests: string[] = [];
   page.on("request", req => {
@@ -71,6 +163,7 @@ test("JLPT · tra cứu theo kỳ tách biệt bài Hanami và chấm phiếu tr
   await expect(byLink("Tháng 7")).toHaveCount(0);
   await expect(byButton("Đánh dấu đã luyện")).toBeVisible();
   await byLink("N5").click();
+  await expect(byLink("N5")).toHaveAttribute("aria-current", "true");
   await byLink("2010").click();
   await expect(page.getByText(/chỉ thi N1, N2 và N3/)).toBeVisible();
   await expect(byLink("Tháng 7")).toHaveCount(0);
@@ -519,7 +612,7 @@ test("Responsive & zoom 200% · kiểm tra 6 viewport không cuộn ngang và ch
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const path of ["/luyen-tap", "/luyen-tap/tro-tu", "/jlpt", "/jlpt?view=practice", "/jlpt?view=books", "/so-loi", "/bang-chu?tab=luyen"]) {
+    for (const path of ["/luyen-tap", "/luyen-tap/tro-tu", "/jlpt", "/jlpt?view=practice", "/jlpt?view=books", "/jlpt/n3", "/so-loi", "/bang-chu?tab=luyen"]) {
       await page.goto(path);
       await fit(page);
     }
