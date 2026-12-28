@@ -42,6 +42,15 @@ test("Live entry · PIN, keyboard, language and compact layouts",async({page})=>
   await page.getByRole("button",{name:"Vào phòng",exact:true}).press("Enter");
   await page.getByRole("button",{name:"Đổi chế độ sáng tối"}).press("Enter");
   await page.screenshot({path:test.info().outputPath("night.png"),fullPage:true});
+  await page.getByRole("button",{name:"Phối đồ",exact:true}).press("Enter");
+  await page.getByRole("button",{name:"Áo bóng chày",exact:true}).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".avatar-line button[aria-pressed=true] [data-look='0']")).toHaveCount(1);
+  const name=page.getByLabel("Tên hiển thị");
+  await name.fill("はな");
+  expect(await name.evaluate(el=>el.dispatchEvent(new KeyboardEvent("keydown",
+    {key:"Enter",isComposing:true,cancelable:true,bubbles:true})))).toBe(false);
+  await expect(page.locator(".live-pin")).toHaveValue("01234567");
   for(const [width,language] of [[640,"English"],[360,"日本語"]] as const){
     await page.setViewportSize({width,height:740});
     await page.locator(".language-trigger").press("Enter");

@@ -5,6 +5,8 @@ import { ArrowRight, Gamepad2, Search } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { buttonVariants } from "@/components/ui/button";
 import { levels, states, errors, type Summary } from "./model";
+import {Avatar} from "../live-quiz/mascot";
+import {encode} from "../live-quiz/outfit";
 import { Moderate } from "./moderate";
 
 const fold=(s:string)=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replaceAll("đ","d");
@@ -16,6 +18,10 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
     && fold(q.level+" "+q.title).includes(fold(query.trim())));
   return <section className="studio-stack">
     {mode==="public"?<header className="studio-horizon">
+      <div className="studio-duo" aria-hidden="true">
+        <Avatar value={encode({character:1,style:4,hat:4,glasses:0})}/>
+        <Avatar value={encode({character:0,style:2,hat:1,glasses:2})}/>
+      </div>
       <h1>{tr("Tìm bài theo cấp độ")}</h1>
       <p>{tr("Luyện một mình hoặc chọn một bộ câu để thi cùng bạn.")}</p>
     </header>:<h1>{tr(mode==="mine"?"Quiz của tôi":"Chờ duyệt")}</h1>}
@@ -26,15 +32,17 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
         {["",...levels].map(l=><button key={l} aria-pressed={level===l} onClick={()=>{setLevel(l);setLimit(12);}}>{l||tr("Tất cả")}</button>)}
       </div>
     </div>
-    {mode==="public" && <label className="studio-check"><input type="checkbox" checked={community}
-      onChange={e=>setCommunity(e.target.checked)}/>{tr("Chỉ quiz cộng đồng đã duyệt")}</label>}
+    {mode==="public" && <div className="studio-results"><label className="studio-check"><input type="checkbox" checked={community}
+      onChange={e=>setCommunity(e.target.checked)}/>{tr("Chỉ quiz cộng đồng đã duyệt")}</label>
+      <strong role="status">{tr("{0} bộ câu hỏi",shown.length)}</strong>
+    </div>}
     {failed && <p role="alert">{tr(errors.unavailable)}</p>}
     {!shown.length && !failed && <p>{tr(mode==="mine"&&!items.length?"Bạn chưa có quiz nào. Chọn Soạn quiz để bắt đầu.":"Không có quiz phù hợp.")}</p>}
     <div>{shown.slice(0,limit).map(q=>{
       const standard=q.revision===0;
       const source=standard?q.id:(mode==="mine"?"draft:":"quiz:")+q.id;
       return <article className="studio-row" key={q.id}>
-        <span className="studio-stamp">{q.level}</span>
+        <span className="studio-stamp" data-level={q.level}>{q.level}</span>
         <div><h2>{q.title}</h2><p>{tr(standard?"Giáo trình":q.state?states[q.state]:"Cộng đồng")} · {tr(standard?"Tối đa {0} câu":"{0} câu",q.count)}
           {q.published && q.state!=="approved" && " · "+tr("Bản trước đang công khai")}</p></div>
         <div className="studio-actions">

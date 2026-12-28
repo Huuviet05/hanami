@@ -4,7 +4,8 @@ import { assign } from "../assignments/actions";
 import { problems, type duration } from "../assignments/model";
 import type { z } from "zod";
 import {RoomSide} from "./side";
-import { Avatars } from "./celebration";
+import {Wardrobe} from "./wardrobe";
+import {durations} from "./timing";
 import { useState } from "react";
 import { ArrowRight, Plus, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -44,11 +45,11 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
     setPending(false);
   }
   const [seconds,setSeconds]=useState<10|20|30|60>(20);
-  const [bonus,setBonus]=useState(false);
+  const [bonus,setBonus]=useState(true);
   return <div className="arena-entry">
-    <RoomSide signedIn={signedIn}/>
+    <RoomSide signedIn={signedIn} avatar={avatar} personal={!homework}/>
     <div className="arena-entry-form">
-    <form className="surface live-panel" onSubmit={e=>{
+    <form className="surface live-panel" onKeyDown={event=>{if(event.nativeEvent.isComposing&&event.key==="Enter")event.preventDefault();}} onSubmit={e=>{
       e.preventDefault();
       if (busy||pending)return;
       if(homework && signedIn)void createAssignment();
@@ -70,7 +71,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
         {homework?<p className="live-muted">{tr("Chia sẻ liên kết để mỗi người tự làm trước hạn. Bạn có thể thoát sau khi giao bài.")}</p>:<>
         <label>{tr("Tên hiển thị")}<input required maxLength={20} autoComplete="nickname" placeholder={tr("Biệt danh trong phòng")}
           value={name} onChange={e=>setName(e.target.value)}/></label>
-        <Avatars value={avatar} onChange={setAvatar}/></>}
+        <Wardrobe value={avatar} onChange={setAvatar}/></>}
         {create && <>
           <label>{tr("Chọn quiz")}<select value={deck} onChange={e=>{
             const next=units.find(s=>s.id===e.target.value)!;
@@ -88,7 +89,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
               <option value="24">{tr("24 giờ")}</option>
               <option value="168">{tr("7 ngày")}</option>
             </select></label>:<label>{tr("Giây mỗi câu")}<select value={seconds} onChange={e=>setSeconds(Number(e.target.value) as typeof seconds)}>
-              {[10,20,30,60].map(n=><option key={n}>{n}</option>)}
+              {durations.map(n=><option key={n}>{n}</option>)}
             </select></label>}
           </div>
           {!(homework && custom) && <div className="live-line live-quantity">
@@ -101,7 +102,8 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
             {teams && <p className="live-muted">{tr("Tự chia hai đội cân bằng. Điểm đội là trung bình của các thành viên khi bắt đầu.")}</p>}
           </div>
           <label className="live-check"><input type="checkbox" checked={bonus} onChange={e=>setBonus(e.target.checked)}/>
-            {tr("Thưởng tốc độ tối đa 20 điểm mỗi câu")}</label></>}
+            {tr("Thưởng tốc độ tối đa 20 điểm mỗi câu")}</label>
+          <p className="live-muted rule-hint">{tr(bonus?"5 giây đầu được 120 điểm. Sau đó, điểm cho câu đúng giảm dần về 100.":"Mỗi câu đúng được 100 điểm, không tính tốc độ.")}</p></>}
         </>}
         <p className="live-muted">{tr("Chủ phòng lưu báo cáo gồm biệt danh, lựa chọn và thời gian trả lời. Hãy dùng biệt danh không chứa thông tin riêng.")}</p>
         {error && homework && <p role="alert">{tr(error)}</p>}

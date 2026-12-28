@@ -55,7 +55,7 @@ test("LIV-03/04 · first submission wins, no solution or score leak, late answer
   assert.equal(change(room,"host",answer,room.end),"read");
   const end=present(room,pin,"guest",room.end);
   assert.equal(end.correct,0);
-  assert.deepEqual(end.players.map(p=>p.points),[110,0]);
+  assert.deepEqual(end.players.map(p=>p.points),[113,0]);
   assert.equal(change(room,"host",{action:"next",turn:0},room.end+1),"write");
   assert.equal(change(room,"host",answer,room.start+1),"changed");
   assert.equal(present(room,pin,"guest",room.start).answer,undefined);
@@ -103,7 +103,7 @@ test("LIV-10 · reporting only after finish, missing times, viewer privacy and i
   const host=present(room,pin,"host",room.end+100);
   assert.equal(host.reportId,room.matchId);
   assert.equal(host.report.details[0].average,5000);
-  assert.equal(host.report.details[0].bonus,30);
+  assert.equal(host.report.details[0].bonus,40);
   assert.equal(host.report.answered,5);
   assert.equal(host.report.right,2);
   assert.deepEqual(host.report.items[2].distribution,[0,1,0,0]);
@@ -175,7 +175,7 @@ test("LIV · count and turns above 10, shared scoring for compact reads and dura
   assert.deepEqual(display,present(complete,pin,"host",state.start+1000));
   assert.equal(display.count,188);
   assert.equal(display.phase,"reveal");
-  assert.equal(display.players[0].points,119);
+  assert.equal(display.players[0].points,120);
   assert.equal(change(complete,"host",{action:"next",turn:187,pin},state.end),"write");
   assert.equal(complete.phase,"finished");
   const finish=present(complete,pin,"host",state.end);

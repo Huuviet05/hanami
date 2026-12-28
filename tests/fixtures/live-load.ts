@@ -49,13 +49,15 @@ export async function runLoad(host:Page,playwright:{request:APIRequest},baseURL:
   try{
     for(let i=1;i<=30;i++)guests.push(await playwright.request.newContext({baseURL}));
     const players=[host.request,...guests.slice(0,29)];
-    const queue=await Promise.all(players.slice(1).map((ctx,i)=>play(ctx,{action:"join",name:"P"+(i+1)})));
+    const queue=await Promise.all(players.slice(1).map((ctx,i)=>play(ctx,{action:"join",name:"P"+(i+1),avatar:599-i})));
     expect(queue.every(v=>v.phase==="waiting")).toBe(true);
     expect(new Set(queue.map(v=>v.me)).size).toBe(29);
     expect(await post(guests[29],{action:"join",name:"full"})).toEqual({error:"full"});
     await play(host.request,{action:"admit",ids:queue.map(person=>person.me)});
     let view=await play(host.request,{action:"start"});
     expect(view.players).toHaveLength(30);
+    expect(view.players.filter(p=>p.avatar!>=571)).toHaveLength(29);
+    expect(view.grace).toBe(true);
     expect(view.players.filter(p=>p.team===1)).toHaveLength(15);
     expect(view.count).toBe(total);
     const words=new Set();

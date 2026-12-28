@@ -12,6 +12,14 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Linh vật, bảng điều phối và điểm tốc độ · 13.6
+
+- `outfit.ts` mã hóa linh vật, kiểu áo, mũ và kính thành một trong 600 giá trị nguyên của trường `avatar`. Các mã 0–5 giữ nguyên nhân vật. Không đổi thứ tự các danh sách đã phát hành. `mascot.tsx` vẽ từng lớp bằng SVG của Hanami. Khi sửa trong sảnh, máy chủ lấy người gửi từ phiên của họ, chỉ đổi bộ đồ của chỗ đã được duyệt và khóa khi bắt đầu. Bộ đồ đi cùng trận, không tạo hồ sơ hay tệp mới.
+- `configure` chỉ hoạt động ở sảnh. `standings` ẩn tên gắn với điểm, hạng thực và số câu đúng giữa trận bằng cách không gửi điểm hoặc xếp theo điểm. Trạng thái đã nộp và thống kê tổng hợp của câu đã chốt vẫn hiển thị. Kết thúc trận trả bảng xếp hạng cuối. Nút che mã mời chỉ ẩn PIN và QR trong giao diện của chủ phòng. Người có liên kết vẫn có thể vào sảnh mở. Dùng khóa sảnh để ngừng nhận người.
+- Máy chủ đặt `grace` cho phòng mới, dùng chung hàm `speed` với giao diện. Với thời lượng gốc D giây và t giây thực chơi, thưởng bằng phần nguyên của 20 × min(1, max(0, (D − t)/(D − 5))). Phòng cũ thiếu cờ này dùng mẫu số D. Câu sai hoặc đến sau hạn không có điểm. Chỉ báo trên trình duyệt là ước tính theo mốc giờ máy chủ. Điểm chính thức dùng lúc máy chủ nhận câu trả lời.
+- `extend` chỉ tăng hạn trả lời thêm 10 giây một lần trong câu còn mở. Kiểm tra quyền chủ phòng, mã câu, trạng thái dừng và hạn trước khi ghi. Hạn thưởng giữ nguyên. Trạng thái `extended` và thời gian chốt cá nhân `took` được xóa khi chuyển câu. Thời gian chờ đầu câu và tạm dừng được loại khỏi thời gian tính thưởng. Trường đo ước tính của trang nhận tối đa 70 giây để bao gồm thời gian gia hạn, không tham gia tính điểm.
+- Tận dụng dữ liệu JSON của phòng và bản rút gọn từng câu từ migration 35 trở về trước. Giữ nguyên kho báo cáo, lịch FSRS và quy trình sao lưu.
+
 ## Điều phối và chữa bài trực tiếp · 13.5
 
 - Chủ phòng trở lại qua danh sách phòng đang mở hoặc PIN. Duyệt nhóm chỉ áp dụng cho đúng danh sách mã chỗ đã nhìn thấy. Đổi đội hoán vị hai người khác đội. Khi thêm hoặc loại người sau đó, đội được cân bằng lại. Người mất kết nối sau khi bắt đầu vẫn nằm trong mẫu số.

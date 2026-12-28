@@ -11,8 +11,9 @@ import {Lobby} from "./lobby";
 import {Review} from "./review";
 import {Finish} from "./finish";
 import { Results, TeamBoard, TeamTag } from "./results";
-import { Podium } from "./celebration";
+import { Avatar,Podium } from "./celebration";
 import "./arena.css";
+import "./festival.css";
 import { Play } from "./play";
 
 export function Live(props:Options) {
@@ -58,7 +59,7 @@ export function Live(props:Options) {
           {view.phase!=="finished" && <Play key={view.turn} view={view} remaining={remaining} busy={busy} send={send}/>}
           {view.phase==="finished" && <Podium players={view.players}/>}
           {view.report&&<Finish view={view} send={send} busy={busy} signedIn={props.signedIn}/>}
-          {(view.phase==="reveal" || view.phase==="finished") && <Board view={view}/>}
+          {((view.phase==="reveal"&&!view.hideRanks) || view.phase==="finished") && <Board view={view}/>}
           {view.report && <Results data={view.report} host={view.host} onReview={view.host&&view.match?
             index=>send({action:"review",match:view.match!,index,pin:view.pin}):undefined}/>}
           {view.phase==="finished" && <a className={buttonVariants()} href="/phong">{tr("Chơi lượt mới")}</a>}
@@ -81,7 +82,7 @@ function Board({view:v}:{view:View}) {
     <div><div className="live-row live-muted"><strong>{tr("Người chơi")}</strong>
       <span>{tr("Số câu đúng")}</span><span>{tr("Điểm thi đua")}</span></div>
       {v.players.map(p=><div className="live-row live-rank" key={p.id} data-me={p.id===v.me}>
-        <b>#{p.rank}</b><strong>{p.name}{p.team && <TeamTag team={p.team}/>}</strong><span>{p.right}/{v.turn+1}</span><b>{p.points}</b>
+        <b>#{p.rank}</b><Avatar value={p.avatar}/><strong>{p.name}{p.team && <TeamTag team={p.team}/>}</strong><span>{p.right}/{v.turn+1}</span><b>{p.points}</b>
       </div>)}
     </div>
     <p className="live-muted">{tr("Điểm thi đua không thay đổi lịch ôn FSRS.")}</p>

@@ -43,7 +43,7 @@ test("LIV · freeze preserves pending picks and excludes paused time from score 
   assert.equal(report.items[0].skipped,1);
   assert.equal(report.right,2);
   assert.deepEqual(report.details.map(p=>p.active),[null,3210,9000]);
-  assert.deepEqual(report.details.map(p=>p.bonus),[0,15,11]);
+  assert.deepEqual(report.details.map(p=>p.bonus),[0,20,14]);
   const review={action:"review",pin,index:0,match:room.matchId};
   assert.equal(change(room,"B",review,97000),"denied");
   assert.equal(change(room,"host",{...review,index:1},97000),"changed");

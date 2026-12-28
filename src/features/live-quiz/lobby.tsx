@@ -1,8 +1,10 @@
 import {useEffect,useState} from "react";
-import {Check,Crown,Lock,Play,Search,Shuffle,Unlock,UserMinus,Users,X} from "lucide-react";
+import {Eye,EyeOff,Check,Crown,Lock,Play,Search,Shuffle,Unlock,UserMinus,Users,X} from "lucide-react";
 import {useI18n} from "@/i18n/client";
 import {Button} from "@/components/ui/button";
 import {Dialog} from "@/components/ui/dialog";
+import {Settings,RankSwitch} from "./settings";
+import {Wardrobe} from "./wardrobe";
 import {Invite} from "./invite";
 import {Avatar} from "./celebration";
 import {TeamTag} from "./results";
@@ -23,29 +25,44 @@ function Expiry({ms}:{ms:number}){
 export function Lobby({view:v,busy,send}:Controls) {
   const tr=useI18n();
   const {pin,host}=v;
+  const [concealed,conceal]=useState(false);
   const [query,search]=useState("");
   const [removing,remove]=useState("");
   const [swap,choose]=useState("");
+  const mine=v.players.find(p=>p.id===v.me);
   const target=v.players.find(p=>p.id===removing);
   const picked=v.players.find(p=>p.id===swap);
   const match=(p:{name:string})=>p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const pending=v.queue.filter(match);
   return <div className="arena-lobby">
     <div className="arena-ticket">
-      <Invite path={"/phong?pin="+pin}>
+      {host&&concealed?<section className="surface ticket-hidden">
+        <Avatar value={mine?.avatar}/>
+        <h1>{tr("Đã che PIN và mã QR trên màn hình này")}</h1>
+        <p className="live-muted">{tr("{0} câu · {1} giây mỗi câu",v.count,v.seconds)}</p>
+        <p className="live-muted">{tr(v.locked?"Sảnh đang khóa":"Sảnh vẫn mở cho người có mã mời.")}</p>
+      </section>:<Invite path={"/phong?pin="+pin}>
         <h1>{tr("Mã PIN")}</h1>
         <strong className="live-code">{pin.slice(0,4)} {pin.slice(4)}</strong>
         <p>{tr("{0} câu · {1} giây mỗi câu",v.count,v.seconds)}</p>
         <p>{tr(v.bonus?"Có thưởng tốc độ":"Không thưởng tốc độ")}</p>
+        {v.bonus&&v.grace&&<p className="ticket-points">{tr("120 điểm trong 5 giây đầu")}</p>}
+        {v.hideRanks&&<p>{tr("Xếp hạng khi kết thúc trận")}</p>}
         {v.teams&&<strong>{tr("Thi theo đội")}</strong>}
         {v.joinUntil&&<p className="live-muted">{tr("PIN còn hiệu lực")} <Expiry ms={v.joinUntil-v.now}/></p>}
-      </Invite>
+      </Invite>}
+      {host&&<Button variant="ghost" className="conceal-pin" onClick={()=>conceal(!concealed)}>
+        {concealed?<Eye/>:<EyeOff/>}{tr(concealed?"Hiện PIN và QR":"Che PIN và QR")}</Button>}
     </div>
     <section className="surface live-panel arena-roster">
       <div className="live-line">
         <h2><Users size={21}/>{tr("Trong sảnh")} · {v.players.length}/30</h2>
         {host&&<Button variant="outline" disabled={busy} onClick={()=>send({action:"lock",pin,locked:!v.locked})}>
           {v.locked?<Unlock/>:<Lock/>}{tr(v.locked?"Mở sảnh":"Khóa sảnh")}</Button>}
+      </div>
+      <div className="arena-actions host-lobby">
+        {mine&&<Wardrobe compact disabled={busy} value={mine.avatar??0} onChange={avatar=>send({action:"dress",pin,avatar})}/>}
+        {host&&<><Settings view={v} send={send} busy={busy}/><RankSwitch view={v} send={send} busy={busy}/></>}
       </div>
       {host&&v.players.length+v.queue.length>=5&&<label className="arena-search"><Search size={18}/>
         <input type="search" value={query} aria-label={tr("Tìm người chơi")} placeholder={tr("Tìm người chơi")} onChange={e=>search(e.target.value)}/></label>}

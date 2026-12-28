@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {windowMs} from "./timing";
 import type { Command, Failure, Reply, View } from "./model";
 
 export function useRoom(initialPin: string) {
@@ -12,7 +13,7 @@ export function useRoom(initialPin: string) {
   const serial = useRef(0);
   const locked = useRef(false);
   const active=useRef({id:"",ms:0,from:0});
-  const playing=!!view&&view.phase==="playing"&&!view.paused&&view.answer===undefined&&remaining>0&&remaining<=view.seconds*1000;
+  const playing=!!view&&view.phase==="playing"&&!view.paused&&view.answer===undefined&&remaining>0&&remaining<=windowMs(view);
   const round=view?.pin+":"+view?.turn;
   useEffect(()=>{
     if(!playing)return;
@@ -46,9 +47,10 @@ export function useRoom(initialPin: string) {
       timer.current = setTimeout(()=>void send({action:"read",pin}),ms);
     };
     try {
+      const sentAt=performance.now();
       if(cmd.action==="answer"){
         const {ms,from}=active.current;
-        cmd={...cmd,activeMs:Math.max(0,Math.min(60000,Math.round(ms+(from?performance.now()-from:0))))};
+        cmd={...cmd,activeMs:Math.max(0,Math.min(70000,Math.round(ms+(from?performance.now()-from:0))))};
       }
       const res = await fetch("/api/v1/live",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(cmd),signal:AbortSignal.timeout(12000)});
@@ -65,8 +67,10 @@ export function useRoom(initialPin: string) {
       setDisconnected(false);
       const v = data.view;
       if (location.search!=="?pin="+v.pin) history.replaceState(null,"","/phong?pin="+v.pin);
-      clock.current = performance.now() + v.end-v.now;
-      setRemaining(v.end-v.now);
+      const received=performance.now();
+      const left=v.end-v.now-(v.paused?0:Math.min(500,(received-sentAt)/2));
+      clock.current=received+left;
+      setRemaining(left);
       setView(v);
       setFailure(previous=>!poll || previous==="unavailable" ? undefined : previous);
       if (v.phase!=="closed" && v.phase!=="finished") {

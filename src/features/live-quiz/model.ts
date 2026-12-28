@@ -1,21 +1,29 @@
 import { z } from "zod";
+import {variants} from "./outfit";
+import {durations} from "./timing";
 import type { Report, Team } from "./report";
 import type { Question } from "../deck-quiz/model";
 
 export const name = z.string().trim().min(1).max(20).regex(/^[\p{L}\p{M}\p{N} ._-]+$/u);
 export const quizSource = z.union([z.string().regex(/^N[1-5]-\d{1,3}$/), z.string().regex(/^(draft|quiz):/).refine(v=>z.uuid().safeParse(v.split(":").slice(1).join(":")).success)]);
-const avatar = z.int().min(0).max(5).optional();
+const look=z.int().min(0).max(variants-1);
+const avatar=look.optional();
+const seconds=z.literal(durations);
 const pin = z.string().regex(/^[0-9]{8}$/);
 const turn = z.int().nonnegative();
 export const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("create"), name, avatar, source: quizSource,
     teams: z.boolean().optional(),
     count: z.int().positive(), bonus: z.boolean(),
-    seconds: z.union([z.literal(10),z.literal(20),z.literal(30),z.literal(60)]) }),
+    seconds }),
+  z.strictObject({action:z.literal("dress"),pin,avatar:look}),
+  z.strictObject({action:z.literal("configure"),pin,seconds,bonus:z.boolean()}),
+  z.strictObject({action:z.literal("standings"),pin,hidden:z.boolean()}),
+  z.strictObject({action:z.literal("extend"),pin,turn}),
   z.strictObject({ action: z.literal("join"), pin, name, avatar }),
   z.strictObject({ action: z.literal("member"), pin, id: z.uuid(), approve: z.boolean() }),
   z.strictObject({ action: z.literal("lock"), pin, locked: z.boolean() }),
-  z.strictObject({ action: z.literal("answer"), pin, turn, activeMs:z.int().min(0).max(60000).optional(), choice: z.number().int().min(0).max(15) }),
+  z.strictObject({ action: z.literal("answer"), pin, turn, activeMs:z.int().min(0).max(70000).optional(), choice: z.number().int().min(0).max(15) }),
   z.strictObject({ action: z.literal("next"), pin, turn }),
   z.strictObject({action:z.literal("admit"),pin,ids:z.array(z.uuid()).min(1).max(29)}),
   z.strictObject({action:z.literal("swap"),pin,a:z.uuid(),b:z.uuid()}),
@@ -28,6 +36,7 @@ export type Command = z.infer<typeof command>;
 export type Phase = "lobby" | "playing" | "reveal" | "finished" | "closed" | "waiting";
 export type Score = { avatar?:number; team?: Team; id: string; name: string; right: number; points: number; rank: number; answered: boolean };
 export type View = {
+  grace?:boolean; extended?:boolean; hideRanks?:boolean; took?:number; counts?:number[];
   match?:string; review?:number; paused?:boolean; joinUntil?:number;
   teams?: boolean; report?: Report; reportId?: string; explanation?: string;
   pin: string; title: string; host: boolean; me: string; phase: Phase; locked: boolean;

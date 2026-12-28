@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.5 đã đánh dấu 79 mục, gồm 45/45 P0, 26/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.6 đã đánh dấu 79 mục, gồm 45/45 P0, 26/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -199,6 +199,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 13.3.2 · Soạn và nhập quiz | QUI-08, LIV-01, LIV-09, LIV-10 | [Soạn 1–500 câu, nhập Excel, CSV hoặc JSON](./docs/PROGRESS.md#wave-13-3-2). Kiểm tra từng dòng trước khi thêm. Dùng cùng quiz để luyện, mở phòng và giao bài. |
 | 13.4 · Phân tích lượt luyện | QUI-07–10 | [Báo cáo từng lượt cá nhân](./docs/PROGRESS.md#wave-13-4), thời gian chủ động theo câu, số gợi ý và lượt sửa sai độc lập. QUI-08 còn đối chiếu đáp án đồng nghĩa. |
 | 13.5 · Điều phối và chữa bài | LIV-06, LIV-10 | [Điều khiển phòng, chữa bài đồng bộ, báo cáo và luyện lại](./docs/PROGRESS.md#wave-13-5). Excel riêng cho chủ phòng. Người chơi có thể lưu lượt của mình. |
+| 13.6 · Linh vật và điểm tốc độ | LIV-02–05 | [Phối đồ, đổi luật trong sảnh, che mã, ẩn xếp hạng và gia hạn](./docs/PROGRESS.md#wave-13-6). Thanh thưởng xuất hiện sau 5 giây thực chơi. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |

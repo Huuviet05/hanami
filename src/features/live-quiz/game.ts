@@ -1,10 +1,12 @@
-import { validChoice } from "../quiz-studio/choices";
+import {speed,extensionMs} from "./timing";
+import {includesOption,validChoice} from "../quiz-studio/choices";
 import { randomUUID } from "node:crypto";
 import type { Command, Failure, View } from "./model";
 import { report, type Card, type Result } from "./report";
 
-type Player = Result & { key: string; avatar?:number; answer?: number };
+type Player = Result & { key: string; avatar?:number; answer?: number; took?:number };
 export type Game = {
+  grace?:boolean; extended?:boolean; hideRanks?:boolean;
   pausedAt?:number; sealed?:boolean; review?:number;
   matchId?: string; teams?: boolean;
   host: string; title: string; locked: boolean; seconds: number; bonus: boolean;
@@ -16,7 +18,7 @@ function player(key: string, name: string, status: Player["status"], avatar=0): 
 }
 export function createGame(host: string, options: Extract<Command,{action:"create"}>, title: string,
   cards: Card[], now: number): Game {
-  return { host, title, matchId:randomUUID(), teams:!!options.teams, locked:false, seconds:options.seconds, bonus:options.bonus, phase:"lobby",
+  return { host, title, grace:true, matchId:randomUUID(), teams:!!options.teams, locked:false, seconds:options.seconds, bonus:options.bonus, phase:"lobby",
     turn:0, start:0, end:0, players:[player(host,options.name,"in",options.avatar)], cards, joinUntil:now+20*60_000 };
 }
 const active = (p: Player) => p.status === "in";
@@ -28,13 +30,14 @@ function begin(room: Game, now: number) {
     const team=room.players.filter(active);
     if(!team.every(p=>p.team))team.forEach((p,i)=>{ p.team = i%2===0 ? 1 : 2; });
   }
+  delete room.extended;
   delete room.sealed;
   delete room.pausedAt;
   room.phase = "playing";
   room.locked = true;
   room.start = now + 2500;
   room.end = room.start + room.seconds * 1000;
-  for (const p of room.players) delete p.answer;
+  for (const p of room.players) {delete p.answer;delete p.took;}
 }
 
 export type RoomSnapshot = {
@@ -79,6 +82,11 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
     for(const p of room.players)delete p.team;
     return "write";
   }
+  if(cmd.action==="dress"){
+    if(!active(me)||room.phase!=="lobby")return "changed";
+    me.avatar=cmd.avatar;
+    return "write";
+  }
   if (cmd.action === "answer") {
     if (!active(me)) return "denied";
     if (room.phase !== "playing" || room.turn !== cmd.turn || room.pausedAt!==undefined || room.sealed || now < room.start) return "changed";
@@ -86,7 +94,8 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
     if (!validChoice(room.cards[room.turn].question,cmd.choice)) return "invalid";
     me.answer = cmd.choice;
     const right = cmd.choice === room.cards[room.turn].correct;
-    const bonus = right && room.bonus ? Math.floor(20 * (room.end-now) / (room.end-room.start)) : 0;
+    me.took=now-room.start;
+    const bonus=right?speed(room,me.took).bonus:0;
     me.marks ??= [];
     me.marks[room.turn] = { choice: cmd.choice, elapsed: now-room.start, bonus,
       ...(cmd.activeMs?{activeMs:Math.min(cmd.activeMs,now-room.start)}:{}) };
@@ -95,6 +104,25 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
   }
   if (key !== room.host) return "denied";
   if (cmd.action === "close") { room.phase = "closed"; return "write"; }
+  if(cmd.action==="configure"){
+    if(room.phase!=="lobby")return "changed";
+    room.seconds=cmd.seconds;
+    room.bonus=cmd.bonus;
+    room.grace=true;
+    return "write";
+  }
+  if(cmd.action==="standings"){
+    if(room.phase!=="lobby"&&room.phase!=="playing")return "changed";
+    room.hideRanks=cmd.hidden;
+    return "write";
+  }
+  if(cmd.action==="extend"){
+    if(room.phase!=="playing"||room.turn!==cmd.turn||room.extended||room.pausedAt!==undefined||
+       now<room.start||revealed(room,now))return "changed";
+    room.extended=true;
+    room.end+=extensionMs;
+    return "write";
+  }
   if(cmd.action==="review"){
     if(room.phase!=="finished"||room.matchId!==cmd.match||cmd.index>=room.cards.length)return "changed";
     if(cmd.index<0)delete room.review;
@@ -159,23 +187,25 @@ export function present(room: Game, pin: string, key: string, now: number): View
   const me = room.players.find(p => p.key === key)!;
   const host = key === room.host;
   const phase = me.status !== "in" ? "waiting" : revealed(room, now) ? "reveal" : room.phase;
-  const open = phase === "reveal" || phase === "finished";
+  const open = phase === "finished" || (phase === "reveal"&&!room.hideRanks);
   const card = room.cards[room.turn];
   const players = phase === "waiting" ? [] : room.players.filter(active).map((p,i) => {
     // Do not publish current points or ranks while someone can still answer.
     const scored = !open && p.answer === card.correct;
     const team = p.team ?? (room.teams ? (i%2===0 ? 1 as const : 2 as const) : undefined);
-    return { id:p.id, name:p.name, avatar:p.avatar, team, right:p.right - Number(scored), points:open ? p.points : 0,
+    return { id:p.id, name:p.name, avatar:p.avatar, team, right:room.hideRanks&&!open?0:p.right - Number(scored), points:open ? p.points : 0,
       answered:p.answer !== undefined, rank:0 };
   });
   players.sort((a,b) => b.points-a.points);
   players.forEach((p,i) => p.rank = i && players[i-1].points === p.points ? players[i-1].rank : i+1);
-  return { pin, teams:room.teams, title:room.title, host, me:me.id, phase, locked:room.locked, now, start:room.start,
+  const counts=phase==="reveal"?card.question.options.map((_,i)=>
+    room.players.filter(p=>active(p)&&includesOption(card.question,p.answer,i)).length):undefined;
+  return { pin, teams:room.teams, grace:room.grace, extended:room.extended, hideRanks:room.hideRanks, title:room.title, host, me:me.id, phase, locked:room.locked, now, start:room.start,
     ...(room.phase==="lobby"?{joinUntil:room.joinUntil}:{}),
     ...(room.pausedAt!==undefined?{paused:true}:{}),
     end:room.pausedAt===undefined?room.end:now+(room.end-room.pausedAt), seconds:room.seconds, bonus:room.bonus, turn:room.turn, count:room.cards.length,
     players, queue:host ? room.players.filter(p=>p.status==="waiting").map(({id,name,avatar})=>({id,name,avatar})) : [],
-    ...(phase === "playing" || phase === "reveal" ? { question:card.question, answer:me.answer } : {}),
-    ...(phase === "reveal" ? { correct:card.correct, reading:card.reading, explanation:card.explanation } : {}),
+    ...(phase === "playing" || phase === "reveal" ? { question:card.question, answer:me.answer, took:me.took } : {}),
+    ...(phase === "reveal" ? { counts, correct:card.correct, reading:card.reading, explanation:card.explanation } : {}),
     ...(phase === "finished" && room.matchId ? { match:room.matchId,review:room.review,report:report(room,host ? undefined : me.id), reportId:host ? room.matchId : undefined } : {}) };
 }

@@ -1542,7 +1542,7 @@ Chủ phòng chọn quiz, tối đa 30 người, thời gian mỗi câu và ch�
 
 ### LIV-02 · Sảnh chờ và điều phối (P2)
 
-Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo.
+Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo. Người chơi được đổi linh vật và phụ kiện của mình trước trận. Chủ phòng có thể sửa số giây mỗi câu và luật thưởng trong sảnh, che mã mời trên màn hình đang chiếu, tạm dừng, gia hạn và ẩn xếp hạng giữa các câu.
 
 **Nghiệm thu** — Chỉ chủ phòng chuyển được trạng thái. Người bị mời ra không thể gửi đáp án trong phiên đó.
 
@@ -1562,7 +1562,7 @@ Máy chủ phát mã câu và hạn trả lời cho cả phòng. Chốt đáp á
 
 ### LIV-04 · Tính điểm trò chơi (P2)
 
-Mỗi câu đúng được 100 điểm. Nếu bật thưởng, cộng 20 × tỷ lệ thời gian còn lại, làm tròn xuống. Tách bảng kiến thức khỏi bảng thi đua.
+Mỗi câu đúng được 100 điểm. Từ đợt 13.6, phòng mới mặc định bật thưởng tốc độ. Nếu bật thưởng, trong 5 giây đầu kể từ lúc mở câu, người trả lời đúng nhận thêm 20 điểm. Từ giây thứ 5, hiện thanh thưởng và giảm tuyến tính theo thời gian còn lại trên khoảng từ giây thứ 5 tới hạn gốc, làm tròn xuống. Thời gian đếm ngược trước câu và tạm dừng không tính. Khi chủ phòng gia hạn một lần 10 giây, hạn thưởng không đổi. Tách bảng kiến thức khỏi bảng thi đua.
 
 **Nghiệm thu** — Tắt thưởng thì hai người đúng bằng nhau đồng hạng. Trả lời sai hoặc sau hạn luôn nhận 0 điểm.
 

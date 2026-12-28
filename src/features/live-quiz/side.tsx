@@ -1,10 +1,11 @@
 import {useEffect,useState} from "react";
 import {ArrowUpRight,Clock3,Library,Users} from "lucide-react";
 import Link from "next/link";
+import {Avatar} from "./mascot";
 import {useI18n} from "@/i18n/client";
 
 type Room={pin:string;title:string;players:number;phase:"lobby"|"playing";count:number};
-export function RoomSide({signedIn}:{signedIn:boolean}){
+export function RoomSide({signedIn,avatar,personal}:{signedIn:boolean;avatar:number;personal:boolean}){
   const tr=useI18n();
   const [rooms,setRooms]=useState<Room[]>([]);
   useEffect(()=>{
@@ -18,9 +19,11 @@ export function RoomSide({signedIn}:{signedIn:boolean}){
   },[signedIn]);
   return <aside className="arena-side">
     <header className="arena-poster">
-      <div className="arena-landscape" aria-hidden="true"/>
+      <div className="arena-landscape" aria-hidden="true">
+        {personal&&<div className="festival-stage"><Avatar value={avatar}/></div>}
+      </div>
       <div><h1>{tr("Phòng quiz")}</h1>
-        <p>{tr("Cùng thi từ vựng Nhật – Việt với tối đa 30 người. Mỗi câu đúng được 100 điểm.")}</p>
+        <p>{tr("Chọn linh vật, rủ bạn thi tiếng Nhật. Tối đa 30 người mỗi phòng.")}</p>
       </div>
     </header>
     {!!rooms.length&&<section className="arena-resume">
