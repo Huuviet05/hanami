@@ -797,3 +797,32 @@ test("Ngôn ngữ · đổi giữa phiên FSRS giữ mặt đáp án, lịch ôn
   await expect(page.getByText(/Đã hoàn tác và/)).toBeVisible();
   await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
 });
+
+test("QUI-08 · luyện từ bộ riêng, đổi ngôn ngữ, không ghi lịch FSRS", async ({ page }) => {
+  state.profile = { target_level: "N3", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  state.cards.seedQuiz();
+  await login(page);
+  await page.goto("/bo-the");
+  await page.getByRole("link", { name: "Quiz từ bộ thẻ" }).click();
+  await expect(page.locator("#dq-source option:checked")).toHaveText("Từ đã lưu");
+  await page.getByRole("combobox", { name: "Hướng kiểm tra" }).selectOption("vi");
+  await page.getByRole("combobox", { name: "Số câu" }).selectOption("1");
+  await page.getByRole("button", { name: "Bắt đầu luyện" }).click();
+  const prompt = page.locator(".dq-prompt");
+  await expect(prompt).toBeVisible();
+  const text = await prompt.innerText();
+  const keys = new Map([["nước","水"],["lửa","火"],["núi","山"],["sông","川"]]);
+  const correct = keys.get(text)!;
+  await page.locator(".dq-options label").filter({ hasText: correct }).click();
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "日本語" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(prompt).toHaveText(text);
+  await expect(page.locator(".dq-options input:checked")).toHaveCount(1);
+  await page.getByRole("button", { name: "答え合わせ", exact: true }).click();
+  await expect(page.locator(".dq-feedback")).toContainText(correct);
+  await page.getByRole("button", { name: "結果を見る" }).click();
+  await expect(page.locator(".dq-score")).toContainText("100%");
+  expect(state.cards.writes).toHaveLength(0);
+  expect(state.cards.events).toHaveLength(0);
+});

@@ -1,0 +1,94 @@
+.dq {
+  max-width: 44rem;
+  margin: 0 auto 3rem;
+  overflow-wrap: anywhere;
+}
+.dq-back,.dq-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 600; font-size: .875rem; color: var(--muted); }
+.dq-link, .dq-back:hover { color: var(--accent); }
+.dq-stage { scroll-margin: 5rem; outline: none; }
+.dq-heading { display: flex; align-items: center; gap: .65rem; margin: .55rem 0; }
+.dq-heading svg { color: var(--accent); flex: none; }
+.dq-setup > p { line-height: 1.7; font-size: .95rem; margin-bottom: 1.3rem; }
+.dq-form { display: grid; gap: 1.25rem; padding: clamp(1rem, 4vw, 2rem); min-width: 0; }
+.dq-form > *, .dq-form fieldset, .dq-form label { min-width: 0; }
+.dq-form label,.dq-form legend { font-size: .95rem; font-weight: 600; }
+.dq-form select {
+  width: 100%; min-width: 5rem; min-height: 46px; border-radius: 10px;
+  padding: .5rem .65rem; border: 1px solid var(--line); color: var(--ink);
+  background-color: var(--soft); padding-right: 2.35rem; margin-top: .5rem; font-weight: 500; text-overflow: ellipsis;
+}
+.dq-small, .dq-guided small { color: var(--muted); font-size: .83rem; line-height: 1.6; font-weight: 400; }
+.dq-types { margin-top: .6rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.dq-types button,.dq-options label,.dq-pairs button {
+  border: 1px solid var(--line); background: var(--panel); font-size: .95rem; line-height: 1.55;
+  min-height: 54px; display: flex; gap: .55rem; align-items: center; justify-content: center;
+  padding: .8rem; font-weight: 500; border-radius: 12px; cursor: pointer;
+}
+.dq-types [aria-pressed=true], .dq-options [data-chosen=true], .dq-pairs .is-pending {
+  border-color: var(--accent); background: var(--tint); color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.dq-form .dq-guided { display: flex; gap: .7rem; align-items: center; min-height: 44px; cursor: pointer; }
+.dq-guided svg { flex: none; color: var(--accent); }
+.dq-guided small { display: block; margin-top: .2rem; }
+.dq-form .dq-guided input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--primary); margin-left: auto; }
+.dq-actions, .dq-counter, .dq-score { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.dq-actions > :last-child { margin-left: auto; }
+.dq-actions button { white-space: normal; max-width: 100%; }
+.dq-counter { color: var(--muted); font-size: .875rem; }
+.dq-counter strong { color: var(--accent); }
+.dq-form progress { width: 100%; display: block; height: 6px; background: var(--soft); appearance: none; border-radius: 8px; overflow: hidden; }
+.dq-form progress::-webkit-progress-bar { background: var(--soft); }
+.dq-form progress::-webkit-progress-value { background: var(--primary); }
+.dq-form progress::-moz-progress-bar { background: var(--primary); }
+.dq-form h1 { font-size: 1.25rem; text-align: center; }
+.dq-prompt { display: flex; gap: .85rem; flex-wrap: wrap; align-items: center; justify-content: center; padding: .75rem 0 1.25rem; text-align: center; font-size: clamp(1.4rem,3vw,2rem); font-weight: 600; }
+.dq-prompt[lang=ja] { font-size: clamp(1.8rem,4vw,2.75rem); }
+.dq-prompt span + span::before { content: "·"; color: var(--accent); margin-right: .8rem; }
+.dq-options, .dq-pairs, .dq-pairs > div { display: grid; gap: .7rem; }
+.dq-options, .dq-pairs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.dq-options label { position: relative; justify-content: flex-start; padding: 1rem; }
+.dq-options label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dq-options svg { flex: none; }
+.dq-pairs > div { grid-template-rows: repeat(4,1fr); }
+.dq-pairs button { min-height: 65px; position: relative; padding: .8rem 1.4rem; }
+.dq-pairs [data-pair="0"] { --pair: var(--accent); }
+.dq-pairs [data-pair="1"] { --pair: var(--success); }
+.dq-pairs [data-pair="2"] { --pair: var(--ink); }
+.dq-pairs [data-pair="3"] { --pair: var(--muted); }
+.dq-pairs [data-pair]:not([data-pair="-1"]) { background: color-mix(in srgb, var(--pair) 7%, var(--panel)); border-color: var(--pair); }
+.dq-pair-id { position: absolute; top: 4px; right: 4px; font-size: .73rem; line-height: 1.45; font-weight: 700; width: 1.15rem; border-radius: 50%; color: var(--panel); background: var(--pair); }
+.dq-pairs [lang=ja], .dq-options [lang=ja] { font-size: 1.18rem; }
+.dq-clue { padding: .6rem 1rem; border-left: 3px solid var(--accent); font-size: .9rem; line-height: 1.7; background: var(--soft); }
+.dq-feedback { display: grid; gap: .85rem; }
+.dq-solution { padding-top: .85rem; border-top: 1px solid var(--line); }
+.dq-solution > div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.dq-solution p { margin: .35rem 0 0 1.6rem; }
+.dq-solution strong[lang=ja] { font-size: 1.25rem; }
+.dq-score > strong { color: var(--accent); font-size: 2.2rem; }
+.dq-totals { display: grid; grid-template-columns: repeat(4,1fr); background: var(--soft); border-radius: 12px; gap: .75rem; padding: 1rem; }
+.dq-totals dt { font-size: .8rem; color: var(--muted); }
+.dq-totals dd { font-size: 1.25rem; font-weight: 600; }
+.dq details { border-top: 1px solid var(--line); }
+.dq summary { cursor: pointer; min-height: 48px; line-height: 1.7; padding: .75rem 0; font-size: .92rem; }
+.dq summary small { font-weight: 600; margin-left: .5rem; }
+.dq details .dq-feedback { padding: .4rem 0 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .dq-types button,.dq-options label,.dq-pairs button { transition: border-color .14s,background .14s; }
+  .dq-pair-id { animation: dq-stamp .15s ease-out; }
+  @keyframes dq-stamp { from { transform: scale(.72); opacity: .3; } }
+}
+@media (hover: hover) {
+  .dq-types button:hover,.dq-pairs button:hover,.dq-options label:hover { border-color: var(--accent); }
+}
+@media (max-width: 600px) {
+  .dq-form { gap: .85rem; }
+  .dq-types button { flex-direction: column; text-align: center; font-size: .84rem; padding: .5rem .25rem; }
+  .dq-options { grid-template-columns: 1fr; }
+  .dq-options label { padding: .7rem; }
+  .dq-totals { grid-template-columns: repeat(2,1fr); }
+  .dq-actions button { padding-inline: .8rem; }
+  .dq-pairs { gap: .45rem; }
+  .dq-pairs button { font-size: .88rem; padding: 1rem .45rem; }
+  .dq-pair-id { right: 1px; top: 1px; }
+}

@@ -99,6 +99,8 @@ export default async function Vocabulary({ searchParams }: {
           <h1>{tr("Từ vựng Nhật – Việt")}</h1>
           <p className="mt-1 text-sm text-muted">{course.size.toLocaleString(tr.locale)} {tr("mục từ ·")} {totalLessons} {tr("bài")}</p>
         </div>
+        <Link prefetch={false} className={buttonVariants({ variant: "soft", size: "small" })}
+          href={"/luyen-tap/bo-the?deck=" + unit.level + "-" + unit.unit}>{tr("Quiz từ bộ thẻ")}</Link>
         <Form action="/bo-tu-vung" role="search" key={query} className="vocab-search">
           <input id="lookup" name="q" type="search" maxLength={100} defaultValue={query}
             aria-label={tr("Tìm từ trong tất cả các cấp")} placeholder={tr("Kanji, kana, nghĩa Việt, #STT")} />

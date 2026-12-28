@@ -157,6 +157,11 @@ export function cardFixture() {
       }
     }
   }
+  function seedQuiz() {
+    for (const [surface, reading, gloss] of [["水","みず","nước"],["火","ひ","lửa"],["山","やま","núi"],["川","かわ","sông"]]) {
+      practiceNotes.push({ ...note, id: randomUUID(), surface, reading, gloss, tags:["noun"], cards:[{ ...card, id:randomUUID() }] });
+    }
+  }
   function seedPractice() {
     for (let i = 0; i < 10; i++) practiceNotes.push({
       ...note, id: randomUUID(), surface: note.surface + (i + 1),
@@ -190,5 +195,5 @@ export function cardFixture() {
       })),
     };
   }
-  return { events, directions, rpc, seedTree, seedPractice, writes, enableSharedMode, addShared };
+  return { events, directions, rpc, seedTree, seedQuiz, seedPractice, writes, enableSharedMode, addShared };
 }

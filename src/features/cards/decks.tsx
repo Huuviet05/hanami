@@ -73,6 +73,9 @@ export function Decks({ data, id, initial }: { data: Library; id?: string; initi
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Presets data={data} deck={deck} />
+          <Link prefetch={false} href={"/luyen-tap/bo-the?deck=" + deck.id} className={buttonVariants({ variant: "soft", size: "small" })}>
+            {tr("Quiz từ bộ thẻ")}
+          </Link>
           <Link
             prefetch={false}
             href={"/on-the?deck=" + deck.id}

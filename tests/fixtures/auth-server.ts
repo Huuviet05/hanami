@@ -13,7 +13,7 @@ import { libraryFixture } from "./library";
 import { courseStore } from "./course-progress";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
-export function fixture() {
+export function fixture(live?: (payload: unknown) => Promise<unknown>) {
   const library = libraryFixture();
   const sharing = mockCatalog(library);
   let courseProgress = courseStore();
@@ -140,6 +140,8 @@ export function fixture() {
     const isJsonContent = String(req.headers["content-type"] ?? "").includes("application/json");
     const text = isJsonContent || !path.startsWith("/storage/v1/object/") ? rawBuf.toString("utf8") : "";
     const input = text ? JSON.parse(text) : {};
+
+    if (live && path === "/rest/v1/rpc/live_quiz") return send(await live(input.payload));
 
     // Issuer-authenticated system RPCs (no Hanami user session required).
     if (path === "/rest/v1/rpc/log_ops_event" && input.payload?.issuer === "b".repeat(64)) {

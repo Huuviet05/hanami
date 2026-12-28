@@ -36,7 +36,7 @@ const labels = {
   restore: "Khôi phục",
 };
 type Mode = keyof typeof labels;
-type Selection = { path: string; href: string; counts: Counts; deck?: Deck; nested: boolean; browse?: string };
+type Selection = { path: string; href: string; counts: Counts; deck?: Deck; nested: boolean; quiz?: string; browse?: string };
 const outline = buttonVariants({ variant: "outline", size: "small" });
 
 function Numbers({ counts }: { counts?: Counts }) {
@@ -159,6 +159,7 @@ export function DeckTree({
                 counts &&
                 select({
                   path: full,
+                  quiz: deck?.id ?? (course?.unit && !course.part ? course.level + "-" + course.unit : undefined),
                   href,
                   counts,
                   deck,
@@ -334,6 +335,9 @@ export function DeckTree({
               <Link className={buttonVariants()} prefetch={false} href={selected.href}>
                 <Layers /> {tr("Bắt đầu ôn")}
               </Link>
+              {selected.quiz && <Link href={"/luyen-tap/bo-the?deck=" + selected.quiz} prefetch={false} className={outline}>
+                {tr("Quiz từ bộ thẻ")}
+              </Link>}
               <Link href={selected.browse ?? "/bo-the?deck=" + selected.deck?.id} className={outline}>
                 {selected.deck ? tr("Quản lý thẻ") : tr("Xem từ vựng")}
               </Link>

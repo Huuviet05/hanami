@@ -39,6 +39,7 @@ test("Thẻ tài khoản · màn hình rộng, công cụ và lịch Dễ đầu
   await expect(menu).toHaveCSS("opacity", "1");
   await page.screenshot({ path: test.info().outputPath("tools.png") });
   await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
   const saved = page.waitForResponse(r => r.url().endsWith(endpoint) && r.request().postDataJSON()?.action === "grade");
   await page.keyboard.press("4");
   const response = await saved;

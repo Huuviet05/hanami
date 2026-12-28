@@ -153,7 +153,8 @@ export async function withSnapshot(db, ledger, consume) {
       if (!ok) throw Error("Dữ liệu bị lọc bởi quyền truy cập, hủy sao lưu");
     }
     if (!info.media_complete) throw Error("Thiếu bucket hoặc tệp Storage của bài đã xuất bản");
-    const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer"];
+    // Recreate the empty live-room schema on restore. Never replay temporary PINs or scores.
+    const expected = [...tables.map(qualify), "hanami_private.sessions", "hanami_private.session_issuer", "hanami_private.live_rooms"];
     if (!ledger && (relations.length !== expected.length || relations.some((t) => !expected.includes(t))))
       throw Error("Cần cập nhật danh sách bảng trước khi sao lưu");
     if (!/^[0-9a-f-]+$/i.test(snapshot)) throw Error("Snapshot không hợp lệ");

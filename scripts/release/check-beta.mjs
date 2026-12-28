@@ -93,6 +93,19 @@ try {
   assert.equal(course.status(), 401);
   assert.match(course.headers()["cache-control"], /no-store/);
   console.log("PASS Khách không đọc được lịch ôn của tài khoản");
+  await page.goto("/phong");
+  await expect(page.locator(".live-wrap h1")).toHaveText("Phòng quiz");
+  await expect(page.getByRole("button", { name: "Xin vào phòng" })).toBeDisabled();
+  await page.getByRole("button", { name: "Tạo phòng", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Hãy đăng nhập để tạo phòng." })).toBeVisible();
+  console.log("PASS Khách vào phòng bằng PIN, tạo phòng yêu cầu đăng nhập");
+  const readRoom = await context.request.post("/api/v1/live", {
+    headers: { origin: betaOrigin }, data: { action: "read", pin: "00000000" },
+  });
+  assert.equal(readRoom.status(), 200);
+  assert.match(readRoom.headers()["cache-control"], /no-store/);
+  assert.deepEqual(await readRoom.json(), { error: "needJoin" });
+  console.log("PASS Chưa vào phòng không nhận được câu hỏi hoặc bảng điểm");
   for (const path of ["/am-thanh/", "/am-thanh/mau/"]) {
     for (const level of ["n5", "n3"]) {
       const clip = await get(path + "hanami-" + level + "-001-s-01-v1.wav");

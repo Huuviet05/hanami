@@ -39,6 +39,8 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     // pg_dump includes each default deck. Do not auto-create a second one during COPY.
     await db.sql("alter table public.profiles disable trigger initial_deck;");
     await load(dbCopy.file);
+    if ((await db.sql("select count(*) from hanami_private.live_rooms")) !== "0")
+      throw Error("Bản sao chứa phòng quiz tạm");
     await db.sql("alter table public.profiles enable trigger initial_deck;");
     // P0 archives predate presets & shared word sets. COPY applies safe defaults to new tables/columns.
     const legacy = !Object.hasOwn(dbCopy.manifest.row_counts, "review_presets");

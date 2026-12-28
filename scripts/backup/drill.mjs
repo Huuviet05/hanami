@@ -44,6 +44,7 @@ try {
       await db.sql("drop policy backup_read on hanami_private.review_presets;");
       await assert.rejects(archive(operator, temp, recipient), /Dữ liệu bị lọc/);
       await db.sql("create policy backup_read on hanami_private.review_presets for select to hanami_backup_role using (true);");
+      await db.sql("insert into hanami_private.live_rooms(pin,owner_key,game) values ('00000001',repeat('f',64),'{}');");
       const empty = await archive(db, temp, recipient);
       assert.deepEqual(await unpackMedia(empty.folder, empty.manifest, key), {
         verified: true,

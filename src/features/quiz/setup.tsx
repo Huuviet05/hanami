@@ -123,6 +123,8 @@ export function PracticeSetup({
         <Link href="/luyen-tap" aria-current={mode === "quick" ? "page" : undefined}>
           {tr("Luyện nhanh")}
         </Link>
+        <Link href="/phong" prefetch={false}>{tr("Phòng quiz")}</Link>
+        <Link href="/luyen-tap/bo-the" prefetch={false}>{tr("Quiz từ bộ thẻ")}</Link>
         <Link href="/luyen-tap/tro-tu" aria-current={mode === "particle" ? "page" : undefined}>
           {tr("Bài tập trợ từ")}
         </Link>

@@ -37,6 +37,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node check.mjs && node --import ./tests/fixtures/ts-resolve.mjs --test tests/*.test.mjs",
     "test:e2e": "playwright test",
+    "test:live": "node tests/fixtures/live-sql.mjs",
     "test:accounts": "playwright test"
   },
   "dependencies": {
