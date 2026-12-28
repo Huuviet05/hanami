@@ -1,0 +1,80 @@
+.arena .arena-entry .live-panel {padding:clamp(.9rem,2vw,1.55rem);gap:.85rem}
+.arena-entry .live-fields {gap:.85rem}
+.arena .arena-entry .live-fields>label:not(.live-check),.pin-field label,.quiz-picker label {font-weight:650}
+.arena-entry .live-fields [role=alert] {color:var(--accent);font-size:.9rem}
+.arena-entry .live-fields [aria-invalid=true] {border-color:var(--accent)}
+.pin-field .live-line {gap:.25rem}
+.pin-field #pin-hint {display:flex;align-items:center;gap:.25rem;color:var(--muted);font-size:.81rem;font-variant-numeric:tabular-nums}
+.pin-field #pin-hint[data-ready=true] {color:var(--success)}
+.arena .pin-field .live-pin {letter-spacing:.115em;padding:.35rem .3rem;min-height:3.65rem;font-size:clamp(1.5rem,5.8vw,2.35rem);background:var(--soft)}
+.arena .pin-field .live-pin::placeholder {opacity:.68}
+.arena-entry .privacy-line {font-size:.82rem;line-height:1.45}
+.arena .arena-entry button[type=submit] {min-height:50px;font-size:1rem}
+.arena .arena-entry button[type=submit]:disabled {opacity:1;background:var(--soft);color:var(--muted);box-shadow:none}
+.arena .quiz-picker .live-line {margin-block:-.45rem}
+.arena .quiz-picker button {color:var(--accent)}
+.quiz-finder {display:grid;gap:.65rem;grid-template-columns:minmax(0,1fr)}
+.quiz-finder .live-split {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.quiz-finder select {min-width:0;min-height:46px;border-radius:.65rem;padding:.45rem 1.7rem .45rem .65rem;text-overflow:ellipsis}
+.quiz-finder .live-line {font-size:.9rem}
+.finder-list {overflow:auto;overscroll-behavior:contain;max-height:min(23rem,42dvh);padding:.2rem;scrollbar-gutter:stable}
+.finder-list button {display:flex;width:100%;text-align:start;align-items:center;gap:.8rem;padding:.75rem .6rem;border-top:1px solid var(--line);font-weight:600;line-height:1.5}
+.finder-list b {font-variant-numeric:tabular-nums;color:var(--accent)}
+.finder-list span {flex:1;overflow-wrap:anywhere}
+.finder-list small {color:var(--muted);font-weight:450;display:block}
+.finder-list button[aria-pressed=true] {background:var(--tint);border-radius:.6rem}
+.round-presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.round-presets button {font-size:.88rem;border:1px solid var(--line);border-radius:.75rem;line-height:1.4;padding:.65rem .2rem;font-weight:650}
+.round-presets button[aria-pressed=true] {border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.round-presets small {display:block;font-size:.8rem;font-weight:500;margin-top:.18rem;color:var(--muted)}
+.round-duration {display:flex;align-items:center;gap:.35rem;font-size:.83rem;font-variant-numeric:tabular-nums}
+.arena .live-quantity {gap:.35rem .7rem}
+.arena-entry .live-quantity button {padding-inline:.25rem}
+.arena-entry .live-check {display:flex;align-items:center;gap:.55rem;padding-block:.25rem}
+.arena-entry .rule-hint {margin-top:-.65rem}
+.arena-entry .host-identity {padding:.95rem}
+.arena-entry .look-chooser {container-type:inline-size}
+.arena .arena-entry .look-chooser .avatar-line {gap:clamp(3px,1vw,8px)}
+@container (width < 304px) {
+ .arena .arena-entry .look-chooser .avatar-line {gap:4px}
+}
+@container (width < 284px) {
+ .arena .arena-entry .look-chooser .avatar-line {grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .arena .arena-entry .look-chooser .avatar-line .live-avatar {max-width:3.1rem}
+}
+.arena .arena-entry .look-chooser .avatar-line button {min-height:46px}
+.arena-entry .arena-landscape {position:relative}
+.arena-poster .festival-stage {left:8%}
+.arena-entry .arena-poster>div+div {padding-block:1.1rem 1.45rem}
+.arena-entry .arena-poster h1 {font-size:clamp(1.65rem,3vw,2.25rem)}
+.arena-entry .arena-poster p {margin-top:.4rem}
+.arena .arena-quick a {justify-content:center;flex:1 1 auto}
+@media(min-width:820px) {
+ .arena-entry[data-mode=host] .arena-landscape {aspect-ratio:1.8}
+ .arena-entry[data-mode=host] .live-fields {gap:.58rem}
+ .arena-entry[data-mode=host] .live-fields>label.live-check {border-top:1px solid var(--line)}
+}
+@media(max-width:819px) {
+ .arena-entry .arena-side {display:contents}
+ .arena-entry .host-identity {order:1}
+ .arena-entry :is(.xp-track,.arena-quick) {order:2}
+ .arena-entry .arena-poster>div+div {padding:.85rem}
+ .arena-entry .arena-poster p {font-size:.82rem;line-height:1.45}
+ .arena-entry .arena-poster .arena-landscape {min-height:6.8rem}
+ .arena-entry .arena-poster .festival-stage {width:min(82%,5.85rem)}
+ .arena .arena-entry .live-fields {gap:.7rem}
+ .arena-entry .live-tabs button {padding:.15rem}
+ .arena-entry .live-quantity {padding-block:.42rem}
+ .arena-entry .round-duration {order:2;width:100%}
+ .arena-entry .round-presets button {font-size:.8rem}
+ .arena-entry .round-presets small {font-size:.72rem}
+ .arena-entry .live-check {font-size:.92rem}
+ .arena-entry .live-panel {gap:.65rem}
+}
+@media(hover:hover) {
+ .finder-list button:hover,.round-presets button:hover {background:var(--soft)}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .round-presets button {transition:background .16s,border-color .16s,transform .16s}
+ .round-presets button:active {transform:scale(.97)}
+}

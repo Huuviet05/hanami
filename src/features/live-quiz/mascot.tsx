@@ -1,3 +1,4 @@
+import {memo} from "react";
 import {AnimalFace,furs} from "./animal-face";
 import {fabrics,Headpiece,Spectacles,Tailoring} from "./collection";
 import {decode} from "./outfit";
@@ -97,7 +98,7 @@ function Glasses({id}:{id:number}){
     </g>)}
   </g>;
 }
-export function Avatar({value=0}:{value?:number}){
+export const Avatar=memo(function Avatar({value=0}:{value?:number}){
   const {character,hat,glasses,style}=decode(value);
   return <span className="live-avatar festival-avatar" data-avatar={character} data-look={value} aria-hidden="true">
     <svg viewBox="0 0 160 178" fill="none" stroke={ink} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" focusable="false">
@@ -107,4 +108,4 @@ export function Avatar({value=0}:{value?:number}){
       <Glasses id={glasses}/>
     </svg>
   </span>;
-}
+});

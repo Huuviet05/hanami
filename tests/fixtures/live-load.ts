@@ -105,7 +105,15 @@ export async function runLoad(host:Page,playwright:{request:APIRequest},baseURL:
     expect(guest.report!.details[0].name).toBe("P12");
     await host.goto("/quiz/bao-cao/"+view.reportId);
     await expect(host.locator(".match-report select option")).toHaveCount(30);
-    await expect(host.locator(".match-report details")).toHaveCount(total);
+    const rows=host.locator(".match-report details");
+    const seen:string[]=[];
+    while(seen.length<total){
+      await expect(rows).toHaveCount(Math.min(20,total-seen.length));
+      await expect(rows.first()).toHaveAttribute("id","answer-line-"+seen.length);
+      seen.push(...await rows.evaluateAll(nodes=>nodes.map(node=>node.id)));
+      if(seen.length<total)await host.getByRole("button",{name:"Trang sau",exact:true}).click();
+    }
+    expect(seen).toEqual(Array.from({length:total},(_,i)=>"answer-line-"+i));
     duration.sort((a,b)=>a-b);
     console.log("LOAD",JSON.stringify({total,players:30,stored:view.report!.answered,duplicates:90,
       p95ms:duration[Math.ceil(duration.length*.95)-1],maxMs:duration.at(-1),elapsedMs:Date.now()-started}));

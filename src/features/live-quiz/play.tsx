@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n/client";
 import type { Controls } from "./use-room";
 import {Control} from "./control";
 
-export function Play({view:v,busy,send,remaining}:Controls & {remaining:number}) {
+export function Play({view:v,busy,send,remaining,keys}:Controls & {remaining:number;keys:boolean}) {
   const tr=useI18n();
   const {pin,turn,question:q,correct,answer}=v;
   const closed=v.phase==="reveal";
@@ -29,11 +29,11 @@ export function Play({view:v,busy,send,remaining}:Controls & {remaining:number})
       {!closed&&<ScoreMeter view={v} remaining={remaining}/>}
       <div className="live-word" aria-live="polite">
         {!closed&&wait?<h1>{wait}</h1>:v.paused?<h1 data-long="true"><Pause/>{tr("Trận đấu đang tạm dừng")}</h1>:
-          <h1 lang="ja" data-long={q.prompts[0].length>18}>{q.prompts[0]}</h1>}
+          <h1 lang={/[ぁ-ヿ一-龯]/u.test(q.prompts[0])?"ja":undefined} data-long={q.prompts[0].length>18}>{q.prompts[0]}</h1>}
         {closed&&v.reading&&<span lang="ja">{v.reading}</span>}
       </div>
       <div hidden={v.paused} data-wait={!closed&&wait>0} className="arena-options">
-        <Choices q={q} counts={closed?v.counts:undefined} correct={correct} answer={answer} disabled={busy||closed||v.paused===true||wait>0||remaining<=0}
+        <Choices q={q} keys={keys} participants={v.players.length} counts={closed?v.counts:undefined} correct={correct} answer={answer} disabled={busy||closed||v.paused===true||wait>0||remaining<=0}
           submit={choice=>send({action:"answer",pin,turn,choice})}/>
       </div>
       <div role="status" aria-atomic="true" className="text-center font-semibold">

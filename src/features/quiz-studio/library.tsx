@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Gamepad2, Search } from "lucide-react";
+import { ArrowRight, Bookmark, Gamepad2, Search, SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { buttonVariants } from "@/components/ui/button";
 import { levels, states, errors, type Summary } from "./model";
@@ -9,13 +9,22 @@ import {Avatar} from "../live-quiz/mascot";
 import {encode} from "../live-quiz/outfit";
 import { Moderate } from "./moderate";
 
-const fold=(s:string)=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replaceAll("đ","d");
+import {matchesQuiz} from "./discovery";
+import "./shelf.css";
+import {usePins} from "./use-pins";
 export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode:"public"|"mine"|"queue";signedIn:boolean;failed:boolean;admin:boolean}){
   const tr=useI18n();
   const [query,setQuery]=useState(""), [level,setLevel]=useState(""),[limit,setLimit]=useState(12);
   const [community,setCommunity]=useState(false);
-  const shown=items.filter(q=>(!level || q.level===level) && (!community || q.revision>0)
-    && fold(q.level+" "+q.title).includes(fold(query.trim())));
+  const [pinned,onlyPins]=useState(false);
+  const [order,setOrder]=useState("");
+  const {pins,toggle,failed:pinError}=usePins();
+  const shown=items.filter(q=>(!level||q.level===level)&&(!community||q.revision>0)
+    && (!pinned||pins.includes(q.revision===0?q.id:"quiz:"+q.id))&&matchesQuiz(q.level+" "+q.title,query));
+  if(order)shown.sort((a,b)=>order==="short"?a.count-b.count:b.count-a.count);
+  function reset(){
+    setQuery("");setLevel("");setLimit(12);setCommunity(false);onlyPins(false);setOrder("");
+  }
   return <section className="studio-stack">
     {mode==="public"?<header className="studio-horizon">
       <div className="studio-duo" aria-hidden="true">
@@ -32,12 +41,26 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
         {["",...levels].map(l=><button key={l} aria-pressed={level===l} onClick={()=>{setLevel(l);setLimit(12);}}>{l||tr("Tất cả")}</button>)}
       </div>
     </div>
-    {mode==="public" && <div className="studio-results"><label className="studio-check"><input type="checkbox" checked={community}
-      onChange={e=>setCommunity(e.target.checked)}/>{tr("Chỉ quiz cộng đồng đã duyệt")}</label>
+    <div className="studio-tools">
+      {mode==="public"&&<>
+        <button className="shelf-pins" aria-pressed={pinned} onClick={()=>{onlyPins(!pinned);setLimit(12);}}>
+          <Bookmark size={17}/>{tr("Đã ghim")}
+        </button>
+        <label className="studio-check"><input type="checkbox" checked={community}
+          onChange={e=>{setCommunity(e.target.checked);setLimit(12);}}/>{tr("Chỉ quiz cộng đồng đã duyệt")}</label>
+      </>}
+      <label className="shelf-sort"><SlidersHorizontal size={16}/><select aria-label={tr("Sắp xếp quiz")} value={order}
+        onChange={e=>{setOrder(e.target.value);setLimit(12);}}>
+        <option value="">{tr("Mặc định")}</option>
+        <option value="short">{tr("Ít câu trước")}</option>
+        <option value="long">{tr("Nhiều câu trước")}</option>
+      </select></label>
       <strong role="status">{tr("{0} bộ câu hỏi",shown.length)}</strong>
-    </div>}
+    </div>
+    {pinError&&<p role="alert">{tr("Không lưu được ghim. Kiểm tra bộ nhớ trình duyệt hoặc bỏ bớt ghim.")}</p>}
+    {pinned&&<p className="studio-muted">{tr("Ghim được lưu trên trình duyệt này.")}</p>}
     {failed && <p role="alert">{tr(errors.unavailable)}</p>}
-    {!shown.length && !failed && <p>{tr(mode==="mine"&&!items.length?"Bạn chưa có quiz nào. Chọn Soạn quiz để bắt đầu.":"Không có quiz phù hợp.")}</p>}
+    {!shown.length && !failed && <div className="shelf-empty"><p>{tr(pinned&&!pins.length?"Ghim quiz công khai từ thư viện để chọn nhanh trên thiết bị này.":mode==="mine"&&!items.length?"Bạn chưa có quiz nào. Chọn Soạn quiz để bắt đầu.":"Không có quiz phù hợp.")}</p><button className="studio-link" onClick={reset}>{tr("Xóa bộ lọc")}</button></div>}
     <div>{shown.slice(0,limit).map(q=>{
       const standard=q.revision===0;
       const source=standard?q.id:(mode==="mine"?"draft:":"quiz:")+q.id;
@@ -45,6 +68,8 @@ export function Library({items,mode,signedIn,failed,admin}:{items:Summary[];mode
         <span className="studio-stamp" data-level={q.level}>{q.level}</span>
         <div><h2>{q.title}</h2><p>{tr(standard?"Giáo trình":q.state?states[q.state]:"Cộng đồng")} · {tr(standard?"Tối đa {0} câu":"{0} câu",q.count)}
           {q.published && q.state!=="approved" && " · "+tr("Bản trước đang công khai")}</p></div>
+        {mode==="public"&&<button className="shelf-mark" aria-pressed={pins.includes(source)} title={tr("Ghim trên thiết bị này")}
+          aria-label={tr("Ghim {0}",q.title)} onClick={()=>toggle(source)}><Bookmark size={20}/></button>}
         <div className="studio-actions">
           {mode==="queue" ? <Link className={buttonVariants()} href={"/quiz/soan?id="+q.id+"&review=1"}>{tr("Xem và duyệt")}</Link> : <>
             {mode==="mine" && <Link className="studio-link" href={"/quiz/soan?id="+q.id}>{tr("Chỉnh sửa")}</Link>}

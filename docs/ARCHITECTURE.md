@@ -12,6 +12,12 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Điều phối tại trình duyệt · 13.10
+
+- Máy chủ vẫn quyết định trạng thái trận, thời điểm được trả lời, đáp án và điểm. Sau khi nhận trạng thái `reveal`, tab chủ phòng có thể hẹn gửi lệnh `next` sẵn có kèm PIN và số câu. Tải lại trang đưa trình duyệt về chế độ thủ công. Chuyển tab hoặc kết nối lại cho người chơi đủ thời gian xem đáp án trước khi tự chuyển. Không hẹn kết thúc trận.
+- Khi có mạng trở lại, đọc trạng thái từ máy chủ. Không tự gửi lại lựa chọn. Ghim cục bộ chỉ lưu mã bộ giáo trình và mã quiz công khai. Khi nguồn bị thu hồi, danh sách lấy từ máy chủ không còn chứa mục đó.
+- Phân trang trên dữ liệu báo cáo đã được giới hạn theo quyền tại máy chủ. Trang chỉ dựng tối đa 20 câu chi tiết cùng lúc. Tải xuống Excel vẫn dùng báo cáo đầy đủ theo quyền chủ phòng.
+
 ## Cấp độ linh vật và nhiệm vụ quiz · 13.9
 
 Migration 38 thêm sổ XP riêng `hanami_private.quiz_xp` có RLS. Khóa chính gồm tài khoản, loại hoạt động và mã sự kiện. Điểm chỉ được cấp trong giao dịch chốt kết quả. Hàm cấp XP nội bộ khóa dòng tài khoản để hai phiên không thể nhận hai lần cùng một thưởng ngày hay tuần. Lưu phiên bản quy tắc, ngày theo múi giờ hồ sơ (mặc định Asia/Ho_Chi_Minh), số đúng, số XP trước lượt, XP cơ bản, ba cờ thưởng và tổng XP của lượt. Không ghi đề, đáp án hay tên người chơi vào sổ XP.

@@ -7,6 +7,7 @@ import {Settings,RankSwitch} from "./settings";
 import type {Closet} from "./use-outfit";
 import {Wardrobe} from "./wardrobe";
 import {Invite} from "./invite";
+import {searchKey} from "../quiz-studio/discovery";
 import {Avatar} from "./celebration";
 import {TeamTag} from "./results";
 import type {Controls} from "./use-room";
@@ -33,7 +34,7 @@ export function Lobby({view:v,busy,send,closet}:Controls & {closet:Closet}) {
   const mine=v.players.find(p=>p.id===v.me);
   const target=v.players.find(p=>p.id===removing);
   const picked=v.players.find(p=>p.id===swap);
-  const match=(p:{name:string})=>p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+  const match=(p:{name:string})=>searchKey(p.name).includes(searchKey(query));
   const pending=v.queue.filter(match);
   return <div className="arena-lobby">
     <div className="arena-ticket">
@@ -65,7 +66,7 @@ export function Lobby({view:v,busy,send,closet}:Controls & {closet:Closet}) {
         {mine&&<Wardrobe compact closet={closet} disabled={busy} value={mine.avatar??0} onChange={avatar=>send({action:"dress",pin,avatar})}/>}
         {host&&<><Settings view={v} send={send} busy={busy}/><RankSwitch view={v} send={send} busy={busy}/></>}
       </div>
-      {host&&v.players.length+v.queue.length>=5&&<label className="arena-search"><Search size={18}/>
+      {host&&(!!query||v.players.length+v.queue.length>=5)&&<label className="arena-search"><Search size={18}/>
         <input type="search" value={query} aria-label={tr("Tìm người chơi")} placeholder={tr("Tìm người chơi")} onChange={e=>search(e.target.value)}/></label>}
       {!!v.queue.length&&<div className="arena-queue">
         <div className="live-line"><strong role="status">{tr("Chờ duyệt")} · {v.queue.length}</strong>

@@ -33,3 +33,24 @@
 .arena-hard b {background:var(--soft);padding:.2rem .45rem;border-radius:7px}
 .arena-hard button span:last-child {color:var(--accent);font-weight:650;font-size:.9rem}
 .arena-hard button:hover span[lang] {text-decoration:underline;text-underline-offset:.25rem}
+
+.match-report .report-tools,.match-report .report-pages,.recap-key,.recap-key span {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.match-report .report-tools {justify-content:space-between;border-top:1px solid var(--line);padding-top:1rem}
+.match-report .report-tools input {flex:1;min-width:min(100%,15rem);margin:0}
+.report-tools [role=status] {font-size:.9rem;color:var(--muted)}
+.match-report .report-pages {justify-content:center;gap:1rem}
+.match-report .report-pages span {font-variant-numeric:tabular-nums}
+.match-report details[data-mark=right] summary b {color:var(--success)}
+.match-report details[data-mark=wrong] summary b {color:var(--accent)}
+.personal-recap {padding:clamp(1rem,3vw,1.6rem);display:grid;gap:.9rem;font-variant-numeric:tabular-nums}
+.personal-recap .live-line strong {font-size:1.13rem}
+.recap-bar {background:var(--line);display:flex;border-radius:1rem;overflow:hidden;height:.55rem}
+.recap-bar i:first-child {background:var(--success)}
+.recap-bar i:nth-child(2) {background:var(--accent)}
+.recap-key {gap:.6rem 1.2rem;font-size:.91rem;color:var(--muted)}
+.recap-key span {gap:.35rem}
+.recap-key b {color:var(--ink)}
+.recap-key svg {width:1rem;height:1rem}
+.recap-key span:first-child svg {color:var(--success)}
+.recap-key span:nth-child(2) svg {color:var(--accent)}
+@media(min-width:720px) {.recap-key span:has(.lucide-clock-3){margin-left:auto}}

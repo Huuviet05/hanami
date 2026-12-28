@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {memo,useState} from "react";
 import {RankSwitch} from "./settings";
 import {ChevronDown,SlidersHorizontal,CircleCheck,Clock,Pause,Play,SquareCheck,TimerReset} from "lucide-react";
 import {useI18n} from "@/i18n/client";
@@ -7,7 +7,7 @@ import {Dialog} from "@/components/ui/dialog";
 import {Avatar} from "./celebration";
 import type {Controls} from "./use-room";
 
-export function Control({view:v,busy,send,ready}:{ready:boolean}&Controls){
+export const Control=memo(function Control({view:v,busy,send,ready}:{ready:boolean}&Controls){
   const tr=useI18n();
   const [confirm,setConfirm]=useState(false);
   const [expanded,expand]=useState(false);
@@ -37,8 +37,10 @@ export function Control({view:v,busy,send,ready}:{ready:boolean}&Controls){
         <TimerReset/>{tr(v.extended?"Đã gia hạn":"+10 giây")}</Button>
       <RankSwitch view={v} busy={busy} send={send}/>
     </div>
+    <div className="host-progress" aria-hidden="true"><i style={{width:(v.players.length-pending.length)*100/Math.max(v.players.length,1)+"%"}}/></div>
     <label className="live-check"><input type="checkbox" checked={waiting} onChange={e=>filter(e.target.checked)}/>
       {tr("Chưa trả lời")} · {pending.length}</label>
+    {waiting&&!pending.length&&<p role="status" className="live-muted">{tr("Cả phòng đã trả lời.")}</p>}
     <div className="arena-scroll">{(waiting?pending:v.players).map(p=><div key={p.id} className="live-row">
       <Avatar value={p.avatar}/><strong>{p.name}</strong>
       {p.answered?<CircleCheck className="text-success" size={19} aria-label={tr("Đã trả lời")}/>:<Clock size={18} aria-label={tr("Chưa trả lời")}/>}
@@ -50,4 +52,4 @@ export function Control({view:v,busy,send,ready}:{ready:boolean}&Controls){
         <Button disabled={busy||v.paused} onClick={()=>{setConfirm(false);send({action:"seal",pin,turn});}}>{tr("Chốt ngay")}</Button></div>
     </Dialog>
   </aside>;
-}
+});

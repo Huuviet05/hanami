@@ -6,9 +6,14 @@ import type { z } from "zod";
 import {RoomSide} from "./side";
 import type {Closet} from "./use-outfit";
 import {Wardrobe} from "./wardrobe";
+import "./entry.css";
+import {PinField} from "./pin-field";
+import {QuizPicker} from "./quiz-picker";
+import {name as playerName} from "./model";
+import {presets,responseTime,type Seconds} from "./entry-tools";
 import {durations} from "./timing";
 import { useState } from "react";
-import { ArrowRight, Plus, Users } from "lucide-react";
+import { ArrowRight, Plus, Timer, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { Source } from "../deck-quiz/model";
@@ -47,14 +52,22 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,clos
     }catch{setError(problems.unavailable);}
     setPending(false);
   }
-  const [seconds,setSeconds]=useState<10|20|30|60>(20);
+  const [seconds,setSeconds]=useState<Seconds>(20);
   const [bonus,setBonus]=useState(true);
-  return <div className="arena-entry">
-    <RoomSide closet={closet} signedIn={signedIn} avatar={avatar} personal={!homework}/>
+  const invalidName=!!name.trim()&&!playerName.safeParse(name).success;
+  const canSubmit=!(busy||pending||(!homework&&(closet.status==="saving"||closet.status==="expired"||!name.trim()||invalidName))||(!create&&pin.length!==8));
+  function pick(unit:Source){
+    if(unit.id===deck)return;
+    setDeck(unit.id);
+    setCount(n=>unit.id.includes(":")?unit.choices:Math.min(n,unit.choices));
+    setError("");
+  }
+  return <div className="arena-entry" data-mode={homework?"self":create?"host":"join"}>
+    <RoomSide closet={closet} signedIn={signedIn} avatar={avatar} personal={!homework} hosting={create&&signedIn&&!homework} busy={busy}/>
     <div className="arena-entry-form">
     <form className="surface live-panel" onKeyDown={event=>{if(event.nativeEvent.isComposing&&event.key==="Enter")event.preventDefault();}} onSubmit={e=>{
       e.preventDefault();
-      if (busy||pending||(!homework&&closet.status==="saving"))return;
+      if(!canSubmit)return;
       if(homework && signedIn)void createAssignment();
       else if (create && signedIn) send({action:"create",source:deck,name,count:total,seconds,bonus,teams,avatar});
       else if (!create) send({action:"join",pin,name,avatar});
@@ -65,24 +78,26 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,clos
       </div>
       {create && !signedIn ? <Link className={buttonVariants()} href="/dang-nhap">{tr("Hãy đăng nhập để tạo phòng.")}</Link>
       : <fieldset disabled={busy||pending} className="live-fields">
-        {!create && <label>{tr("Mã PIN")}<input autoComplete="off" className="live-pin" required placeholder="0000 0000"
-          inputMode="numeric" pattern="[0-9]{8}" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,8))}/></label>}
-        {create && <label>{tr("Cách chơi")}<select value={self?"self":"live"} onChange={e=>setSelf(e.target.value==="self")}>
+        {!create&&<PinField value={pin} change={setPin}/>}
+        {create && <><label>{tr("Cách chơi")}<select value={self?"self":"live"} onChange={e=>setSelf(e.target.value==="self")}>
           <option value="live">{tr("Trực tiếp bằng PIN")}</option>
           <option value="self">{tr("Giao bài tự làm")}</option>
-        </select></label>}
+        </select></label>
+          <QuizPicker units={units} value={deck} choose={pick}/></>}
         {homework?<p className="live-muted">{tr("Chia sẻ liên kết để mỗi người tự làm trước hạn. Bạn có thể thoát sau khi giao bài.")}</p>:<>
-        <label>{tr("Tên hiển thị")}<input required maxLength={20} autoComplete="nickname" placeholder={tr("Biệt danh trong phòng")}
+        <label>{tr("Tên hiển thị")}<input required aria-invalid={invalidName} aria-describedby={invalidName?"name-error":undefined} maxLength={20} autoComplete="nickname" placeholder={tr("Biệt danh trong phòng")}
           value={name} onChange={e=>setName(e.target.value)}/></label>
-        <Wardrobe value={avatar} closet={closet}/></>}
+        {invalidName&&<p id="name-error" role="alert">{tr("Tên chỉ gồm chữ, số, khoảng trắng, dấu chấm, gạch ngang hoặc gạch dưới.")}</p>}</>}
         {create && <>
-          <label>{tr("Chọn quiz")}<select value={deck} onChange={e=>{
-            const next=units.find(s=>s.id===e.target.value)!;
-            setDeck(next.id);
-            setCount(n=>next.id.includes(":")?next.choices:Math.min(n,next.choices));
-          }}>
-            {units.map(u=><option key={u.id} value={u.id}>{u.id.startsWith("draft:") ? tr("Quiz của tôi")+" · " : ""}{u.group} · {u.name}</option>)}
-          </select></label>
+          {!homework&&<div className="round-presets" role="group" aria-label={tr("Thiết lập nhanh")}>
+            {presets.map(p=>{
+              const n=Math.min(maximum,p.count);
+              return <button key={p.label} type="button" aria-pressed={n===total&&p.seconds===seconds}
+                onClick={()=>{setCount(n);setSeconds(p.seconds);}}>
+                {tr(p.label)}<small>{tr("{0} câu",n)} × {p.seconds}s</small>
+              </button>;
+            })}
+          </div>}
           <div className="live-split">
             <label>{tr("Số câu")}<select value={total} onChange={e=>setCount(Number(e.target.value) as typeof count)}>
               {(homework && custom ? [total] : Array.from({length:maximum},(_,i)=>i+1)).map(n=><option key={n}>{n}</option>)}
@@ -97,6 +112,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,clos
           </div>
           {!(homework && custom) && <div className="live-line live-quantity">
             <span className="live-muted">{tr("Tối đa {0} câu",maximum)}</span>
+            {!homework&&<span className="round-duration"><Timer size={16}/>{tr("Thời gian trả lời")} {responseTime(total,seconds)}</span>}
             <Button type="button" variant="ghost" disabled={total===maximum} onClick={()=>setCount(maximum)}>{tr("Chọn tất cả")}</Button>
           </div>}
           {!homework && <><div>
@@ -108,9 +124,10 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy,clos
             {tr("Thưởng tốc độ tối đa 20 điểm mỗi câu")}</label>
           <p className="live-muted rule-hint">{tr(bonus?"5 giây đầu được 120 điểm. Sau đó, điểm cho câu đúng giảm dần về 100.":"Mỗi câu đúng được 100 điểm, không tính tốc độ.")}</p></>}
         </>}
-        <p className="live-muted">{tr("Chủ phòng lưu báo cáo gồm biệt danh, lựa chọn và thời gian trả lời. Hãy dùng biệt danh không chứa thông tin riêng.")}</p>
+        {!create&&<Wardrobe value={avatar} closet={closet}/>}
+        <p className="live-muted privacy-line">{tr("Chủ phòng lưu báo cáo gồm biệt danh, lựa chọn và thời gian trả lời. Hãy dùng biệt danh không chứa thông tin riêng.")}</p>
         {error && homework && <p role="alert">{tr(error)}</p>}
-        <Button type="submit" disabled={busy || pending || (!homework && (closet.status==="saving"||closet.status==="expired"||!name.trim())) || (!create && pin.length!==8)}>
+        <Button type="submit" disabled={!canSubmit}>
           {tr(homework ? "Tạo liên kết giao bài" : create ? "Tạo PIN" : "Xin vào phòng")}<ArrowRight/></Button>
       </fieldset>}
     </form>

@@ -57,6 +57,7 @@ export function useRoom(initialPin: string) {
       const data:Reply = await res.json();
       if (serial.current!==token) return;
       if ("error" in data) {
+        setDisconnected(data.error==="unavailable");
         if (["needJoin","expired","removed","closed"].includes(data.error)) {
           setView(undefined);
           if (cmd.action==="leave" || cmd.action==="close") history.replaceState(null,"","/phong");
@@ -64,7 +65,7 @@ export function useRoom(initialPin: string) {
         setFailure(data.error==="needJoin" ? undefined : data.error);
         return;
       }
-      setDisconnected(false);
+      setDisconnected(!navigator.onLine);
       const v = data.view;
       if (location.search!=="?pin="+v.pin) history.replaceState(null,"","/phong?pin="+v.pin);
       const received=performance.now();
@@ -72,7 +73,7 @@ export function useRoom(initialPin: string) {
       clock.current=received+left;
       setRemaining(left);
       setView(v);
-      setFailure(previous=>!poll || previous==="unavailable" ? undefined : previous);
+      setFailure(undefined);
       if (v.phase!=="closed" && v.phase!=="finished") {
         const delay = v.phase==="playing" ? Math.min(1500, v.end-v.now+40) : 1900;
         schedule(v.pin, Math.max(200,delay));
@@ -96,6 +97,22 @@ export function useRoom(initialPin: string) {
     return ()=>clearInterval(id);
   },[view?.phase,view?.paused]);
   const pin=view?.pin,match=view?.match;
+  const watching=!!pin&&view?.phase!=="closed"&&view?.phase!=="finished";
+  useEffect(()=>{
+    if(!pin||!watching)return;
+    const sync=()=>{
+      if(!document.hidden&&navigator.onLine&&!locked.current)void send({action:"read",pin});
+    };
+    const offline=()=>setDisconnected(true);
+    window.addEventListener("online",sync);
+    window.addEventListener("offline",offline);
+    document.addEventListener("visibilitychange",sync);
+    return ()=>{
+      window.removeEventListener("online",sync);
+      window.removeEventListener("offline",offline);
+      document.removeEventListener("visibilitychange",sync);
+    };
+  },[pin,watching,send]);
   useEffect(()=>{
     if(!pin||!match||view?.phase!=="finished")return;
     let stopped=false;
@@ -115,7 +132,7 @@ export function useRoom(initialPin: string) {
           setDisconnected(false);
           setView(old=>old&&old.review!==(data.review??undefined)?{...old,review:data.review??undefined}:old);
         }else setDisconnected(true);
-      }catch{if(!stopped)setDisconnected(true);}
+      }catch{if(!stopped&&seen===serial.current)setDisconnected(true);}
       finally{if(!stopped)handle=setTimeout(signal,1900);}
     }
     handle=setTimeout(signal,1700);

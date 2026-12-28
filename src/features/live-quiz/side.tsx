@@ -1,13 +1,14 @@
 import {useEffect,useState} from "react";
 import {ArrowUpRight,Clock3,Library,Users} from "lucide-react";
 import Link from "next/link";
+import {Wardrobe} from "./wardrobe";
 import {RewardTrack} from "./rewards";
 import type {Closet} from "./use-outfit";
 import {Avatar} from "./mascot";
 import {useI18n} from "@/i18n/client";
 
 type Room={pin:string;title:string;players:number;phase:"lobby"|"playing";count:number};
-export function RoomSide({signedIn,avatar,personal,closet}:{closet:Closet;signedIn:boolean;avatar:number;personal:boolean}){
+export function RoomSide({signedIn,avatar,personal,closet,hosting,busy}:{busy:boolean;hosting:boolean;closet:Closet;signedIn:boolean;avatar:number;personal:boolean}){
   const tr=useI18n();
   const [rooms,setRooms]=useState<Room[]>([]);
   useEffect(()=>{
@@ -35,6 +36,7 @@ export function RoomSide({signedIn,avatar,personal,closet}:{closet:Closet;signed
         <Users size={17}/>{r.players}<ArrowUpRight size={18}/>
       </a>)}
     </section>}
+    {hosting&&<div className="host-identity surface"><Wardrobe value={avatar} closet={closet} disabled={busy}/></div>}
     {signedIn&&closet.progress&&<RewardTrack progress={closet.progress} avatar={avatar} closet={closet}/>}
     {signedIn&&<nav className="arena-quick">
       <Link href="/quiz/bao-cao"><Library size={18}/>{tr("Báo cáo trận")}</Link>
