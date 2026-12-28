@@ -991,3 +991,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - `pnpm backup:sql` đã kiểm tra truy cập trực tiếp, tự duyệt sai quyền, bản sửa lỗi thời, giữ bản đã duyệt, gỡ công khai, lọc khóa và giới hạn chủ báo cáo. `pnpm backup:drill` đạt với dữ liệu hai chủ sở hữu và chạy lại yêu cầu xóa một người. Đã kiểm tra trên Supabase thật qua RPC chỉ đọc, khách thấy danh mục trống của cộng đồng và bị chặn khi yêu cầu danh sách báo cáo.
 
 - Trong lượt chạy song song, 30/32 ca khách và 78/80 ca tài khoản đạt ngay. Đã khóa nút ngôn ngữ đến khi có thể nhận phím và chờ nút bật trong kiểm thử. Chạy lại 7 ca khách và 3 ca tài khoản liên quan đều đạt. Tổng cộng đã xác minh 32 ca khách và 80 ca tài khoản qua các lượt chạy.
+
+### Xác minh đợt 13.2 trên Beta
+
+- Đã phát hành [2e1dd79](https://github.com/Huuviet05/hanami/commit/2e1dd79fde4001dc2cf28d5c469a3dbab94a4d8c) lên [Vercel](https://vercel.com/veito/hanami-nihongo/47EkPYd9F1cQFy4Kxobt9mrxi47d). Cả 33 kiểm tra của `pnpm beta:check` đều đạt trên tên miền chính. Khách xem được thư viện, được chuyển đến đăng nhập khi mở trang soạn quiz hoặc báo cáo và không nhận dữ liệu trận khi chưa vào phòng.
+- Ca Playwright riêng trên [thư viện Beta](https://hanami-nihongo.vercel.app/quiz) đạt. Đã xem ảnh 360 px, lọc N3 bằng bàn phím, tìm “danh tu”, mở đúng bài luyện, đổi sang tiếng Nhật và kiểm tra chiều rộng ở 360 px và 640 px. Các thao tác ghi có đăng nhập, duyệt, chơi theo đội và lưu báo cáo đã thử trong môi trường cách ly. Không tạo quiz cộng đồng hay trận thử trên tài khoản thật.
