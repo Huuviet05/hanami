@@ -32,7 +32,7 @@ import { profile, type session } from "./session";
 const quickLinks = [
   { href: "/bo-the", label: "Bộ thẻ", artIndex: 0 },
   { href: "/luyen-tap", label: "Luyện tập", artIndex: 3 },
-  { href: "/jlpt", label: "JLPT N5", artIndex: 1 },
+  { href: "/jlpt", label: "Tra cứu JLPT", artIndex: 1 },
   { href: "/thong-ke", label: "Thống kê", artIndex: 4 },
 ];
 
@@ -312,7 +312,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             <div className="jlpt-actions">
               <Link href="/jlpt" className={buttonVariants({ variant: "outline", size: "small" })}>
                 <Target size={15} />
-                {tr("Luyện N5 rút gọn")}
+                {tr("Tra cứu JLPT")}
               </Link>
               <Link href="/thong-ke" className={buttonVariants({ variant: "outline", size: "small" })}>
                 <BarChart3 size={15} />

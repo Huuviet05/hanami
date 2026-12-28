@@ -1,0 +1,87 @@
+.nav, .root { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.nav {
+  display: flex;
+  gap: 24px;
+  margin: 12px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  padding: 10px 2px;
+  min-height: 48px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.nav a[aria-current] { color: var(--accent); border-color: var(--primary); }
+.root a, .root button { scroll-margin-top: 96px; }
+.root svg { flex-shrink: 0; }
+.levels, .years, .months { display: grid; gap: 8px; }
+.levels { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 480px; margin-bottom: 28px; }
+.root nav a {
+  display: grid;
+  min-height: 48px;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.levels a { font-size: 1.14rem; }
+.root nav a[aria-current] { background: var(--tint); color: var(--accent); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 43%); gap: clamp(28px, 4vw, 64px); align-items: start; }
+.root h2 { font-size: 1.35rem; }
+.explain { font-size: .935rem; margin-top: 7px; line-height: 1.65; color: var(--muted); max-width: 74ch; }
+.years { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; }
+.months { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 20px; }
+.detail { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.band {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  padding: 19px 22px;
+  background-color: #243455;
+  background-image: repeating-radial-gradient(ellipse at 105% 180%, transparent 0 13px, #b3c4eb24 14px 15px);
+}
+.band h2 { font-size: 1.55rem; }
+.band span { font-weight: 700; color: #ffc0ca; border: 2px solid; border-radius: 4px; padding: 1px 5px; transform: rotate(5deg); white-space: nowrap; }
+.inner { padding: 22px; }
+.inner h3, .mark, .root a[target], .sources > a { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.root a[target], .sources > a, .mark { min-height: 44px; color: var(--blue); width: fit-content; font-size: .925rem; }
+.mark { cursor: pointer; }
+.mark[aria-pressed=true] { color: var(--success); }
+.ref { margin-top: 18px; padding-top: 16px; border-block: 1px dashed var(--line); }
+.sources { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 26px; margin-top: 24px; border-top: 1px solid var(--line); padding-block: 10px; }
+.books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-block: 24px; }
+.books article { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 4px 14px 14px 4px; overflow: hidden; }
+.books article > div:last-child { padding: 20px; flex: 1; }
+.books h3 { font-size: 1.35rem; font-weight: 700; }
+.spine { writing-mode: vertical-rl; text-align: center; letter-spacing: .28em; font-weight: 700; color: white; background: #243455; padding: 10px; box-shadow: inset -5px 0 0 #0002; }
+.books article:nth-child(2) .spine { background: #992b47; }
+@media (hover:hover) {
+  .root a[target]:hover, .sources a:hover, .mark:hover { text-decoration: underline; }
+  .nav a:hover { color: var(--accent); }
+  .root nav a:not([aria-current]):hover { border-color: var(--edge); }
+}
+@media (max-width: 915px) {
+  .layout, .books { grid-template-columns: minmax(0, 1fr); }
+  .levels { max-width: none; }
+}
+@media (max-width: 600px) {
+  .nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin-bottom: 16px; }
+  .nav a { font-size: .85rem; text-align: center; justify-content: center; }
+  .levels, .years { gap: 6px; }
+  .levels { margin-bottom: 20px; }
+  .years { margin-block: 14px; }
+  .years a { font-size: .93rem; }
+  .months { padding-top: 14px; }
+  .inner, .band, .books article > div:last-child { padding: 16px; }
+  .band h2 { font-size: 1.32rem; }
+  .layout { gap: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav a, .root nav a { transition: background-color .15s, color .15s, border-color .15s; }
+}

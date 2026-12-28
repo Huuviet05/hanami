@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { learner } from "@/features/study/repository";
@@ -6,30 +7,60 @@ import { JlptSetup } from "@/features/quiz/jlpt-setup";
 import { ActivityTracker } from "@/features/study/activity-tracker";
 import { inventory, selection } from "@/features/jlpt/catalog";
 import { bankVersion } from "@/features/jlpt/forms";
+import { archiveQuery, archiveUrl } from "@/features/jlpt/sources";
+import { SourceBrowser } from "@/features/jlpt/source-browser";
+import styles from "@/features/jlpt/archive.module.css";
 
 export async function generateMetadata() {
   const tr = await getI18n();
-  return { title: tr("Ngân hàng JLPT") };
+  return { title: tr("Tra cứu JLPT") };
 }
 
 export default async function JlptPage({ searchParams }: PageProps<"/jlpt">) {
-  const user = await learner();
-  const [tr, params, overview, response] = await Promise.all([
-    getI18n(), searchParams, getPracticeOverview(user),
+  const [user, params, tr] = await Promise.all([learner(), searchParams, getI18n()]);
+  const query = archiveQuery(user.target, params);
+  const base = archiveUrl(query);
+  const tabs = [
+    ["history", base, tr("Kỳ thi các năm")],
+    ["books", base + "&view=books", tr("Tuyển tập chính thức")],
+    ["practice", base + "&view=practice", tr("Bài luyện Hanami")],
+  ] as const;
+  return (
+    <Frame role={user.role}>
+      <h1>{tr("Tra cứu JLPT")}</h1>
+      <nav aria-label={tr("Chọn tài liệu JLPT")} className={styles.nav}>
+        {tabs.map(([id, href, label]) => (
+          <Link key={id} href={href} aria-current={query.view === id ? "page" : undefined}>{label}</Link>
+        ))}
+      </nav>
+      {query.view === "practice" ? (
+        <Practice user={user} params={params} />
+      ) : (
+        <SourceBrowser owner={user.id} period={query} showBooks={query.view === "books"} />
+      )}
+    </Frame>
+  );
+}
+
+async function Practice({ user, params }: {
+  user: Awaited<ReturnType<typeof learner>>;
+  params: Record<string, unknown>;
+}) {
+  const [tr, overview, response] = await Promise.all([
+    getI18n(), getPracticeOverview(user),
     user.db.rpc("question_bank_count", { payload: { mode: "jlpt", bank_version: bankVersion } }),
   ]);
   const bank = inventory.safeParse(response.data);
   const open = overview?.open_attempts.filter((item) => item.mode === "jlpt") ?? [];
   return (
-    <Frame role={user.role}>
+    <>
       <ActivityTracker />
-      <p className="kicker">{tr("Luyện theo cấp độ, kỹ năng và dạng câu.")}</p>
-      <h1 className="mb-6">{tr("Ngân hàng JLPT")}</h1>
+      <p className="mb-5 text-muted">{tr("Câu hỏi do Hanami biên soạn. Không thuộc đề thi các năm.")}</p>
       {bank.success ? (
-        <JlptSetup bank={bank.data} open={open} initial={selection(bank.data.facets, user.target, params)} />
+        <JlptSetup key={JSON.stringify(params)} bank={bank.data} open={open} initial={selection(bank.data.facets, user.target, params)} />
       ) : (
-        <p role="alert">{tr("Chưa tải được ngân hàng JLPT. Hãy tải lại trang.")}</p>
+        <p role="alert">{tr("Chưa tải được bài luyện Hanami. Hãy tải lại trang.")}</p>
       )}
-    </Frame>
+    </>
   );
 }

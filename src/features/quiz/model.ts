@@ -299,7 +299,7 @@ export const modeLabels: Record<QuizMode, string> = {
   quick: "Luyện nhanh",
   kana: "Luyện bảng chữ",
   particle: "Bài tập trợ từ",
-  jlpt: "Ngân hàng JLPT",
+  jlpt: "Bài luyện Hanami",
   mistake: "Luyện lại câu sai",
 };
 

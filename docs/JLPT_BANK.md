@@ -1,6 +1,19 @@
-# Ngân hàng luyện JLPT · Hanami 2026.1
+# Tra cứu JLPT và bài luyện Hanami
 
-Mở [/jlpt](https://hanami-nihongo.vercel.app/jlpt) sau khi đăng nhập. Chọn cấp, kỹ năng, dạng, chủ đề và 1–20 câu. Chọn trực tiếp một dạng sẽ chọn luôn kỹ năng tương ứng. Có thể thử loa bằng tiếng bíp độc lập khi trong bộ lọc có câu nghe. Không phát trước tệp của bài, không tính giờ và không tạo lượt khi thử loa.
+## Kỳ thi, tài liệu gốc và quyền sử dụng
+
+[Tra cứu theo kỳ](https://hanami-nihongo.vercel.app/jlpt) hiển thị lịch sử toàn cầu 2010–2025. [Số liệu JLPT](https://www.jlpt.jp/e/statistics/index.html) và [bảng các kỳ từ năm 2010](https://www.jlpt.jp/statistics/pdf/2025_1_9.pdf#page=28) ghi nhận tháng 7/2010 chỉ có N1–N3, tháng 7/2020 hủy toàn cầu. Tháng tổ chức thi không chứng minh nguồn của một bộ câu hỏi.
+
+**Số nguyên đề N1–N5 theo kỳ đã xác minh và được phép phát hành trong Hanami hiện là 0.** Ban tổ chức có [thông báo về đề và đáp án](https://www.jlpt.jp/topics/202401191708325413.html). Khi có nguồn mới, đối chiếu cấp, tháng, năm, bản phát hành, số câu theo thứ tự, đáp án, tài liệu nghe, hình ảnh và phạm vi sử dụng từng phần. Chỉ mở nguyên đề sau khi có bằng chứng xác thực và duyệt biên tập. Không bổ sung câu tự tạo, ghép đề từ câu lẻ hoặc chuyển bài ôn tập sang đề gốc bằng cách đổi nhãn.
+
+- [Tuyển tập chính thức](https://hanami-nihongo.vercel.app/jlpt?view=books) có liên kết tới 10 hồ sơ sách tại nhà xuất bản Bonjinsha. [Japan Foundation](https://www.jpf.go.jp/e/publish/japanese/index.html) và [nhà xuất bản](https://www.bonjinsha.com/item/9380) xác nhận hai tập năm 2012 và 2018 tuyển chọn câu đã dùng sau khi đổi cấu trúc. Đây là năm xuất bản. [Trang tài liệu chính thức](https://www.jlpt.jp/e/samples/sampleindex.html) có thể chuyển tới [thông báo bảo trì](https://www.jlpt.jp/maintenance.html).
+- Thư viện Quốc hội Nhật Bản có hồ sơ sách đề và đáp án theo hệ cũ cho các kỳ [năm 2008 cấp 1–2](https://ndlsearch.ndl.go.jp/books/R100000002-I000010122738), [cấp 3–4](https://ndlsearch.ndl.go.jp/books/R100000002-I000010122755), [2009 kỳ 1 cấp 1–2](https://ndlsearch.ndl.go.jp/books/R100000002-I000010635122), [2009 kỳ 2 cấp 1–2](https://ndlsearch.ndl.go.jp/books/R100000002-I000010915856) và [cấp 3–4](https://ndlsearch.ndl.go.jp/books/R100000002-I000010915861). Không tự quy đổi sang cấp N.
+- [Ôn JLPT](https://onjlpt.com/n3/202507) gọi các trang này là đề ôn tập. Hanami dẫn tới một số trang theo kỳ đã kiểm tra và dùng liên kết theo cấp cho các trường hợp khác. Không nhập lại nội dung từ dịch vụ này. Xem [điều khoản của Ôn JLPT](https://onjlpt.com/terms) và [quy định của JLPT về sử dụng tài liệu](https://www.jlpt.jp/e/policy.html).
+- Phiếu trả lời trống dùng với tài liệu riêng. Chọn kỹ năng và số câu, sau đó nhập đáp án đối chiếu từ tài liệu. Không sinh đáp án. Chỉ giữ lựa chọn trong bộ nhớ của thẻ trình duyệt. Dấu đã luyện có thể bật hoặc tắt thủ công, lưu cục bộ theo tài khoản, cấp, tháng và năm. Không ghi điểm vào hồ sơ, lịch ôn hay thành tích.
+
+## Bài luyện Hanami 2026.1
+
+Mở [Bài luyện Hanami](https://hanami-nihongo.vercel.app/jlpt?view=practice) sau khi đăng nhập. Chọn cấp, kỹ năng, dạng, chủ đề và 1–20 câu. Chọn trực tiếp một dạng sẽ chọn luôn kỹ năng tương ứng. Có thể thử loa bằng tiếng bíp độc lập khi trong bộ lọc có câu nghe. Không phát trước tệp của bài, không tính giờ và không tạo lượt khi thử loa.
 
 Đây là danh mục nội bộ áp dụng năm 2026 cho câu trắc nghiệm chọn một đáp án. Kết quả gồm số câu đúng và tỷ lệ luyện tập. Không dùng tỷ lệ này để kết luận đỗ, trượt hoặc quy đổi điểm JLPT. Chưa có đề thi chính thức hoặc đề mô phỏng đủ phần.
 

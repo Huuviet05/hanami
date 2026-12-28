@@ -47,6 +47,69 @@ const capture = async (page: Page, name: string) => {
   }
 };
 
+test("JLPT · tra cứu theo kỳ tách biệt bài Hanami và chấm phiếu trên máy", async ({ page }) => {
+  const practiceRequests: string[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).pathname.startsWith("/api/v1/attempts")) practiceRequests.push(req.method());
+  });
+  await login(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/jlpt?level=N3&year=2025&month=7");
+  const byLink = (name: string) => page.getByRole("link", { name, exact: true });
+  const byButton = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(page.getByRole("heading", { name: "N3 · Tháng 7/2025" })).toBeVisible();
+  await expect(page.getByText("Chưa có đề gốc đã xác minh")).toBeVisible();
+  await expect(byLink("Mở bài ôn tập trên Ôn JLPT")).toHaveAttribute("href", "https://onjlpt.com/n3/202507");
+  await expect(page.getByRole("button", { name: /Bắt đầu luyện/ })).toHaveCount(0);
+  await capture(page, "archive-desktop");
+  await byButton("Đánh dấu đã luyện").click();
+  await expect(byButton("Đã luyện trên máy này")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(byButton("Đã luyện trên máy này")).toBeVisible();
+  await byLink("2020").press("Enter");
+  await expect(page.getByText(/hủy trên toàn thế giới/)).toBeVisible();
+  await expect(byLink("Tháng 7")).toHaveCount(0);
+  await expect(byButton("Đánh dấu đã luyện")).toBeVisible();
+  await byLink("N5").click();
+  await byLink("2010").click();
+  await expect(page.getByText(/chỉ thi N1, N2 và N3/)).toBeVisible();
+  await expect(byLink("Tháng 7")).toHaveCount(0);
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await fit(page);
+  await capture(page, "archive-mobile");
+  await byLink("Tuyển tập chính thức").click();
+  await expect(page.getByText("ISBN 9784893589408")).toBeVisible();
+  await expect(byLink("Xem thông tin sách").last()).toHaveAttribute("href", "https://www.bonjinsha.com/item/9400");
+  await fit(page);
+  await byButton("Dùng phiếu trả lời").last().click();
+  await page.getByRole("spinbutton").fill("3");
+  await byButton("Mở phiếu trống").click();
+  await byButton("Câu 1 · Chọn 1").press("Space");
+  await byButton("Câu 2 · Chọn 2").click();
+  await expect(page.getByText(/Đã chọn 2\/3 câu/)).toBeVisible();
+  await byButton("Đối chiếu đáp án").click();
+  const key = page.getByLabel("Đáp án từ tài liệu của bạn");
+  await key.fill("120");
+  await byButton("Chấm bằng đáp án đã nhập").click();
+  await expect(page.getByText(/Dùng số từ 1 đến 4/)).toBeVisible();
+  await key.fill("１ ４ ３");
+  await key.press("Enter");
+  await expect(byButton("Chấm bằng đáp án đã nhập")).toBeVisible();
+  await byButton("Chấm bằng đáp án đã nhập").click();
+  await expect(page.getByText("Đúng 1/3 câu")).toBeVisible();
+  await expect(page.getByText("Sai 1 · Bỏ trống 1")).toBeVisible();
+  await fit(page);
+  await capture(page, "archive-sheet");
+  page.once("dialog", dialog => dialog.accept());
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(practiceRequests).toEqual([]);
+  await byLink("Bài luyện Hanami").click();
+  await expect(page.getByText(/Câu hỏi do Hanami biên soạn/)).toBeVisible();
+  await expect(page.getByText("Chưa có đề gốc đã xác minh")).toHaveCount(0);
+});
+
 test("JLT-02 · cấp, dạng, chủ đề, bàn phím và luyện lại N3", async ({ page }) => {
   const extras = JSON.parse(readFileSync("seed/n3/practice/n3-v1.json", "utf8"));
   const source: FixtureQuestion[] = [];
@@ -67,7 +130,7 @@ test("JLT-02 · cấp, dạng, chủ đề, bàn phím và luyện lại N3", as
   state.quiz = quizFixture(source);
   await login(page);
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.goto("/jlpt");
+  await page.goto("/jlpt?view=practice");
   await page.getByRole("button", { name: /^N4/ }).click();
   await expect(page.getByText("Chưa có câu đã duyệt cho lựa chọn này.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Bắt đầu luyện/ })).toBeDisabled();
@@ -299,7 +362,7 @@ test("GRM-02 & JLT-01 · bài tập trợ từ phân tích đúng/sai và JLPT N
   await expect(page.getByText(/Vai trò của を/).first()).toBeVisible();
 
   // JLPT N5 short practice disclaimer before and after submit.
-  await page.goto("/jlpt");
+  await page.goto("/jlpt?view=practice");
   await expect(page.getByText(/Bài luyện tập rút gọn N5\./)).toBeVisible();
   await page.getByRole("button", { name: /Từ vựng/ }).click();
   await page.getByRole("button", { name: "Bắt đầu luyện N5 rút gọn" }).click();
@@ -456,7 +519,7 @@ test("Responsive & zoom 200% · kiểm tra 6 viewport không cuộn ngang và ch
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const path of ["/luyen-tap", "/luyen-tap/tro-tu", "/jlpt", "/so-loi", "/bang-chu?tab=luyen"]) {
+    for (const path of ["/luyen-tap", "/luyen-tap/tro-tu", "/jlpt", "/jlpt?view=practice", "/jlpt?view=books", "/so-loi", "/bang-chu?tab=luyen"]) {
       await page.goto(path);
       await fit(page);
     }

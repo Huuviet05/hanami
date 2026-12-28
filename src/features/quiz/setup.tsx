@@ -130,7 +130,7 @@ export function PracticeSetup({
           {tr("Bài tập trợ từ")}
         </Link>
         <Link href="/lo-trinh/n3">{tr("Nghe và shadowing N3")}</Link>
-        <Link href="/jlpt">{tr("Ngân hàng JLPT")}</Link>
+        <Link href="/jlpt">{tr("Tra cứu JLPT")}</Link>
         <Link href="/bang-chu?tab=luyen">{tr("Luyện bảng chữ")}</Link>
       </div>
 
@@ -313,9 +313,9 @@ export function PracticeSetup({
         </Link>
         <Link href="/jlpt" className="surface grid gap-2 p-5 hover:border-accent">
           <Sparkles className="text-ink-blue" />
-          <strong>{tr("Ngân hàng JLPT")}</strong>
+          <strong>{tr("Tra cứu JLPT")}</strong>
           <p className="text-sm text-muted">
-            {tr("Luyện theo cấp độ, kỹ năng và dạng câu.")}
+            {tr("Tra cứu kỳ thi và tuyển tập câu từng thi.")}
           </p>
         </Link>
         <Link href="/bang-chu?tab=luyen" className="surface grid gap-2 p-5 hover:border-accent">

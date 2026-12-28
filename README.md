@@ -57,7 +57,7 @@ Vào [Ôn thẻ](http://localhost:3000/on-the), chọn **Xem đáp án**, rồi 
 
 ### Luyện tập, ngân hàng JLPT và Sổ lỗi
 
-Sau khi đăng nhập, mở [Luyện tập](http://localhost:3000/luyen-tap) để tạo bài luyện nhanh (5/10/20 câu, không lặp), [Bài tập trợ từ](http://localhost:3000/luyen-tap/tro-tu) để luyện điền trợ từ theo ngữ cảnh, hoặc [Ngân hàng JLPT](http://localhost:3000/jlpt) để chọn 1–20 câu theo cấp độ, kỹ năng, dạng và chủ đề. Xem [danh mục và độ phủ](./docs/JLPT_BANK.md). Trong [Bảng chữ](http://localhost:3000/bang-chu?tab=luyen), chọn tab **Luyện nhận mặt chữ** để luyện Hiragana/Katakana theo hàng ngay cả khi kho bài còn trống.
+Sau khi đăng nhập, mở [Luyện tập](http://localhost:3000/luyen-tap) để tạo bài luyện nhanh (5/10/20 câu, không lặp), [Bài tập trợ từ](http://localhost:3000/luyen-tap/tro-tu) để luyện điền trợ từ theo ngữ cảnh, hoặc [Tra cứu JLPT](http://localhost:3000/jlpt) để chọn kỳ, xem tuyển tập chính thức và dùng phiếu trả lời với tài liệu riêng. [Bài luyện Hanami](http://localhost:3000/jlpt?view=practice) có 1–20 câu theo cấp độ, kỹ năng, dạng và chủ đề. Các bài này không phải đề từng thi. Xem [danh mục và độ phủ](./docs/JLPT_BANK.md). Trong [Bảng chữ](http://localhost:3000/bang-chu?tab=luyen), chọn tab **Luyện nhận mặt chữ** để luyện Hiragana/Katakana theo hàng ngay cả khi kho bài còn trống.
 
 Các câu sai hoặc bỏ trống khi nộp bài tự động vào [Sổ lỗi](http://localhost:3000/so-loi). Người học có thể mở lại lời giải, lưu từ liên kết vào bộ thẻ (giữ nguyên lịch FSRS nếu trùng) và chọn câu để luyện lại theo lộ trình `Cần ôn → Đang củng cố → Đã khắc phục` qua 2 ngày khác nhau không dùng gợi ý.
 

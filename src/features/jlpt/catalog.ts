@@ -83,7 +83,7 @@ export function selection(rows: Facet[], target: string, query: Record<string, u
 }
 
 export function retryBank(config: Record<string, unknown>) {
-  const query = new URLSearchParams();
+  const query = new URLSearchParams({ view: "practice" });
   for (const key of ["level", "jlpt_group", "form", "topic"] as const) {
     if (typeof config[key] === "string") query.set(key, config[key]);
   }

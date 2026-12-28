@@ -299,7 +299,7 @@ test("Redesign · Quiz chuyển câu theo hướng, JLPT tắt trang trí, Compl
   await expect(page).toHaveURL(quizUrl);
 
   // JLPT mode disables decorative motion.
-  await page.goto("/jlpt");
+  await page.goto("/jlpt?view=practice");
   await page.getByRole("button", { name: /Từ vựng/ }).click();
   await page.getByRole("button", { name: "Bắt đầu luyện N5 rút gọn" }).click();
   await page.getByRole("button", { name: /Làm \d+ câu hiện có/ }).click();
