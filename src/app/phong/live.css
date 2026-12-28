@@ -3,6 +3,8 @@
 .live-intro,.live-line,.live-row,.live-tabs,.live-tabs button,.live-fields .live-check,.live-choices button {display:flex; gap:.7rem; align-items:center;}
 .live-line { justify-content:space-between; flex-wrap:wrap; }
 .live-invite .live-line {justify-content:center;}
+.live-quantity {margin-block:-.6rem;}
+.live-quantity button {color:var(--accent);}
 .live-intro svg, .live-row svg, .live-link, .live-notice, .live-code,.live-clock,.live-rank[data-me=true] {color:var(--accent);}
 .live-notice {font-weight:600; padding:.8rem; border-left:3px solid currentColor; background:var(--panel);}
 .live-muted {font-size:.9rem; color:var(--muted); line-height:1.6;}

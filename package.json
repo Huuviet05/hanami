@@ -38,6 +38,7 @@
     "test": "node check.mjs && node --import ./tests/fixtures/ts-resolve.mjs --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "test:live": "node tests/fixtures/live-sql.mjs",
+    "test:live:load": "node tests/fixtures/live-sql.mjs --load --fast-long --workers=1",
     "test:accounts": "playwright test"
   },
   "dependencies": {

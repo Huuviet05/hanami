@@ -21,7 +21,7 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
   const capacity=units.find(s=>s.id===deck)!.choices;
   const [teams,setTeams]=useState(false);
   const custom=deck.includes(":");
-  const [count,setCount]=useState(5);
+  const [count,setCount]=useState(custom ? capacity : Math.min(5,capacity));
   const router=useRouter();
   const [self,setSelf]=useState(selfPaced);
   const [pending,setPending]=useState(false);
@@ -29,8 +29,8 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
   const [avatar,setAvatar]=useState(0);
   const [hours,setHours]=useState<z.infer<typeof duration>>(24);
   const homework=create && self;
-  const maximum=homework ? capacity : Math.min(10,capacity);
-  const total=custom ? capacity : Math.min(maximum,count);
+  const maximum=capacity;
+  const total=homework && custom ? capacity : Math.min(maximum,count);
   async function createAssignment(){
     if(pending)return;
     setPending(true);
@@ -71,12 +71,16 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
           value={name} onChange={e=>setName(e.target.value)}/></label>
         <Avatars value={avatar} onChange={setAvatar}/></>}
         {create && <>
-          <label>{tr("Chọn quiz")}<select value={deck} onChange={e=>setDeck(e.target.value)}>
+          <label>{tr("Chọn quiz")}<select value={deck} onChange={e=>{
+            const next=units.find(s=>s.id===e.target.value)!;
+            setDeck(next.id);
+            setCount(n=>next.id.includes(":")?next.choices:Math.min(n,next.choices));
+          }}>
             {units.map(u=><option key={u.id} value={u.id}>{u.id.startsWith("draft:") ? tr("Quiz của tôi")+" · " : ""}{u.group} · {u.name}</option>)}
           </select></label>
           <div className="live-split">
             <label>{tr("Số câu")}<select value={total} onChange={e=>setCount(Number(e.target.value) as typeof count)}>
-              {(custom ? [total] : Array.from({length:maximum},(_,i)=>i+1)).map(n=><option key={n}>{n}</option>)}
+              {(homework && custom ? [total] : Array.from({length:maximum},(_,i)=>i+1)).map(n=><option key={n}>{n}</option>)}
             </select></label>
             {homework?<label>{tr("Thời hạn")}<select value={hours} onChange={e=>setHours(Number(e.target.value) as typeof hours)}>
               <option value="1">{tr("1 giờ")}</option>
@@ -86,6 +90,10 @@ export function Entry({units,signedIn,source,initialPin,selfPaced,send,busy}:Opt
               {[10,20,30,60].map(n=><option key={n}>{n}</option>)}
             </select></label>}
           </div>
+          {!(homework && custom) && <div className="live-line live-quantity">
+            <span className="live-muted">{tr("Tối đa {0} câu",maximum)}</span>
+            <Button type="button" variant="ghost" disabled={total===maximum} onClick={()=>setCount(maximum)}>{tr("Chọn tất cả")}</Button>
+          </div>}
           {!homework && <><div>
             <label className="live-check"><input type="checkbox" checked={teams} onChange={e=>setTeams(e.target.checked)}/>
               {tr("Thi theo đội")}</label>

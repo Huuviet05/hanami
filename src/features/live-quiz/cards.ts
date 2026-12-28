@@ -21,10 +21,10 @@ export async function makeCards(cmd:{source:string;count:number},key:string,secr
   } else {
     const [scope,id] = cmd.source.split(":");
     const doc = await readQuiz(id,scope==="draft");
-    if (!doc || (scope==="draft" && !doc.mine) || doc.body.questions.length!==cmd.count)
+    if (!doc || (scope==="draft" && !doc.mine) || cmd.count>doc.body.questions.length)
       return null;
     title = doc.body.title;
-    cards = doc.body.questions.map(q=>({question:{prompts:[q.prompt],options:q.options,...(q.kind?{kind:q.kind}:{})},
+    cards = doc.body.questions.slice(0,cmd.count).map(q=>({question:{prompts:[q.prompt],options:q.options,...(q.kind?{kind:q.kind}:{})},
       correct:q.correct,reading:"",explanation:q.explanation}));
   }
   return {title,cards};

@@ -1,7 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
+import { change, type Game } from "../src/features/live-quiz/game";
+import type { Command } from "../src/features/live-quiz/model";
 import { randomUUID } from "node:crypto";
 import { fixture } from "./fixtures/auth-server";
 import { login } from "./fixtures/auth-emulator";
+
+import { runLoad } from "./fixtures/live-load";
 
 const games=new Map<string,{game:unknown;revision:string}>();
 const {state,server}=fixture(async (payload,rpc,token)=>{
@@ -14,7 +18,13 @@ const {state,server}=fixture(async (payload,rpc,token)=>{
   if (rpc==="quiz_studio") return {mine:[],public:[],queue:[]};
   const before=games.get(p.pin);
   if (p.op==="create" && before || p.op==="write" && before?.revision!==p.revision) return {error:"conflict"};
-  if (p.op!=="read") games.set(p.pin,{game:p.game,revision:randomUUID()});
+  if(before && (p.op==="answer"||p.op==="join")){
+    const cmd=payload as {key:string} & Command;
+    const result=change(before.game as Game,cmd.key,{...cmd,action:p.op} as Command,Date.now());
+    if(result!=="write" && result!=="read")return {error:result};
+    if(result==="write")before.revision=randomUUID();
+  }
+  if (p.op==="create"||p.op==="write") games.set(p.pin,{game:p.game,revision:randomUUID()});
   return games.has(p.pin)?{...games.get(p.pin),now:Date.now()}:{error:"expired"};
 });
 test.beforeAll(async()=>{
@@ -36,7 +46,14 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
   else await host.goto("/phong?deck=N3-1");
   await expect(host.locator(".live-wrap h1")).toHaveText("Phòng quiz");
   await host.getByLabel("Tên hiển thị").fill("Vân",{timeout:5000});
-  await host.getByRole("combobox",{name:"Số câu",exact:true}).selectOption("3",{timeout:5000});
+  const count=host.getByRole("combobox",{name:"Số câu",exact:true});
+  if(sql){
+    await expect(count.locator("option")).toHaveCount(3);
+    await count.selectOption("1");
+    await button(host,"Chọn tất cả").click();
+    await expect(count).toHaveValue("3");
+  }
+  await count.selectOption("3",{timeout:5000});
   await host.getByRole("checkbox",{name:"Thi theo đội"}).check();
   await button(host,"Thỏ").click();
   await shot(host,"host");
@@ -211,3 +228,12 @@ test("LIV-09 · tự làm sau khi chủ phòng thoát, nộp riêng, khóa đáp
     await expect(other.locator(".match-report")).toContainText("0%");
   }finally{await guest.close();await other.close();}
 });
+
+for(const total of [15,188] as const){
+  test("LIVE LOAD · 30 simultaneous players · "+total+" questions", async({page,playwright,baseURL})=>{
+    test.skip(process.env.HANAMI_LIVE_LOAD!=="1"||process.env.HANAMI_LIVE_SQL!=="1","Opt-in isolated load test");
+    test.setTimeout(20*60*1000);
+    await login(page);
+    await runLoad(page,playwright,baseURL,total);
+  });
+}

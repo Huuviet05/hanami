@@ -33,6 +33,28 @@ function begin(room: Game, now: number) {
   for (const p of room.players) delete p.answer;
 }
 
+export type RoomSnapshot = {
+  game:Game; revision:string; now:number;
+  picks?:Record<string,[choice:number,received:number]>;
+  count?:number|null;
+};
+
+// Polls carry only this turn. A host transition loads the full game, applies
+// the same persisted picks, then saves it with the matching revision.
+export function materialize(snapshot:RoomSnapshot) {
+  const {game, count, picks}=snapshot;
+  if(count!=null) {
+    const card=game.cards[0];
+    game.cards=new Array<Card>(count);
+    game.cards[game.turn]=card;
+  }
+  for(const [key,[choice,received]] of Object.entries(picks??{})){
+    const action=change(game,key,{action:"answer",turn:game.turn,choice,pin:""},received);
+    if(action!=="write") throw new Error("Invalid pending choice");
+  }
+  return game;
+}
+
 // Each invocation owns a fresh server snapshot. Only changed revisions get written.
 export function change(room: Game, key: string, cmd: Command, now: number): "write" | "read" | Failure {
   const me = room.players.find(p => p.key === key);

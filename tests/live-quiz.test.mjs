@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, change, present } from "../src/features/live-quiz/game.ts";
+import { createGame, change, present, materialize } from "../src/features/live-quiz/game.ts";
 import { mutation, questionView, quiz } from "../src/features/quiz-studio/model.ts";
 import { report, teamScores } from "../src/features/live-quiz/report.ts";
 import { command } from "../src/features/live-quiz/model.ts";
@@ -157,4 +157,28 @@ test("LIV · 30-player roster, reconnect from the same participant, no points on
   assert.equal(result.report.details[0].average,null);
   assert.deepEqual(result.report.teams.map(t=>t.size),[15,15]);
   assert.equal(result.report.teams[0].team,2);
+});
+test("LIV · count and turns above 10, shared scoring for compact reads and durable transitions",()=>{
+  const create={action:"create",source:"N2-4",count:188,name:"An",seconds:60,bonus:true};
+  assert.ok(command.safeParse(create).success);
+  for(const count of [0,-2,1.25,Number.MAX_SAFE_INTEGER+1])assert.ok(!command.safeParse({...create,count}).success);
+  assert.ok(command.safeParse({...answer,turn:187}).success);
+  assert.ok(command.safeParse({action:"next",pin,turn:187}).success);
+  assert.ok(!command.safeParse({...answer,turn:-1}).success);
+  const state=playing();
+  state.turn=187;
+  state.cards=Array(188).fill(state.cards[0]);
+  const picks={host:[0,state.start+500],guest:[1,state.start+900]};
+  const compact=materialize({game:{...structuredClone(state),cards:[state.cards[187]]},count:188,picks});
+  const complete=materialize({game:state,picks});
+  const display=present(compact,pin,"host",state.start+1000);
+  assert.deepEqual(display,present(complete,pin,"host",state.start+1000));
+  assert.equal(display.count,188);
+  assert.equal(display.phase,"reveal");
+  assert.equal(display.players[0].points,119);
+  assert.equal(change(complete,"host",{action:"next",turn:187,pin},state.end),"write");
+  assert.equal(complete.phase,"finished");
+  const finish=present(complete,pin,"host",state.end);
+  assert.equal(finish.report.items[187].average,700);
+  assert.equal(finish.report.items[186].skipped,2);
 });

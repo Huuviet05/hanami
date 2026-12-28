@@ -3,12 +3,11 @@ import { createHmac, randomBytes, randomInt } from "node:crypto";
 import { client, cookieOptions, settings, serverDb } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database";
 import { session } from "@/features/account/session";
-import { change, createGame, present, type Game } from "@/features/live-quiz/game";
+import { change, createGame, present, materialize, type RoomSnapshot } from "@/features/live-quiz/game";
 import { makeCards } from "@/features/live-quiz/cards";
-import { command, type Reply } from "@/features/live-quiz/model";
+import { command, type Reply, type Failure } from "@/features/live-quiz/model";
 
-type Snapshot = { game: Game; revision: string; now: number };
-type Stored = Snapshot | { error: "limit" | "conflict" | "expired" | "unavailable" };
+type Stored = RoomSnapshot | { error: Failure | "conflict" };
 const reply = (value: Reply) => Response.json(value, { headers:{ "Cache-Control":"private, no-store" } });
 
 export async function POST(req: Request) {
@@ -32,11 +31,11 @@ export async function POST(req: Request) {
     const jar = await cookies();
     let guest = jar.get("hanami-player")?.value;
     if (!user && cmd.action === "create") return reply({error:"signin"});
-    if (!user && (!guest || !/^[0-9a-f]{64}$/.test(guest))) {
-      if (cmd.action !== "join") return reply({error:"needJoin"});
-      guest = randomBytes(32).toString("hex");
-      jar.set("hanami-player",guest,cookieOptions(settingsNow, 3*3600));
+    if (!user && cmd.action==="join") {
+      if (!guest || !/^[0-9a-f]{64}$/.test(guest)) guest = randomBytes(32).toString("hex");
+      jar.set("hanami-player",guest,cookieOptions(settingsNow, 24*3600));
     }
+    if (!user && (!guest || !/^[0-9a-f]{64}$/.test(guest))) return reply({error:"needJoin"});
     const key = createHmac("sha256",settingsNow.secret)
       .update(user ? "live:member:"+user.id : "live:guest:"+guest).digest("hex");
     if (cmd.action === "create") {
@@ -56,13 +55,18 @@ export async function POST(req: Request) {
       return reply({error:"unavailable"});
     }
     const { pin } = cmd;
-    let received = 0;
+    if (cmd.action==="read" || cmd.action==="answer" || cmd.action==="join") {
+      const data=await store(cmd.action==="join"
+        ? {op:"join",pin,key,name:cmd.name,avatar:cmd.avatar??0}
+        : cmd.action==="answer" ? {op:"answer",pin,key,turn:cmd.turn,choice:cmd.choice}
+        : {op:"watch",pin,key});
+      if ("error" in data) return reply({error:data.error==="conflict"?"changed":data.error});
+      return reply({view:present(materialize(data),pin,key,data.now)});
+    }
     for (let i=0;i<10;i++) {
-      const before = await store({op:"read",pin});
+      const before = await store({op:"load",pin,key});
       if ("error" in before) return reply({error:before.error==="conflict" ? "changed" : before.error});
-      // Keep the server receipt time across conflicts, never take timestamps from the client.
-      received ||= before.now;
-      const result = change(before.game,key,cmd,cmd.action==="answer" ? received : before.now);
+      const result = change(materialize(before),key,cmd,before.now);
       if (result === "read") return reply({view:present(before.game,pin,key,before.now)});
       if (result !== "write") return reply({error:result});
       const after = await store({op:"write",pin,revision:before.revision,game:before.game as unknown as Json});
