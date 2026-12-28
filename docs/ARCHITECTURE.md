@@ -12,9 +12,24 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Trang phục và hiệu ứng phòng quiz · 13.8
+
+Tủ đồ có 30 linh vật × 12 kiểu áo × 11 lựa chọn đội đầu × 8 lựa chọn kính. Sáu bộ phối sẵn dùng chính các món lẻ, giữ nguyên linh vật. Thành phần `collection.tsx` vẽ các chi tiết SVG trên cùng hệ tọa độ với linh vật gốc.
+
+| Mã lưu | Cách phối |
+|---|---|
+| 0–2999 | Giải mã theo thứ tự của đợt 13.7 |
+| 3000–6599 | Áo và kính cũ, thêm lựa chọn đội đầu mới |
+| 6600–13199 | Áo cũ, kính mới, mọi lựa chọn đội đầu |
+| 13200–31679 | Áo mới, mọi loại kính và lựa chọn đội đầu |
+
+Migration 37 mở rộng ràng buộc trên `accounts.quiz_look` và kiểm tra đầu vào của RPC, không ghi lại giá trị cũ. Không đổi thứ tự các danh sách đã phát hành. Trước khi mở thêm dải mã phải kiểm tra giới hạn 32767 của `smallint`, đồng bộ phạm vi dữ liệu và bổ sung kiểm thử hai chiều.
+
+Chỉ hiện phản hồi cá nhân khi máy chủ công bố đáp án trong pha `reveal`. Điểm cộng dùng lại luật tốc độ của phòng. Khi kết thúc, `podiumOutcome` dùng thứ hạng cá nhân hoặc so sánh điểm trung bình hai đội trước khi làm tròn. Không có điểm thì chỉ hiện bục vinh danh. Chế độ giảm chuyển động giữ nguyên lời nhận xét, kết quả và linh vật.
+
 ## Tủ đồ theo tài khoản · 13.7
 
-Mỗi nhóm 6 linh vật chiếm 600 mã cố định. Nhóm Hanami giữ nguyên mã 0–599. Bốn nhóm mới dùng mã 600–2999. Mỗi linh vật có 5 trang phục, 5 lựa chọn mũ hoặc nơ và 4 lựa chọn kính, kể cả tháo phụ kiện. Khi mở rộng, thêm nhóm ở cuối và cập nhật đồng thời giới hạn của ứng dụng, RPC và cơ sở dữ liệu.
+Mỗi nhóm 6 linh vật chiếm 600 mã cố định. Nhóm Hanami giữ nguyên mã 0–599. Bốn nhóm mới dùng mã 600–2999. Mỗi linh vật có 5 trang phục, 5 lựa chọn mũ hoặc nơ và 4 lựa chọn kính, kể cả tháo phụ kiện. Từ đợt 13.8, quy tắc này chỉ áp dụng cho 3.000 mã ban đầu.
 
 Migration 36 thêm `quiz_look` và `quiz_look_revision` vào `hanami_private.accounts`. Tài khoản cũ bắt đầu với Mèo và phiên bản 0. Không suy diễn sở thích từ lịch sử trận. Máy chủ kiểm tra phiên, nguồn yêu cầu và tài khoản đang mở trước khi gọi `quiz_wardrobe`. RPC xác định chủ sở hữu từ phiên đã xác thực. Cập nhật chỉ thành công khi phiên bản khớp. Gửi lại cùng bộ không tăng phiên bản. Khi có xung đột, máy chủ trả về bộ đang lưu và yêu cầu người chơi xem lại.
 

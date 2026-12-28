@@ -20,6 +20,21 @@ export function teamScores(players: Pick<Result,"team"|"points"|"right">[]) {
   }).sort((a,b)=>b.average-a.average);
 }
 
+type FinalScore=Pick<Result,"team"|"points"|"right"|"id"> & {rank:number};
+export function podiumOutcome(players:FinalScore[],me:string,teams=false){
+  const leaders=players.filter(p=>p.rank===1&&p.points>0);
+  const player=players.find(p=>p.id===me);
+  if(!player||!leaders.length)return "complete";
+  if(teams){
+    const [first,second]=teamScores(players);
+    if(!first.size||!second.size)return "complete";
+    if(first.total*second.size===second.total*first.size)return "team-tie";
+    return first.team===player.team?"team-win":first.team===1?"sakura":"fuji";
+  }
+  if(player.rank!==1)return "complete";
+  return leaders.length===1?"win":"tie";
+}
+
 function mean(values: number[]) {
   return values.length ? Math.round(values.reduce((a,b)=>a+b,0)/values.length) : null;
 }

@@ -1,6 +1,7 @@
 import {clockState,speed} from "./timing";
 import {ScoreMeter} from "./score-meter";
 import {RankSwitch} from "./settings";
+import {AnswerReaction} from "./celebration";
 import {Pause} from "lucide-react";
 import { Choices } from "./choices";
 import { Button } from "@/components/ui/button";
@@ -35,12 +36,13 @@ export function Play({view:v,busy,send,remaining}:Controls & {remaining:number})
         <Choices q={q} counts={closed?v.counts:undefined} correct={correct} answer={answer} disabled={busy||closed||v.paused===true||wait>0||remaining<=0}
           submit={choice=>send({action:"answer",pin,turn,choice})}/>
       </div>
-      <p role="status" className="text-center font-semibold" data-revealed={closed}>
-        {closed?tr(answer===correct?"Chính xác":answer===undefined?"Bỏ trống":"Chưa đúng"):
+      <div role="status" aria-atomic="true" className="text-center font-semibold">
+        {closed&&correct!==undefined?<AnswerReaction avatar={v.players.find(p=>p.id===v.me)?.avatar}
+          result={answer===undefined?"skip":answer===correct?"right":"wrong"} gain={gain}/>:
           v.paused?tr("Đồng hồ đã dừng. Đáp án đã gửi được giữ nguyên."):
           wait>0?tr("Bắt đầu sau {0} giây",wait):answer!==undefined?tr("Đã chốt đáp án. Chờ cả phòng…"):
           remaining<=0?tr("Hết giờ"):q.kind==="multi"?null:tr("Chọn một đáp án. Lựa chọn đầu tiên sẽ được chốt.")}
-      {gain>0&&<b className="festival-gain">+{gain}</b>}</p>
+      </div>
       {!closed&&v.extended&&<div className="live-muted text-center">{tr("Đã cộng 10 giây. Thời gian thưởng giữ nguyên.")}</div>}
       {closed&&v.explanation&&<p className="live-muted" lang="vi">{v.explanation}</p>}
       {closed&&(v.host?

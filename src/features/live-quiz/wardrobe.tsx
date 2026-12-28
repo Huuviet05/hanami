@@ -1,20 +1,32 @@
-import {useState} from "react";
+import {useState,useSyncExternalStore} from "react";
 import {ChevronLeft,ChevronRight,CloudCheck,Dices,Shirt,Sparkles} from "lucide-react";
-import {motion,useReducedMotion} from "motion/react";
+import {motion} from "motion/react";
+import {useMotionPreference} from "@/components/ui/use-motion-preference";
 import {Button} from "@/components/ui/button";
 import {Dialog} from "@/components/ui/dialog";
 import {useI18n} from "@/i18n/client";
 import {Avatar} from "./mascot";
-import {characters,collections,decode,encode,eyewear,groupSize,hats,styles,variants} from "./outfit";
+import {characters,collections,decode,encode,ensembles,eyewear,groupSize,hats,styles,variants} from "./outfit";
 import type {Closet} from "./use-outfit";
 
+// A server-rendered select must wait for React to handle its change event.
+const subscribe=()=>()=>{};
 const sections=[
   {key:"character",title:"Linh vật",options:characters},
   {key:"style",title:"Trang phục",options:styles},
   {key:"hat",title:"Mũ và nơ",options:hats},
   {key:"glasses",title:"Kính",options:eyewear},
+  {key:"ensemble",title:"Trọn bộ",options:ensembles.map(item=>item.title)},
 ] as const;
 type Props={value:number;closet:Closet;onChange?:(value:number)=>void;compact?:boolean;disabled?:boolean};
+
+// Scroll only the collection, never the whole dialog or page.
+function showSelected(grid:HTMLDivElement|null){
+  const selected=grid?.querySelector<HTMLElement>("[aria-pressed=true]");
+  if(!grid||!selected||grid.scrollHeight<=grid.clientHeight)return;
+  const gap=selected.getBoundingClientRect().bottom-grid.getBoundingClientRect().bottom;
+  if(gap>0)grid.scrollTop+=gap+4;
+}
 
 function GroupPicker({group,change}:{group:number;change:(n:number)=>void}){
   const tr=useI18n();
@@ -57,8 +69,9 @@ export function Wardrobe({value,closet,onChange,compact,disabled}:Props){
   const current=draft?.code??value;
   const look=decode(current);
   const section=sections[tab];
-  const reduced=useReducedMotion();
-  const locked=disabled||closet.locked;
+  const reduced=useMotionPreference();
+  const interactive=useSyncExternalStore(subscribe,()=>true,()=>false);
+  const locked=!interactive||disabled||closet.locked;
   const choose=(code:number)=>set(old=>old&&{...old,code});
   const apply=async(code:number,revision:number)=>{
     if(locked)return;
@@ -79,7 +92,7 @@ export function Wardrobe({value,closet,onChange,compact,disabled}:Props){
         onClick={()=>onChange?.(closet.avatar)}>
         <Avatar value={closet.avatar}/>{tr("Dùng bộ đã lưu")}
       </Button>}
-      {notice}</>:<fieldset className="look-chooser">
+      {notice}</>:<fieldset className="look-chooser" disabled={!interactive}>
       <div className="live-line">
         <strong>{tr("Linh vật")} · <span>{tr(characters[selected.character])}</span></strong>{trigger}
       </div>
@@ -93,7 +106,7 @@ export function Wardrobe({value,closet,onChange,compact,disabled}:Props){
       </div>
       {notice}
     </fieldset>}
-    <Dialog title={tr("Tủ đồ linh vật")} open={!!draft} onClose={()=>set(undefined)}>
+    <Dialog size="wide" title={tr("Tủ đồ linh vật")} open={!!draft} onClose={()=>set(undefined)}>
       <div className="look-room">
         <div className="look-mirror">
           <motion.div key={current} initial={reduced?false:{scale:.92,y:4,rotate:-3}} animate={{scale:1,y:0,rotate:0}}
@@ -111,16 +124,22 @@ export function Wardrobe({value,closet,onChange,compact,disabled}:Props){
           {sections.map(({title},i)=><button type="button" key={title} aria-pressed={tab===i} onClick={()=>switchTo(i)}>{tr(title)}</button>)}
         </div>
         {tab===0&&<GroupPicker group={page} change={flip}/>}
-        <div className="look-grid">
-          {section.options.map((label,i)=>tab===0&&Math.floor(i/groupSize)!==page?null:
-            <button type="button" key={label} aria-pressed={look[section.key]===i}
-              onClick={()=>choose(encode({...look,[section.key]:i}))}>
-              <Avatar value={encode({...look,[section.key]:i})}/><span>{tr(label)}</span>
-            </button>)}
+        <div key={tab} ref={showSelected} className="look-grid" data-large={tab!==0&&section.options.length>6}>
+          {section.options.map((label,i)=>{
+            if(tab===0&&Math.floor(i/groupSize)!==page)return null;
+            const code=encode(section.key==="ensemble"?{...ensembles[i],character:look.character}:
+              {...look,[section.key]:i});
+            return <button type="button" key={label} aria-pressed={current===code} onClick={()=>choose(code)}>
+              <Avatar value={code}/><span>{tr(label)}</span>
+            </button>;
+          })}
         </div>
-        {closet.member&&<p className="live-muted">{tr("Bộ này sẽ dùng khi bạn vào phòng trên mọi thiết bị.")}</p>}
-        <div className="live-line"><Button type="button" variant="ghost" onClick={()=>set(undefined)}>{tr("Hủy")}</Button>
-          <Button type="button" disabled={locked} onClick={()=>draft&&apply(current,draft.revision)}><Sparkles/>{tr("Mặc bộ này")}</Button>
+        <div className="look-footer">
+          {closet.member&&<p className="live-muted">{tr("Bộ này sẽ dùng khi bạn vào phòng trên mọi thiết bị.")}</p>}
+          <div className="live-line">
+            <Button type="button" variant="ghost" onClick={()=>set(undefined)}>{tr("Hủy")}</Button>
+            <Button type="button" disabled={locked} onClick={()=>draft&&apply(current,draft.revision)}><Sparkles/>{tr("Mặc bộ này")}</Button>
+          </div>
         </div>
       </div>
     </Dialog>

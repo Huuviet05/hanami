@@ -1,0 +1,53 @@
+.answer-reaction {
+  --verdict:var(--success);display:flex;align-items:center;justify-content:center;gap:.7rem;
+  background:color-mix(in srgb,var(--verdict) 8%,var(--panel));padding:.35rem .65rem;border-radius:14px;text-align:left;
+}
+.answer-reaction[data-reaction="wrong"] {--verdict:var(--accent)}
+.answer-reaction[data-reaction="skip"] {--verdict:var(--muted)}
+.reaction-title {display:flex;align-items:center;flex-wrap:wrap;color:var(--verdict);gap:.4rem;font-weight:750}
+.reaction-title .festival-gain {margin:0}
+.answer-reaction small {display:block;color:var(--muted);font-weight:500;line-height:1.35}
+.reaction-figure {position:relative;flex:none}
+.reaction-pose {display:grid;transform-origin:50% 90%}
+.reaction-figure .festival-avatar {width:56px}
+.arena .live-awards {isolation:isolate;position:relative;overflow:hidden}
+.live-awards h1 {text-align:center;text-wrap:balance;position:relative}
+.live-awards h1 svg {flex:none}
+.podium-label {margin:-.5rem 0 0;text-align:center;font-size:.9rem;color:#fff1de}
+.live-podium li[data-self=true] strong {color:#ffdb8b}
+.live-podium li strong {max-width:100%;overflow-wrap:anywhere}
+.festival-petals {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.live-awards>.festival-petals {top:3.4rem}
+.festival-petals i {position:absolute;top:-18px;width:9px;height:14px;border-radius:80% 10% 80% 30%;background:#ff9ebd;opacity:0}
+.festival-petals i:nth-child(3n+1) {background:#ffdb81;transform-origin:-6px 10px}
+.festival-petals i:nth-child(3n) {background:#ffe2ed;width:7px;height:10px}
+.reaction-figure .festival-petals {inset:-8px -14px 0;z-index:0;overflow:visible}
+.reaction-figure .festival-petals i {top:36%;width:7px;height:9px}
+@media(prefers-reduced-motion:no-preference){
+  .live-awards .festival-petals i {animation:hanami-fall 1.8s ease-out both}
+  .live-awards .festival-petals i:nth-child(even) {animation-name:hanami-drift}
+  .reaction-figure .festival-petals i {animation:hanami-pop .52s ease-out both}
+  .live-awards:is([data-outcome=win],[data-outcome=tie],[data-outcome=team-win]) h1 svg {animation:hanami-salute .66s .12s ease-out both}
+  .live-awards:is([data-outcome=win],[data-outcome=tie]) .live-podium [data-self=true] .festival-avatar,
+  .live-awards[data-outcome=team-win] .live-podium [data-self=true] .festival-avatar {animation:hanami-salute .66s .17s ease-out both}
+}
+@keyframes hanami-fall {
+  0% {opacity:0;transform:translate(0,0)}
+  15% {opacity:1}
+  100% {opacity:0;transform:translate(58px,380px) rotate(460deg)}
+}
+@keyframes hanami-drift {
+  0% {opacity:0;transform:translate(0,0)}
+  12% {opacity:1}
+  100% {opacity:0;transform:translate(-44px,310px) rotate(-320deg)}
+}
+@keyframes hanami-pop {
+  0% {opacity:0;transform:translateY(0) scale(.5)}
+  30% {opacity:1}
+  100% {opacity:0;transform:translateY(-32px) rotate(160deg)}
+}
+@keyframes hanami-salute {
+  0%,100% {transform:translateY(0)}
+  33% {transform:translateY(-9px) rotate(-6deg)}
+  66% {transform:translateY(-2px) rotate(4deg)}
+}

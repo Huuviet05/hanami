@@ -1542,7 +1542,7 @@ Chủ phòng chọn quiz, tối đa 30 người, thời gian mỗi câu và ch�
 
 ### LIV-02 · Sảnh chờ và điều phối (P2)
 
-Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo. Người chơi được đổi linh vật và phụ kiện của mình trước trận. Tài khoản lưu một bộ mặc định để dùng khi tạo phòng, xin vào phòng hoặc tái đấu trên mọi thiết bị. Khách chỉ chọn tạm. Trong sảnh, người chơi có thể mặc bộ đã lưu từ thiết bị khác. Chủ phòng có thể sửa số giây mỗi câu và luật thưởng trong sảnh, che mã mời trên màn hình đang chiếu, tạm dừng, gia hạn và ẩn xếp hạng giữa các câu.
+Chủ phòng duyệt tên hiển thị, khóa sảnh, mời ra và bắt đầu. Người vào sau khi khóa chỉ nhận thông báo. Người chơi được đổi linh vật và phụ kiện của mình trước trận, chọn từng món hoặc mặc trọn bộ mà vẫn giữ linh vật. Tài khoản lưu một bộ mặc định để dùng khi tạo phòng, xin vào phòng hoặc tái đấu trên mọi thiết bị. Khách chỉ chọn tạm. Trong sảnh, người chơi có thể mặc bộ đã lưu từ thiết bị khác. Chủ phòng có thể sửa số giây mỗi câu và luật thưởng trong sảnh, che mã mời trên màn hình đang chiếu, tạm dừng, gia hạn và ẩn xếp hạng giữa các câu.
 
 **Nghiệm thu** — Chỉ chủ phòng chuyển được trạng thái. Người bị mời ra không thể gửi đáp án trong phiên đó. Lựa chọn cũ không được ghi đè bộ mới hơn từ thiết bị khác. Đổi trang phục không làm thay đổi trận đã bắt đầu hoặc báo cáo cũ.
 
@@ -1562,9 +1562,9 @@ Máy chủ phát mã câu và hạn trả lời cho cả phòng. Chốt đáp á
 
 ### LIV-04 · Tính điểm trò chơi (P2)
 
-Mỗi câu đúng được 100 điểm. Từ đợt 13.6, phòng mới mặc định bật thưởng tốc độ. Nếu bật thưởng, trong 5 giây đầu kể từ lúc mở câu, người trả lời đúng nhận thêm 20 điểm. Từ giây thứ 5, hiện thanh thưởng và giảm tuyến tính theo thời gian còn lại trên khoảng từ giây thứ 5 tới hạn gốc, làm tròn xuống. Thời gian đếm ngược trước câu và tạm dừng không tính. Khi chủ phòng gia hạn một lần 10 giây, hạn thưởng không đổi. Tách bảng kiến thức khỏi bảng thi đua.
+Mỗi câu đúng được 100 điểm. Từ đợt 13.6, phòng mới mặc định bật thưởng tốc độ. Nếu bật thưởng, trong 5 giây đầu kể từ lúc mở câu, người trả lời đúng nhận thêm 20 điểm. Từ giây thứ 5, hiện thanh thưởng và giảm tuyến tính theo thời gian còn lại trên khoảng từ giây thứ 5 tới hạn gốc, làm tròn xuống. Thời gian đếm ngược trước câu và tạm dừng không tính. Khi chủ phòng gia hạn một lần 10 giây, hạn thưởng không đổi. Tách bảng kiến thức khỏi bảng thi đua. Chỉ hiện hiệu ứng đúng, sai hoặc bỏ trống khi phòng công bố đáp án. Kết quả cuối trận phân biệt thắng cá nhân, đồng hạng và kết quả theo đội. Giữ lời nhận xét và điểm khi giảm chuyển động.
 
-**Nghiệm thu** — Tắt thưởng thì hai người đúng bằng nhau đồng hạng. Trả lời sai hoặc sau hạn luôn nhận 0 điểm.
+**Nghiệm thu** — Tắt thưởng thì hai người đúng bằng nhau đồng hạng. Trả lời sai hoặc sau hạn luôn nhận 0 điểm. Không chúc mừng chiến thắng nếu cả phòng đều 0 điểm.
 
 **Cần trước** — [LIV-03](#liv-03).
 

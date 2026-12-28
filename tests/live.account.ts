@@ -134,9 +134,12 @@ test("LIV-13.6 · costumes, lobby rules, synced speed and private standings",asy
     await host.locator(".live-choices button").first().click();
     await expect(host.locator(".speed-line")).toContainText("Đã chốt");
     await expect(host.locator(".vote-count")).toHaveCount(0);
+    await expect(host.locator(".answer-reaction")).toHaveCount(0);
     await guest.locator(".live-choices button").first().click();
     await expect(guest.locator(".vote-count").first()).toHaveText("2");
     await expect(guest.locator(".live-rank")).toHaveCount(0);
+    await expect(guest.locator(".answer-reaction [data-look='505']")).toBeVisible();
+    await expect(guest.locator(".answer-reaction .festival-petals")).toHaveCount(0);
     await button(host,"Hiện bảng điểm").click();
     await expect(guest.locator(".live-rank")).toHaveCount(2,{timeout:9000});
     await button(host,"Kết thúc trận").click();

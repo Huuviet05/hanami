@@ -1,4 +1,5 @@
 import {AnimalFace,furs} from "./animal-face";
+import {fabrics,Headpiece,Spectacles,Tailoring} from "./collection";
 import {decode} from "./outfit";
 
 const ink="#26233c";
@@ -40,7 +41,7 @@ function Face({id}:{id:number}){
 }
 
 function Jacket({id,fur}:{id:number;fur:string}){
-  const [jacket,lapel]=[["#d83751","#faac46"],["#285aa0","#ffeed5"],["#f9bc49","#ff8d52"],["#fef9ee","#3d57a1"],["#558ac7","#afdef7"]][id];
+  const [jacket,lapel]=fabrics[id];
   return <>
     <path d="M49 143Q33 167 58 170Q68 170 69 153M110 143Q127 167 102 170Q92 170 91 153" fill={fur}/>
     <path fill={ink} d="M45 151L112 151L103 161H56Z"/>
@@ -51,11 +52,13 @@ function Jacket({id,fur}:{id:number;fur:string}){
     {id===1&&<g fill={lapel} strokeWidth="3"><path d="M48 107L45 132L23 127Q29 113 48 107M112 107L115 132L137 127Q131 113 112 107"/><path d="M80 116V156M45 146Q80 153 115 146" stroke={lapel}/><path d="M93 124V137M102 124V137M94 130H101" stroke="white"/></g>}
     {id===2&&<g strokeWidth="3"><path fill={lapel} d="M59 119Q80 136 101 119Q135 111 114 98H46Q25 111 59 119Z"/><path d="M71 122V134M89 122V134M60 144L67 138H93L100 144" fill="none"/></g>}
     {id===3&&<g strokeWidth="3"><path fill={lapel} d="M49 106L80 134L111 106Z"/><path fill="#fa5b65" d="M77 131L63 124V141L80 135L97 141V124Z"/></g>}
+    {id>=5&&<Tailoring id={id}/>}
     {id===4&&<g strokeWidth="3"><path fill={lapel} d="M47 106L61 126L80 115L98 126L114 106Z"/><path fill="none" d="M80 117V155M53 132H69V142L61 145L53 142ZM91 132H107V142L99 145L91 142Z"/></g>}
   </>;
 }
 
 function Hat({id}:{id:number}){
+  if(id>=5)return <Headpiece id={id}/>;
   switch(id){
     case 1:return <g transform="rotate(-9 80 42)">
       <path fill="#d93b53" d="M36 46Q39 10 80 10Q119 10 123 46Z"/>
@@ -83,6 +86,7 @@ function Hat({id}:{id:number}){
 }
 function Glasses({id}:{id:number}){
   if(!id)return null;
+  if(id>=4)return <Spectacles id={id}/>;
   return <g strokeWidth="4">
     <path d="M74 72Q80 68 86 72M41 70L32 67M119 70L128 67" fill="none"/>
     {[58,102].map(x=><g key={x} transform={"translate("+x+" 74)"}>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {change,createGame,materialize,present} from "../src/features/live-quiz/game.ts";
 import {command} from "../src/features/live-quiz/model.ts";
+import {podiumOutcome} from "../src/features/live-quiz/report.ts";
 import {decode,encode,variants} from "../src/features/live-quiz/outfit.ts";
 import {clockState,speed,windowMs} from "../src/features/live-quiz/timing.ts";
 
@@ -44,12 +45,18 @@ test("LIV-04 · countdown excluded, five full seconds and linear reduction on ev
   assert.equal(old.players[1].points,115);
 });
 
-test("LIV-02 · 3,000 valid outfits, own seat only, locked when the game starts",()=>{
-  assert.equal(variants,3000);
-  for(let i=0;i<600;i++){
-    assert.deepEqual(decode(i),{character:i%6,hat:Math.floor(i/6)%5,glasses:Math.floor(i/30)%4,style:Math.floor(i/120)});
+test("LIV-02 · 31,680 valid outfits, own seat only, locked when the game starts",()=>{
+  assert.equal(variants,31680);
+  for(let i=0;i<3000;i++){
+    assert.deepEqual(decode(i),{character:Math.floor(i/600)*6+i%6,hat:Math.floor(i/6)%5,glasses:Math.floor(i/30)%4,style:Math.floor(i/120)%5});
   }
-  for(let i=0;i<variants;i++)assert.equal(encode(decode(i)),i);
+  for(let character=0;character<30;character++)for(let hat=0;hat<11;hat++)
+    for(let glasses=0;glasses<8;glasses++)for(let style=0;style<12;style++){
+      const outfit={character,hat,glasses,style};
+      const id=encode(outfit);
+      assert.ok(id>=0&&id<variants);
+      assert.deepEqual(decode(id),outfit);
+    }
   const cmd={action:"dress",pin,avatar:579};
   for(const avatar of [-1,variants,1.2,"5",null])assert.equal(command.safeParse({...cmd,avatar}).success,false);
   assert.equal(command.safeParse({...cmd,id:"other"}).success,false);
@@ -96,4 +103,19 @@ test("LIV-03 · extension preserves bonuses, pauses and picks, hidden ranks unti
   assert.equal(change(g,"h",extend,g.start+10),"changed");
   assert.equal(change(g,"h",{action:"next",turn:1,pin},g.end),"write");
   assert.deepEqual(present(g,pin,"p",g.end).players.map(p=>p.points),[110,100]);
+});
+
+test("LIV-04/05 · separate solo, shared, zero-point and team outcomes",()=>{
+  const player=(id,team,points,rank=1)=>({id,team,points,rank,right:Math.floor(points/100)});
+  const scores=[player("a",1,200),player("b",2,100,2),player("c",1,0,3)];
+  assert.equal(podiumOutcome(scores,"a"),"win");
+  assert.equal(podiumOutcome(scores,"c"),"complete");
+  assert.equal(podiumOutcome(scores,"a",true),"team-tie");
+  assert.equal(podiumOutcome(scores,"b",true),"team-tie");
+  scores[1].points=101;
+  assert.equal(podiumOutcome(scores,"a",true),"fuji");
+  assert.equal(podiumOutcome(scores,"b",true),"team-win");
+  assert.equal(podiumOutcome(scores,"missing",true),"complete");
+  assert.equal(podiumOutcome([scores[0],player("d",2,200)],"d"),"tie");
+  for(const mode of [true,false])assert.equal(podiumOutcome([player("x",1,0),player("y",2,0)],"x",mode),"complete");
 });

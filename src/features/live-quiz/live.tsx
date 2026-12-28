@@ -15,6 +15,7 @@ import { Results, TeamBoard, TeamTag } from "./results";
 import { Avatar,Podium } from "./celebration";
 import "./arena.css";
 import "./festival.css";
+import "./reactions.css";
 import { Play } from "./play";
 
 export function Live(props:Options) {
@@ -59,7 +60,7 @@ export function Live(props:Options) {
           <h1>{tr("Phòng đã đóng.")}</h1><a className={buttonVariants()} href="/phong">{tr("Phòng quiz")}</a>
         </section> : correcting?<Review view={view} busy={busy} send={send}/>:<>
           {view.phase!=="finished" && <Play key={view.turn} view={view} remaining={remaining} busy={busy} send={send}/>}
-          {view.phase==="finished" && <Podium players={view.players}/>}
+          {view.phase==="finished" && <Podium players={view.players} me={view.me} teams={view.teams}/>}
           {view.report&&<Finish view={view} send={send} busy={busy} signedIn={props.signedIn}/>}
           {((view.phase==="reveal"&&!view.hideRanks) || view.phase==="finished") && <Board view={view}/>}
           {view.report && <Results data={view.report} host={view.host} onReview={view.host&&view.match?

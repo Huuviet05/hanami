@@ -99,6 +99,17 @@ export async function wardrobe(host:Page,browser:Browser,baseURL:string|undefine
     await expect(friend.locator(".live-row [data-look='"+friendLook+"']")).toHaveCount(1);
     await expect(friend.locator(".live-row [data-look='2447']")).toHaveCount(1);
     await snap(friend,"shared-looks");
+    await click(host,"Phối đồ");
+    await click(host,"Trọn bộ");
+    await click(host,"Du hành vũ trụ");
+    await click(host,"Kính");
+    await click(host,"Kính một mắt");
+    await click(host,"Mũ và nơ");
+    await click(host,"Mũ đầu bếp");
+    await click(host,"Mặc bộ này");
+    await expect(friend.locator(".live-row [data-look='31679']")).toHaveCount(1,{timeout:10000});
+    await phone.reload();
+    await expect(preview(phone)).toHaveAttribute("data-look","31679");
   }finally{
     await phone.close();
     await friend.close();
