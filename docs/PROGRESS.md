@@ -1192,3 +1192,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - 233/233 kiểm thử Node, 28 nhóm SQL và diễn tập sao lưu đạt. T28 dùng dữ liệu cách ly để kiểm tra một thông báo có hai câu, câu chưa phân loại vẫn dùng được ở luyện nhanh, bản mới thiếu audio, tài khoản khác và yêu cầu lặp. Đã chạy lint, typecheck và build.
 - 9/9 kịch bản Chrome với Firebase Auth Emulator và dịch vụ dữ liệu thử đạt trong một lượt. Đã kiểm tra chọn N3 bằng bàn phím, chọn thẳng dạng từ Tổng hợp, thử loa, phát WAV, số câu sau lọc, nộp và luyện lại, tối/sáng, giảm chuyển động, màn hình 360–1440 px và khung nhìn tương đương zoom 200%. Không tạo lượt trên tài khoản thật.
 - Trước và sau nâng cấp Supabase còn 2 tài khoản, 2 lượt, 150 câu và 114 tệp. Hai bản sao mã hóa 03:00 và 03:15 đã phục hồi trên Docker, xác minh đủ 114 tệp (23.067.694 byte) mỗi bản. [Tác vụ 03:00](./BACKUP_RESTORE.md) đã chuyển sang 39 migration, chạy ngay thành công và được xác nhận trên Supabase.
+
+### Xác minh phát hành 14
+
+- [Mã ứng dụng `f031c04`](https://github.com/Huuviet05/hanami/commit/f031c04e505d868368f83bb4a0ab03fa9fbdf35d) đã lên [Vercel](https://vercel.com/veito/hanami-nihongo/FUZLXtqRRZUz9Z2vTAMsJ86vuktc) và [Hanami Beta](https://hanami-nihongo.vercel.app/jlpt).
+- `pnpm beta:check` đạt 43/43 trên Chrome. Khách mở đường dẫn có sẵn bộ lọc được chuyển về đăng nhập. API đếm câu và tạo bài đều trả 401, không lộ bộ lọc nội bộ, mã lượt, đáp án hoặc lời giải. Đã thêm ba ca này vào kiểm tra phát hành.
+- Kiểm tra chỉ đọc sau phát hành trên Supabase xác nhận không có cụm lỗi trong kho đang áp dụng và vai trò khách không có quyền gọi trực tiếp hàm lấy ID cụm. Phiên làm bài có đăng nhập được kiểm tra ở môi trường cách ly.

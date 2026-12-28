@@ -66,7 +66,7 @@ try {
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
     "/bo-tu-vung/bo-sung", "/bo-the", "/bo-the?action=trash", "/on-the?all=1", "/on-the?deck=invalid", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
-    "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
+    "/jlpt?level=N3&jlpt_group=reading&form=notice", "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
     "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat", "/thu-vien",
   ]) {
     await page.goto(path);
@@ -82,6 +82,16 @@ try {
     assert.equal(response.status(), 401, path);
   }
   console.log("PASS Bảy API học tập và quản trị yêu cầu đăng nhập");
+  const bank = await get("/api/v1/attempts/bank?mode=jlpt&bank_version=1&level=N3&jlpt_group=reading&form=notice");
+  const attempt = await context.request.post("/api/v1/attempts", {
+    headers: { origin: betaOrigin },
+    data: { mode: "jlpt", bank_version: 1, level: "N3", jlpt_group: "listening", form: "action", count: 3 },
+  });
+  for (const response of [bank, attempt]) {
+    assert.equal(response.status(), 401);
+    assert.doesNotMatch(await response.text(), /correct_option_id|explanation_vi|facets|attempt_id/);
+    console.log("PASS Khách không nhận được dữ liệu JLPT từ", new URL(response.url()).pathname);
+  }
   const youtube = await context.request.post("/api/v1/library/youtube", {
     headers: { origin: betaOrigin }, data: { id: "abcdefghijk", consent: true },
   });
