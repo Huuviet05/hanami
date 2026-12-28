@@ -40,7 +40,7 @@ export function AssetManager({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [uploadState, setUploadState] = useState<UploadState>("idle");
-  const [uploadMsg, setUploadMsg] = useState("");
+  const [uploadMsg, setUploadMsg] = useState<string | [string, ...Array<string | number>]>("");
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,15 +86,16 @@ export function AssetManager({
 
   async function handleUpload() {
     if (!file || uploadState === "uploading") return;
-    const sizeError = fileSizeError(file.size, targetBucket === "lesson-audio" ? uploadMB.audio : uploadMB.image);
+    const limit = targetBucket === "lesson-audio" ? uploadMB.audio : uploadMB.image;
+    const sizeError = fileSizeError(file.size, limit);
     if (sizeError) {
       setUploadState("error");
-      setUploadMsg(sizeError);
+      setUploadMsg(["Tệp vượt giới hạn {0} MB. Hãy giảm dung lượng hoặc chia nhỏ dữ liệu trước khi tải lên.", limit]);
       return;
     }
     if (duplicateLocal) {
       setUploadState("duplicate");
-      setUploadMsg(`Tệp ${file.name} đã tồn tại trong ${targetBucket}. Đổi tên tệp để không ghi đè.`);
+      setUploadMsg(["Tệp {0} đã tồn tại trong {1}. Đổi tên tệp để không ghi đè.", file.name, targetBucket]);
       return;
     }
     setUploadState("uploading");
@@ -107,12 +108,12 @@ export function AssetManager({
       const data = (await res.json().catch(() => null)) as (CmsAsset & { message_vi?: string }) | null;
       if (res.status === 409) {
         setUploadState("duplicate");
-        setUploadMsg(data?.message_vi ?? tr("Tệp đã tồn tại, không tự ghi đè."));
+        setUploadMsg(data?.message_vi ?? "Tệp đã tồn tại, không tự ghi đè.");
         return;
       }
       if (!res.ok || !data?.name) {
         setUploadState("error");
-        setUploadMsg(data?.message_vi ?? tr("Chưa tải tệp lên được. Nhấn Thử lại."));
+        setUploadMsg(data?.message_vi ?? "Chưa tải tệp lên được. Nhấn Thử lại.");
         return;
       }
       const created: CmsAsset = {
@@ -124,7 +125,7 @@ export function AssetManager({
       };
       setAssets((prev) => [created, ...prev.filter((a) => !(a.bucket === created.bucket && a.name === created.name))]);
       setUploadState("ok");
-      setUploadMsg(`Đã tải lên ${created.name} (${formatAssetSize(created.size)}).`);
+      setUploadMsg(["Đã tải lên {0} ({1}).", created.name, formatAssetSize(created.size)]);
       onUploaded?.(created);
       onSelect?.(created.bucket, created.name);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -256,7 +257,7 @@ export function AssetManager({
             }`}
           >
             {uploadState === "ok" ? <CheckCircle2 size={16} /> : uploadState === "error" || uploadState === "duplicate" ? <AlertTriangle size={16} /> : null}
-            <span>{uploadMsg}</span>
+            <span>{typeof uploadMsg === "string" ? tr(uploadMsg) : tr(...uploadMsg)}</span>
           </p>
         )}
       </div>

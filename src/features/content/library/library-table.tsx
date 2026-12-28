@@ -1,6 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -65,7 +65,7 @@ export function LibraryTable({
   role = "editor",
   initialType = "vocabulary",
   initialLevel = "",
-  initialItems = [],
+  initialItems,
   initialTotal = 0,
   initialTopics = [],
 }: {
@@ -78,7 +78,8 @@ export function LibraryTable({
 }) {
   const tr = useI18n();
   const [type, setType] = useState<LibraryEntityType>(initialType);
-  const [items, setItems] = useState<ContentItem[]>(initialItems);
+  const [items, setItems] = useState<ContentItem[]>(initialItems ?? []);
+  const hasInitialPage = useRef(initialItems !== undefined);
   const [total, setTotal] = useState(initialTotal);
   const [topics, setTopics] = useState<string[]>(initialTopics);
   const [page, setPage] = useState(1);
@@ -149,6 +150,11 @@ export function LibraryTable({
   }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia]);
 
   useEffect(() => {
+    // The server already fetched this page. A second response could clear
+    // selections made during hydration or immediately before a locale switch.
+    if (hasInitialPage.current && type === initialType && level === initialLevel && page === 1 &&
+        !debouncedQuery && !status && !topic && !missingMedia && sort === "updated_desc") return;
+    hasInitialPage.current = false;
     let cancelled = false;
     const sp = new URLSearchParams();
     sp.set("item_type", type);
@@ -176,7 +182,7 @@ export function LibraryTable({
     return () => {
       cancelled = true;
     };
-  }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia]);
+  }, [type, page, sort, debouncedQuery, level, status, topic, missingMedia, initialType, initialLevel]);
 
   async function openDetail(id: string) {
     setDetail({ open: true, loading: true, data: null });
@@ -537,6 +543,7 @@ export function LibraryTable({
                     <input
                       type="checkbox"
                       aria-label={tr("Chọn tất cả dòng trên trang")}
+                      disabled={loading || workflowBusy}
                       checked={allChecked}
                       onChange={toggleAll}
                     />
@@ -558,6 +565,7 @@ export function LibraryTable({
                       <input
                         type="checkbox"
                         aria-label={tr("Chọn {0}", row.code)}
+                        disabled={loading || workflowBusy}
                         checked={selected.has(row.id)}
                         onChange={() => toggleOne(row.id)}
                       />

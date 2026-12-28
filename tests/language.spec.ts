@@ -11,6 +11,7 @@ async function switchTo(page: Page, locale: keyof typeof names) {
   await option.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("lang", locale);
   await expect(trigger).toHaveAccessibleName(new RegExp(names[locale]));
+  await expect(trigger).toBeFocused();
 }
 
 test("Language persists on reload, leaves study content and the active card intact", async ({ page }) => {

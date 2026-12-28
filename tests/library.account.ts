@@ -675,3 +675,25 @@ test("Thư mục · nhập nhiều, khách chỉ xem, thu hồi độc lập và
     await guest.close();
   }
 });
+
+test("Ngôn ngữ · tải nhiều tệp và báo lỗi dòng phụ đề trên điện thoại", async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "日本語" }).click();
+  await page.getByRole("button", { name: "複数ファイルを追加", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("ファイルを選択", { exact: true }).setInputFiles({
+    name: "水.txt", mimeType: "text/plain", buffer: Buffer.from("水"),
+  });
+  await expect(dialog).toContainText("対応していないファイル名または形式です。");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "教材を追加", exact: true }).click();
+  await dialog.getByLabel("字幕", { exact: true }).setInputFiles({
+    name: "Ngày mưa.srt", mimeType: "text/plain", buffer: Buffer.from("1\n00:00:00,200 --> 00:00:00,100\n水"),
+  });
+  await expect(dialog.getByRole("alert")).toHaveText("2行目の終了時刻は開始時刻より後にしてください。");
+  await expect(dialog.getByRole("alert")).toBeInViewport();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await page.screenshot({ path: info.outputPath("captions-ja.png"), animations: "disabled" });
+});

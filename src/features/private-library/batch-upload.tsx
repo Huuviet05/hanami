@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { libraryFeedback } from "./feedback";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, CheckCircle2, AlertCircle } from "lucide-react";
@@ -57,7 +58,7 @@ export function BatchUpload({
         } catch (e) {
           update({
             failed: true,
-            message: controller.signal.aborted ? tr("Đã dừng. Có thể thử lại.") : (e as Error).message,
+            message: controller.signal.aborted ? "Đã dừng. Có thể thử lại." : (e as Error).message,
           });
         }
       }
@@ -129,7 +130,7 @@ export function BatchUpload({
                     }
                   >
                     {job.done ? <CheckCircle2 size={17} /> : job.error || job.failed ? <AlertCircle size={17} /> : null}
-                    {job.error || job.message || tr("Chờ nhập")}
+                    {libraryFeedback(tr, job.error || job.message || "Chờ nhập")}
                   </span>
                 </li>
               ))}
@@ -141,7 +142,7 @@ export function BatchUpload({
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
             {tr("Tự tạo lời và dịch phần còn thiếu trên thiết bị")}
           </label>
-          {auto && <p className="text-sm leading-6 text-muted">{localNotice}</p>}
+          {auto && <p className="text-sm leading-6 text-muted">{tr(localNotice)}</p>}
           <label className="library-check">
             <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} />
             {tr("Tất cả do tôi tự tạo và có thể chia sẻ")}

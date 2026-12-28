@@ -43,7 +43,7 @@ export function NoteList({
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const canTrash = deck.parent_id !== undefined && !!data.collection;
-  const trash = trashRows({ ...data, notes: all });
+  const trash = trashRows({ ...data, notes: all }, tr("Chưa phân bộ"));
   const notes = all.map((n) => ({ ...n, cards: n.cards.filter((c) => !c.trashed) })).filter((n) => n.cards.length);
   const batches = Array.from(new Set(notes.flatMap((n) => (n.import_batch ? [n.import_batch] : []))));
   async function confirm() {
@@ -93,8 +93,8 @@ export function NoteList({
           />
           {canTrash && !!trash.length && data.collection && (
             <details className="my-2 rounded-xl bg-soft px-4 text-sm">
-              <summary className="cursor-pointer py-3">{tr("Thùng rác ·")} {trash.length} {tr("thẻ")}</summary>
-              <TrashList rows={trash} revision={data.collection} deck={{ id: deck.id, name: deck.name }} />
+              <summary className="cursor-pointer py-3">{tr("Thùng rác · {0}", tr.cards(trash.length))}</summary>
+              <TrashList rows={trash} revision={data.collection} deck={{ id: deck.id, name: deck.is_inbox ? tr("Chưa phân bộ") : deck.name }} />
             </details>
           )}
           <Dialog
@@ -197,7 +197,7 @@ export function NoteList({
                 </Button>
                 <span role="status">
                   {selected.length
-                    ? (tr("Đã chọn") + " ") + selected.length + (" " + tr("ghi chú ·") + " ") + totalCards(selected) + (" " + tr("thẻ"))
+                    ? tr("Đã chọn {0} ghi chú · {1}", selected.length, tr.cards(totalCards(selected)))
                     : filtered.length + (" " + tr("ghi chú"))}
                 </span>
                 {(batch || Object.values(filters).some(Boolean)) && (

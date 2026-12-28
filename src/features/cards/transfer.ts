@@ -5,10 +5,12 @@ import { importRow, type ImportRow } from "./operations";
 
 export const columns = ["Chữ", "Cách đọc", "Nghĩa", "Ví dụ", "Dịch ví dụ", "Nhãn"] as const;
 const aliases = [
-  ["chu", "tu", "surface", "japanese", "expression", "front", "kanji"],
-  ["cach doc", "reading", "kana", "furigana"],
-  ["nghia", "nghia tieng viet", "gloss", "meaning", "back", "vietnamese"],
-  ["vi du", "example", "example_ja"], ["dich vi du", "example_vi"], ["nhan", "tags", "tag"],
+  ["chu", "tu", "surface", "japanese", "expression", "front", "kanji", "word", "表記"],
+  ["cach doc", "reading", "kana", "furigana", "読み方"],
+  ["nghia", "nghia tieng viet", "gloss", "meaning", "back", "vietnamese", "意味"],
+  ["vi du", "example", "example_ja", "例文"],
+  ["dich vi du", "example_vi", "example translation", "例文の訳"],
+  ["nhan", "tags", "tag", "タグ"],
 ];
 export function readTable(bytes: Uint8Array, name: string, header: boolean) {
   if (bytes.length > 1024 * 1024) throw Error("Tệp vượt 1 MB. Hãy chia nhỏ rồi nhập.");
@@ -19,8 +21,10 @@ export function readTable(bytes: Uint8Array, name: string, header: boolean) {
   const first = rows[0]?.values;
   if (!first?.length || rows.length <= Number(header)) throw Error("Tệp chưa có dòng dữ liệu.");
   if (rows.length - Number(header) > 1000) throw Error("Mỗi lần nhập tối đa 1.000 ghi chú.");
-  const headers = first.map((h, i) => header && h ? h : "Cột " + (i + 1));
-  const mapping = aliases.map((names, i) => header ? first.findIndex((h) => names.includes(fold(h))) :
+  const headers = first.map((h) => header ? h : "");
+  // Folding Vietnamese also decomposes kana such as グ. Recompose only the lookup keys.
+  const keys = headers.map((name) => fold(name).normalize("NFC"));
+  const mapping = aliases.map((names, i) => header ? keys.findIndex((key) => names.includes(key)) :
     i < first.length ? i : -1);
   return { headers, mapping, rows: rows.slice(Number(header)) };
 }
@@ -71,8 +75,8 @@ function cell(text: string) {
 export function tsv(rows: readonly (readonly string[])[]) {
   return rows.map((row) => row.map(cell).join("\t")).join("\r\n") + "\r\n";
 }
-export function exportNotes(notes: Note[], header = true) {
-  return tsv([...(header ? [columns] : []), ...notes.map((n) => [
+export function exportNotes(notes: Note[], header = true, labels: readonly string[] = columns) {
+  return tsv([...(header ? [labels] : []), ...notes.map((n) => [
     n.surface, n.reading, n.gloss, n.examples.map((e) => e.ja).join("\n"),
     n.examples.map((e) => e.vi).join("\n"), (n.tags ?? []).join(" "),
   ])]);

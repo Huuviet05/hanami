@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/i18n/client";
+import { libraryFeedback } from "./feedback";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileAudio, Captions, Upload, Film, Languages, Link2 } from "lucide-react";
@@ -123,7 +124,7 @@ export function Importer({
           if (warnings.length && !overlap) throw Error("Có câu chồng mốc. Kiểm tra trước khi nhập.");
         } catch (e) {
           if (!task.signal.aborted) setAuto(false);
-          throw Error((e as Error).message + (" " + tr("Có thể bật lại tự động hoặc nhập trước và bổ sung sau.")));
+          throw Error(libraryFeedback(tr, (e as Error).message) + " " + tr("Có thể bật lại tự động hoặc nhập trước và bổ sung sau."));
         }
       }
       const rights = form.get("rights");
@@ -140,6 +141,7 @@ export function Importer({
       );
     });
   }
+  const readError = !video && !preview && !!error;
   return (
     <Dialog
       open
@@ -197,6 +199,7 @@ export function Importer({
                     </small>
                     <input
                       className="picker-input"
+                      aria-describedby={readError ? "library-read-error" : undefined}
                       type="file"
                       aria-label={key === "media" ? tr("Âm thanh hoặc video") : tr("Phụ đề")}
                       accept={key === "media" ? ".mp3,.mp4,.m4a,.wav,.mov" : ".srt,.vtt"}
@@ -214,6 +217,11 @@ export function Importer({
                 </div>
               ))}
             </div>
+            {readError && (
+              <p id="library-read-error" role="alert" className="text-accent">
+                {libraryFeedback(tr, error)}
+              </p>
+            )}
             {!!files.media && /\.(wav|m4a|mov)$/i.test(files.media.name) && (
               <p className="text-sm text-muted">{tr("Chỉ lưu phần âm thanh dưới dạng MP3. Để giữ hình, chọn video MP4.")}</p>
             )}
@@ -226,7 +234,7 @@ export function Importer({
                   </strong>
                 </label>
                 <p className="text-sm leading-6 text-muted">
-                  {auto ? localNotice : tr("Nhập nguyên bản. Sau đó có thể tạo lời và bản dịch trong trình học.")}
+                  {auto ? tr(localNotice) : tr("Nhập nguyên bản. Sau đó có thể tạo lời và bản dịch trong trình học.")}
                 </p>
               </div>
             )}
@@ -286,7 +294,7 @@ export function Importer({
                 {!!preview.warnings.length && (
                   <label className="library-check">
                     <input type="checkbox" checked={overlap} onChange={(e) => setOverlap(e.target.checked)} required />
-                    {preview.warnings[0]} {tr("Tôi muốn giữ mốc.")}
+                    {libraryFeedback(tr, preview.warnings[0])} {tr("Tôi muốn giữ mốc.")}
                   </label>
                 )}
               </div>
@@ -320,12 +328,12 @@ export function Importer({
           </Button>
         )}
         <span role="status" className="text-sm text-muted">
-          {video && !busy ? "" : progress}
+          {video && !busy ? "" : libraryFeedback(tr, progress)}
         </span>
       </div>
-      {error && (
+      {error && !readError && (
         <p role="alert" className="text-accent">
-          {tr(error)}
+          {libraryFeedback(tr, error)}
         </p>
       )}
     </Dialog>

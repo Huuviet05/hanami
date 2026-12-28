@@ -93,9 +93,9 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
         persisted.current = at;
         setStatus(
           bookmark === null
-            ? tr("Đã bỏ đánh dấu.")
+            ? "Đã bỏ đánh dấu."
             : bookmark
-              ? tr("Đã đánh dấu câu.")
+              ? "Đã đánh dấu câu."
               : (tr("Đã lưu vị trí") + " ") + time(at).slice(0, 8),
         );
       }
@@ -442,7 +442,7 @@ export function Player({ initial, seek, guestPath }: { initial: Source; seek?: n
           )}
           {!study.enabled && (
             <p role="status" className="my-2 min-h-6 text-sm text-muted">
-              {status}
+              {tr(status)}
             </p>
           )}
         </section>

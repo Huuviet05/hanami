@@ -59,7 +59,7 @@ export function Practice({ cards }: { cards: Front[] }) {
         </div>
       </> : <section className="goal-view">
         <FujiBackdrop className="fuji-goal-view" />
-        <h2>{cards.length ? (tr("Đã luyện") + " ") + results.length + (" " + tr("thẻ")) : tr("Chưa có thẻ phù hợp")}</h2>
+        <h2>{cards.length ? tr("Đã luyện {0}", tr.cards(results.length)) : tr("Chưa có thẻ phù hợp")}</h2>
         {cards.length > 0 && <div className="my-4 flex flex-wrap gap-4">
           {ratings.map((label, i) => <span key={label}>{tr(label)} · {results.filter((r) => r === i).length}</span>)}
         </div>}

@@ -128,7 +128,7 @@ export function ParallelPanel({
       </div>
       {caption}
       <p className="text-sm leading-6 text-muted">
-        {study.message ||
+        {tr(study.message) ||
           (study.state === "ad"
             ? tr("Phụ đề sẽ tiếp tục khi video phát trở lại. Nếu chọn câu, Hanami sẽ tua sau quảng cáo.")
             : study.state === "waiting"
@@ -221,7 +221,7 @@ export function ParallelPanel({
       </div>
       {save && (
         <p role="status" className="text-sm leading-5 text-muted">
-          {status || tr("Chọn Lưu mốc này để lần sau học tiếp từ đây.")}
+          {tr(status) || tr("Chọn Lưu mốc này để lần sau học tiếp từ đây.")}
         </p>
       )}
       {!study.linked && (

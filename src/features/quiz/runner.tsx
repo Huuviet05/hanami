@@ -292,7 +292,7 @@ export function QuizRunner({
 
       {sync.submitError && (
         <div role="alert" className="rounded-xl bg-tint p-4 text-sm text-accent">
-          {sync.submitError}
+          {tr(sync.submitError)}
           {sync.incidentCode && (
             <span className="ml-2 font-semibold tabular">{tr("(Mã hỗ trợ:")} {sync.incidentCode})</span>
           )}

@@ -8,13 +8,13 @@ export function branchIds(decks: Deck[], root: string) {
   for (const id of ids) for (const d of decks) if (d.parent_id === id) ids.add(d.id);
   return ids;
 }
-export function deckPath(decks: Deck[], id: string) {
+export function deckPath(decks: Deck[], id: string, inboxName = "Chưa phân bộ") {
   const names: string[] = [];
   const seen = new Set<string>();
   let current = decks.find((d) => d.id === id);
   while (current && !seen.has(current.id)) {
     seen.add(current.id);
-    if (!current.is_inbox || current.id === id) names.unshift(current.name);
+    if (!current.is_inbox || current.id === id) names.unshift(current.is_inbox ? inboxName : current.name);
     const parent = current.parent_id;
     current = parent ? decks.find((d) => d.id === parent) : undefined;
   }
@@ -45,12 +45,12 @@ export function personalTree(decks: Overview["decks"]) {
   return { rows, roots };
 }
 // The trash page never receives the full library or the backs of cards.
-export function trashRows({ decks, notes }: Library) {
+export function trashRows({ decks, notes }: Library, inboxName = "Chưa phân bộ") {
   const locations = new Map(
     decks.map((d) => [
       d.id,
       {
-        path: d.is_inbox ? "Chưa phân bộ" : deckPath(decks, d.id),
+        path: deckPath(decks, d.id, inboxName),
         archived: d.archived,
       },
     ]),

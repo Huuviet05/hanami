@@ -128,6 +128,14 @@ test("WORD-SETS · nhập nháp ẩn với người học, nhập lại không t
   // 4. Admin duyệt nội dung, xác nhận quyền và xuất bản tại /quan-tri/hoc-lieu/thu-vien
   await page.goto("/quan-tri/hoc-lieu/thu-vien");
   await page.getByLabel("Chọn tất cả dòng trên trang").check();
+  await expect(page.locator('.lib-table tr[data-selected="true"]')).toHaveCount(2);
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page.getByRole("button", { name: "Review content" })).toBeVisible();
+  await expect(page.getByLabel("Select all rows on this page")).toBeChecked();
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "Tiếng Việt" }).click();
+  await expect(page.locator('.lib-table tr[data-selected="true"]')).toHaveCount(2);
   await page.getByRole("button", { name: "Duyệt nội dung" }).click();
   await expect(page.getByText(/Đã đánh dấu đã duyệt nội dung/)).toBeVisible();
 

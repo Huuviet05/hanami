@@ -57,7 +57,7 @@ export function Decks({ data, id, initial }: { data: Library; id?: string; initi
               .filter((d) => !d.archived)
               .map((d) => (
                 <option value={d.id} key={d.id}>
-                  {deckPath(data.decks, d.id)}
+                  {deckPath(data.decks, d.id, tr("Chưa phân bộ"))}
                 </option>
               ))}
           </select>
@@ -65,7 +65,7 @@ export function Decks({ data, id, initial }: { data: Library; id?: string; initi
       </div>
       <section className="surface min-w-0 p-4 sm:p-6" key={deck.id}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="wrap-anywhere">{deckPath(data.decks, deck.id)}</h2>
+          <h2 className="wrap-anywhere">{deckPath(data.decks, deck.id, tr("Chưa phân bộ"))}</h2>
           <Editor decks={data.decks} deckId={deck.id} />
         </div>
         <p className="mb-3 text-sm text-muted">

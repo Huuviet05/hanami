@@ -36,7 +36,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
   const [selected, setSelected] = useState<Direction[]>([]);
   const [busy, setBusy] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
-  const [message, setMessage] = useState("");
+  const [added, setAdded] = useState<number>();
   const [error, setError] = useState("");
   const lock = useRef(false);
   const router = useRouter();
@@ -50,7 +50,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
   async function start() {
     if (lock.current) return;
     setError("");
-    setMessage("");
+    setAdded(undefined);
     setCurrent(note);
     setDuplicate(false);
     setSuggestion(undefined);
@@ -126,7 +126,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         setDuplicate(true);
       } else {
         setOpen(false);
-        setMessage(result.added ? (tr("Đã lưu") + " ") + result.added + (" " + tr("thẻ")) : tr("Đã cập nhật ghi chú"));
+        setAdded(result.added ?? 0);
         setBookmarked(true);
         source?.onSaved?.({ id: result.id, directions: selected });
         router.refresh();
@@ -163,10 +163,10 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
           </>
         )}
       </Button>
-      {message && (
+      {added !== undefined && (
         <span className="ml-2 inline-flex items-center gap-1 text-sm text-success" role="status">
           <Check size={16} />
-          {tr(message)}
+          {added ? tr("Đã lưu {0}", tr.cards(added)) : tr("Đã cập nhật ghi chú")}
         </span>
       )}
       <Dialog
@@ -186,7 +186,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
               </p>
             )}
             {current?.cards.some(c => c.trashed) && <p className="text-sm text-accent">
-              {tr("Có thẻ trong thùng rác của bộ")} {options && deckPath(options,current.deck)}{tr(". Vào Quản lý thẻ để khôi phục theo lịch cũ.")}
+              {tr("Có thẻ trong thùng rác của bộ")} {options && deckPath(options,current.deck, tr("Chưa phân bộ"))}{tr(". Vào Quản lý thẻ để khôi phục theo lịch cũ.")}
             </p>}
             {linked ? (
               <div>
@@ -245,7 +245,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                   .filter((d) => !d.archived)
                   .map((d) => (
                     <option key={d.id} value={d.id}>
-                      {deckPath(options,d.id)}
+                      {deckPath(options,d.id, tr("Chưa phân bộ"))}
                     </option>
                   ))}
               </select>

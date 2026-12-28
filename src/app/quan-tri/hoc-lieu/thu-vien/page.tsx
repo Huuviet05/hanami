@@ -43,6 +43,7 @@ export default async function LibraryBrowserPage({
       ...(initialLevel ? { level: initialLevel } : {}),
       page: 1,
       page_size: 25,
+      sort: "updated_desc",
     } as unknown as Json,
   });
   const parsed = listSchema.safeParse(res.data);
@@ -60,7 +61,7 @@ export default async function LibraryBrowserPage({
         role={role}
         initialType={initialType}
         initialLevel={initialLevel}
-        initialItems={parsed.success ? parsed.data.items : []}
+        initialItems={parsed.success ? parsed.data.items : undefined}
         initialTotal={parsed.success ? parsed.data.total : 0}
         initialTopics={parsed.success ? parsed.data.topics : []}
       />

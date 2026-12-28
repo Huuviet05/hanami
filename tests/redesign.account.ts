@@ -114,8 +114,11 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
   // Check the live paint before seeking animations. Chrome can report correct
   // SVG bounds while its compositor draws the cranes against the top edge.
   const scene = page.locator(".jlpt-scene");
-  await page.locator("main.page-enter").evaluate(async main => {
-    await Promise.all(main.getAnimations().map(a => a.finished));
+  // The JLPT section fades in independently of main. Wait for the two
+  // containers, leaving the infinite animations inside the scene running.
+  await scene.evaluate(async el => {
+    const containers = [el.closest("main.page-enter"), el.closest(".jlpt")];
+    await Promise.all(containers.flatMap(node => node?.getAnimations().map(a => a.finished) ?? []));
   });
   await scene.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const frame = await scene.screenshot({

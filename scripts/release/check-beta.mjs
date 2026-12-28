@@ -28,6 +28,19 @@ try {
   await page.getByRole("link", { name: "Học từ vựng không cần đăng nhập" }).click();
   await expect(page).toHaveURL(betaOrigin + "/bo-tu-vung");
   await expect(page.getByRole("heading", { name: "Từ vựng Nhật – Việt" })).toBeVisible();
+  for (const [locale, language] of [["en", "English"], ["ja", "日本語"], ["vi", "Tiếng Việt"]]) {
+    const trigger = page.locator(".language-trigger");
+    await trigger.press("Enter");
+    await page.getByRole("menuitemradio", { name: language }).press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(trigger).toBeFocused();
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(trigger).toHaveAccessibleName(new RegExp(language));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (locale === "en") await expect(page.getByRole("heading", { name: "Japanese–Vietnamese vocabulary" })).toBeVisible();
+    console.log("PASS Đổi ngôn ngữ bằng bàn phím, giữ lựa chọn sau tải lại", locale);
+  }
   await page.goto("/bo-tu-vung?cap=N3&bai=12&tu=880");
   await expect(page.getByText("つまり", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Xem nghĩa" }).click();

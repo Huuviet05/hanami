@@ -101,7 +101,7 @@
   "Thư viện học liệu": "教材一覧",
   "Quản lý từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại độc lập với bài học. Chỉnh sửa trong thư viện không âm thầm thay đổi nội dung bài học đã xuất bản.": "単語、漢字、文法、問題、会話を個別管理します。公開済みレッスンは変更されません。",
   "Khu vực quản trị": "管理メニュー",
-  "Tệp {0} đã tồn tại trong {1}. Đổi tên tệp để không ghi đè.": "{1}に{0}があります。名前を変更してください。",
+  "Tệp {0} đã tồn tại trong {1}. Đổi tên tệp để không ghi đè.": "「{1}」にはすでに「{0}」があります。上書きしないよう名前を変更してください。",
   "Đang tải tệp lên Supabase Storage…": "アップロード中…",
   "Tệp đã tồn tại, không tự ghi đè.": "同名のファイルがあります。",
   "Chưa tải tệp lên được. Nhấn Thử lại.": "アップロードに失敗しました。再試行してください。",
@@ -809,5 +809,6 @@
   "Mã ngữ pháp liên kết": "関連文法 ID",
   "Giải thích phương án nhiễu": "誤答の解説",
   "Từ vựng liên quan": "関連語彙",
-  "Tiêu đề bài học": "レッスン名"
+  "Tiêu đề bài học": "レッスン名",
+  "Tệp vượt giới hạn {0} MB. Hãy giảm dung lượng hoặc chia nhỏ dữ liệu trước khi tải lên.": "上限の{0} MBを超えています。圧縮または分割してからアップロードしてください。"
 }

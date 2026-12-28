@@ -24,7 +24,7 @@ export function Planner({ data, deck }: { data: Library; deck: Deck }) {
         </Button>
       </div>
       <Dialog open={!!view} onClose={() => setView(undefined)}
-        title={view === "practice" ? tr("Luyện tự do") : tr("Lịch sắp tới")} description={deckPath(data.decks, deck.id)}>
+        title={view === "practice" ? tr("Luyện tự do") : tr("Lịch sắp tới")} description={deckPath(data.decks, deck.id, tr("Chưa phân bộ"))}>
         {view === "forecast" && data.as_of && <Calendar data={data} deckId={deck.id} at={data.as_of} />}
         {view === "practice" && <PracticeOptions data={data} deckId={deck.id} />}
       </Dialog>
@@ -53,7 +53,7 @@ function PracticeOptions({ data, deckId }: { data: Library; deckId: string }) {
           onChange={(e) => setMistakes(e.target.checked)} /> {tr("Chỉ thẻ chọn Quên ở lần chấm gần nhất")}
       </label>
       {count ? <Link prefetch={false} className={buttonVariants()}
-        href={"/on-the?practice=" + deckId + (mistakes ? "&forgotten=1" : "") + (tag ? "&tag=" + encodeURIComponent(tag) : "")}>{tr("Luyện")} {count} {tr("thẻ")}</Link>
+        href={"/on-the?practice=" + deckId + (mistakes ? "&forgotten=1" : "") + (tag ? "&tag=" + encodeURIComponent(tag) : "")}>{tr("Luyện {0}", tr.cards(count))}</Link>
         : <p role="status">{tr("Chưa có thẻ phù hợp trong bộ này.")}</p>}
     </div>
   );
@@ -64,6 +64,9 @@ function Calendar({ data, deckId, at }: { data: Library; deckId: string; at: str
   const [span, setSpan] = useState<7 | 30>(7);
   const [index, setIndex] = useState(-1);
   const { days, overdue } = forecast(deckFronts(data, deckId), at, data.timezone, span);
+  // Calendar days already reflect the study timezone. Avoid an extra timezone shift.
+  const fullDate = new Intl.DateTimeFormat(tr.locale, { timeZone: "UTC", dateStyle: "medium" });
+  const shortDate = new Intl.DateTimeFormat(tr.locale, { timeZone: "UTC", day: "2-digit", month: "2-digit" });
   const peak = Math.max(1, ...days.map((day) => day.cards.length));
   const selected = index < 0 ? overdue : days[index].cards;
   return (
@@ -79,16 +82,16 @@ function Calendar({ data, deckId, at }: { data: Library; deckId: string; at: str
       <div className="my-3 flex gap-1 overflow-x-auto py-1">
         {days.map((day, i) => (
           <button key={day.date} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}
-            aria-label={day.date + ", " + day.cards.length + (" " + tr("thẻ"))}
+            aria-label={fullDate.format(Date.parse(day.date)) + ", " + tr.cards(day.cards.length)}
             className="press flex min-w-11 flex-1 flex-col items-center justify-end gap-1 rounded-lg py-2 tabular-nums hover:bg-soft aria-pressed:bg-tint aria-pressed:text-accent">
             <b>{day.cards.length}</b>
             <span className="w-3 rounded-t bg-primary" style={{ height: Math.max(2, 60 * day.cards.length / peak) }} />
-            <span className="text-xs">{day.date.slice(5).split("-").reverse().join("/")}</span>
+            <span className="text-xs">{shortDate.format(Date.parse(day.date))}</span>
           </button>
         ))}
       </div>
       <p role="status" className="border-t py-3 font-semibold">{index < 0 ? tr("Đã đến hạn") :
-        days[index].date.split("-").reverse().join("/")} · {selected.length} {tr("thẻ")}</p>
+        fullDate.format(Date.parse(days[index].date))} · {tr.cards(selected.length)}</p>
       <ul className="divide-y">
         {selected.map((c) => <li className="flex flex-wrap justify-between gap-2 py-2" key={c.id}>
           <span className="wrap-anywhere" lang={c.direction}>{c.front}</span>

@@ -94,7 +94,7 @@ export function Templates({ deck, submit }: { deck: string; submit: (input: Reco
     <Button disabled={!valid} onClick={() => submit({ action: "template", kind, deck,
       ...(kind === "audio" ? { media: asset } : kind === "cloze" ? { marked: surface, gloss } :
         { media: image, surface, reading, gloss }) })}>
-      {tr("Tạo")} {kind === "cloze" && marked ? marked.cues.length : 1} {tr("thẻ")}
+      {tr("Tạo {0}", tr.cards(kind === "cloze" && marked ? marked.cues.length : 1))}
     </Button>
   </div>;
 }

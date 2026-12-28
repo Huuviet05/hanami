@@ -101,7 +101,7 @@
   "Thư viện học liệu": "Material library",
   "Quản lý từ vựng, Kanji, ngữ pháp, câu hỏi và hội thoại độc lập với bài học. Chỉnh sửa trong thư viện không âm thầm thay đổi nội dung bài học đã xuất bản.": "Edit vocabulary, kanji, grammar, questions and dialogue separately. Published lessons remain unchanged.",
   "Khu vực quản trị": "Administration",
-  "Tệp {0} đã tồn tại trong {1}. Đổi tên tệp để không ghi đè.": "{0} exists in {1}. Choose another name.",
+  "Tệp {0} đã tồn tại trong {1}. Đổi tên tệp để không ghi đè.": "{0} already exists in {1}. Rename the file to avoid overwriting it.",
   "Đang tải tệp lên Supabase Storage…": "Uploading to Supabase Storage…",
   "Tệp đã tồn tại, không tự ghi đè.": "File exists. Won’t overwrite.",
   "Chưa tải tệp lên được. Nhấn Thử lại.": "Upload failed. Retry.",
@@ -809,5 +809,6 @@
   "Mã ngữ pháp liên kết": "Linked grammar ID",
   "Giải thích phương án nhiễu": "Distractor explanation",
   "Từ vựng liên quan": "Related vocabulary",
-  "Tiêu đề bài học": "Lesson title"
+  "Tiêu đề bài học": "Lesson title",
+  "Tệp vượt giới hạn {0} MB. Hãy giảm dung lượng hoặc chia nhỏ dữ liệu trước khi tải lên.": "The file exceeds {0} MB. Compress or split it before uploading."
 }

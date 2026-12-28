@@ -278,7 +278,7 @@ export function DeckTree({
                 <summary className="cursor-pointer py-3">{tr("Đã lưu trữ (")}{archived.length})</summary>
                 {archived.map((d) => (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-1">
-                    {deckPath(decks, d.id)}
+                    {deckPath(decks, d.id, tr("Chưa phân bộ"))}
                     <Button size="small" variant="outline" onClick={() => start("restore", d)}>
                       {tr("Khôi phục")}
                     </Button>
@@ -321,15 +321,12 @@ export function DeckTree({
               <Numbers counts={selected.counts} />
             </div>
             <p>
-              {tr("Học ngay được")}{" "}
-              <b>
-                {selected.counts.due +
-                  Math.min(selected.counts.fresh, selected.deck && data ? data.remaining : Infinity)}
-              </b>{" "}
-              {tr("thẻ")}{selected.nested ? tr(", tính cả các bộ con") : ""}.
+              <b>{tr(selected.nested ? "Học ngay được {0}, tính cả các bộ con." : "Học ngay được {0}.",
+                tr.cards(selected.counts.due +
+                  Math.min(selected.counts.fresh, selected.deck && data ? data.remaining : Infinity)))}</b>
               {selected.deck && data && (
                 <span className="block text-sm text-muted">
-                  {tr("Hôm nay còn tối đa")} {data.remaining} {tr("thẻ mới theo cài đặt cá nhân.")}
+                  {tr("Hôm nay còn tối đa {0} mới theo cài đặt cá nhân.", tr.cards(data.remaining))}
                 </span>
               )}
             </p>
@@ -347,7 +344,7 @@ export function DeckTree({
       <Dialog open={!!menu} title={tr("Tùy chọn bộ thẻ")} onClose={() => setMenu(undefined)}>
         {menu && (
           <div className="deck-options">
-            <p className="mb-2 wrap-anywhere text-sm text-muted">{deckPath(decks, menu.id)}</p>
+            <p className="mb-2 wrap-anywhere text-sm text-muted">{deckPath(decks, menu.id, tr("Chưa phân bộ"))}</p>
             <Link href={"/bo-the?deck=" + menu.id}>
               <Layers />
               {tr("Quản lý thẻ")}
@@ -434,7 +431,7 @@ function DeckDialog({
     .filter((d) => !d.archived && !exclude.has(d.id) && (mode === "delete" || !d.is_inbox))
     .map((d) => (
       <option key={d.id} value={d.id}>
-        {deckPath(decks, d.id)}
+        {deckPath(decks, d.id, tr("Chưa phân bộ"))}
       </option>
     ));
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -463,7 +460,7 @@ function DeckDialog({
   return (
     <Dialog open title={mode === "create" && deck ? tr("Tạo bộ con") : tr(labels[mode])} onClose={() => !busy && close()}>
       <form className="account grid gap-4" onSubmit={submit}>
-        {deck && <p className="wrap-anywhere text-sm text-muted">{deckPath(decks, deck.id)}</p>}
+        {deck && <p className="wrap-anywhere text-sm text-muted">{deckPath(decks, deck.id, tr("Chưa phân bộ"))}</p>}
         {(mode === "create" || mode === "rename") && (
           <>
             <label>

@@ -17,6 +17,17 @@ import { tag as tagSchema } from "./operations";
 const titles = { import: "Nhập ghi chú", export: "Xuất sang Anki", template: "Mẫu nâng cao", bulk: "Sửa hàng loạt" };
 const verbs = { move: "Chuyển bộ", tag: "Thêm nhãn", untag: "Gỡ nhãn", suspend: "Tạm ngưng", resume: "Bật lại" };
 type Action = keyof typeof verbs;
+type Notice = { kind: "move" | "import" | "bulk" | "template"; added: number; changed: number; skipped: number };
+
+function transferNotice(tr: ReturnType<typeof useI18n>, { kind, added, changed, skipped }: Notice) {
+  switch (kind) {
+    case "move": return tr("Đã chuyển {0} và giữ nguyên lịch ôn.", tr.cards(changed));
+    case "import": return tr("Đã thêm {0} ghi chú, cập nhật {1}, bỏ qua {2} bản trùng.", added, changed, skipped);
+    case "bulk": return tr("Đã cập nhật {0}.", tr.cards(changed));
+    case "template": return tr("Đã tạo {0}.", tr.cards(added));
+  }
+}
+
 export function Tools({ data, deck, selected, filtered, clear, initial, root }: {
   initial?: 'import' | 'export'; root?: boolean;
   data: Library; deck: Deck; selected: Note[]; filtered: Note[]; clear: () => void;
@@ -25,14 +36,17 @@ export function Tools({ data, deck, selected, filtered, clear, initial, root }: 
   const [mode, setMode] = useState<keyof typeof titles | undefined>(initial);
   const router = useRouter();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Notice>();
   useEffect(() => {
     const key = "hanami:transfer:" + deck.id;
     try {
       const notice = sessionStorage.getItem(key);
       if (notice) {
         sessionStorage.removeItem(key);
-        requestAnimationFrame(() => setNotice(notice));
+        const saved = JSON.parse(notice);
+        if (saved && [saved.added, saved.changed, saved.skipped].every(Number.isSafeInteger)) {
+          requestAnimationFrame(() => setNotice(saved));
+        }
       }
     } catch { /* The destination still opens if storage is disabled. */ }
   },[deck.id]);
@@ -41,7 +55,7 @@ export function Tools({ data, deck, selected, filtered, clear, initial, root }: 
   const revision = useRef(data.collection);
   function open(next: keyof typeof titles) {
     revision.current = data.collection;
-    setMode(next); setError(""); setNotice("");
+    setMode(next); setError(""); setNotice(undefined);
   }
   async function submit(command: Record<string, unknown>) {
     if (lock.current) return;
@@ -57,15 +71,16 @@ export function Tools({ data, deck, selected, filtered, clear, initial, root }: 
       const response = await manage(payload);
       if (!response.result) return setError(response.error);
       const { added = 0, changed = 0, skipped = 0 } = response.result;
-      const message = command.action === "move" ? (tr("Đã chuyển") + " ") + changed + (" " + tr("thẻ và giữ nguyên lịch ôn.")) :
-        mode === "import" ? (tr("Đã thêm") + " ") + added + (" " + tr("ghi chú, cập nhật") + " ") + changed + (tr(", bỏ qua") + " ") + skipped + (" " + tr("bản trùng.")) :
-        mode === "bulk" ? (tr("Đã cập nhật") + " ") + changed + (" " + tr("thẻ.")) : (tr("Đã tạo") + " ") + added + (" " + tr("thẻ."));
+      const message: Notice = {
+        kind: command.action === "move" ? "move" : mode === "import" || mode === "bulk" ? mode : "template",
+        added, changed, skipped,
+      };
       setNotice(message);
       setMode(undefined);
       clear();
       if (response.result.deck && (command.action === "import" || command.action === "move")) {
         if (response.result.deck !== deck.id || initial) {
-          try { sessionStorage.setItem("hanami:transfer:" + response.result.deck, message); } catch { /* Optional. */ }
+          try { sessionStorage.setItem("hanami:transfer:" + response.result.deck, JSON.stringify(message)); } catch { /* Optional. */ }
           router.replace("/bo-the?deck=" + response.result.deck);
         }
       }
@@ -83,11 +98,11 @@ export function Tools({ data, deck, selected, filtered, clear, initial, root }: 
         <Download /> {tr("Xuất TSV")}
       </Button>
       {!!selected.length && <Button variant="soft" size="small" onClick={() => open("bulk")}>
-        <ListChecks /> {tr("Sửa")} {totalCards(selected)} {tr("thẻ")}
+        <ListChecks /> {tr("Sửa {0}", tr.cards(totalCards(selected)))}
       </Button>}
     </div>
-    {notice && <p role="status" className="my-2 text-sm text-success">{tr(notice)}</p>}
-    <Dialog open={!!mode} title={mode ? titles[mode] : ""} description={mode === "import" ? undefined : deckPath(data.decks,deck.id)}
+    {notice && <p role="status" className="my-2 text-sm text-success">{transferNotice(tr, notice)}</p>}
+    <Dialog open={!!mode} title={mode ? tr(titles[mode]) : ""} description={mode === "import" ? undefined : deckPath(data.decks,deck.id, tr("Chưa phân bộ"))}
       size={mode === "import" ? "wide" : "default"} onClose={() => { if (!lock.current) setMode(undefined); }}>
       <fieldset disabled={saving} className="min-w-0">
         {mode === "template" && <Templates deck={deck.id} submit={submit} />}
@@ -113,14 +128,14 @@ function Bulk({ notes, decks, submit }: { notes: Note[]; decks: Deck[]; submit: 
   return <div className="account grid gap-4 text-sm">
     <label>{tr("Thao tác")}
       <select value={action} onChange={(e) => setAction(e.target.value as Action)}>
-        {Object.entries(verbs).map(([id, text]) => <option key={id} disabled={id === "move" && !decks.length} value={id}>{text}</option>)}
+        {Object.entries(verbs).map(([id, text]) => <option key={id} disabled={id === "move" && !decks.length} value={id}>{tr(text)}</option>)}
       </select>
     </label>
     {action === "move" && destination.fields}
     {tagging && <label>{tr("Nhãn (không có khoảng trắng)")}
       <input maxLength={40} value={tag} onChange={(e) => setTag(e.target.value)} />
     </label>}
-    <p>{notes.length} {tr("ghi chú ·")} {count} {tr("thẻ. Áp dụng cho mọi chiều của ghi chú đã chọn. Lịch ôn và lịch sử được giữ nguyên.")}</p>
+    <p>{tr("{0} ghi chú · {1}. Áp dụng cho mọi chiều của ghi chú đã chọn. Lịch ôn và lịch sử được giữ nguyên.", notes.length, tr.cards(count))}</p>
     <p className="max-h-28 overflow-auto bg-soft p-3" lang="ja">{notes.map((n) => n.surface).join("、")}</p>
     <Button disabled={!count || (action === "move" && !destination.valid) || (tagging && !tagSchema.safeParse(tag).success)} onClick={() =>
       submit({ action, ids: notes.map((n) => n.id), ...(tagging ? { tag } : action === "move" ? destination.payload : {}) })}>

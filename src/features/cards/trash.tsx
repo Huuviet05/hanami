@@ -26,7 +26,7 @@ export function TrashPage({ rows, revision }: Props) {
       <h1>{tr("Thùng rác")}</h1>
       <p className="my-3 leading-6 text-muted">
         {rows.length
-          ? rows.length + (" " + tr("thẻ đang tạm ẩn khỏi hàng đợi. Bạn có thể khôi phục từng chiều về bộ cũ."))
+          ? tr("{0} đang tạm ẩn khỏi hàng đợi. Bạn có thể khôi phục từng chiều về bộ cũ.", tr.cards(rows.length))
           : tr("Không có thẻ trong thùng rác.")}
       </p>
       <TrashList rows={rows} revision={revision} />
@@ -38,7 +38,7 @@ export function TrashList({ rows, revision, deck }: Props) {
   const tr = useI18n();
   const [choice, setChoice] = useState<Action>();
   const [confirmation, setConfirmation] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<{ path: string } | { deleted: number }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -48,7 +48,7 @@ export function TrashList({ rows, revision, deck }: Props) {
   const valid = !bulk || confirmation.trim().normalize("NFC").toUpperCase() === "XÓA";
   function open(action: Action) {
     setChoice(action);
-    setStatus("");
+    setStatus(undefined);
     setError("");
     setConfirmation("");
   }
@@ -80,8 +80,8 @@ export function TrashList({ rows, revision, deck }: Props) {
       }
       setStatus(
         choice.kind === "recover"
-          ? (tr("Đã khôi phục thẻ về") + " ") + choice.card.path + tr(". Lịch ôn được giữ nguyên.")
-          : (tr("Đã xóa vĩnh viễn") + " ") + (choice.kind === "empty" ? choice.count : 1) + (" " + tr("thẻ.")),
+          ? { path: choice.card.path }
+          : { deleted: choice.kind === "empty" ? choice.count : 1 },
       );
       setChoice(undefined);
     } catch {
@@ -94,7 +94,9 @@ export function TrashList({ rows, revision, deck }: Props) {
   return (
     <>
       <p role="status" className="wrap-anywhere text-sm text-success">
-        {status}
+        {status && ("path" in status
+          ? tr("Đã khôi phục thẻ về {0}. Lịch ôn được giữ nguyên.", status.path)
+          : tr("Đã xóa vĩnh viễn {0}.", tr.cards(status.deleted)))}
       </p>
       {!!rows.length && (
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
@@ -107,7 +109,7 @@ export function TrashList({ rows, revision, deck }: Props) {
             onClick={() => open({ kind: "empty", revision, count: rows.length, deck })}
           >
             <Trash2 />
-            {tr("Xóa tất cả (")}{rows.length})
+            {tr("Xóa tất cả ({0})", rows.length)}
           </Button>
         </div>
       )}
@@ -157,18 +159,12 @@ export function TrashList({ rows, revision, deck }: Props) {
         {choice && (
           <div className="account grid gap-4 wrap-anywhere">
             {choice.kind === "empty" ? (
-              <>
-                <p>
-                  {tr("Bạn sắp xóa vĩnh viễn")} <b>{choice.count} {tr("thẻ")}</b> {tr("trong thùng rác")}{" "}
-                  {choice.deck ? (
-                    <>
-                      {tr("của bộ")} <b>{choice.deck.name}</b>{tr(". Không gồm bộ con.")}
-                    </>
-                  ) : (
-                    <b>{tr("trên toàn tài khoản, kể cả bộ đã lưu trữ.")}</b>
-                  )}
-                </p>
-              </>
+              <p>
+                <strong>{choice.deck
+                  ? tr("Bạn sắp xóa vĩnh viễn {0} trong thùng rác của bộ {1}. Không gồm bộ con.", tr.cards(choice.count), choice.deck.name)
+                  : tr("Bạn sắp xóa vĩnh viễn {0} trong thùng rác trên toàn tài khoản, kể cả bộ đã lưu trữ.", tr.cards(choice.count))}
+                </strong>
+              </p>
             ) : (
               <>
                 <p>
@@ -179,8 +175,8 @@ export function TrashList({ rows, revision, deck }: Props) {
                 </p>
                 <p>
                   {recovering
-                    ? (tr("Đưa thẻ về") + " ") + choice.card.path + (" " + tr("với lịch ôn cũ."))
-                    : (tr("Chỉ xóa chiều thẻ này trong") + " ") + choice.card.path + "."}
+                    ? tr("Đưa thẻ về {0} với lịch ôn cũ.", choice.card.path)
+                    : tr("Chỉ xóa chiều thẻ này trong {0}.", choice.card.path)}
                 </p>
                 {recovering && (choice.card.archived || choice.card.suspended) && (
                   <p className="text-muted">{tr("Thẻ chỉ trở lại hàng đợi khi cả bộ và thẻ đều hoạt động.")}</p>
@@ -206,7 +202,7 @@ export function TrashList({ rows, revision, deck }: Props) {
             )}
             {(error || stale) && (
               <p role="alert" className="text-accent">
-                {error || tr("Danh sách đã thay đổi. Hãy đóng và kiểm tra lại.")}
+                {error ? tr(error) : tr("Danh sách đã thay đổi. Hãy đóng và kiểm tra lại.")}
               </p>
             )}
             <div className="flex flex-wrap justify-end gap-2">
@@ -217,7 +213,7 @@ export function TrashList({ rows, revision, deck }: Props) {
                 {recovering
                   ? tr("Xác nhận khôi phục")
                   : bulk
-                    ? (tr("Xóa vĩnh viễn") + " ") + choice.count + (" " + tr("thẻ"))
+                    ? tr("Xóa vĩnh viễn {0}", tr.cards(choice.count))
                     : tr("Xác nhận xóa vĩnh viễn")}
               </Button>
             </div>

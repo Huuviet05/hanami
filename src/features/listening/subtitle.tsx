@@ -102,7 +102,7 @@ export function Subtitle({ code, revision, line, words, pattern, start, pause }:
           <Button disabled={disabled} variant={word ? "outline" : "ink"} onClick={() => void save()}>{tr("Lưu cả câu")}</Button>
         </div>
         {start == null && <p className="text-sm text-muted">{tr("Cần tải được bản thu để lưu đoạn nghe.")}</p>}
-        <p role="status" className="text-sm">{busy ? tr("Đang lưu…") : status}</p>
+        <p role="status" className="text-sm">{busy ? tr("Đang lưu…") : tr(status)}</p>
       </div>
     </Dialog>
   </>;

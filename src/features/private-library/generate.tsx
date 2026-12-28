@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { libraryFeedback } from "./feedback";
 import { useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export function Generate({
         task.signal.throwIfAborted();
         const warnings = checkTrack(translated, source.duration_ms);
         setDraft(translated);
-        setStatus(warnings[0] ?? tr("Đã tạo xong. Kiểm tra trước khi lưu."));
+        setStatus(warnings[0] ?? "Đã tạo xong. Kiểm tra trước khi lưu.");
       }
     } catch (e) {
       if (!task.signal.aborted) {
@@ -86,13 +87,13 @@ export function Generate({
             if (!busy) setOpen(false);
           }}
         >
-          <p className="text-sm leading-6 text-muted">{localNotice}</p>
+          <p className="text-sm leading-6 text-muted">{tr(localNotice)}</p>
           <p className="text-sm" role="status">
-            {status}
+            {libraryFeedback(tr, status)}
           </p>
           {error && (
             <p role="alert" className="text-accent">
-              {tr(error)}
+              {libraryFeedback(tr, error)}
             </p>
           )}
           {draft && (

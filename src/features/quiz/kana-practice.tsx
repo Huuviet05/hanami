@@ -157,7 +157,7 @@ export function KanaPractice() {
 
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-semibold">{tr("Chọn hàng chữ (")}{rows.length} {tr("hàng ·")} {uniqueSounds} {tr("chữ khác nhau)")}</p>
+          <p className="text-sm font-semibold">{tr("Chọn hàng chữ ({0} hàng · {1} chữ khác nhau)", rows.length, uniqueSounds)}</p>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -188,7 +188,7 @@ export function KanaPractice() {
                 onClick={() => toggleRow(row.id)}
               >
                 <span className="flex w-full items-center justify-between gap-1">
-                  {row.label}
+                  {row.id === "n" ? tr("Chữ {0}", sample[0]) : tr("Hàng {0}", sample[0])}
                   {active && <Check size={15} />}
                 </span>
                 <small lang="ja">{sample}</small>
@@ -202,7 +202,7 @@ export function KanaPractice() {
         <p role="alert" className="flex items-start gap-2 rounded-xl bg-tint p-3.5 text-sm text-accent">
           <AlertCircle size={18} className="mt-0.5" />
           <span>
-            {tr("Cần tối thiểu 4 chữ có âm đọc khác nhau để tạo 4 phương án không trùng. Hiện có")} {uniqueSounds} {tr("— hãy chọn thêm hàng chữ.")}
+            {tr("Cần tối thiểu 4 chữ có âm đọc khác nhau để tạo 4 phương án không trùng. Hiện có {0} — hãy chọn thêm hàng chữ.", uniqueSounds)}
           </span>
         </p>
       )}
@@ -210,12 +210,11 @@ export function KanaPractice() {
       {insufficient && (
         <div role="alert" className="grid gap-3 rounded-xl bg-tint p-4 text-sm">
           <p className="text-accent">
-            {tr("Chỉ có")} {insufficient.available} {tr("câu khác nhau trong phạm vi đã chọn (bạn chọn")} {insufficient.requested}{" "}
-            {tr("câu).")}
+            {tr("Chỉ có {0} câu khác nhau trong phạm vi đã chọn (bạn chọn {1} câu).", insufficient.available, insufficient.requested)}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" disabled={busy} onClick={() => void start(true)}>
-              {tr("Làm")} {insufficient.available} {tr("câu")}
+              {tr("Làm {0} câu", insufficient.available)}
             </Button>
             <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
               {tr("Chọn thêm hàng")}

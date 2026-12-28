@@ -15,14 +15,17 @@ export function translator(locale: Locale, messages: Messages, fallback?: (key: 
       ? message.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)] ?? ""))
       : message;
   };
+  const cards = (count: number) => count === 1 ? tr("1 thẻ") : tr("{0} thẻ", count);
   const duration = (text: string) => locale === "vi" ? text : text.replace(
     /(\d+(?:\.\d+)?) (giây|phút|giờ|ngày)|([0-9]+)s\b/g,
-    (_, amount, unit, seconds) => (amount ?? seconds) + (locale === "ja" ? "" : " ") + tr(unit ?? "giây"),
+    (_, amount, unit, seconds) =>
+      locale === "en" && unit === "ngày" && Number(amount) === 1 ? tr("1 ngày") :
+      (amount ?? seconds) + (locale === "ja" ? "" : " ") + tr(unit ?? "giây"),
   );
   const section = (text: string) => text.split(" · ").map(part => {
     const match = /^(Bài|Tổng hợp) (\d+)$/.exec(part);
     return match ? tr(match[1] + " {0}", match[2]) : part === "Tổng hợp" ? tr(part) : part;
   }).join(" · ");
   const step = (label: string) => tr(locale !== "vi" && label === "Kiểm tra" ? "Kiểm tra cuối bài" : label);
-  return Object.assign(tr, { locale, duration, section, step });
+  return Object.assign(tr, { locale, cards, duration, section, step });
 }

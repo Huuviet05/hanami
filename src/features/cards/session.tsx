@@ -26,7 +26,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
   const [problem, setProblem] = useState<Problem | null>(null);
   const [incidentCode, setIncidentCode] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
-  const [last, setLast] = useState("");
+  const [last, setLast] = useState<string | { due: string }>("");
   const [recent, setRecent] = useState<Grade | null>(null);
   const [undoProblem, setUndoProblem] = useState("");
   const requestId = useRef<string | null>(null);
@@ -109,7 +109,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         setRecent(result);
         requestId.current = null;
         setUndoProblem("");
-        setLast((tr("Đã lưu · Ôn lại lúc") + " ") + due(result.due_at, batch.timezone, tr.locale));
+        setLast({ due: result.due_at });
         await reload();
         window.dispatchEvent(new Event("hanami:reviewed"));
       } catch {
@@ -137,7 +137,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
             return;
           }
         }
-        setLast(suspend ? tr("Đã tạm ngưng thẻ. Bật lại trong Bộ thẻ.") : tr("Đã hoàn tác và khôi phục lịch ôn."));
+        setLast(suspend ? "Đã tạm ngưng thẻ. Bật lại trong Bộ thẻ." : "Đã hoàn tác và khôi phục lịch ôn.");
         setRecent(null);
         setUndoProblem("");
         await reload();
@@ -220,7 +220,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
                   <p className="mb-3 text-sm text-muted">
                     {card.kind === "cloze" ? tr("Điền phần còn thiếu trước khi lật.") :
                       card.kind === "audio" ? tr("Nghe và nhắc lại câu trước khi lật.") :
-                        (tr("Thử nhớ") + " ") + (card.direction === "ja" && card.kind !== "image" ? tr("nghĩa tiếng Việt") : tr("từ tiếng Nhật")) + (" " + tr("trước khi lật."))}
+                        card.direction === "ja" && card.kind !== "image" ? tr("Thử nhớ nghĩa tiếng Việt trước khi lật.") : tr("Thử nhớ từ tiếng Nhật trước khi lật.")}
                   </p>
                   <Button ref={focus} disabled={working || !!problem} onClick={flip}>
                     {tr("Xem đáp án")} <ArrowRight />
@@ -297,7 +297,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
           <div className="flex min-h-12 flex-wrap items-center justify-center gap-1">
             {word && <Button size="small" variant="ghost" aria-keyshortcuts="R" onClick={() => speech.play(word)}><Volume2 /> {tr("Nghe từ · R")}</Button>}
             {example && <Button size="small" variant="ghost" aria-keyshortcuts="Shift+R" onClick={() => speech.play(example)}><Volume2 /> {tr("Nghe ví dụ · Shift + R")}</Button>}
-            {speech.error && <p role="status" className="text-sm text-accent">{speech.error}</p>}
+            {speech.error && <p role="status" className="text-sm text-accent">{tr(speech.error)}</p>}
           </div>
         </section>
       ) : (
@@ -331,7 +331,8 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
         </section>
       )}
       <p className="mt-4 text-center text-sm text-success" role="status">
-        {working ? tr("Đang cập nhật…") : last}
+        {working ? tr("Đang cập nhật…") : typeof last === "string" ? tr(last)
+          : tr("Đã lưu · Ôn lại lúc {0}", due(last.due, batch.timezone, tr.locale))}
       </p>
       {canCorrect && (
         <div className="mt-2 text-center text-sm">
@@ -349,7 +350,7 @@ export function StudyCards({ initial, deckId }: { initial: Queue; deckId?: strin
             <Undo2 /> {tr("Hoàn tác lần chấm")}
             <kbd aria-hidden="true" className="hidden text-xs sm:inline">Ctrl + Z</kbd>
           </Button>
-          {undoProblem && <p role="alert">{undoProblem} <button className="min-h-11 underline"
+          {undoProblem && <p role="alert">{tr(undoProblem)} <button className="min-h-11 underline"
             onClick={() => window.location.reload()}>{tr("Tải lại")}</button></p>}
         </div>
       )}

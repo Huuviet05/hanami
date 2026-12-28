@@ -20,7 +20,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/bo-the">) {
     <Frame role={user.role}>
       <ActivityTracker />
       {data && action === "trash" && data.collection ? (
-        <TrashPage rows={trashRows(data)} revision={data.collection} />
+        <TrashPage rows={trashRows(data, tr("Chưa phân bộ"))} revision={data.collection} />
       ) : data ? (
         <Decks
           key={String(deck) + String(action)}

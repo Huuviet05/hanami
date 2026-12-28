@@ -12,9 +12,11 @@ export const IMPORT_LIMITS = {
 
 export class ImportParseError extends Error {
   readonly code: string;
-  constructor(code: string, message_vi: string) {
+  readonly line?: number;
+  constructor(code: string, message_vi: string, line?: number) {
     super(message_vi);
     this.code = code;
+    this.line = line;
     this.name = "ImportParseError";
   }
 }
@@ -93,7 +95,7 @@ export function parseDelimitedText(
       if (field.length > IMPORT_LIMITS.MAX_CELL_CHARS) {
         throw new ImportParseError(
           "CELL_TOO_LONG",
-          `Dòng ${rowStartLine}: một ô vượt quá ${IMPORT_LIMITS.MAX_CELL_CHARS} ký tự.`,
+          `Dòng ${rowStartLine}: một ô vượt quá ${IMPORT_LIMITS.MAX_CELL_CHARS} ký tự.`, rowStartLine,
         );
       }
       continue;
@@ -108,7 +110,7 @@ export function parseDelimitedText(
       if (row.length > IMPORT_LIMITS.MAX_COLUMNS) {
         throw new ImportParseError(
           "TOO_MANY_COLUMNS",
-          `Dòng ${rowStartLine}: vượt quá ${IMPORT_LIMITS.MAX_COLUMNS} cột cho phép.`,
+          `Dòng ${rowStartLine}: vượt quá ${IMPORT_LIMITS.MAX_COLUMNS} cột cho phép.`, rowStartLine,
         );
       }
       field = "";
@@ -136,7 +138,7 @@ export function parseDelimitedText(
     if (field.length > IMPORT_LIMITS.MAX_CELL_CHARS) {
       throw new ImportParseError(
         "CELL_TOO_LONG",
-        `Dòng ${rowStartLine}: một ô vượt quá ${IMPORT_LIMITS.MAX_CELL_CHARS} ký tự.`,
+        `Dòng ${rowStartLine}: một ô vượt quá ${IMPORT_LIMITS.MAX_CELL_CHARS} ký tự.`, rowStartLine,
       );
     }
   }
@@ -144,7 +146,7 @@ export function parseDelimitedText(
   if (inQuotes) {
     throw new ImportParseError(
       "UNCLOSED_QUOTE",
-      `Dòng ${rowStartLine}: dấu ngoặc kép (") mở chưa được đóng lại.`,
+      `Dòng ${rowStartLine}: dấu ngoặc kép (") mở chưa được đóng lại.`, rowStartLine,
     );
   }
 

@@ -170,12 +170,12 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
             <p className="flex items-start gap-2 text-accent">
               <AlertCircle size={18} className="mt-0.5" />
               <span>
-                {tr("Chỉ có")} {insufficient.available} {tr("câu N5 hợp lệ (bạn chọn")} {insufficient.requested} {tr("câu).")}
+                {tr("Chỉ có {0} câu N5 hợp lệ (bạn chọn {1} câu).", insufficient.available, insufficient.requested)}
               </span>
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" disabled={busy} onClick={() => void start(true)}>
-                {tr("Làm")} {insufficient.available} {tr("câu hiện có")}
+                {tr("Làm {0} câu hiện có", insufficient.available)}
               </Button>
               <Button type="button" variant="outline" onClick={() => setInsufficient(null)}>
                 {tr("Đổi lựa chọn")}

@@ -26,13 +26,13 @@ export function LanguageMenu() {
   }
 
   return (
-    <Menu.Root>
+    <Menu.Root onOpenChange={(open, event) => { if (open && pending) event.cancel(); }}>
       <Menu.Trigger
         className="language-trigger press"
         aria-label={label + " · " + languages[tr.locale]}
         title={label}
         aria-busy={pending}
-        disabled={pending}
+        aria-disabled={pending}
       >
         <Globe2 size={19} aria-hidden />
         <span>{tr.locale.toUpperCase()}</span>

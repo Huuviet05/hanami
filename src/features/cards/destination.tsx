@@ -15,13 +15,13 @@ export function useDestination(decks: Deck[], initialParent = "", exclude?: stri
   const conflict =
     create &&
     decks.some((d) => (d.parent_id ?? "") === parent && d.name.trim().toLowerCase() === name.trim().toLowerCase());
-  const path = deckPath(decks, create ? parent : to);
+  const path = deckPath(decks, create ? parent : to, tr("Chưa phân bộ"));
   const options = (skip?: string, parents = false) =>
     active
       .filter((d) => d.id !== skip && !(parents && d.is_inbox))
       .map((d) => (
         <option key={d.id} value={d.id}>
-          {deckPath(decks, d.id)}
+          {deckPath(decks, d.id, tr("Chưa phân bộ"))}
         </option>
       ));
   const fields = (

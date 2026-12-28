@@ -93,6 +93,15 @@ for (const [locale, language] of [["en", "English"], ["ja", "日本語"]]) {
         }
       });
     }
+    await page.goto("/bang-chu?tab=luyen");
+    await page.setViewportSize({ width: 360, height: 820 });
+    const en = locale === "en";
+    await page.getByRole("button", { name: en ? "Deselect" : "選択解除", exact: true }).click();
+    await page.getByRole("button", { name: en ? /や row/ : /や行/ }).click();
+    await expect(page.getByText(en ? /Distinct sounds selected: 3/ : /現在は3種類/)).toBeVisible();
+    await page.getByRole("button", { name: en ? "Katakana" : "カタカナ", exact: true }).click();
+    await expect(page.getByRole("button", { name: en ? /ヤ row/ : /ヤ行/ })).toHaveAttribute("aria-pressed", "true");
+    await fit(page);
   });
 }
 
@@ -726,4 +735,79 @@ test("Khách chỉ mở được giáo trình, phải đăng nhập để xem b�
     await page.goto(path);
     await expect(page).toHaveURL(/\/dang-nhap$/);
   }
+});
+
+test("Ngôn ngữ · nhập TSV tiếng Anh, dọn thùng rác tiếng Nhật và giữ nguyên dữ liệu riêng", async ({ page }, info) => {
+  state.profile = { target_level: "N3", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
+  state.cards.seedTree(true);
+  await login(page);
+  await page.goto("/bo-the");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const dialog = page.getByRole("dialog");
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await page.getByRole("button", { name: "Import file", exact: true }).click();
+  await expect(dialog.getByRole("heading")).toHaveText("Import notes");
+  const file = dialog.locator('input[type="file"]');
+  const choose = (content: string) => file.setInputFiles({
+    name: "Từ vựng.tsv", mimeType: "text/tab-separated-values", buffer: Buffer.from(content),
+  });
+  await choose('Word\tMeaning\tReading\n"水\twater\tみず');
+  await expect(dialog.getByRole("alert")).toContainText("Line 2: missing closing quotation mark");
+  await choose("Chữ\tNghĩa\tCách đọc");
+  await expect(dialog.getByRole("alert")).toHaveText("No data rows found.");
+  await choose("Chữ\tNghĩa\tCách đọc\n水\tBài học\tみず\n火\t\tひ");
+  await expect(dialog.getByRole("columnheader", { name: "Meaning" })).toBeVisible();
+  await expect(dialog.getByRole("cell", { name: "Required field missing" })).toBeVisible();
+  await expect(dialog.getByRole("cell", { name: "Bài học", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("cell", { name: "水", exact: true })).toBeVisible();
+  await expect(dialog.getByText(/New: 1.*Errors: 1/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath("import-en.png"), animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/bo-the?action=trash");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: "日本語" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.getByText("Hội thoại", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("未分類", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "すべて削除（4枚）" }).click();
+  await expect(dialog).toContainText("アカウント全体");
+  const confirm = dialog.getByRole("button", { name: "4枚を完全に削除" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel(/XÓA/).fill("XÓA");
+  await expect(confirm).toBeEnabled();
+  await fit(page);
+  await page.screenshot({ path: info.outputPath("trash-ja.png"), animations: "disabled" });
+  await dialog.getByRole("button", { name: "キャンセル" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(state.cards.writes).toHaveLength(0);
+});
+
+test("Ngôn ngữ · đổi giữa phiên FSRS giữ mặt đáp án, lịch ôn và hoàn tác", async ({ page }) => {
+  await ready(page);
+  await page.goto("/on-the?all=1");
+  await page.setViewportSize({ width: 360, height: 820 });
+  const change = async (name: string, locale: string) => {
+    await page.locator(".language-trigger").click();
+    await page.getByRole("menuitemradio", { name }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+  };
+  await page.getByRole("button", { name: "Xem đáp án" }).click();
+  await expect(page.locator("#interval-1")).toHaveText("5 phút 30s");
+  await change("English", "en");
+  await expect(page.locator("#interval-1")).toHaveText("5 min 30 sec");
+  await fit(page);
+  expect(state.cards.events).toHaveLength(0);
+  await page.getByRole("button", { name: "Easy", exact: true }).click();
+  await expect(page.getByText(/Saved · Next review at/)).toBeVisible();
+  await change("日本語", "ja");
+  await expect(page.getByText(/保存しました · 次回の復習は/)).toBeVisible();
+  await fit(page);
+  expect(state.cards.events).toHaveLength(1);
+  await change("Tiếng Việt", "vi");
+  await page.getByRole("button", { name: "Hoàn tác lần chấm", exact: true }).click();
+  await expect(page.getByText(/Đã hoàn tác và/)).toBeVisible();
+  await expect(page.getByText("0/10 thẻ mới hôm nay")).toBeVisible();
 });

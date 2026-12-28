@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/i18n/client";
+import { libraryFeedback } from "./feedback";
 import { useState } from "react";
 import { Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ export function Edit({
     try {
       const warnings = verified();
       if (warnings.length && !confirm) {
-        setMessage(warnings[0] + (" " + tr("Kiểm tra lại hoặc xác nhận giữ mốc.")));
+        setMessage(warnings[0]);
         setConfirm(true);
         return;
       }
@@ -207,7 +208,7 @@ export function Edit({
         </p>
         {message && (
           <p role="alert" className="text-sm text-accent">
-            {tr(message)}
+            {libraryFeedback(tr, message)} {confirm && tr("Kiểm tra lại hoặc xác nhận giữ mốc.")}
           </p>
         )}
         <Button onClick={() => void save()}>

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { advance, previewIntervals, intervalLabel } from "../src/features/cards/fsrs.ts";
-import { readTable, exportNotes, prepare, tsv } from "../src/features/cards/transfer.ts";
+import { readFileSync } from "node:fs";
+import { columns, readTable, exportNotes, prepare, tsv } from "../src/features/cards/transfer.ts";
 import { cloze, operation } from "../src/features/cards/operations.ts";
 import { matching, initialFilters, totalCards } from "../src/features/cards/collection.ts";
 import { practiceSet } from "../src/features/cards/plan.ts";
@@ -79,4 +80,20 @@ test("DEK-05 · 2 chỗ trống độc lập, hàng đợi không có đáp án,
   assert.equal(operation.safeParse({ ...payload, media: "https://example.org/a.wav" }).success, false);
   assert.equal(operation.safeParse({ ...payload, media: "a.wav" }).success, true);
   assert.equal(operation.safeParse({ ...payload, media: "a.wav", schedule: {} }).success, false);
+});
+
+test("TSV · tiêu đề Việt, Anh và Nhật nhập lại đúng cột, giữ nguyên nội dung và nhãn", () => {
+  for (const locale of ["vi", "en", "ja"]) {
+    const labels = locale === "vi" ? {} : JSON.parse(readFileSync(new URL("../src/i18n/" + locale + ".json", import.meta.url), "utf8"));
+    const headers = columns.map((name) => labels[name] ?? name);
+    const sheet = readTable(Buffer.from(exportNotes([water], true, headers)), "Hanami.tsv", true);
+    assert.deepEqual(sheet.headers, headers);
+    assert.deepEqual(sheet.mapping, [0, 1, 2, 3, 4, 5]);
+    const { rows, errors } = prepare(sheet, sheet.mapping, []);
+    assert.deepEqual(errors, []);
+    assert.equal(rows[0].surface, water.surface);
+    assert.equal(rows[0].gloss, water.gloss);
+    assert.deepEqual(rows[0].examples, water.examples);
+    assert.deepEqual(rows[0].tags, water.tags);
+  }
 });
