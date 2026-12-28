@@ -1,4 +1,4 @@
-.goal, .activity, .jlpt { padding:var(--pad); }
+.goal, .activity { padding:var(--pad); }
 .goal, .insights, .activity { display:flex; flex-direction:column; }
 .goal-title, .due-row, .due-row p, .time-summary { display:flex; align-items:center; }
 .goal-title,.due-row { justify-content:space-between; }
@@ -31,26 +31,73 @@
 .bar[aria-pressed=true] small { text-decoration:underline; text-underline-offset:4px; }
 .bar[aria-pressed=true] span { background:var(--blue); }
 @media (hover:hover) and (pointer:fine) { .bar:hover span { background:var(--blue); } }
-.jlpt { border-radius:18px; position:relative; isolation:isolate; overflow:hidden; background:var(--sky); }
-.jlpt::before { position:absolute; content:""; inset:0; z-index:-1; background:url(/fuji.svg) right bottom / min(100%, 350px) auto no-repeat; }
-.jlpt:has(.fuji-backdrop)::before { display:none; }
-.fuji-backdrop {
-  position:absolute;
-  right:0;
-  bottom:0;
-  width:min(100%, 350px);
-  height:auto;
-  max-height:100%;
-  z-index:-1;
-  pointer-events:none;
+.jlpt {
+  container: jlpt / inline-size;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 8%, transparent);
 }
-.dark .jlpt::before,
-.dark .fuji-backdrop { opacity:.67; }
-.level-progress { margin:14px 0; color:var(--blue); }
-.level-progress strong { font-size:1.6rem; letter-spacing:-.045em; }
-.level-progress p { font-size:.83rem; color:var(--ink); }
-.track { height:7px; background:var(--panel); border-radius:6px; }
-.track div { height:100%; border-radius:inherit; background:var(--blue); }
+.jlpt-scene {
+  position: relative;
+  isolation: isolate;
+  padding: var(--pad);
+  min-height: clamp(168px, 49cqi, 194px);
+  background: radial-gradient(ellipse at 88% 58%, #ffddc3 0%, #ffeedf90 23%, transparent 53%),
+    linear-gradient(110deg, transparent 30%, #d6e5f6);
+}
+.dark .jlpt-scene {
+  background: radial-gradient(ellipse at 88% 58%, #c77865 0%, #9d596045 31%, transparent 57%),
+    linear-gradient(110deg, #242f4b 28%, #384975);
+}
+.fuji-backdrop {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.fuji-flock { color: #223850; --wing-shadow: #b1c6d9; }
+.dark .fuji-landscape { opacity: .79; }
+.dark .fuji-flock {
+  color: #131e35;
+  --wing-shadow: #c2cfe6;
+  --crane-feet: #dfdde9;
+  --crane-rim: #fff5d9;
+}
+.jlpt-scene h2 { max-width: 68%; line-height: 1.4; }
+.level-progress, .jlpt-scene > p, .jlpt .track { width: min(51%, 15rem); }
+.level-progress { margin: 12px 0; color: var(--blue); }
+.level-progress strong { font-size: 1.95rem; line-height: 1.18; letter-spacing: -.04em; }
+.level-progress p { margin-top: 4px; font-size: .83rem; color: var(--ink); line-height: 1.5; }
+.track { height: 7px; background: var(--panel); border-radius: 6px; }
+.track div { height: 100%; border-radius: inherit; background: var(--blue); }
+.jlpt-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--panel) 64%, transparent);
+}
+.jlpt-actions a {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.4;
+  text-align: center;
+}
+@container jlpt (width < 365px) {
+  .jlpt-scene { padding: 17px; }
+  .jlpt-actions a { font-size: .79rem; gap: 5px; padding-inline: 5px; }
+}
+@container jlpt (width < 310px) {
+  .jlpt-actions a svg { display: none; }
+}
 @media(max-width:995px) {
   .due-row p { font-size:.85rem; }
   .time-summary b { font-size:1.65rem; }

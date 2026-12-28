@@ -485,22 +485,13 @@
     100% { opacity: 0; transform: translate3d(12px, -42px, 0) scaleY(1.18); }
   }
 
-  /* Banner núi Phú Sĩ: tia nắng xoay nhẹ, đàn chim 3 con vỗ cánh, mây 2 tầng, cánh hoa, sao lấp lánh mặt hồ, thông lay gió */
+  /* Banner núi Phú Sĩ: đàn hạc bay lượn, mây 2 tầng, cánh hoa, sao lấp lánh mặt hồ, thông lay gió */
   .fuji-sun,
   .fuji-sun-halo,
   .fuji-lake-glint,
   .fuji-sparkle {
     transform-box: fill-box;
     transform-origin: center;
-  }
-  .fuji-sun-rays-spin {
-    transform-origin: 0 0;
-    animation: fuji-rays-spin 36s linear infinite;
-  }
-  @keyframes fuji-rays-spin {
-    from { transform: rotate(0deg) scale(0.97); }
-    50% { transform: rotate(180deg) scale(1.06); }
-    to { transform: rotate(360deg) scale(0.97); }
   }
   .fuji-sun {
     animation: fuji-sun-breathe 5.8s ease-in-out infinite alternate;
@@ -534,62 +525,38 @@
     82% { opacity: 0.96; }
     100% { opacity: 0; transform: translate3d(42px, 0, 0); }
   }
-  .fuji-bird-flight.bird-1 {
-    animation: fuji-soar-1 11.5s ease-in-out infinite;
-  }
-  .fuji-bird-flight.bird-2 {
-    animation: fuji-soar-2 13.8s ease-in-out -3.8s infinite;
-  }
-  .fuji-bird-flight.bird-3 {
-    animation: fuji-soar-3 15.2s ease-in-out -7.4s infinite;
-  }
-  @keyframes fuji-soar-1 {
-    0% { opacity: 0; transform: translate3d(-26px, 6px, 0); }
-    14% { opacity: 1; }
-    48% { transform: translate3d(14px, -8px, 0); }
-    84% { opacity: 1; }
-    100% { opacity: 0; transform: translate3d(52px, -2px, 0); }
-  }
-  @keyframes fuji-soar-2 {
-    0% { opacity: 0; transform: translate3d(-20px, 5px, 0); }
-    16% { opacity: 0.94; }
-    52% { transform: translate3d(18px, -6px, 0); }
-    84% { opacity: 0.94; }
-    100% { opacity: 0; transform: translate3d(46px, -10px, 0); }
-  }
-  @keyframes fuji-soar-3 {
-    0% { opacity: 0; transform: translate3d(-24px, 3px, 0); }
-    18% { opacity: 0.82; }
-    56% { transform: translate3d(12px, -7px, 0); }
-    84% { opacity: 0.82; }
-    100% { opacity: 0; transform: translate3d(40px, -4px, 0); }
-  }
+  /* The flock rides one updraft. Each crane beats twice before gliding. */
+  .fuji-flock { animation: crane-drift 14s ease-in-out infinite; }
+  .fuji-flock .bird-1 { --beat: 3.7s; --phase: -2.3s; }
+  .fuji-flock .bird-2 { --beat: 4.3s; --phase: -1.6s; }
+  .fuji-flock .bird-3 { --beat: 4.9s; --phase: -.52s; }
+  .fuji-bird-flight { animation: crane-lift var(--beat) ease-in-out var(--phase) infinite; }
   .fuji-wing {
-    transform-origin: 0 0;
+    transform-box: fill-box;
+    animation: var(--stroke) var(--beat) ease-in-out var(--phase) infinite;
   }
-  .fuji-wing-l {
-    animation: wing-flap-l 0.95s ease-in-out infinite alternate;
+  .fuji-wing-l { --stroke: wing-flap-l; transform-origin: 87% 96%; }
+  .fuji-wing-r { --stroke: wing-flap-r; transform-origin: 56% 96%; }
+  @keyframes crane-drift {
+    0%,100% { transform: translate(-6px, 2px); }
+    32% { transform: translate(1px, -4px); }
+    64% { transform: translate(10px, 1px); }
+    82% { transform: translate(4px, 4px); }
   }
-  .fuji-wing-r {
-    animation: wing-flap-r 0.95s ease-in-out infinite alternate;
-  }
-  .bird-2 .fuji-wing-l,
-  .bird-2 .fuji-wing-r {
-    animation-duration: 1.12s;
-    animation-delay: -0.45s;
-  }
-  .bird-3 .fuji-wing-l,
-  .bird-3 .fuji-wing-r {
-    animation-duration: 0.86s;
-    animation-delay: -0.25s;
+  @keyframes crane-lift {
+    0%, 28%, 100% { transform: translateY(1.5px); }
+    14%, 42% { transform: translateY(-1.6px); }
+    68% { transform: translateY(-.8px); }
   }
   @keyframes wing-flap-l {
-    from { transform: rotate(-20deg) scaleY(0.7); }
-    to { transform: rotate(25deg) scaleY(1.14); }
+    0%, 28%, 56%, 100% { transform: rotate(5deg) scaleY(.93); }
+    14%, 42% { transform: rotate(-14deg) scaleY(-.57); }
+    75% { transform: rotate(-7deg) scaleY(.48); }
   }
   @keyframes wing-flap-r {
-    from { transform: rotate(20deg) scaleY(0.7); }
-    to { transform: rotate(-25deg) scaleY(1.14); }
+    0%, 28%, 56%, 100% { transform: rotate(14deg) scaleY(.91); }
+    14%, 42% { transform: rotate(-13deg) scaleY(-.42); }
+    75% { transform: rotate(18deg) scaleY(.57); }
   }
 
   .fuji-mist-band {
@@ -808,71 +775,55 @@
     transition-duration: var(--press);
   }
 
-  /* Lá phong đỏ Nhật Bản (Momiji) rơi lượn tự nhiên ở trang Home */
-  .home-petals {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
+  /* Keep the near leaves over the artwork, below all menus and dialogs. */
+  .home-petals { display: contents; }
+  .maple-field {
     pointer-events: none;
+    position: fixed;
+    inset: var(--header-height) 0 var(--bottom-height) var(--rail);
+    overflow: hidden;
     z-index: -1;
-    opacity: .58;
+  }
+  .maple-field[data-depth=near] { z-index: 3; }
+  .home-petal {
+    position: absolute;
+    top: -48px;
+    left: clamp(15px, var(--lane), 100% - 15px);
+    width: var(--size);
+    margin-left: calc(var(--size) / -2);
+    opacity: var(--alpha);
+    animation: maple-fall var(--fall) linear var(--start) infinite;
+  }
+  .home-petal svg {
+    width: 100%;
+    transform-origin: 50% 64%;
+    animation: maple-sway var(--gust) ease-in-out var(--start) infinite alternate;
+  }
+  @keyframes maple-fall {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    9%, 90% { opacity: var(--alpha); }
+    100% {
+      transform: translate3d(0, calc(100dvh - var(--header-height) - var(--bottom-height) + 96px), 0);
+      opacity: 0;
+    }
+  }
+  @keyframes maple-sway {
+    0% {
+      transform: translate3d(calc(-.5 * var(--swing)), 2px, 0) rotate(var(--tilt)) rotateY(-32deg);
+    }
+    32% {
+      transform: translate3d(calc(-.22 * var(--swing)), 10px, 0) rotate(calc(var(--tilt) + 41deg)) rotateY(25deg);
+    }
+    62% {
+      transform: translate3d(calc(.23 * var(--swing)), -6px, 0) rotate(calc(var(--tilt) + 76deg)) rotateY(122deg);
+    }
+    100% {
+      transform: translate3d(calc(.5 * var(--swing)), 6px, 0) rotate(calc(var(--tilt) + 144deg)) rotateY(182deg);
+    }
   }
   @media (max-width: 640px) {
     .home-petal:nth-child(even) { display: none; }
-  }
-  .home-petal {
-    position: absolute;
-    top: -36px;
-    opacity: 0;
-    perspective: 560px;
-    animation: home-petal-fall var(--fall-dur, 16s) linear var(--fall-delay, 0s) infinite;
-  }
-  .home-petal-leaf {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-origin: 50% 42%;
-    animation: home-petal-sway var(--sway-dur, 5s) ease-in-out infinite alternate;
-  }
-  .home-petal-leaf svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .dark .home-petal-leaf {
-    opacity: 0.88;
-  }
-  @keyframes home-petal-fall {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, -6vh, 0);
-    }
-    8% {
-      opacity: var(--petal-alpha, 0.56);
-    }
-    50% {
-      opacity: var(--petal-alpha, 0.56);
-      transform: translate3d(28px, 52vh, 0);
-    }
-    88% {
-      opacity: var(--petal-alpha, 0.56);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(52px, 108vh, 0);
-    }
-  }
-  @keyframes home-petal-sway {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(var(--rot-a, -26deg)) rotateY(-18deg) rotateX(8deg);
-    }
-    50% {
-      transform: translate3d(calc(var(--sway-x, 30px) * 0.52), var(--sway-y, 8px), 0)
-        rotate(var(--rot-m, 16deg)) rotateY(54deg) rotateX(24deg);
-    }
-    100% {
-      transform: translate3d(var(--sway-x, 30px), 0, 0) rotate(var(--rot-b, 42deg)) rotateY(138deg) rotateX(12deg);
-    }
+    .home-petal { width: calc(.73 * var(--size)); margin-left: calc(-.365 * var(--size)); }
   }
 }
 

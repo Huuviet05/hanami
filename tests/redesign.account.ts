@@ -60,7 +60,9 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   const greetingJa = page.locator(".today-greeting [lang='ja']");
   await expect(greetingJa).toBeVisible();
-  await expect(page.locator(".home-petals .home-petal")).toHaveCount(6);
+  await expect(page.locator(".home-petals .home-petal")).toHaveCount(22);
+  await expect(page.locator(".maple-field[data-depth=near]")).toHaveCSS("pointer-events", "none");
+  await expect(page.locator(".home-petal").first()).toHaveCSS("animation-name", "maple-fall");
   await expect(page.locator(".hero-art-layer .hero-art-bg")).toBeVisible();
   await expect(page.locator(".hero-atmosphere .hero-branch-petal")).toHaveCount(0);
   await expect(page.locator(".hero-atmosphere .hero-light-mote")).toHaveCount(24);
@@ -118,6 +120,17 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
   ]) {
     await page.setViewportSize({ width: vp.w, height: vp.h });
     await fit(page);
+    await expect(page.locator(".home-petal:visible")).toHaveCount(vp.w <= 640 ? 11 : 22);
+    const scene = page.locator(".jlpt-scene");
+    const sky = await scene.boundingBox();
+    const bird = await scene.locator(".bird-3").boundingBox();
+    expect(bird!.width).toBeGreaterThan(49);
+    expect(bird!.x).toBeGreaterThan((await scene.locator("h2").boundingBox())!.x + 123);
+    expect(bird!.y).toBeGreaterThan(sky!.y);
+    expect(bird!.y + bird!.height).toBeLessThan((await scene.locator(".track").boundingBox())!.y);
+    for (const link of await page.locator(".jlpt-actions a").all()) {
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await capture(page, vp.name);
   }
 
@@ -133,6 +146,8 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".home-petals")).toHaveCSS("display", "none");
+  await expect(page.locator(".fuji-wing").first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".fuji-flock")).toBeVisible();
   await expect(page.locator(".hero-atmosphere")).toHaveCSS("display", "none");
 });
 

@@ -1,25 +1,10 @@
 import { useId, type CSSProperties } from "react";
 
-type MapleLeafSpec = {
-  left: string;
-  size: number;
-  fallDuration: string;
-  fallDelay: string;
-  swayDuration: string;
-  swayX: string;
-  swayY: string;
-  rotStart: string;
-  rotMid: string;
-  rotEnd: string;
-  opacity: number;
-  tone: "a" | "b" | "c";
-};
-
 // Authentic Kyoto autumn Momiji (Japanese red maple) palettes: sunlit golden-amber base into deep crimson tips.
 const TONES = {
   a: { base: "#ff9b54", mid: "#e23646", tip: "#a91930", stem: "#821828" },
-  b: { base: "#ffc064", mid: "#ee5042", tip: "#c4243a", stem: "#942130" },
-  c: { base: "#ffd178", mid: "#eb6748", tip: "#c62f42", stem: "#962834" },
+  b: { base: "#ffda7b", mid: "#ed8734", tip: "#cc451c", stem: "#983c20" },
+  c: { base: "#ffcb84", mid: "#ed6248", tip: "#bc3041", stem: "#962834" },
 } as const;
 
 // 7-lobed Japanese Momiji (Acer palmatum) silhouette with outward-tipped serrations & slender pointed tips.
@@ -35,73 +20,98 @@ const MOMIJI_LEAF_PATH =
   "C36.2 22.8 40.6 22.0 45.0 23.0 C41.2 27.6 36.4 30.1 31.6 31.6 " +
   "C33.2 32.8 34.8 34.4 36.8 36.8 C32.8 38.2 28 37.6 24 35.4 Z";
 
-// Keep a few Momiji leaves in the background, away from the study controls.
-const LEAVES: readonly MapleLeafSpec[] = [
-  { left: "2%", size: 28, fallDuration: "13.2s", fallDelay: "-2.1s", swayDuration: "4.6s", swayX: "34px", swayY: "8px", rotStart: "-28deg", rotMid: "18deg", rotEnd: "42deg", opacity: 0.72, tone: "a" },
-  { left: "19%", size: 21, fallDuration: "19.8s", fallDelay: "-13.2s", swayDuration: "6.1s", swayX: "-28px", swayY: "6px", rotStart: "18deg", rotMid: "-22deg", rotEnd: "-40deg", opacity: 0.46, tone: "a" },
-  { left: "38%", size: 23, fallDuration: "17.4s", fallDelay: "-7.1s", swayDuration: "5.4s", swayX: "30px", swayY: "7px", rotStart: "-24deg", rotMid: "20deg", rotEnd: "44deg", opacity: 0.48, tone: "a" },
-  { left: "63%", size: 21, fallDuration: "20.4s", fallDelay: "-17.0s", swayDuration: "6.0s", swayX: "28px", swayY: "6px", rotStart: "-22deg", rotMid: "18deg", rotEnd: "40deg", opacity: 0.46, tone: "c" },
-  { left: "80%", size: 27, fallDuration: "15.6s", fallDelay: "-6.3s", swayDuration: "4.9s", swayX: "-32px", swayY: "9px", rotStart: "20deg", rotMid: "-18deg", rotEnd: "-44deg", opacity: 0.66, tone: "c" },
-  { left: "95%", size: 20, fallDuration: "19.0s", fallDelay: "-12.5s", swayDuration: "5.9s", swayX: "-22px", swayY: "6px", rotStart: "-20deg", rotMid: "16deg", rotEnd: "36deg", opacity: 0.5, tone: "c" },
+// Stable starting positions keep the animation continuous across hydration.
+type Leaf = readonly [
+  x: number, size: number, seconds: number, phase: number,
+  swing: number, alpha: number, tone: keyof typeof TONES,
 ];
 
-export function HomePetals() {
-  const uid = useId().replace(/:/g, "");
+const distant: Leaf[] = [
+  [6, 24, 18, .72, 42, .62, "b"],
+  [14, 32, 16, .24, -66, .65, "a"],
+  [22, 25, 22, .51, 68, .54, "c"],
+  [33, 22, 19, .91, -62, .58, "a"],
+  [38, 34, 16, .12, 79, .68, "b"],
+  [46, 19, 24, .68, -47, .5, "c"],
+  [54, 27, 21, .83, 65, .62, "a"],
+  [63, 30, 17, .32, -63, .61, "b"],
+  [69, 23, 20, .62, 53, .64, "c"],
+  [75, 31, 17, .17, -54, .65, "a"],
+  [84, 28, 19, .45, 61, .56, "b"],
+  [94, 21, 23, .92, -45, .65, "a"],
+];
 
+// Larger, saturated leaves stay in the margins. A few lighter leaves
+// cross the scene with a longer glide, avoiding a uniform curtain of motion.
+const near: Leaf[] = [
+  [1.7, 38, 12.6, .21, 14, .87, "a"],
+  [98, 32, 14.8, .39, -19, .82, "b"],
+  [97.8, 37, 13.7, .81, 13, .9, "a"],
+  [2, 27, 15.3, .91, -18, .78, "b"],
+  [2.2, 31, 16.8, .58, -16, .85, "c"],
+  [17, 25, 19.3, .45, 87, .34, "a"],
+  [75, 24, 16.6, .28, -72, .36, "b"],
+  [98.3, 40, 12.1, .11, -15, .88, "c"],
+  [36, 23, 18.5, .75, -74, .31, "a"],
+  [58, 27, 17.1, .6, 92, .32, "c"],
+];
+
+function Layer({ depth }: { depth: "near" | "far" }) {
+  const leaves = depth === "near" ? near : distant;
+  const uid = useId().replace(/:/g, "");
   return (
-    <div className="home-petals" aria-hidden="true">
-      {LEAVES.map((leaf, idx) => {
-        const gradId = `${uid}-m-${idx}`;
-        const palette = TONES[leaf.tone];
+    <div className="maple-field" data-depth={depth}>
+      {leaves.map(([x, size, seconds, phase, swing, alpha, tone], i) => {
+        const gradId = uid + "-maple-" + i;
+        const palette = TONES[tone];
+        const style = {
+          "--lane": x + "%",
+          "--size": size + "px",
+          "--fall": seconds + "s",
+          "--start": -phase * seconds + "s",
+          "--swing": swing + "px",
+          "--gust": (seconds / (3.2 + (i % 4) * .45)) + "s",
+          "--tilt": (i * 53 - 64) + "deg",
+          "--alpha": alpha,
+        } as CSSProperties;
         return (
-          <span
-            key={idx}
-            className={`home-petal home-petal-${leaf.tone}`}
-            style={
-              {
-                left: leaf.left,
-                width: `${leaf.size}px`,
-                height: `${leaf.size}px`,
-                "--fall-dur": leaf.fallDuration,
-                "--fall-delay": leaf.fallDelay,
-                "--sway-dur": leaf.swayDuration,
-                "--sway-x": leaf.swayX,
-                "--sway-y": leaf.swayY,
-                "--rot-a": leaf.rotStart,
-                "--rot-m": leaf.rotMid,
-                "--rot-b": leaf.rotEnd,
-                "--petal-alpha": leaf.opacity,
-              } as CSSProperties
-            }
-          >
-            <span className="home-petal-leaf">
-              <svg viewBox="0 0 48 48" fill="none">
-                <defs>
-                  <radialGradient id={gradId} cx="50%" cy="68%" r="64%">
-                    <stop offset="0%" stopColor={palette.base} />
-                    <stop offset="44%" stopColor={palette.mid} />
-                    <stop offset="100%" stopColor={palette.tip} />
-                  </radialGradient>
-                </defs>
-                <path
-                  d="M24 34.4 Q23.2 40.4 21.4 46.2"
-                  stroke={palette.stem}
-                  strokeWidth="1.45"
-                  strokeLinecap="round"
-                />
-                <path d={MOMIJI_LEAF_PATH} fill={`url(#${gradId})`} />
-                <path
-                  d="M24 34.4 L24 6.5 M24 34.4 L11.4 13.2 M24 34.4 L36.6 13.2 M24 34.4 L7.2 24.4 M24 34.4 L40.8 24.4 M24 34.4 L14.4 35.8 M24 34.4 L33.6 35.8"
-                  stroke="#ffe2c2"
-                  strokeOpacity="0.42"
-                  strokeWidth="0.72"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+          <span key={i} className="home-petal" style={style}>
+            <svg viewBox="0 0 48 48" fill="none">
+              <defs>
+                <radialGradient id={gradId} cx="50%" cy="68%" r="64%">
+                  <stop offset="0%" stopColor={palette.base} />
+                  <stop offset="44%" stopColor={palette.mid} />
+                  <stop offset="100%" stopColor={palette.tip} />
+                </radialGradient>
+              </defs>
+              <path
+                d="M24 34.4 Q23.2 40.4 21.4 46.2"
+                stroke={palette.stem}
+                strokeWidth="1.45"
+                strokeLinecap="round"
+              />
+              <path d={MOMIJI_LEAF_PATH} fill={`url(#${gradId})`} />
+              <path d="M24 3L24 35L28 27L26 18Z" fill="#fff4cc" opacity=".18" />
+              <path
+                d="M24 34.4 L24 6.5 M24 34.4 L11.4 13.2 M24 34.4 L36.6 13.2 M24 34.4 L7.2 24.4 M24 34.4 L40.8 24.4 M24 34.4 L14.4 35.8 M24 34.4 L33.6 35.8"
+                stroke="#ffe2c2"
+                strokeOpacity="0.42"
+                strokeWidth="0.72"
+                strokeLinecap="round"
+              />
+            </svg>
           </span>
         );
       })}
+    </div>
+  );
+}
+
+export function HomePetals() {
+  return (
+    <div className="home-petals" aria-hidden="true">
+      <Layer depth="far" />
+      <Layer depth="near" />
     </div>
   );
 }

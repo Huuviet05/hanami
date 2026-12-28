@@ -35,6 +35,41 @@ const SKY_MOTES = [
   { cx: 310, cy: 96, r: 3.5, dx: -7, dy: -8, driftDur: "17.3s", driftDelay: "-4.9s", glowDur: "15.7s", glowDelay: "-2.3s", path: "a", glow: "d" },
 ] as const;
 
+// Japanese cranes glide with their necks extended and feet trailing.
+// The two wings hinge at the same shoulder, independently of the flight path.
+const CRANES = [
+  { x: 207, y: 31, scale: 0.67, tilt: -8 },
+  { x: 307, y: 23, scale: 0.7, tilt: -3 },
+  { x: 262, y: 2, scale: 1.19, tilt: -6 },
+];
+
+function Cranes() {
+  return (
+    <g className="fuji-flock" strokeLinejoin="round" strokeLinecap="round">
+      {CRANES.map(({ x, y, scale, tilt }, index) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${scale}) rotate(${tilt})`}>
+          <g className={`fuji-bird-flight bird-${index + 1}`}>
+            <g className="fuji-wing fuji-wing-r" fill="var(--wing-shadow)">
+              <path d="M-5 1Q-4-8 0-12L-4-23Q1-21 5-14Q7-10 5 0Z" />
+              <path fill="currentColor" d="M-1-12L-7-22L-3-20L-5-24Q3-21 5-14L3-15L3-12L1-14Z" />
+            </g>
+            <path d="M-9 1L-29 4M-9 2L-26 6" stroke="var(--crane-feet, currentColor)" strokeWidth="1.2" />
+            <path stroke="var(--crane-rim, none)" strokeWidth=".65" fill="currentColor" d="M-18 2Q-11-5 2-3L9-1Q12-1 18-6Q20-9 23-7L30-6L23-5Q20-5 17-2Q11 3 4 3Q-2 6-10 3L-16 5L-13 2Z" />
+            <path fill="#fff8e7" d="M-12 0Q-7-6 5-2L7 1Q2 5-9 2L-6 1Z" />
+            <path d="M6-2Q12 0 19-7" stroke="#fffaf0" strokeWidth=".95" />
+            <path d="M19-7Q21-10 24-7L22-6.3Z" fill="#da4944" />
+            <g className="fuji-wing fuji-wing-l">
+              <path fill="currentColor" d="M4 1Q1-10-9-16Q-17-22-25-21L-20-18L-26-19L-20-15L-25-16L-19-12L-23-12Q-19-8-13-7L-16-6L-11-4L-13-3Q-6 2 4 1Z" />
+              <path fill="#fff9eb" d="M3.5 0Q0-10-10-16L-19-19L-13-14L-18-15L-11-10L-15-11L-9-6L-12-6Q-7-1 3.5 0Z" />
+              <path fill="var(--wing-shadow)" d="M2-1L-11-14L-7-8L-10-9L-5-4L-8-5Z" />
+            </g>
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
 export function FujiBackdrop({ className }: { className?: string }) {
   const uid = useId().replace(/:/g, "");
   const pineId = `${uid}-pine`;
@@ -48,8 +83,8 @@ export function FujiBackdrop({ className }: { className?: string }) {
   return (
     <svg
       className={className ? `fuji-backdrop ${className}` : "fuji-backdrop"}
-      viewBox="0 0 340 166"
-      preserveAspectRatio="xMaxYMid slice"
+      viewBox="0 -42 340 208"
+      preserveAspectRatio="xMaxYMax meet"
       fill="none"
       aria-hidden="true"
     >
@@ -87,24 +122,7 @@ export function FujiBackdrop({ className }: { className?: string }) {
         </radialGradient>
       </defs>
 
-      <g mask={`url(#${mistId})`}>
-        {/* Radiant rotating sunrise rays + warm breathing sun */}
-        <g className="fuji-sun-rays" transform="translate(278 59)" stroke="#ffd6b8" strokeLinecap="round">
-          <g className="fuji-sun-rays-spin">
-            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-              <line
-                key={deg}
-                x1="0"
-                y1="-37"
-                x2="0"
-                y2={deg % 60 === 0 ? "-54" : "-47"}
-                strokeWidth={deg % 60 === 0 ? "2.4" : "1.6"}
-                opacity={deg % 60 === 0 ? "0.48" : "0.28"}
-                transform={`rotate(${deg})`}
-              />
-            ))}
-          </g>
-        </g>
+      <g className="fuji-landscape" mask={`url(#${mistId})`}>
         <circle className="fuji-sun-halo" cx="278" cy="59" r="62" fill={`url(#${haloId})`} />
         <circle className="fuji-sun" cx="278" cy="59" r="31" fill={`url(#${sunGradId})`} />
 
@@ -116,26 +134,6 @@ export function FujiBackdrop({ className }: { className?: string }) {
         <g className="fuji-clouds-front" stroke="#fff8ed" strokeLinecap="round" strokeWidth="3">
           <path d="M288 45h45" />
           <path d="M260 75h60" />
-        </g>
-
-        {/* Three soaring birds with lively flapping wings */}
-        <g className="fuji-bird-flight bird-1" stroke="#516581" strokeLinecap="round" strokeWidth="1.85">
-          <g transform="translate(221 39)">
-            <path className="fuji-wing fuji-wing-l" d="M0 0q-3-4-8-3" />
-            <path className="fuji-wing fuji-wing-r" d="M0 0q2-6 8-7" />
-          </g>
-        </g>
-        <g className="fuji-bird-flight bird-2" stroke="#516581" strokeLinecap="round" strokeWidth="1.65">
-          <g transform="translate(198 49)">
-            <path className="fuji-wing fuji-wing-l" d="M0 0q-2-3-6-3" />
-            <path className="fuji-wing fuji-wing-r" d="M0 0q2-4 5-5" />
-          </g>
-        </g>
-        <g className="fuji-bird-flight bird-3" stroke="#516581" strokeLinecap="round" strokeWidth="1.45">
-          <g transform="translate(242 30)">
-            <path className="fuji-wing fuji-wing-l" d="M0 0q-2-2.5-5-2.5" />
-            <path className="fuji-wing fuji-wing-r" d="M0 0q1.5-3.5 4.5-4" />
-          </g>
         </g>
 
         {/* Soft sunlit firefly motes drifting slowly in the sunrise sky */}
@@ -238,6 +236,7 @@ export function FujiBackdrop({ className }: { className?: string }) {
           ))}
         </g>
       </g>
+      <Cranes />
     </svg>
   );
 }

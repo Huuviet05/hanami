@@ -288,26 +288,28 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
           <TodayActivityChart weekDays={today.study.week_days} />
 
           <section className="jlpt" aria-label={tr("Tiến độ JLPT {0}", target)}>
-            <FujiBackdrop />
-            <h2>{tr("Tiến độ JLPT")} {target}</h2>
-            {levelPercent === null ? (
-              <p className="mt-3 text-sm">
-                {tr("Chưa có bài")} {target} {tr("đã xuất bản để tính tỷ lệ hoàn thành.")}
-              </p>
-            ) : (
-              <>
-                <div className="level-progress tabular">
-                  <strong>{levelPercent}%</strong>
-                  <p>
-                    {today.lessons.completed_in_target}/{today.lessons.published_in_target} {tr("bài đã hoàn thành")}
-                  </p>
-                </div>
-                <div className="track" aria-hidden="true">
-                  <div style={{ width: `${levelPercent}%` }} />
-                </div>
-              </>
-            )}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="jlpt-scene">
+              <FujiBackdrop />
+              <h2>{tr("Tiến độ JLPT")} {target}</h2>
+              {levelPercent === null ? (
+                <p className="mt-3 text-sm">
+                  {tr("Chưa có bài")} {target} {tr("đã xuất bản để tính tỷ lệ hoàn thành.")}
+                </p>
+              ) : (
+                <>
+                  <div className="level-progress tabular">
+                    <strong>{levelPercent}%</strong>
+                    <p>
+                      {today.lessons.completed_in_target}/{today.lessons.published_in_target} {tr("bài đã hoàn thành")}
+                    </p>
+                  </div>
+                  <div className="track" aria-hidden="true">
+                    <div style={{ width: `${levelPercent}%` }} />
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="jlpt-actions">
               <Link href="/jlpt" className={buttonVariants({ variant: "outline", size: "small" })}>
                 <Target size={15} />
                 {tr("Luyện N5 rút gọn")}

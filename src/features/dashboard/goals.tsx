@@ -73,16 +73,18 @@ export function Level({ complete, level }: { complete: boolean; level: string })
   const percent = Math.round((done / learner.lessons) * 100);
   return (
     <section className="jlpt">
-      <FujiBackdrop />
-      <h2>{tr("Tiến độ JLPT")} {level}</h2>
-      <div className="level-progress tabular">
-        <strong>{percent}%</strong>
-        <p>
-          {done}/{learner.lessons} {tr("bài đã học")}
-        </p>
-      </div>
-      <div className="track" aria-hidden="true">
-        <div style={{ width: percent + "%" }} />
+      <div className="jlpt-scene">
+        <FujiBackdrop />
+        <h2>{tr("Tiến độ JLPT")} {level}</h2>
+        <div className="level-progress tabular">
+          <strong>{percent}%</strong>
+          <p>
+            {done}/{learner.lessons} {tr("bài đã học")}
+          </p>
+        </div>
+        <div className="track" aria-hidden="true">
+          <div style={{ width: percent + "%" }} />
+        </div>
       </div>
     </section>
   );

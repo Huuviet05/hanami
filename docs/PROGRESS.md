@@ -833,3 +833,10 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - [Giao diện 38dadfc](https://github.com/Huuviet05/hanami/commit/38dadfc12234beba1ef2283490ded947fd05fdb6) đã lên [Hanami Beta](https://hanami-nihongo.vercel.app/bo-tu-vung). Đã qua 25 kiểm tra công khai. Ở 1366 px, xác nhận thanh logo cố định, nút lên đầu trang và trạng thái thu gọn được giữ sau tải lại. Ở 360 px, xác nhận chế độ tập trung, nhập tìm kiếm và đổi ngôn ngữ khi đang mở thẻ N3 số 880. Chữ つまり, nghĩa và ví dụ giữ nguyên.
 - Sau khi xem ảnh trên Beta, đã giữ số bài như 01, 06 trên cùng một dòng trong mục lục và bỏ khoảng cuộn trên bị tính hai lần. Đã rà lại ở 320, 360, 390, 640, 901, 1101 và 1366 px. Cả 13 ca từ vựng và ngôn ngữ đều qua.
+
+## Lá phong và đàn hạc ở trang Hôm nay · 28/12/2026
+
+- Khôi phục hiệu ứng lá phong thành hai lớp xa và gần. Trên máy tính có 22 lá, màn hình từ 640 px trở xuống có 11 lá. Lá lớn và đậm tập trung ở lề trang. Các lớp trang trí không nhận thao tác chuột hay chạm.
+- Vẽ lại ba con hạc trên nền Phú Sĩ, mỗi con có nhịp vỗ và lượn riêng. Dành khoảng trời cho đàn hạc, đưa thanh tiến độ JLPT về bên trái và gom hai nút thao tác ở hàng dưới. Khi người dùng chọn giảm chuyển động, đàn hạc đứng yên và lá rơi được ẩn.
+- Trang luyện nghe N3 đổi sang một cột theo chiều rộng của vùng học để các nút vẫn nằm trong màn hình khi phóng to 200%.
+- Đã qua build, lint, kiểm tra kiểu, 175 kiểm thử Node, 28 ca Chrome công khai và 12 ca tài khoản giả lập được chọn. Đã xem lại bố cục sáng, tối, 320–1920 px và kiểm tra chuyển động của cảnh bằng các khung hình từ Chrome.
