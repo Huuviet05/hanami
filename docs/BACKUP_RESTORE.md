@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Phòng dài, đợt 13.3.1.** Tác vụ 03:00 chạy từ `ops-06\runtime-rounds32` với 32 migration. Báo cáo cuối trận vẫn nằm trong `quiz_reports` và được kiểm tra khi phục hồi. Phòng đang chơi, mã PIN và đáp án chưa chốt thuộc bảng tạm `live_rooms` không nằm trong bản sao.
+**Nhập quiz, đợt 13.3.2.** Tác vụ 03:00 chạy từ `ops-06\runtime-bulk33` với 33 migration. Dùng bộ này để phục hồi bản chứa quiz trên 10 câu. Phiên bản 32 có thể từ chối các bản nháp mới. Tệp nhập gốc chỉ được đọc trong trình duyệt. Bản sao lưu bao gồm dữ liệu quiz đã lưu.
+
+**Phòng dài, đợt 13.3.1.** Trước đó tác vụ 03:00 chạy từ `ops-06\runtime-rounds32` với 32 migration. Báo cáo cuối trận vẫn nằm trong `quiz_reports` và được kiểm tra khi phục hồi. Phòng đang chơi, mã PIN và đáp án chưa chốt thuộc bảng tạm `live_rooms` không nằm trong bản sao.
 
 **Bài giao, đợt 13.3.** Trước đó tác vụ 03:00 dùng `ops-06\runtime-assignments31` với 31 migration. Bảng `quiz_assignments` lưu câu, hạn, biệt danh và tiến độ. Bản mã hóa kiểm tra số dòng cùng dấu `assignment_digest` của toàn bộ bảng. Nếu phục hồi bản cũ, chỉ chấp nhận thiếu trường này khi bảng trống. Xóa tài khoản chủ sẽ xóa các bài do tài khoản đó giao.
 
@@ -45,7 +47,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-rounds32\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-bulk33\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

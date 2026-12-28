@@ -2,15 +2,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Copy, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
-import { errors, levels, quiz, states, type Document, type Quiz } from "./model";
+import { clean, errors, levels, MAX_QUESTIONS, quiz, states, type Document, type Question, type Quiz } from "./model";
 import { includesOption, toggleChoice } from "./choices";
 import { saveQuiz } from "./actions";
 import { Moderate } from "./moderate";
+import { ImportDialog } from "./import/import-dialog";
+import { QuestionIndex } from "./question-index";
+import "./import/import.css";
 
-type Question=Quiz["questions"][number];
 const blank=():Question=>({prompt:"",correct:0,options:["","","",""],explanation:""});
 export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:boolean}){
   const tr=useI18n(),router=useRouter();
@@ -23,6 +25,15 @@ export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:b
   const [busy,setBusy]=useState(false);
   const readOnly=review || (!!doc && !doc.mine);
   const current=items[at];
+  const existing=items.length===1 && !current.kind && !current.prompt && !current.explanation &&
+    !current.options.some(Boolean) && current.correct===0 ? [] : items;
+  function append(imported:Question[]){
+    if(readOnly||busy||!imported.length||existing.length+imported.length>MAX_QUESTIONS)return;
+    setItems([...existing,...imported]);
+    setAt(existing.length);
+    setRights(false);
+    setError("");
+  }
   const body={title,level,questions:items,rights};
   const dirty=!doc || JSON.stringify([title,level,items,rights])!==JSON.stringify([doc.body.title,doc.body.level,doc.body.questions,doc.body.rights]);
   function patch(change:Partial<Question>){
@@ -45,6 +56,14 @@ export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:b
     if(!parsed.success){
       const index=parsed.error.issues[0]?.path[1];
       if(typeof index==="number") setAt(index);
+      else if(rights && title.trim()){
+        const seen=new Set<string>();
+        for(const [i,q] of items.entries()){
+          const key=clean(q.prompt);
+          if(seen.has(key)){setAt(i);return setError("Câu hỏi trùng với câu trước đó.");}
+          seen.add(key);
+        }
+      }
       return setError(!rights?"Hãy xác nhận quyền sử dụng nội dung.":!title.trim()?"Hãy đặt tên quiz.":errors.invalid);
     }
     setBusy(true);
@@ -65,20 +84,19 @@ export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:b
       <label>{tr("Cấp độ")}<select value={level} onChange={e=>setLevel(e.target.value as Quiz["level"])}>
         {levels.map(l=><option key={l}>{l}</option>)}</select></label>
     </fieldset>
+    {!readOnly && <div className="studio-head">
+      <p className="studio-muted">{tr("{0} / {1} câu",existing.length,MAX_QUESTIONS)} · Excel, CSV, JSON</p>
+      <ImportDialog existing={existing} onAdd={append} disabled={busy}/>
+    </div>}
     <div className="studio-editor">
-      <div className="studio-index">
-        {items.map((q,i)=><button key={i} aria-current={at===i?"step":undefined} onClick={()=>setAt(i)}>
-          {i+1}<span lang="ja">{q.prompt||tr("Câu mới")}</span>
-        </button>)}
-        {!readOnly && <Button variant="outline" disabled={busy||items.length>=10} onClick={()=>insert(blank())}><Plus/>{tr("Thêm câu")}</Button>}
-      </div>
+      <QuestionIndex items={items} at={at} go={setAt} busy={busy} add={readOnly?undefined:()=>insert(blank())}/>
       <fieldset className="surface studio-form" disabled={busy||readOnly}>
         <div className="studio-head">
           <strong>{tr("Câu {0}",at+1)} / {items.length}</strong>
           {!readOnly && <div className="studio-actions">
             <Button variant="ghost" aria-label={tr("Đưa lên")} disabled={!at} onClick={()=>move(at-1)}><ArrowUp/></Button>
             <Button variant="ghost" aria-label={tr("Đưa xuống")} disabled={at===items.length-1} onClick={()=>move(at+1)}><ArrowDown/></Button>
-            <Button variant="ghost" aria-label={tr("Nhân đôi câu")} disabled={items.length>=10} onClick={()=>insert(structuredClone(current))}><Copy/></Button>
+            <Button variant="ghost" aria-label={tr("Nhân đôi câu")} disabled={items.length>=MAX_QUESTIONS} onClick={()=>insert(structuredClone(current))}><Copy/></Button>
             <Button variant="ghost" aria-label={tr("Xóa câu")} disabled={items.length===1} onClick={()=>{
               setItems(items.filter((_,i)=>i!==at)); setAt(Math.max(0,at-1));
             }}><Trash2/></Button>
@@ -120,7 +138,8 @@ export function Editor({doc,id,review=false}:{doc?:Document;id?:string;review?:b
           <Moderate action="return" id={id} revision={doc.revision}/>
           <Moderate action="approve" id={id} revision={doc.revision}/>
         </> : <>
-          <Link className="studio-link" href={"/quiz/choi/"+id+"?draft=1"}>{tr("Luyện thử")}</Link>
+          {/* Start practice in a fresh document, without the editor's serialized answer keys. */}
+          <a className="studio-link" href={"/quiz/choi/"+id+"?draft=1"}>{tr("Luyện thử")}</a>
           <Link className="studio-link" href={"/phong?deck=draft:"+id}>{tr("Tạo phòng")}</Link>
           {(doc.state==="draft"||doc.state==="returned") && <Moderate action="submit" id={id} revision={doc.revision}/>}
           {doc.published && <Moderate action="withdraw" id={id} revision={doc.revision}/>}

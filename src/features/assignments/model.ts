@@ -1,14 +1,15 @@
 import { z } from "zod";
+import { MAX_QUESTIONS } from "../quiz-studio/model";
 import { name, quizSource } from "../live-quiz/model";
 import type { Card, Report } from "../live-quiz/report";
 
 export const duration = z.union([z.literal(1),z.literal(24),z.literal(168)]);
-export const creation = z.strictObject({source:quizSource,count:z.int().min(1).max(500),hours:duration});
+export const creation = z.strictObject({source:quizSource,count:z.int().min(1).max(MAX_QUESTIONS),hours:duration});
 export const request = z.discriminatedUnion("op",[
   z.strictObject({op:z.literal("read")}),
   z.strictObject({op:z.literal("close")}),
   z.strictObject({op:z.literal("join"),name}),
-  z.strictObject({op:z.literal("answer"),turn:z.int().min(0).max(499),choice:z.int().min(0).max(15)}),
+  z.strictObject({op:z.literal("answer"),turn:z.int().min(0).max(MAX_QUESTIONS-1),choice:z.int().min(0).max(15)}),
 ]);
 export type Request=z.infer<typeof request>;
 export type Item={id:string;title:string;end:string;count:number;closed:boolean};

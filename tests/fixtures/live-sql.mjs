@@ -41,7 +41,7 @@ await sandbox(async db => {
       let body = "";
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > 1200000) throw Error("Input too large");
+        if (body.length > 4500000) throw Error("Input too large");
       }
       const {rpc,token,payload}=JSON.parse(body);
       if (req.method !== "POST" || payload.issuer !== "b".repeat(64) ||

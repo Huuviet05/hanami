@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { fixture } from "./fixtures/auth-server";
 import { login } from "./fixtures/auth-emulator";
 
+import { checkQuizImport } from "./fixtures/quiz-bulk";
 import { runLoad } from "./fixtures/live-load";
 
 const games=new Map<string,{game:unknown;revision:string}>();
@@ -237,3 +238,9 @@ for(const total of [15,188] as const){
     await runLoad(page,playwright,baseURL,total);
   });
 }
+
+test("Studio bulk · xlsx, CSV, JSON, 500 questions, practice, live and assignment",async({page})=>{
+  test.skip(process.env.HANAMI_LIVE_SQL!=="1","Isolated PostgreSQL required");
+  test.setTimeout(120000);
+  await checkQuizImport(page);
+});

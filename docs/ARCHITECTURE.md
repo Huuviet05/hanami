@@ -12,6 +12,13 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Soạn và nhập quiz · 13.3.2
+
+- Trình soạn tại `/quiz/soan` giữ danh sách theo thứ tự và chỉ hiển thị nhóm 10 nút điều hướng cùng một câu đang sửa. `MAX_QUESTIONS` trong `quiz-studio/model.ts` giới hạn 500 câu cho cả bộ soạn, chỉ số lượt luyện (0–499) và bài giao. Tác giả có thể nhập nối tiếp hoặc tự gõ.
+- `quiz-studio/import` đọc tệp ngay trong trình duyệt, chỉ tải ExcelJS khi cần Excel. Giới hạn 3 MiB cho mỗi tệp và 12 MiB tổng dung lượng khai báo sau giải nén Excel. Dùng một trang tính, văn bản UTF-8 cho CSV và JSON. Kiểm tra định dạng, số dòng, đáp án, công thức, ký tự không hợp lệ và câu trùng sau chuẩn hóa NFKC. [Hướng dẫn nhập](./QUIZ_IMPORT.md).
+- Tệp lỗi giữ nguyên bản đang soạn. Nhập thành công yêu cầu xác nhận lại quyền nội dung. Khi bấm lưu, Server Action kiểm tra lại bằng Zod rồi gọi RPC với quyền và phiên bản hiện có. Giữ quy trình gửi duyệt để xuất bản. Luyện thử mở tài liệu mới để tách dữ liệu biên tập khỏi trang làm bài. Mỗi câu luyện chỉ nhận nội dung và lựa chọn cho tới khi chấm.
+- Migration `20261228085905_quiz_bulk.sql` thay bốn ràng buộc dung lượng trên JSONB. Giới hạn bản nháp và nội dung bài giao là 2 MiB mỗi bản, trạng thái phòng và báo cáo là 4 MiB mỗi bản. Cả hai mảng câu hỏi đều phải có 1–500 phần tử. Không đổi bảng người dùng, quyền truy cập hoặc lịch FSRS.
+
 ## Phòng trực tiếp dài · 13.3.1
 
 - Người tạo phòng chọn từ 1 đến số từ đủ phương án của bộ giáo trình công khai hoặc số câu thực trong quiz được phép dùng. Máy chủ kiểm tra lại sức chứa và quyền đọc. Với quiz tự soạn, lấy số câu đầu theo thứ tự đã soạn. Với giáo trình, xáo trộn các từ hợp lệ không lặp trong một trận. Quyền chia sẻ bộ thẻ cá nhân giữ nguyên.
