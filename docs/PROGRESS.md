@@ -1028,3 +1028,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Các số đo trên tính cả yêu cầu gửi trùng trong lượt đầu. Trận N5 giữ nguyên mọi đồng hồ. Trận N2 chỉ rút phần chờ 2,5 giây trước mỗi câu trên cơ sở dữ liệu cách ly. Cả hai dùng hạn trả lời 60 giây. Lệnh chạy lại có trong [kiến trúc](./ARCHITECTURE.md).
 - Đã phục hồi bản thật lúc 15:14 trước khi áp dụng. Sau nâng cấp Supabase giữ 2 tài khoản, 2 lượt làm và 114 tệp. RPC đọc phòng trả trạng thái hết hạn đúng với PIN không tồn tại. Tác vụ 03:00 đã đổi sang runtime-rounds32. Lượt chạy thử trả mã 0, bản lúc 15:23 đã phục hồi đủ 114 tệp và 23.067.694 byte.
+
+### Xác minh tải và phát hành 13.3.1
+
+- Chạy lại `pnpm test:live:load` đạt 4/4 kịch bản. Trình tạo phòng kiểm tra được cả mức 1 và chọn hết với quiz tự soạn. Yêu cầu vượt quá số từ hợp lệ bị từ chối tại máy chủ. Trận N5 lần hai lưu 450/450, P95 460 ms, chậm nhất 528 ms. Trận N2 lưu 5.640/5.640, P95 561 ms, chậm nhất 1.185 ms. Mỗi trận đều giữ đáp án gốc khi gửi lại 90 lần. P95 là thời gian mà 95% yêu cầu trả lời không vượt quá, tính từ máy gửi tới khi nhận phản hồi.
+- Đã phát hành [9c9c0f8](https://github.com/Huuviet05/hanami/commit/9c9c0f8309952dfb6d200674ca7a5f1dd2f23d83) lên [Vercel](https://vercel.com/veito/hanami-nihongo/gXem3iSzVSM4Rh764wQRSyEre97v). API Beta từ chối 0 câu, yêu cầu đăng nhập khi khách thử tạo phòng 1, 15 hoặc 188 câu. Lượt đầu kiểm tra Beta dừng ở 23 mục với mã thoát Windows -1073740791 khi chạy cùng bài tải, chưa xác định nguyên nhân. Chạy riêng sau đó đạt 36/36. Không tạo phòng hay dữ liệu thử trên Beta.
