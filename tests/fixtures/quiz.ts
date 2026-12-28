@@ -1,4 +1,5 @@
 import { randomUUID, createHash } from "node:crypto";
+import classification from "../../src/features/jlpt/classification-v1.json" with { type: "json" };
 import lesson from "../../seed/LES-N5-001.json" with { type: "json" };
 import { advanceMistakeState, computeScore, localDayInTimezone, selectDistinctQuestions, shuffleOptionOrder } from "../../src/features/quiz/engine";
 
@@ -187,6 +188,10 @@ const modeLabels: Record<StoredAttempt["mode"], string> = {
   mistake: "Luyện lại câu sai",
 };
 
+const forms: Record<string, Record<string, string>> = classification;
+const formOf = (q: FixtureQuestion) => forms[q.lesson_id ?? ""]?.[q.question_id] ??
+  ({ vocab: "meaning", grammar: "particle", reading: "short", listening: "detail" }[q.jlpt_group]);
+
 export function quizFixture(source = fixtureBank) {
   const attempts = new Map<string, StoredAttempt>();
   const focus=new Map<string,number>();
@@ -212,6 +217,7 @@ export function quizFixture(source = fixtureBank) {
       if (level && q.level !== level) return false;
       if (topic && q.topic !== topic) return false;
       if (group && q.jlpt_group !== group) return false;
+      if (p.form && p.form !== formOf(q)) return false;
       if (mode === "particle" && !q.particle) return false;
       if (mode === "jlpt" && q.level !== (level ?? "N5")) return false;
       return true;
@@ -533,6 +539,12 @@ export function quizFixture(source = fixtureBank) {
         status: 200,
         body: {
           available: list.length,
+          ...(payload.bank_version === 1 ? {
+            bank_version: 1,
+            facets: bank.map((q) => ({
+              level: q.level, skill: q.jlpt_group, form: formOf(q), topic: q.topic, size: 1, units: 1,
+            })),
+          } : {}),
           mode: String(payload.mode ?? "quick"),
           level: payload.level ?? null,
           topic: payload.topic ?? null,
@@ -677,7 +689,7 @@ export function quizFixture(source = fixtureBank) {
         id: attemptId,
         owner_id: ownerId,
         mode,
-        config: { level: payload.level, topic: payload.topic, jlpt_group: payload.jlpt_group, requested: count },
+        config: { level: payload.level, topic: payload.topic, jlpt_group: payload.jlpt_group, form: payload.form, actual: storedItems.length, requested: count },
         lesson_id: null,
         revision: 1,
         pass_min: null,

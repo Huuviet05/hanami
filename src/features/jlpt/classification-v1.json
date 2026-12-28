@@ -1,0 +1,192 @@
+{
+  "LES-N5-001": {
+    "q-01": "kanji",
+    "q-02": "particle",
+    "q-03": "short",
+    "q-04": "expression",
+    "q-05": "pattern"
+  },
+  "LES-N5-002": {
+    "chao-q1": "expression",
+    "chao-q2": "kanji",
+    "chao-q3": "particle",
+    "chao-q4": "short",
+    "chao-q5": "expression"
+  },
+  "LES-N5-003": {
+    "gt-q1": "particle",
+    "gt-q2": "kanji",
+    "gt-q3": "short",
+    "gt-q4": "pattern",
+    "gt-q5": "expression"
+  },
+  "LES-N5-004": {
+    "duong-q1": "kanji",
+    "duong-q2": "particle",
+    "duong-q3": "short",
+    "duong-q4": "meaning",
+    "duong-q5": "pattern"
+  },
+  "LES-N5-005": {
+    "ms-q1": "expression",
+    "ms-q2": "particle",
+    "ms-q3": "short",
+    "ms-q4": "meaning",
+    "ms-q5": "pattern"
+  },
+  "LES-N5-006": {
+    "gio-q1": "kanji",
+    "gio-q2": "particle",
+    "gio-q3": "short",
+    "gio-q4": "meaning",
+    "gio-q5": "pattern"
+  },
+  "LES-N5-007": {
+    "tau-q1": "particle",
+    "tau-q2": "kanji",
+    "tau-q3": "short",
+    "tau-q4": "meaning",
+    "tau-q5": "short"
+  },
+  "LES-N5-008": {
+    "sh-q1": "particle",
+    "sh-q2": "kanji",
+    "sh-q3": "pattern",
+    "sh-q4": "short",
+    "sh-q5": "meaning"
+  },
+  "LES-N5-009": {
+    "st-q1": "kanji",
+    "st-q2": "particle",
+    "st-q3": "short",
+    "st-q4": "context",
+    "st-q5": "pattern"
+  },
+  "LES-N5-010": {
+    "hen-q1": "particle",
+    "hen-q2": "pattern",
+    "hen-q3": "kanji",
+    "hen-q4": "short",
+    "hen-q5": "expression"
+  },
+  "LES-N3-001": {
+    "n3-001-q1": "kanji",
+    "n3-001-q2": "particle",
+    "n3-001-q3": "pattern",
+    "n3-001-q4": "notice",
+    "n3-001-q5": "action",
+    "n3-001-p1": "context",
+    "n3-001-p2": "pattern",
+    "n3-001-p3": "notice",
+    "n3-001-p4": "detail",
+    "n3-001-p5": "detail"
+  },
+  "LES-N3-002": {
+    "n3-002-q1": "kanji",
+    "n3-002-q2": "particle",
+    "n3-002-q3": "pattern",
+    "n3-002-q4": "notice",
+    "n3-002-q5": "detail",
+    "n3-002-p1": "context",
+    "n3-002-p2": "pattern",
+    "n3-002-p3": "notice",
+    "n3-002-p4": "action",
+    "n3-002-p5": "action"
+  },
+  "LES-N3-003": {
+    "n3-003-q1": "kanji",
+    "n3-003-q2": "particle",
+    "n3-003-q3": "pattern",
+    "n3-003-q4": "notice",
+    "n3-003-q5": "detail",
+    "n3-003-p1": "context",
+    "n3-003-p2": "pattern",
+    "n3-003-p3": "notice",
+    "n3-003-p4": "detail",
+    "n3-003-p5": "action"
+  },
+  "LES-N3-004": {
+    "n3-004-q1": "kanji",
+    "n3-004-q2": "particle",
+    "n3-004-q3": "pattern",
+    "n3-004-q4": "notice",
+    "n3-004-q5": "detail",
+    "n3-004-p1": "context",
+    "n3-004-p2": "pattern",
+    "n3-004-p3": "notice",
+    "n3-004-p4": "detail",
+    "n3-004-p5": "action"
+  },
+  "LES-N3-005": {
+    "n3-005-q1": "kanji",
+    "n3-005-q2": "particle",
+    "n3-005-q3": "pattern",
+    "n3-005-q4": "notice",
+    "n3-005-q5": "action",
+    "n3-005-p1": "context",
+    "n3-005-p2": "pattern",
+    "n3-005-p3": "notice",
+    "n3-005-p4": "detail",
+    "n3-005-p5": "detail"
+  },
+  "LES-N3-006": {
+    "n3-006-q1": "kanji",
+    "n3-006-q2": "particle",
+    "n3-006-q3": "pattern",
+    "n3-006-q4": "short",
+    "n3-006-q5": "detail",
+    "n3-006-p1": "context",
+    "n3-006-p2": "pattern",
+    "n3-006-p3": "notice",
+    "n3-006-p4": "detail",
+    "n3-006-p5": "detail"
+  },
+  "LES-N3-007": {
+    "n3-007-q1": "kanji",
+    "n3-007-q2": "particle",
+    "n3-007-q3": "pattern",
+    "n3-007-q4": "short",
+    "n3-007-q5": "detail",
+    "n3-007-p1": "context",
+    "n3-007-p2": "pattern",
+    "n3-007-p3": "short",
+    "n3-007-p4": "detail",
+    "n3-007-p5": "detail"
+  },
+  "LES-N3-008": {
+    "n3-008-q1": "kanji",
+    "n3-008-q2": "particle",
+    "n3-008-q3": "pattern",
+    "n3-008-q4": "notice",
+    "n3-008-q5": "detail",
+    "n3-008-p1": "context",
+    "n3-008-p2": "pattern",
+    "n3-008-p3": "notice",
+    "n3-008-p4": "detail",
+    "n3-008-p5": "detail"
+  },
+  "LES-N3-009": {
+    "n3-009-q1": "kanji",
+    "n3-009-q2": "particle",
+    "n3-009-q3": "pattern",
+    "n3-009-q4": "notice",
+    "n3-009-q5": "detail",
+    "n3-009-p1": "context",
+    "n3-009-p2": "pattern",
+    "n3-009-p3": "short",
+    "n3-009-p4": "detail",
+    "n3-009-p5": "action"
+  },
+  "LES-N3-010": {
+    "n3-010-q1": "kanji",
+    "n3-010-q2": "particle",
+    "n3-010-q3": "pattern",
+    "n3-010-q4": "notice",
+    "n3-010-q5": "detail",
+    "n3-010-p1": "context",
+    "n3-010-p2": "pattern",
+    "n3-010-p3": "notice",
+    "n3-010-p4": "detail",
+    "n3-010-p5": "action"
+  }
+}

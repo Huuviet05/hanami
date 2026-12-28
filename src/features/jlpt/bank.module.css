@@ -1,0 +1,123 @@
+.bank {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bank fieldset { min-width: 0; }
+.bank button[aria-pressed] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  min-height: 48px;
+  cursor: pointer;
+  transition: border-color .16s, background-color .16s, color .16s;
+}
+.bank button[aria-pressed]:disabled { cursor: wait; }
+.bank button[aria-pressed=true] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.resume {
+  background: var(--sky);
+  color: var(--blue);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  min-height: 48px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.layout {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 31%, 370px);
+  gap: clamp(22px, 3vw, 42px);
+  align-items: start;
+}
+.heading { font-size: 1.15rem; margin-bottom: 12px; font-weight: 650; }
+.levels, .skills, .forms { display: grid; gap: 10px; }
+.levels, .skills { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.levels button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px;
+  gap: 2px 6px;
+}
+.levels strong { font-size: 1.45rem; letter-spacing: -.04em; }
+.levels span, .skills small, .quantity, .forms small {
+  font-size: .83rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.skills button { display: grid; align-content: center; justify-items: center; gap: 5px; padding: 12px 4px; font-size: .9rem; font-weight: 600; }
+.skills button[aria-pressed=false] svg { color: var(--blue); }
+.forms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.forms button { display: flex; align-items: center; gap: 10px; text-align: start; font-weight: 600; padding: 12px; }
+.forms small { display: block; margin-top: 4px; }
+.quantity { margin-left: auto; }
+.tick { width: 18px; height: 18px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--edge); }
+[aria-pressed=true] .tick { border-color: var(--primary); background: var(--primary); color: white; }
+.slip {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ink {
+  background: #243455;
+  color: #fff;
+  display: flex;
+  gap: 8px;
+  padding: 21px;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.ink::before {
+  position: absolute;
+  content: "";
+  inset: 5% -25% -90% 30%;
+  background: repeating-radial-gradient(ellipse at bottom right, transparent 0 9px, #acbed724 10px 11px);
+  z-index: -1;
+}
+.ink p { font-size: .86rem; color: #dce7ff; }
+.ink h2 { font-size: 1.45rem; color: white; margin-top: 4px; }
+.ink > span { color: #ffbac1; border: 2px solid; border-radius: 4px; writing-mode: vertical-rl; padding: 4px 2px; font: bold 1.1rem/1.22 serif; transform: rotate(6deg); }
+.slip label { min-width: 0; font-weight: 600; font-size: .925rem; }
+.slip select { display: block; margin-top: 6px; min-height: 46px; padding: 8px 12px; width: 100%; border-radius: 10px; border: 1px solid var(--edge); background-color: var(--panel); color: var(--ink); font-weight: 500; }
+@media (hover:hover) {
+  .bank button[aria-pressed=false]:hover { border-color: var(--edge); background: var(--soft); }
+  .resume:hover { text-decoration: underline; }
+}
+@media (min-width: 981px) and (min-height: 800px) {
+  .slip { position: sticky; top: 120px; }
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .levels button { flex-direction: column; align-items: center; padding: 8px 2px; }
+}
+@media (max-width: 580px) {
+  .levels, .skills, .forms { gap: 6px; }
+  .levels strong { font-size: 1.15rem; }
+  .levels span { font-size: .75rem; }
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skills button { display: flex; align-items: center; padding: 9px; gap: 6px; font-size: .85rem; text-align: start; }
+  .skills button:first-child { grid-column: 1 / -1; }
+  .skills small { margin-left: auto; }
+  .forms { grid-template-columns: minmax(0, 1fr); }
+  .forms button { font-size: .92rem; padding: 10px 12px; }
+  .forms small { display: inline-block; margin: 0 0 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank button[aria-pressed] { transition: none; }
+}

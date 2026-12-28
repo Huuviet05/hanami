@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.10 đã đánh dấu 79 mục, gồm 45/45 P0, 26/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 14 đã đánh dấu 81 mục, gồm 45/45 P0, 28/84 P1 và 8/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -204,7 +204,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 13.8 · Phối đồ và phản hồi | LIV-02–05 | [17 món mới, 6 bộ phối sẵn và phản hồi theo kết quả](./docs/PROGRESS.md#wave-13-8). Giữ 3.000 mã cũ, hỗ trợ giảm chuyển động. |
 | 13.9 · Hành trình linh vật | LIV-02, LIV-04, một phần PLN-09–10 | [7 cấp, 3 nhiệm vụ, 6 món mở khóa theo XP quiz](./docs/PROGRESS.md#wave-13-9). PLN-09–10 còn phạm vi ngoài quiz, hoàn tác và đổi nhiệm vụ. |
 | 13.10 · Tối ưu Quiz | LIV-01–04, LIV-06, LIV-10 | [Ghim và tìm quiz, thiết lập nhanh, tự chuyển câu có kiểm soát, phục hồi kết nối và lọc báo cáo dài](./docs/PROGRESS.md#wave-13-10). |
-| 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
+| 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | [Luyện theo cấp, kỹ năng, dạng và chủ đề](./docs/PROGRESS.md#wave-14). Đã kiểm tra quyền, cụm đọc, tệp và thử loa. Còn CMS chuyên sâu và kiểm tra mẫu đề thi đủ phần. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |
 | 17 · Trợ giảng | AID-08 trước AID-01–03, AID-09 | Kiểm tra đồng ý, hạn mức, nhãn máy tạo, hủy và xóa dữ liệu. Khi dịch vụ lỗi vẫn học thủ công được. |
@@ -253,8 +253,8 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] [QUI-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-06) Ghép cặp từ và nghĩa — Cần QUI-03
 - [x] [QUI-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-07) Chế độ luyện có gợi ý — Cần QUI-03
 - [ ] [QUI-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-08) Tạo quiz từ bộ thẻ — Cần DEK-02, QUI-03
-- [ ] [JLT-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-09) Danh mục dạng câu theo cấp và phiên bản — Cần JLT-01, CMS-02
-- [ ] [JLT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-02) Luyện theo dạng câu — Cần JLT-01, JLT-09
+- [x] [JLT-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-09) Danh mục dạng câu theo cấp và phiên bản — Cần JLT-01, CMS-02
+- [x] [JLT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-02) Luyện theo dạng câu — Cần JLT-01, JLT-09
 - [ ] [ERR-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-04) Ghi nguyên nhân sai — Cần ERR-01
 - [ ] [ERR-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-06) Biểu đồ thời gian học — Cần OPS-01
 - [ ] [CMS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cms-03) Trình soạn trực quan — Cần CMS-02

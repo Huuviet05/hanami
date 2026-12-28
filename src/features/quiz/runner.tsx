@@ -115,7 +115,7 @@ export function QuizRunner({
           <p className="flex items-start gap-2">
             <Info size={18} className="mt-0.5 text-ink-blue" />
             <span>
-              <strong>{tr("Bài luyện tập rút gọn JLPT N5.")}</strong> {tr("Không phải đề thi JLPT chính thức. Kết quả chỉ báo số câu đúng và tỷ lệ luyện tập nội bộ.")}
+              <strong>{tr("Bài luyện tập rút gọn {0}.", current.level)}</strong> {tr("Không phải đề thi JLPT chính thức. Kết quả chỉ báo số câu đúng và tỷ lệ luyện tập nội bộ.")}
             </span>
           </p>
         </div>

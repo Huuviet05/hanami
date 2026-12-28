@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { bankVersion, formId, matchesSkill } from "../jlpt/forms";
+
 export const quizMode = z.enum(["lesson", "quick", "kana", "particle", "jlpt", "mistake"]);
 export type QuizMode = z.infer<typeof quizMode>;
 
@@ -128,7 +130,10 @@ export const bankCountInput = z.object({
   level: jlptLevel.optional(),
   topic: z.string().trim().min(1).max(120).optional(),
   jlpt_group: jlptGroup.optional(),
-});
+  form: formId.optional(),
+  bank_version: z.coerce.number().pipe(z.literal(bankVersion)).optional(),
+}).refine((v) => v.mode === "jlpt" ? matchesSkill(v) : !v.form && !v.bank_version)
+  .transform((v) => v.mode === "jlpt" ? { ...v, bank_version: bankVersion } : v);
 export const bankCountResult = z.object({
   available: z.int().nonnegative(),
   mode: z.string(),
@@ -199,13 +204,15 @@ export const createAttemptInput = z.discriminatedUnion("mode", [
   }),
   z.strictObject({
     mode: z.literal("jlpt"),
-    level: z.literal("N5").default("N5"),
+    level: jlptLevel.default("N5"),
+    bank_version: z.literal(bankVersion).default(bankVersion),
+    form: formId.optional(),
     topic: z.string().trim().min(1).max(120).optional(),
     jlpt_group: jlptGroup.optional(),
-    count: z.union([z.literal(5), z.literal(10)]),
+    count: z.int().min(1).max(20),
     allow_fewer: z.boolean().default(false),
     request_id: z.string().trim().min(1).max(100).optional(),
-  }),
+  }).refine(matchesSkill),
   z.strictObject({
     mode: z.literal("kana"),
     script: z.enum(["hiragana", "katakana"]),
@@ -292,7 +299,7 @@ export const modeLabels: Record<QuizMode, string> = {
   quick: "Luyện nhanh",
   kana: "Luyện bảng chữ",
   particle: "Bài tập trợ từ",
-  jlpt: "JLPT N5 rút gọn",
+  jlpt: "Ngân hàng JLPT",
   mistake: "Luyện lại câu sai",
 };
 

@@ -47,6 +47,67 @@ const capture = async (page: Page, name: string) => {
   }
 };
 
+test("JLT-02 · cấp, dạng, chủ đề, bàn phím và luyện lại N3", async ({ page }) => {
+  const extras = JSON.parse(readFileSync("seed/n3/practice/n3-v1.json", "utf8"));
+  const source: FixtureQuestion[] = [];
+  for (const level of ["N5", "N3"]) {
+    for (let index = 1; index <= 10; index++) {
+      const code = "LES-" + level + "-" + String(index).padStart(3, "0");
+      const dir = level === "N3" ? "seed/n3/" : "seed/";
+      const lesson = JSON.parse(readFileSync(dir + code + ".json", "utf8"));
+      const extra = extras.find((e: { code: string }) => e.code === code);
+      for (const q of [...lesson.quiz.questions, ...(extra?.questions ?? [])]) {
+        source.push({
+          ...q, id: randomUUID(), question_id: q.id, lesson_id: code, lesson_title: lesson.title_vi,
+          level, topic: q.topic ?? lesson.topic, image_asset_id: null, particle: null, sense_snapshot: null,
+        });
+      }
+    }
+  }
+  state.quiz = quizFixture(source);
+  await login(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/jlpt");
+  await page.getByRole("button", { name: /^N4/ }).click();
+  await expect(page.getByText("Chưa có câu đã duyệt cho lựa chọn này.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Bắt đầu luyện/ })).toBeDisabled();
+  await page.getByRole("button", { name: /^N3/ }).press("Enter");
+  await expect(page.getByText("100 câu phù hợp")).toBeVisible();
+  await capture(page, "bank-desktop");
+  await page.getByRole("button", { name: /Nghe hiểu/ }).click();
+  await expect(page.getByText("30 câu phù hợp")).toBeVisible();
+  await page.getByRole("button", { name: "Thử loa" }).click();
+  await expect(page.getByText(/Nếu chưa nghe tiếng bíp/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Làm tiếp N3/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /Tổng hợp/ }).click();
+  await page.getByRole("button", { name: /Đọc thông báo/ }).click();
+  await expect(page.getByRole("button", { name: /Đọc hiểu/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("16 câu phù hợp")).toBeVisible();
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("combobox", { name: "Chủ đề" }).selectOption("Đi lại");
+  await page.getByRole("combobox", { name: "Số câu" }).selectOption("2");
+  await expect(page.getByText("2 câu phù hợp", { exact: true })).toBeVisible();
+  await fit(page);
+  await capture(page, "bank-mobile");
+  const req = page.waitForRequest(r => r.url().endsWith("/api/v1/attempts") && r.method() === "POST");
+  await page.getByRole("button", { name: "Bắt đầu luyện N3 rút gọn" }).click();
+  expect((await req).postDataJSON()).toMatchObject({
+    mode: "jlpt", bank_version: 1, level: "N3", jlpt_group: "reading", form: "notice", topic: "Đi lại", count: 2,
+  });
+  await page.waitForURL(/\/luyen-tap\/[a-f0-9-]+$/);
+  await expect(page.getByText("Bài luyện tập rút gọn N3.")).toBeVisible();
+  const raw = await (await page.request.get(page.url())).text();
+  expect(raw).not.toMatch(/correct_option_id|explanation_vi/);
+  await page.reload();
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page.getByText(/Không quy đổi sang điểm JLPT chính thức/)).toBeVisible();
+  await page.locator('a[href^="/jlpt?"]').first().click();
+  await expect(page.getByRole("button", { name: /Đọc thông báo/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("combobox", { name: "Chủ đề" })).toHaveValue("Đi lại");
+});
+
 test("N3 · nghe được WAV thật, có ghi nguồn và giữ kín lời giải ở 360 px", async ({ page }) => {
   const bank: FixtureQuestion[] = Array.from({ length: 10 }, (_, i) => {
     const code = "LES-N3-" + String(i + 1).padStart(3, "0");

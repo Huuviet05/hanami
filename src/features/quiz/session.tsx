@@ -1,4 +1,6 @@
 "use client";
+
+import { retryBank } from "../jlpt/catalog";
 import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,7 +33,7 @@ export function QuizSession({ initial, prefs }: { initial: QuizAttempt; prefs: P
     attempt.mode === "particle"
       ? "/luyen-tap/tro-tu"
       : attempt.mode === "jlpt"
-        ? "/jlpt"
+        ? retryBank(attempt.config)
         : attempt.mode === "kana"
           ? "/bang-chu?tab=luyen"
           : attempt.mode === "mistake"
@@ -43,7 +45,7 @@ export function QuizSession({ initial, prefs }: { initial: QuizAttempt; prefs: P
       initial={prefs}
       title={
         attempt.mode === "jlpt"
-          ? tr("Luyện tập N5 rút gọn")
+          ? tr("Luyện tập {0} rút gọn", attempt.items[0]?.level ?? "N5")
           : attempt.mode === "particle"
             ? tr("Bài tập trợ từ")
             : attempt.mode === "kana"

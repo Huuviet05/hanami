@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { testJlptBank } from "./jlpt-bank-test.mjs";
 import { testConcurrentUndo } from "./import-concurrency.mjs";
 import { fsrsUpgrade } from "./fsrs-upgrade.mjs";
 import { sandbox } from "./sandbox.mjs";
@@ -14,6 +15,8 @@ await sandbox(
       if (!result.endsWith(" PASS")) throw Error("Thiếu xác nhận của " + suite);
       console.log(result.split("\n").at(-1));
     }
+    await testJlptBank(db);
+    console.log("JLPT_BANK PASS");
     await testConcurrentUndo(db);
     console.log("CONCURRENT_UNDO PASS");
   },

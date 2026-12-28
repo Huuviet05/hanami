@@ -19,7 +19,7 @@ const primary: Destination[] = [
   ["/luyen-tap", "Luyện tập", ClipboardCheck],
 ];
 const listening: Destination = ["/lo-trinh/n3", "Luyện nghe", Headphones];
-const exam: Destination = ["/jlpt", "JLPT N5 rút gọn", Target];
+const exam: Destination = ["/jlpt", "Ngân hàng JLPT", Target];
 const vocabulary: Destination = ["/bo-tu-vung", "Bộ từ vựng", BookOpenText];
 const lookup: Destination = ["/tra-tu", "Tra từ", Search];
 const library: Destination = ["/thu-vien", "Thư viện cá nhân", Library];

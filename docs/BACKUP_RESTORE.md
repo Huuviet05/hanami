@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Sao lưu XP, đợt 13.9.** Tác vụ 03:00 dùng `ops-06\runtime-rewards38` có 38 migration. Bản sao mã hóa bao gồm `quiz_xp` với số dòng và dấu kiểm tra `rewards_digest`. Bảng ghế phòng tạm `quiz_seats` không được sao lưu hoặc phục hồi. Bản cũ thiếu dấu kiểm tra chỉ hợp lệ nếu sổ XP trống và chưa có bộ nào vượt mã 31679. Diễn tập phục hồi 19 XP và mã 31680 phiên bản 3. Khi chuyển lịch, kiểm tra lại `verify-latest` và `pnpm backup:status`.
+**Đợt 14 · Ngân hàng JLPT.** Tác vụ Windows `HanamiDailyBackup` lúc 03:00 dùng `ops-06\runtime-jlpt39` với 39 migration. Mã phân loại nằm trong migration 39, cấu hình bộ lọc nằm trong bảng lượt làm bài đã được sao lưu. Không có bảng hoặc bucket mới. Ngày 29/12/2026 đã phục hồi cách ly hai bản lúc 03:00 (38) và 03:15 (39), mỗi bản đủ 114 tệp. Khi cần phục hồi bản trước nâng cấp, sử dụng đúng bộ migration đi kèm phiên bản đó.
+
+**Sao lưu XP, đợt 13.9.** Bản sao mã hóa bao gồm `quiz_xp` với số dòng và dấu kiểm tra `rewards_digest`. Bảng ghế phòng tạm `quiz_seats` không được sao lưu hoặc phục hồi. Bản cũ thiếu dấu kiểm tra chỉ hợp lệ nếu sổ XP trống và chưa có bộ nào vượt mã 31679. Diễn tập phục hồi 19 XP và mã 31680 phiên bản 3. Khi chuyển lịch, kiểm tra lại `verify-latest` và `pnpm backup:status`.
 
 **Tủ đồ theo tài khoản, đợt 13.8.** Tác vụ trước đây dùng `ops-06\runtime-festival37` với 37 migration. Dùng lược đồ 37 khi phục hồi mã trang phục trên 2999. Dữ liệu tủ đồ nằm trong bản sao mã hóa của bảng tài khoản. Khi phục hồi cách ly, kiểm tra `wardrobe_digest` trên mã tài khoản, bộ đã lưu và phiên bản. Chỉ chấp nhận bản cũ thiếu trường đối soát nếu cả hai cột mới đều bằng 0. Bài diễn tập dùng bộ 31679, phiên bản 3 để phát hiện lỗi khôi phục về mặc định.
 
@@ -55,7 +57,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-rewards38\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-jlpt39\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }
