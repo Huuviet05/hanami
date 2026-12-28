@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Phòng quiz ngày 28/12/2026.** Tác vụ 03:00 dùng `ops-06\runtime-live29` với 29 migration. Bảng `hanami_private.live_rooms` có trong danh sách kiểm tra schema nhưng không được cấp cho vai trò sao lưu. Mỗi phòng chỉ dùng trong phiên. Khi phục hồi, migration tạo lại bảng rỗng và trình kiểm tra từ chối nếu có bất kỳ phòng cũ nào. Cả bản trước và sau nâng cấp đã phục hồi cách ly với 114 đối tượng Storage.
+**Quiz và báo cáo, đợt 13.2.** Tác vụ 03:00 dùng `ops-06\runtime-studio30` với 30 migration. Hai bảng `quiz_sets` và `quiz_reports` nằm trong bản mã hóa. Trường `studio` lưu hai dấu đối soát toàn bộ dòng theo thứ tự id. Đọc được bản cũ nếu cả hai bảng mới đều trống khi nạp. Đã chạy diễn tập với quiz, báo cáo và truy hồi yêu cầu xóa tài khoản.
+
+**Phòng quiz ngày 28/12/2026.** Bảng `hanami_private.live_rooms` có trong danh sách kiểm tra schema nhưng không được cấp cho vai trò sao lưu. Mỗi phòng chỉ dùng trong phiên. Khi phục hồi, migration tạo lại bảng rỗng và trình kiểm tra từ chối nếu có bất kỳ phòng cũ nào. Cả bản trước và sau nâng cấp đã phục hồi cách ly với 114 đối tượng Storage.
 
 **Cây bộ thẻ ngày 28/12/2026.** Trường `deck_tree` đối chiếu các bộ và quan hệ cha–con, thời điểm chuyển thẻ vào thùng rác và lô nhập. Bản sao trước migration 26 không có trường này và cũng không chứa cột `import_batch` trong dấu kiểm tra ghi chú. Kiểm tra phục hồi sẽ từ chối dữ liệu cây mới thiếu đối soát.
 
@@ -39,7 +41,7 @@ $base = Join-Path $env:LOCALAPPDATA 'Hanami'
 $ops = Join-Path $base 'ops-06'
 $env:HANAMI_AGE_IDENTITY = Join-Path $base 'recovery\hanami-recovery.key'
 try {
-  node --env-file="$ops\backup.env" "$ops\runtime-live29\scripts\backup\cli.mjs" verify-latest
+  node --env-file="$ops\backup.env" "$ops\runtime-studio30\scripts\backup\cli.mjs" verify-latest
 } finally {
   Remove-Item Env:\HANAMI_AGE_IDENTITY -ErrorAction SilentlyContinue
 }

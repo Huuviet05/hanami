@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Command, Failure, View } from "./model";
-import type { Question } from "../deck-quiz/model";
+import { report, type Card, type Result } from "./report";
 
-type Player = { id: string; key: string; name: string; status: "in" | "waiting" | "out";
-  right: number; points: number; answer?: number };
-type Card = { question: Question; correct: number; reading: string };
+type Player = Result & { key: string; answer?: number };
 export type Game = {
+  matchId?: string; teams?: boolean;
   host: string; title: string; locked: boolean; seconds: number; bonus: boolean;
   phase: "lobby" | "playing" | "finished" | "closed"; turn: number; start: number; end: number;
   players: Player[]; cards: Card[]; joinUntil: number;
@@ -15,7 +14,7 @@ function player(key: string, name: string, status: Player["status"]): Player {
 }
 export function createGame(host: string, options: Extract<Command,{action:"create"}>, title: string,
   cards: Card[], now: number): Game {
-  return { host, title, locked:false, seconds:options.seconds, bonus:options.bonus, phase:"lobby",
+  return { host, title, matchId:randomUUID(), teams:!!options.teams, locked:false, seconds:options.seconds, bonus:options.bonus, phase:"lobby",
     turn:0, start:0, end:0, players:[player(host,options.name,"in")], cards, joinUntil:now+20*60_000 };
 }
 const active = (p: Player) => p.status === "in";
@@ -23,6 +22,9 @@ function revealed(room: Game, now: number) {
   return room.phase === "playing" && (now >= room.end || room.players.filter(active).every(p => p.answer !== undefined));
 }
 function begin(room: Game, now: number) {
+  if (room.phase==="lobby" && room.teams) {
+    room.players.filter(active).forEach((p,i)=>{ p.team = i%2===0 ? 1 : 2; });
+  }
   room.phase = "playing";
   room.locked = true;
   room.start = now + 2500;
@@ -54,10 +56,11 @@ export function change(room: Game, key: string, cmd: Command, now: number): "wri
     if (room.phase !== "playing" || room.turn !== cmd.turn || now < room.start) return "changed";
     if (me.answer !== undefined || now >= room.end) return "read";
     me.answer = cmd.choice;
-    if (cmd.choice === room.cards[room.turn].correct) {
-      me.right++;
-      me.points += 100 + (room.bonus ? Math.floor(20 * (room.end-now) / (room.end-room.start)) : 0);
-    }
+    const right = cmd.choice === room.cards[room.turn].correct;
+    const bonus = right && room.bonus ? Math.floor(20 * (room.end-now) / (room.end-room.start)) : 0;
+    me.marks ??= [];
+    me.marks[room.turn] = { choice: cmd.choice, elapsed: now-room.start, bonus };
+    if (right) { me.right++; me.points += 100 + bonus; }
     return "write";
   }
   if (key !== room.host) return "denied";
@@ -89,17 +92,19 @@ export function present(room: Game, pin: string, key: string, now: number): View
   const phase = me.status !== "in" ? "waiting" : revealed(room, now) ? "reveal" : room.phase;
   const open = phase === "reveal" || phase === "finished";
   const card = room.cards[room.turn];
-  const players = phase === "waiting" ? [] : room.players.filter(active).map(p => {
+  const players = phase === "waiting" ? [] : room.players.filter(active).map((p,i) => {
     // Do not publish current points or ranks while someone can still answer.
     const scored = !open && p.answer === card.correct;
-    return { id:p.id, name:p.name, right:p.right - Number(scored), points:open ? p.points : 0,
+    const team = p.team ?? (room.teams ? (i%2===0 ? 1 as const : 2 as const) : undefined);
+    return { id:p.id, name:p.name, team, right:p.right - Number(scored), points:open ? p.points : 0,
       answered:p.answer !== undefined, rank:0 };
   });
   players.sort((a,b) => b.points-a.points);
   players.forEach((p,i) => p.rank = i && players[i-1].points === p.points ? players[i-1].rank : i+1);
-  return { pin, title:room.title, host, me:me.id, phase, locked:room.locked, now, start:room.start,
+  return { pin, teams:room.teams, title:room.title, host, me:me.id, phase, locked:room.locked, now, start:room.start,
     end:room.end, seconds:room.seconds, bonus:room.bonus, turn:room.turn, count:room.cards.length,
     players, queue:host ? room.players.filter(p=>p.status==="waiting").map(({id,name})=>({id,name})) : [],
     ...(phase === "playing" || phase === "reveal" ? { question:card.question, answer:me.answer } : {}),
-    ...(phase === "reveal" ? { correct:card.correct, reading:card.reading } : {}) };
+    ...(phase === "reveal" ? { correct:card.correct, reading:card.reading, explanation:card.explanation } : {}),
+    ...(phase === "finished" && room.matchId ? { report:report(room,host ? undefined : me.id), reportId:host ? room.matchId : undefined } : {}) };
 }

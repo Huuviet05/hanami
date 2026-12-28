@@ -7,6 +7,8 @@ import { useI18n } from "@/i18n/client";
 import { errors, type View } from "./model";
 import { Entry, type Options } from "./entry";
 import { useRoom, type Controls } from "./use-room";
+import Link from "next/link";
+import { Results, TeamBoard, TeamTag } from "./results";
 import { Play } from "./play";
 
 export function Live(props:Options) {
@@ -30,6 +32,8 @@ export function Live(props:Options) {
         </section> : <>
           {view.phase!=="finished" && <Play view={view} remaining={remaining} busy={busy} send={send}/>}
           {(view.phase==="reveal" || view.phase==="finished") && <Board view={view}/>}
+          {view.report && <Results data={view.report} host={view.host}/>}
+          {view.reportId && <Link className="live-link" href={"/quiz/bao-cao/"+view.reportId}>{tr("Mở báo cáo đã lưu")}</Link>}
           {view.phase==="finished" && <a className={buttonVariants()} href="/phong">{tr("Chơi lượt mới")}</a>}
         </>}
       <Dialog open={closing} title={tr("Đóng phòng cho tất cả mọi người?")} onClose={()=>setClosing(false)}>
@@ -54,6 +58,7 @@ function Lobby({view:v,busy,send}:Controls) {
   return <>
     <section className="surface live-panel live-invite">
       <h1>{tr("Mã PIN")}</h1>
+      {v.teams && <strong>{tr("Thi theo đội")}</strong>}
       <strong className="live-code">{pin.slice(0,4)} {pin.slice(4)}</strong>
       <p>{tr("{0} câu · {1} giây mỗi câu",v.count,v.seconds)} · {tr(v.bonus ? "Có thưởng tốc độ" : "Không thưởng tốc độ")}</p>
       <p className="live-muted">{tr("PIN vào sảnh có hiệu lực 20 phút từ lúc tạo.")}</p>
@@ -78,6 +83,7 @@ function Lobby({view:v,busy,send}:Controls) {
         {v.players.map((p,i)=><div className="live-row" key={p.id}>
           {i===0 && <Crown size={20} aria-label={tr("Chủ phòng")}/>}
           <strong>{p.name}{p.id===v.me && " · "+tr("Bạn")}</strong>
+          {p.team && <TeamTag team={p.team}/>}
           {host && i>0 && <Button disabled={busy} variant="ghost" onClick={()=>send({action:"member",pin,id:p.id,approve:false})}>{tr("Mời ra")}</Button>}
         </div>)}
       </div>
@@ -91,11 +97,12 @@ function Lobby({view:v,busy,send}:Controls) {
 function Board({view:v}:{view:View}) {
   const tr=useI18n();
   return <section className="surface live-panel">
+    {v.teams && <TeamBoard scores={v.players}/>}
     <h2 className="flex items-center gap-2"><Trophy className="text-accent"/>{tr("Bảng điểm")}</h2>
     <div><div className="live-row live-muted"><strong>{tr("Người chơi")}</strong>
       <span>{tr("Số câu đúng")}</span><span>{tr("Điểm thi đua")}</span></div>
       {v.players.map(p=><div className="live-row live-rank" key={p.id} data-me={p.id===v.me}>
-        <b>#{p.rank}</b><strong>{p.name}</strong><span>{p.right}/{v.turn+1}</span><b>{p.points}</b>
+        <b>#{p.rank}</b><strong>{p.name}{p.team && <TeamTag team={p.team}/>}</strong><span>{p.right}/{v.turn+1}</span><b>{p.points}</b>
       </div>)}
     </div>
     <p className="live-muted">{tr("Điểm thi đua không thay đổi lịch ôn FSRS.")}</p>

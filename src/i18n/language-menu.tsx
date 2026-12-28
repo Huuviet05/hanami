@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { Check, Globe2 } from "lucide-react";
 import { changeLanguage } from "./actions";
 import { useI18n } from "./client";
 import { languages, type Locale } from "./messages";
 
+// The trigger is server rendered before Base UI can handle keyboard activation.
+const subscribe = () => () => {};
+const interactive = () => true;
+const server = () => false;
+
 export function LanguageMenu() {
+  const ready = useSyncExternalStore(subscribe, interactive, server);
   const tr = useI18n();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -32,7 +38,8 @@ export function LanguageMenu() {
         aria-label={label + " · " + languages[tr.locale]}
         title={label}
         aria-busy={pending}
-        aria-disabled={pending}
+        disabled={!ready}
+        aria-disabled={!ready || pending}
       >
         <Globe2 size={19} aria-hidden />
         <span>{tr.locale.toUpperCase()}</span>

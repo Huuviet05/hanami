@@ -271,6 +271,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      quiz_studio: { Args: { payload: Json }; Returns: Json }
       live_quiz: { Args: { payload: Json }; Returns: Json }
       archive_content_items: { Args: { payload: Json }; Returns: Json }
       backup_health: { Args: Record<PropertyKey, never>; Returns: Json }

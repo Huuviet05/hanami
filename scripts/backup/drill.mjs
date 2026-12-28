@@ -163,6 +163,8 @@ try {
       assert.equal(await db.sql("select cues#>>'{0,ja}' from hanami_private.personal_media"), "水");
       assert.match(before.course_digest, /^[a-f0-9]{64}$/);
       assert.equal(after.row_counts.course_progress, 1);
+      assert.equal(await db.sql("select count(*) from hanami_private.quiz_sets"), "1");
+      assert.equal(await db.sql("select count(*) from hanami_private.quiz_reports"), "1");
       assert.equal(await db.sql("select entry#>>'{schedule,due}' from hanami_private.course_progress"), "2027-01-01T00:00:00Z");
       assert.equal(before.deck_tree.length, 3);
       assert.equal(after.row_counts.decks, 3);

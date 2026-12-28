@@ -30,6 +30,7 @@ try {
   await expect(page.getByRole("heading", { name: "Từ vựng Nhật – Việt" })).toBeVisible();
   for (const [locale, language] of [["en", "English"], ["ja", "日本語"], ["vi", "Tiếng Việt"]]) {
     const trigger = page.locator(".language-trigger");
+    await expect(trigger).toBeEnabled();
     await trigger.press("Enter");
     await page.getByRole("menuitemradio", { name: language }).press("Enter");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -99,6 +100,17 @@ try {
   await page.getByRole("button", { name: "Tạo phòng", exact: true }).click();
   await expect(page.getByRole("link", { name: "Hãy đăng nhập để tạo phòng." })).toBeVisible();
   console.log("PASS Khách vào phòng bằng PIN, tạo phòng yêu cầu đăng nhập");
+  await page.goto("/quiz");
+  await expect(page.locator(".studio-title")).toHaveText("Thư viện quiz");
+  await expect(page.locator(".studio [role=alert]")).toHaveCount(0);
+  await expect(page.locator(".studio-row").first()).toBeVisible();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  console.log("PASS Thư viện quiz công khai có nội dung, không tràn 360 px");
+  for (const path of ["/quiz/soan", "/quiz/bao-cao"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(login);
+    console.log("PASS Khách cần đăng nhập", path);
+  }
   const readRoom = await context.request.post("/api/v1/live", {
     headers: { origin: betaOrigin }, data: { action: "read", pin: "00000000" },
   });

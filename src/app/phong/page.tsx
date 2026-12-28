@@ -2,6 +2,7 @@ import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { session } from "@/features/account/session";
 import { publicUnits } from "@/features/deck-quiz/repository";
+import { catalog } from "@/features/quiz-studio/repository";
 import { Live } from "@/features/live-quiz/live";
 import "./live.css";
 
@@ -12,6 +13,14 @@ export async function generateMetadata() {
 export default async function RoomPage({searchParams}: PageProps<"/phong">) {
   const [user,{pin,deck}] = await Promise.all([session(),searchParams]);
   const units = publicUnits();
+  if (user && !pin) {
+    const sets=await catalog();
+    if (!("error" in sets)) {
+      for (const q of [...sets.mine,...sets.public]) {
+        units.push({id:(q.state?"draft:":"quiz:")+q.id,group:q.level,name:q.title,choices:q.count,pairs:0});
+      }
+    }
+  }
   return <Frame role={user?.role}>
     <Live key={user?.id ?? "guest"} signedIn={!!user} units={units}
       initialPin={typeof pin==="string" && /^\d{8}$/.test(pin) ? pin : ""}

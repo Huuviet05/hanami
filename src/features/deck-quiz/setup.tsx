@@ -26,6 +26,7 @@ export function Setup({ sources, config, update, start, busy, signedIn, unavaila
       <h1>{tr("Quiz từ bộ thẻ")}</h1>
     </header>
     <p className="text-muted">{tr("Luyện riêng, không thay đổi lịch ôn FSRS. Kết quả chỉ giữ trong lượt này.")}</p>
+    <Link className="dq-link mr-5" href="/quiz">{tr("Thư viện quiz")}</Link>
     <Link href={"/phong" + (current.group==="personal" ? "" : "?deck="+current.id)} className="dq-link mb-3">
       {tr("Chơi cùng bạn bè bằng PIN")} <ArrowRight size={16}/>
     </Link>

@@ -1,12 +1,14 @@
 import { z } from "zod";
+import type { Report, Team } from "./report";
 import type { Question } from "../deck-quiz/model";
 
 const name = z.string().trim().min(1).max(20).regex(/^[\p{L}\p{M}\p{N} ._-]+$/u);
 const pin = z.string().regex(/^[0-9]{8}$/);
 const turn = z.number().int().min(0).max(9);
 export const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("create"), name, source: z.string().regex(/^N[1-5]-\d{1,3}$/),
-    count: z.union([z.literal(3),z.literal(5),z.literal(10)]), bonus: z.boolean(),
+  z.strictObject({ action: z.literal("create"), name, source: z.union([z.string().regex(/^N[1-5]-\d{1,3}$/), z.string().regex(/^(draft|quiz):/).refine(v=>z.uuid().safeParse(v.split(":").slice(1).join(":")).success)]),
+    teams: z.boolean().optional(),
+    count: z.int().min(1).max(10), bonus: z.boolean(),
     seconds: z.union([z.literal(10),z.literal(20),z.literal(30),z.literal(60)]) }),
   z.strictObject({ action: z.literal("join"), pin, name }),
   z.strictObject({ action: z.literal("member"), pin, id: z.uuid(), approve: z.boolean() }),
@@ -17,8 +19,9 @@ export const command = z.discriminatedUnion("action", [
 ]);
 export type Command = z.infer<typeof command>;
 export type Phase = "lobby" | "playing" | "reveal" | "finished" | "closed" | "waiting";
-export type Score = { id: string; name: string; right: number; points: number; rank: number; answered: boolean };
+export type Score = { team?: Team; id: string; name: string; right: number; points: number; rank: number; answered: boolean };
 export type View = {
+  teams?: boolean; report?: Report; reportId?: string; explanation?: string;
   pin: string; title: string; host: boolean; me: string; phase: Phase; locked: boolean;
   now: number; start: number; end: number; turn: number; count: number; seconds: number; bonus: boolean;
   players: Score[]; queue: { id: string; name: string }[];

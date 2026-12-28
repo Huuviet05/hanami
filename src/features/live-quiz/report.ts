@@ -1,0 +1,44 @@
+import type { Question } from "../deck-quiz/model";
+
+export type Team = 1 | 2;
+export type Card = { question: Question; correct: number; reading: string; explanation?: string };
+export type Mark = { choice: number; elapsed: number; bonus: number };
+export type Result = {
+  id: string; name: string; status: "in"|"waiting"|"out"; right: number; points: number;
+  team?: Team; marks?: (Mark|null)[];
+};
+export type RecordGame = { title: string; cards: Card[]; players: Result[]; teams?: boolean; seconds:number; bonus:boolean };
+export type Report = ReturnType<typeof report>;
+export function teamScores(players: Pick<Result,"team"|"points"|"right">[]) {
+  return ([1,2] as const).map(team => {
+    const members = players.filter(p=>p.team===team);
+    const total = members.reduce((n,p)=>n+p.points,0);
+    const size = members.length;
+    return { team, size, total, average: size ? total / size : 0,
+      right:members.reduce((n,p)=>n+p.right,0) };
+  }).sort((a,b)=>b.average-a.average);
+}
+
+function mean(values: number[]) {
+  return values.length ? Math.round(values.reduce((a,b)=>a+b,0)/values.length) : null;
+}
+// Project only data allowed for this viewer. Missing answers count toward completion and accuracy,
+// but never become zero-second responses.
+export function report(game:RecordGame, viewer?:string) {
+  const players = game.players.filter(p=>p.status==="in");
+  const details = players.filter(p=>viewer===undefined || p.id===viewer).map(p=>{
+    const marks = game.cards.map((_,i)=>p.marks?.[i] ?? null);
+    const submitted = marks.filter((m):m is Mark=>m!==null);
+    return { id:p.id, name:p.name, team:p.team, right:p.right, points:p.points,
+      bonus:p.points-100*p.right, answered:submitted.length, marks,
+      average:mean(submitted.map(m=>m.elapsed)) };
+  });
+  const items = game.cards.map((card,i)=>{
+    const answers = players.flatMap(p=>p.marks?.[i] ?? []);
+    const distribution = card.question.options.map((_,j)=>answers.filter(a=>a.choice===j).length);
+    return { ...card, distribution, right:distribution[card.correct],
+      skipped:players.length-answers.length, average:mean(answers.map(m=>m.elapsed)) };
+  });
+  return { title:game.title, size:players.length, items, details, teams:game.teams ? teamScores(players) : [],
+    right:players.reduce((n,p)=>n+p.right,0), answered:items.reduce((n,q)=>n+players.length-q.skipped,0) };
+}

@@ -4,13 +4,14 @@ import { fixture } from "./fixtures/auth-server";
 import { login } from "./fixtures/auth-emulator";
 
 const games=new Map<string,{game:unknown;revision:string}>();
-const {state,server}=fixture(async payload=>{
+const {state,server}=fixture(async (payload,rpc,token)=>{
   const p=payload as {op:string;pin:string;issuer:string;game:unknown;revision:string};
   if (p.issuer!=="b".repeat(64)) return {error:"denied"};
   if (process.env.HANAMI_LIVE_SQL==="1") {
-    const reply=await fetch("http://127.0.0.1:3214/",{method:"POST",body:JSON.stringify(p)});
+    const reply=await fetch("http://127.0.0.1:3214/",{method:"POST",body:JSON.stringify({rpc,token,payload:p})});
     return reply.json();
   }
+  if (rpc==="quiz_studio") return {mine:[],public:[],queue:[]};
   const before=games.get(p.pin);
   if (p.op==="create" && before || p.op==="write" && before?.revision!==p.revision) return {error:"conflict"};
   if (p.op!=="read") games.set(p.pin,{game:p.game,revision:randomUUID()});
@@ -28,11 +29,15 @@ const shot=async(page:Page,name:string)=>{
 };
 test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores",async({page:host,browser,baseURL})=>{
   test.setTimeout(100000);
+  const sql=process.env.HANAMI_LIVE_SQL==="1";
+  if(sql) state.role="admin";
   await login(host);
-  await host.goto("/phong?deck=N3-1");
+  if(sql) await publish(host,browser,baseURL);
+  else await host.goto("/phong?deck=N3-1");
   await expect(host.locator(".live-wrap h1")).toHaveText("Phòng quiz");
   await host.getByLabel("Tên hiển thị").fill("Vân",{timeout:5000});
   await host.getByRole("combobox",{name:"Số câu",exact:true}).selectOption("3",{timeout:5000});
+  await host.getByRole("checkbox",{name:"Thi theo đội"}).check();
   await shot(host,"host");
   await button(host,"Tạo PIN").click();
   await expect(host.locator(".live-code")).toBeVisible();
@@ -79,7 +84,59 @@ test("LIV · PIN, host approval, simultaneous answers, reconnect and tied scores
       const points=await page.locator(".live-rank b:last-child").allTextContents();
       expect(points[0]).toBe(points[1]);
     }
+    await expect(host.locator(".team-grid")).toHaveCount(1);
+    await expect(host.getByRole("combobox",{name:"Xem theo người chơi"})).toBeVisible();
+    await expect(guest.locator(".match-report select")).toHaveCount(0);
+    await expect(guest.locator(".match-report details")).toHaveCount(3);
     await button(guest,"Đổi chế độ sáng tối").click();
     await shot(guest,"scores");
+    if(sql){
+      await host.getByRole("link",{name:"Mở báo cáo đã lưu"}).click();
+      await expect(host).toHaveURL(/quiz\/bao-cao\//);
+      await host.reload();
+      await expect(host.locator(".match-report select option")).toHaveCount(2);
+      await host.locator(".match-report select").selectOption({index:1});
+      await host.locator(".match-report summary").first().click();
+      await expect(host.locator(".report-option").first()).toBeVisible();
+      await shot(host,"report");
+    }
   } finally {await guest.close();}
 });
+
+async function publish(host:Page,browser:import("@playwright/test").Browser,baseURL?:string){
+  const author=await browser.newPage({baseURL,viewport:{width:360,height:800}});
+  try {
+    await login(author,"other@example.invalid");
+    await author.goto("/quiz/soan");
+    await author.getByLabel("Tên quiz").fill("Bốn mùa Kyoto");
+    for(const [i,term] of ["春","夏","秋"].entries()) {
+      if(i) await button(author,"Thêm câu").click();
+      await author.getByLabel("Câu hỏi tiếng Nhật").fill(term);
+      for(const [j,name] of ["Xuân","Hạ","Thu","Đông"].entries())
+        await author.getByLabel("Lựa chọn "+"ABCD"[j]).fill(name);
+      await author.getByLabel("Đáp án đúng "+"ABCD"[i]).check();
+      await author.getByLabel("Lời giải",{exact:true}).fill("Lời giải riêng "+i);
+    }
+    await author.getByRole("checkbox",{name:/Tôi tự biên soạn/}).check();
+    await shot(author,"editor");
+    await button(author,"Lưu quiz").click();
+    await expect(button(author,"Gửi duyệt")).toBeVisible({timeout:12000});
+    await button(author,"Gửi duyệt").click();
+    await expect(author).toHaveURL(/tab=mine/);
+    await host.goto("/quiz?tab=queue");
+    await host.getByRole("link",{name:"Xem và duyệt"}).click();
+    await button(host,"Duyệt và xuất bản").click();
+    await button(host,"Xác nhận · Duyệt và xuất bản").click();
+    await expect(host).toHaveURL(/\/quiz$/);
+    await author.goto("/quiz");
+    await author.getByRole("searchbox",{name:"Tìm quiz"}).fill("bon mua");
+    await author.getByRole("link",{name:"Luyện một mình",exact:true}).click();
+    await expect(author.locator(".studio-play h1")).toHaveText("春");
+    expect(await author.content()).not.toContain("Lời giải riêng 0");
+    await author.getByText("Xuân",{exact:true}).click();
+    await button(author,"Kiểm tra đáp án").click();
+    await expect(author.locator(".studio-play")).toContainText("Lời giải riêng 0");
+    await host.locator(".studio-row").filter({hasText:"Bốn mùa Kyoto"}).getByRole("link",{name:"Tạo phòng"}).click();
+    await expect(host.getByRole("combobox",{name:"Chọn quiz"})).toHaveValue(/^quiz:/);
+  } finally {await author.close();}
+}

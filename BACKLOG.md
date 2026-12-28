@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.1 đã đánh dấu 68 mục, gồm 45/45 P0, 23/84 P1 và 0/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.2 đã đánh dấu 73 mục, gồm 45/45 P0, 23/84 P1 và 5/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -193,12 +193,13 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | Bổ sung · Cây bộ thẻ | DEK-01, DEK-02, SRS-01, OPS-06 | [Ôn cả nhánh, thùng rác và xóa vĩnh viễn](./docs/PROGRESS.md#deck-tree). Xác nhận riêng cho một thẻ, bộ đang mở hoặc toàn tài khoản. |
 | 13.1 · Quiz từ bộ thẻ | QUI-05–08 | [Chọn nhiều và ghép cặp](./docs/PROGRESS.md#wave-13-1) đã nghiệm thu. Có gợi ý và luyện lại. Còn đối chiếu từ đồng nghĩa và lưu cờ dùng gợi ý dài hạn. |
 | 13.1 · Phòng quiz cá nhân | LIV-01–04 | [Ưu tiên sớm theo yêu cầu](./docs/PROGRESS.md#live-quiz). Chủ phòng tạo PIN, duyệt khách, cả phòng trả lời cùng câu và xem bảng điểm. LIV-01 còn chế độ đội nên chưa đóng nhóm phụ thuộc. |
-| 13.2 · Phân tích lượt luyện | QUI-07–10 | Lưu lượt nộp bất biến, đo thời gian chủ động theo câu, báo cáo và liên kết bài sửa sai. |
+| 13.2 · Thư viện quiz và thi đội | LIV-01–05, LIV-06, LIV-10 | [Soạn, duyệt, công khai và thi đội](./docs/PROGRESS.md#wave-13-2). Đã có báo cáo theo người và câu. Còn nhịp tự làm, cùng mở câu để chữa và đo thời gian chủ động. |
+| 13.3 · Phân tích lượt luyện | QUI-07–10 | Lưu lượt nộp bất biến, đo thời gian chủ động theo câu, báo cáo và liên kết bài sửa sai. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |
 | 17 · Trợ giảng | AID-08 trước AID-01–03, AID-09 | Kiểm tra đồng ý, hạn mức, nhãn máy tạo, hủy và xóa dữ liệu. Khi dịch vụ lỗi vẫn học thủ công được. |
-| 18 · Phòng học | LIV-01–07, LIV-09–10 | Bổ sung chơi theo đội và theo nhịp riêng, chữa chung, báo cáo sau trận, phòng tập trung tự nguyện. Kiểm tra tải 30 thiết bị. |
+| 18 · Phòng học | LIV-01–07, LIV-09–10 | Bổ sung phòng theo nhịp riêng, chữa chung, báo cáo thời gian chủ động và phòng tập trung tự nguyện. Kiểm tra tải 30 thiết bị. |
 | 19 · Lớp và bạn học | CLS-01–04, CLS-06–09, LIV-08, LIV-11, PLN-08 | Giao bài, cố định sĩ số, thống kê theo câu, xuất đúng quyền và nhiệm vụ chung. CLS-05 chờ OUT-06. |
 
 **Việc chạy song song.** Trước lần phát hành ngoài CMS tiếp theo, hoàn tất OPS-09. Trước mỗi migration thêm bảng, cập nhật và diễn tập OPS-06. Với dữ liệu, ưu tiên biên soạn và duyệt câu nghe N5, phân loại N3 theo dạng và kiểm tra quyền từng tài nguyên. N4, N2, N1 mở riêng khi đủ nội dung theo mục tiêu. Không lấy số WAV làm số câu nghe.
@@ -310,7 +311,7 @@ Mở tính năng lớp theo từng nhóm nhỏ, kiểm tra quyền trước khi 
 - [ ] [OUT-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-04) Bài tập theo ngữ vực — Cần GRM-01
 - [ ] [OUT-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-08) Hồ sơ năng lực cá nhân — Cần OUT-03, OUT-05
 - [ ] [ERR-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#err-08) Báo cáo tuần cá nhân — Cần ERR-05, PLN-07
-- [ ] [LIV-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-01) Tạo phòng bằng mã — Cần QUI-03, ACC-06
+- [x] [LIV-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-01) Tạo phòng bằng mã — Cần QUI-03, ACC-06
 - [ ] [LIV-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-08) Thử thách với bạn — Cần QUI-03, ACC-06
 - [ ] [CLS-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-01) Tạo lớp và mời học viên — Cần ACC-06
 - [ ] [AID-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-04) Đối thoại theo tình huống — Cần OUT-01, AID-08
@@ -318,18 +319,18 @@ Mở tính năng lớp theo từng nhóm nhỏ, kiểm tra quyền trước khi 
 - [ ] [AID-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-06) Phản hồi bản nói — Cần MED-06, AID-08
 - [ ] [AID-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-07) Tạo nháp bài tập — Cần CMS-04, AID-08
 - [ ] [OUT-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#out-06) Nhận xét theo đoạn — Cần OUT-05, CLS-01
-- [ ] [LIV-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-02) Sảnh chờ và điều phối — Cần LIV-01
+- [x] [LIV-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-02) Sảnh chờ và điều phối — Cần LIV-01
 - [ ] [LIV-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-07) Phòng cùng tập trung — Cần LIV-01, OPS-01
 - [ ] [CLS-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-02) Giao bài có thời hạn — Cần CLS-01, QUI-03
 - [ ] [CLS-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-08) Kho học liệu của giáo viên — Cần CLS-01, CMS-03
-- [ ] [LIV-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-03) Đồng bộ câu trực tiếp — Cần LIV-02
+- [x] [LIV-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-03) Đồng bộ câu trực tiếp — Cần LIV-02
 - [ ] [CLS-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-03) Nộp muộn và gia hạn — Cần CLS-02
 - [ ] [CLS-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-04) Bảng kết quả lớp — Cần CLS-02, QUI-10
 - [ ] [CLS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-05) Chấm bài nói và viết — Cần OUT-06, CLS-02
-- [ ] [LIV-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-04) Tính điểm trò chơi — Cần LIV-03
+- [x] [LIV-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-04) Tính điểm trò chơi — Cần LIV-03
 - [ ] [CLS-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-06) Giao bài bổ sung — Cần CLS-04
 - [ ] [CLS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#cls-07) Xuất báo cáo lớp — Cần CLS-04
-- [ ] [LIV-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-05) Thi theo đội — Cần LIV-04
+- [x] [LIV-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-05) Thi theo đội — Cần LIV-04
 - [ ] [LIV-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-06) Cùng chữa sau trận — Cần LIV-04, ERR-01
 - [ ] [LIV-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-09) Phòng tự làm hoặc do chủ phòng điều khiển — Cần LIV-03
 - [ ] [LIV-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#liv-10) Báo cáo phiên trực tiếp theo người và câu — Cần LIV-04, LIV-09, QUI-10

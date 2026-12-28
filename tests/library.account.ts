@@ -202,6 +202,7 @@ for (const messages of [
     ];
     await page.route("**/api/v1/library/youtube", (route) => route.fulfill(responses.shift()!));
     await page.setViewportSize({ width: 360, height: 800 });
+    await expect(page.locator(".language-trigger")).toBeEnabled();
     await page.locator(".language-trigger").press("Enter");
     await page.getByRole("menuitemradio", { name: messages.language }).press("Enter");
     await expect(page.locator("html")).toHaveAttribute("lang", messages.locale);

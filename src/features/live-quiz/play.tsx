@@ -35,6 +35,7 @@ export function Play({view:v,busy,send,remaining}:Controls & {remaining:number})
         wait>0 ? tr("Bắt đầu sau {0} giây",wait) : answer!==undefined ? tr("Đã chốt đáp án. Chờ cả phòng…") :
         remaining<=0 ? tr("Hết giờ") : tr("Chọn một đáp án. Lựa chọn đầu tiên sẽ được chốt.")}
     </p>
+    {closed && v.explanation && <p className="live-muted" lang="vi">{v.explanation}</p>}
     {closed && (v.host ?
       <Button disabled={busy} onClick={()=>send({action:"next",pin,turn})}>{tr(turn+1===v.count ? "Kết thúc trận" : "Câu tiếp theo")}</Button>
       : <p className="live-muted text-center">{tr("Đang chờ chủ phòng tiếp tục.")}</p>)}

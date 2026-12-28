@@ -4,6 +4,14 @@
 
 Next.js App Router tách phiên người học khỏi bản mẫu trong trình duyệt. Với tài khoản, Firebase Auth xác minh đăng nhập Google hoặc Email Link, Supabase PostgreSQL lưu dữ liệu theo chủ sở hữu và Supabase Storage giữ âm thanh riêng tư. Chỉ bật bản mẫu ở máy phát triển. Xem [thiết lập và vận hành P0/A](./ACCOUNT_SETUP.md).
 
+## Thư viện quiz và báo cáo thi đội
+
+- `/quiz` gộp mục lục giáo trình với các bản đã duyệt từ Supabase. `src/features/quiz-studio` tách kiểm tra dữ liệu, đọc qua RPC, thao tác máy chủ và giao diện. Danh mục chỉ chứa thông tin tóm tắt. Bản soạn đầy đủ chỉ được gửi tới tác giả hoặc quản trị duyệt đúng bản chờ. Trang tự luyện gửi từng câu, trả đáp án và giải thích sau khi người chơi kiểm tra hoặc bỏ qua.
+- RPC `quiz_studio` xác thực máy chủ và tra danh tính qua phiên Hanami. Người soạn giữ bản nháp. Gửi duyệt, trả bài, duyệt, sửa và gỡ đều kiểm tra số phiên bản khi khóa dòng. Bản công khai chỉ thay khi duyệt. Phòng đã mở dùng bản sao câu hỏi riêng. Không dùng quiz cộng đồng làm đề thi chính thức.
+- `src/features/live-quiz` xử lý lượt chơi. Khi bắt đầu, người được duyệt được xếp xen kẽ vào hai đội theo thứ tự vào phòng. Mẫu số điểm đội không thay đổi sau đó. Máy chủ chốt lựa chọn hợp lệ đầu tiên, lưu thời gian kể từ lúc mở câu, tách thưởng tốc độ. Lượt chưa nộp không có thời gian đo.
+- Trong giao dịch chốt trận, trigger `save_quiz_result` ghi `quiz_reports` với chủ là người điều phối đã đăng nhập, khóa chính là mã trận. Chỉ giữ danh sách đã duyệt, biệt danh, mã ngẫu nhiên trong trận, kết quả, câu hỏi và giải thích. Loại bỏ khóa định danh người chơi và PIN. Người chơi xem phần của mình trong phiên, chủ phòng đọc lại báo cáo đã lưu. Dữ liệu của chủ bị xóa theo tài khoản. Phiên tạm vẫn chịu thời hạn 2 giờ.
+- `pnpm test:live` sau build dùng Firebase Emulator và PostgreSQL cách ly trong Docker. Cầu nối chỉ chấp nhận hai RPC thử nghiệm trên loopback. Các bảng được sao lưu và kiểm tra theo [hướng dẫn vận hành](./BACKUP_RESTORE.md).
+
 ## Hướng mở rộng theo đặc tả 2.0
 
 Đọc [bản rà soát PostgreSQL và Storage](./DATABASE_REVIEW_V2.md) để xem mốc trước migration đợt 9. Bản rà soát phân biệt hiện trạng của 29 bảng với mô hình đề xuất cho thẻ, phụ đề, đề thi, báo cáo, phòng học và AI. Giữ dữ liệu cũ có thể đọc được. Mỗi bảng mới cần được xem xét trong danh mục sao lưu, quyền truy cập và quy trình xóa tài khoản. Đợt 8 chưa thay đổi schema hoặc ứng dụng Beta.

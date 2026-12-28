@@ -5,6 +5,7 @@ const names = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
 
 async function switchTo(page: Page, locale: keyof typeof names) {
   const trigger = page.locator(".language-trigger");
+  await expect(trigger).toBeEnabled();
   await trigger.press("Enter");
   const option = page.getByRole("menuitemradio", { name: names[locale] });
   await expect(option).toBeVisible();

@@ -1,0 +1,24 @@
+.team-grid,.match-report dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.8rem 0}
+.team-grid>div,.match-report dl {padding:1rem;background:var(--soft);border-radius:12px}
+.team-grid>div {display:grid;gap:.3rem;border-top:3px solid var(--team)}
+[data-team="1"] {--team:var(--accent)}
+[data-team="2"] {--team:var(--blue)}
+.team-tag,.report-person,.match-report .report-filter {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.team-tag {color:var(--team);font-weight:650;font-size:.9rem}
+.team-grid strong {font-size:1.3rem}
+.match-report {display:grid;gap:.9rem;padding:clamp(1rem,4vw,2rem);overflow-wrap:anywhere;min-width:0}
+.match-report>* {min-width:0}
+.match-report select {display:block;width:100%;padding:.7rem;margin-top:.4rem;border-radius:9px}
+.match-report dt,.report-summary {color:var(--muted);font-size:.87rem;line-height:1.6}
+.match-report dd {font-weight:650;font-variant-numeric:tabular-nums}
+.match-report .report-filter {min-height:44px;cursor:pointer}
+.report-filter input {width:20px;height:20px;accent-color:var(--accent)}
+.match-report details {border-top:1px solid var(--line)}
+.match-report details p {margin:.65rem 0}
+.match-report summary {min-height:44px;padding:.8rem 0;cursor:pointer;font-weight:600}
+.match-report summary b {margin-left:.7rem;color:var(--muted);font-size:.85rem}
+.report-option {display:grid;grid-template-columns:1fr auto;gap:.3rem;font-size:.9rem;padding:.35rem 0}
+.report-option progress {width:100%;height:.45rem;grid-column:1/-1;accent-color:var(--muted)}
+.report-option svg {display:inline-block;margin-inline:.3rem}
+.report-option[data-correct=true],.report-option[data-correct=true] progress {color:var(--success);accent-color:var(--success)}
+@media(min-width:540px){.match-report dl{grid-template-columns:repeat(3,minmax(0,1fr))}}

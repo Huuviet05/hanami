@@ -1,0 +1,30 @@
+import {expect,test} from "@playwright/test";
+
+test("Quiz library · public filters, guest access, keyboard and Japanese layout",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/quiz");
+  await expect(page.locator(".studio-title")).toHaveText("Thư viện quiz");
+  await page.locator(".studio-levels").getByRole("button",{name:"N3"}).press("Enter");
+  await page.getByRole("searchbox",{name:"Tìm quiz"}).fill("danh tu");
+  await expect(page.locator(".studio-row").first()).toContainText("N3");
+  await expect(page.locator(".studio-row").first()).toContainText("Danh từ");
+  await expect(page.locator(".studio-row").first().getByRole("link",{name:"Tạo phòng"})).toHaveCount(0);
+  await expect(page.locator(".studio").getByRole("link",{name:"Đăng nhập để soạn quiz"})).toHaveAttribute("href","/dang-nhap");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:test.info().outputPath("library.png"),fullPage:true});
+  await page.locator(".studio-row").first().getByRole("link",{name:"Luyện một mình"}).click();
+  await expect(page.locator("#dq-source")).toHaveValue("N3-1");
+  await page.goto("/quiz/soan");
+  await expect(page).toHaveURL(/dang-nhap/);
+  await page.goto("/quiz/bao-cao");
+  await expect(page).toHaveURL(/dang-nhap/);
+  await page.goto("/quiz");
+  await expect(page.locator(".language-trigger")).toBeEnabled();
+  await page.locator(".language-trigger").press("Enter");
+  await page.getByRole("menuitemradio",{name:"日本語"}).press("Enter");
+  await expect(page.locator(".studio-title")).toHaveText("クイズライブラリ");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.setViewportSize({width:640,height:400});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

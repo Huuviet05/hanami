@@ -1,0 +1,52 @@
+.studio {max-width:58rem;margin:1.5rem auto 4rem;overflow-wrap:anywhere}
+.studio-head,.studio-actions,.studio-tabs,.studio-search,.studio-levels,.studio-row,.studio-choice,.studio .studio-check,.studio-choice label {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.studio-head,.studio-search {justify-content:space-between}
+.studio-title {font-size:clamp(1.6rem,4vw,2.2rem);font-weight:750;letter-spacing:-.04em}
+.studio-tabs {gap:1.35rem;border-bottom:1px solid var(--line);margin:1rem 0 1.75rem}
+.studio-link,.studio-tabs a {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.studio-link,.studio-tabs a[aria-current],.studio [role=alert] {color:var(--accent)}
+.studio-tabs a[aria-current] {box-shadow:inset 0 -2px currentColor}
+.studio-stack,.studio-form,.studio-index {display:grid;gap:1rem;min-width:0;align-content:start}
+.studio h1 {font-size:1.4rem}
+.studio-meta,.studio-editor {display:grid;grid-template-columns:minmax(0,1fr) minmax(6rem,9rem);gap:1rem}
+.studio-editor {grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);align-items:start}
+.studio .studio-check,.studio-choice label {min-height:44px;cursor:pointer;flex-wrap:nowrap}
+.studio input[type=checkbox],.studio input[type=radio] {width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.studio-form {padding:clamp(1rem,3vw,1.7rem)}
+.studio select {display:block;width:100%;border:1px solid var(--line);border-radius:10px;min-height:46px;margin-top:.6rem;padding:.5rem 2rem .5rem .7rem}
+.studio-stack>*,.studio-form>*,.studio-meta>* {min-width:0}
+.studio-query {position:relative;flex:1;min-width:min(15rem,100%)}
+.studio-query svg {position:absolute;top:50%;transform:translateY(-50%);left:1rem;color:var(--muted)}
+.studio .studio-query input {margin-top:0;padding-left:2.7rem}
+.studio-levels {gap:.2rem}
+.studio-levels button {min-height:44px;padding:.3rem .65rem;font-weight:600;min-width:44px;border-radius:10px}
+.studio-levels [aria-pressed=true],.studio-index [aria-current] {color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.studio-row {border-top:1px solid var(--line);padding:1.15rem 0;gap:1rem}
+.studio-row h2 {font-size:1.12rem;line-height:1.5}
+.studio-row p,.studio-muted,.studio-form p {color:var(--muted);font-size:.9rem;line-height:1.6}
+.studio-row>div:first-of-type {flex:1;min-width:min(13rem,70%)}
+.studio-stamp {display:grid;place-items:center;border:2px solid currentColor;color:var(--accent);width:3rem;height:3rem;transform:rotate(-4deg);font-weight:700;font-size:1.1rem;border-radius:7px}
+.studio-index {gap:.3rem}
+.studio-index button[aria-current],.studio-index button:not([data-slot]) {text-align:left;min-height:44px;padding:.6rem;border-radius:10px;font-weight:600}
+.studio-index button span[lang] {display:inline-block;max-width:75%;vertical-align:middle;margin-left:.6rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.studio .studio-choice {padding:.3rem .7rem;border-radius:12px;border:1px solid var(--line);min-height:52px;cursor:pointer;flex-wrap:nowrap}
+.studio-choice[data-active=true] {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.studio .studio-choice input:not([type=radio]) {margin:0;flex:1;min-width:0}
+.studio-play {max-width:42rem;margin:auto}
+.studio-play h1 {font-size:clamp(1.45rem,4vw,2rem);line-height:1.65}
+.studio button:focus-visible,.studio a:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+@media(hover:hover){.studio-row:hover .studio-stamp{transform:none}.studio-levels button:hover,.studio-index button:hover{color:var(--accent)}}
+@media(prefers-reduced-motion:no-preference){.studio-stamp{transition:transform .16s ease-out}}
+@media(max-width:700px){
+ .studio-editor{grid-template-columns:minmax(0,1fr)}
+ .studio-index{display:flex;flex-wrap:wrap}
+ .studio-index button{min-width:44px}
+ .studio-index button span[lang]{display:none}
+ .studio-tabs{gap:.9rem;row-gap:0}
+ .studio-row{gap:.7rem}
+ .studio-row .studio-actions{width:100%}
+ .studio-meta{grid-template-columns:minmax(0,1fr) 6rem;gap:.5rem}
+ .studio-levels{width:100%;justify-content:space-between;gap:0}
+ .studio-levels button{padding:.25rem}
+ .studio-form .studio-actions{gap:.1rem}
+}

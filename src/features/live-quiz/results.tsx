@@ -1,0 +1,75 @@
+"use client";
+import { useState } from "react";
+import { Check, Flag, Timer } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import type { Report, Team } from "./report";
+import { teamScores } from "./report";
+import type { Score } from "./model";
+import "./results.css";
+
+export const teamNames = {1:"Đội Sakura",2:"Đội Fuji"};
+export function TeamTag({team}:{team:Team}) {
+  const tr=useI18n();
+  return <span data-team={team} className="team-tag"><Flag size={14}/>{tr(teamNames[team])}</span>;
+}
+
+export function TeamBoard({scores}:{scores:Pick<Score,"points"|"right"|"team">[]}) {
+  const tr=useI18n();
+  const standings=teamScores(scores);
+  const tie=standings[0].total*standings[1].size===standings[1].total*standings[0].size;
+  return <div>
+    <h2>{tr("Điểm trung bình mỗi đội")}</h2>
+    <div className="team-grid">{standings.map((row,i)=><div key={row.team} data-team={row.team}>
+      <TeamTag team={row.team}/>
+      <strong>#{tie?1:i+1} · {Number(row.average.toFixed(2))}</strong>
+      <small>{tr("{0} điểm · {1} người",row.total,row.size)}</small>
+    </div>)}</div>
+  </div>;
+}
+const pct=(value:number,total:number)=>Math.round(value*100/total)+"%";
+const letter=(n:number)=>String.fromCharCode(65+n);
+export function Results({data,host,archive=false}:{data:Report;host:boolean;archive?:boolean}) {
+  const tr=useI18n();
+  const [selected,setSelected]=useState("");
+  const [missed,setMissed]=useState(false);
+  const player=data.details.find(p=>p.id===selected) ?? data.details[0];
+  const count=data.items.length;
+  const time=(ms:number|null|undefined)=>ms==null ? tr("Chưa đo được") : tr("{0} giây",(ms/1000).toFixed(1));
+  if(!player || !count) return null;
+  return <section className="surface match-report">
+    <h2>{tr(host ? "Báo cáo sau trận" : "Kết quả của bạn")}</h2>
+    {archive && data.teams.length>0 && <TeamBoard scores={data.details}/>}
+    <p className="report-summary">{tr("Cả phòng · {0} người · đúng {1} · hoàn thành {2}",data.size,pct(data.right,data.size*count),pct(data.answered,data.size*count))}</p>
+    {host && <label>{tr("Xem theo người chơi")}
+      <select value={player.id} onChange={e=>setSelected(e.target.value)}>
+        {data.details.map(p=><option key={p.id} value={p.id}>{p.name} · {p.right}/{count} · {p.points}</option>)}
+      </select>
+    </label>}
+    <div className="report-person"><strong>{player.name}</strong>{player.team && <TeamTag team={player.team}/>}</div>
+    <dl>{[[tr("Tỷ lệ đúng"),pct(player.right,count)],[tr("Hoàn thành"),pct(player.answered,count)],
+      [tr("Điểm thi đua"),player.points],[tr("Thưởng tốc độ"),"+"+player.bonus],
+      [tr("Thời gian trung bình"),time(player.average)],[tr("Bỏ trống"),count-player.answered]].map(([label,n])=>
+      <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
+    <p className="report-summary">{tr("Thời gian tính từ khi mở câu đến lúc máy chủ nhận đáp án. Bỏ qua câu không trả lời khi tính trung bình.")}</p>
+    <label className="report-filter"><input type="checkbox" checked={missed} onChange={e=>setMissed(e.target.checked)}/>{tr("Chỉ xem câu sai và bỏ trống")}</label>
+    {missed && player.right===count && <p>{tr("Đã đúng tất cả các câu.")}</p>}
+    {data.items.map((item,i)=>{
+      const mark=player.marks[i], right=mark?.choice===item.correct;
+      if(missed && right) return null;
+      return <details key={i}>
+        <summary>{tr("Câu {0}",i+1)} · <span lang="ja">{item.question.prompts[0]}</span>
+          <b>{tr(!mark ? "Bỏ trống" : right ? "Đúng" : "Sai")}</b></summary>
+        <p>{tr("Đã chọn")} · {mark ? letter(mark.choice) : "—"} · {time(mark?.elapsed)} · +{mark?.bonus ?? 0} {tr("Thưởng tốc độ")}</p>
+        <p className="report-summary">{tr("Cả phòng · đúng {0} · bỏ trống {1}",pct(item.right,data.size),item.skipped)}</p>
+        {item.question.options.map((opt,j)=><div key={j} className="report-option" data-correct={item.correct===j}>
+          <span>{letter(j)} · <span lang="vi">{opt}</span>{j===item.correct && <Check size={18} aria-label={tr("Đúng")}/>}</span>
+          <b>{item.distribution[j]} · {pct(item.distribution[j],data.size)}</b>
+          <progress value={item.distribution[j]} max={data.size} aria-label={opt}/>
+        </div>)}
+        {item.reading && <p lang="ja">{item.reading}</p>}
+        {item.explanation && <p lang="vi">{item.explanation}</p>}
+        <p className="report-summary flex gap-2 items-center"><Timer size={16}/>{tr("Thời gian trung bình")} · {time(item.average)}</p>
+      </details>;
+    })}
+  </section>;
+}
