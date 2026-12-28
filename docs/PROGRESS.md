@@ -1210,3 +1210,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Phiếu trắng tự chấm bằng đáp án người học nhập, từ 1 đến 200 câu mỗi phần, chỉ xử lý trong bộ nhớ thẻ trình duyệt. Dấu đã luyện lưu cục bộ theo tài khoản và từng kỳ. Không đồng bộ điểm, không tính đỗ trượt.
 - [Bài luyện Hanami](https://hanami-nihongo.vercel.app/jlpt?view=practice) vẫn giữ 150 câu, bộ lọc, lịch sử và đường dẫn luyện lại. Màn tra cứu không gọi hàm ghép câu ngẫu nhiên từ ngân hàng này.
 - Kiểm tra 236/236 ca Node và 10/10 ca Chrome với Firebase Auth Emulator và dữ liệu thử. Đã xem giao diện sáng và tối, thử bàn phím, đáp án số Nhật, nhập sai độ dài, tải lại dấu đã luyện, mở liên kết theo cấp, kiểm tra các trang ở 6 kích thước 360–1440 px. Build và typecheck đạt.
+
+### Xác minh phát hành phần tra cứu
+
+- [Commit `dc19d95`](https://github.com/Huuviet05/hanami/commit/dc19d9575846e777be5a3a098d91188f1f62ebdd) đã lên [Vercel](https://vercel.com/veito/hanami-nihongo/14FuaqjWHjgYzCvafPPY3ZEAJuLX) và [Hanami Beta](https://hanami-nihongo.vercel.app/jlpt). Lint đạt, không có cảnh báo trong mã đã phát hành.
+- `pnpm beta:check` đạt 46/46 với phiên khách, bao gồm chuyển tới đăng nhập từ lịch kỳ thi, tuyển tập, bài luyện và đường dẫn bộ lọc cũ. Hai API đếm và tạo lượt tiếp tục trả 401. Không thử tài khoản cá nhân trên Beta.
