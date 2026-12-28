@@ -916,3 +916,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Qua lint, kiểm tra kiểu TypeScript, build production, 186/186 ca Node và 29/29 ca Chrome cho khách. Đã thử riêng 10 phản hồi Firebase giả lập cho gửi thư và mã lỗi xóa tài khoản. Không gửi thư hay thao tác trên tài khoản thật.
 - Hai ca Chrome mới ở 360 px kiểm tra tiếng Anh và tiếng Nhật khi dịch vụ phụ đề báo hết hạn mức, quá thời gian hoặc mã lạ. Kiểm tra nội dung cảnh báo, giữ URL để thử lại, không hiển thị dữ liệu kỹ thuật giả lập và không tràn ngang. Ca tiếp tục video sau lỗi hạn mức vẫn dùng đúng đoạn đang dở.
 - Chạy trọn bộ 78 ca tài khoản với Firebase Auth Emulator và Supabase giả lập. Lượt đầu đạt 77/78. Ở ca cuối, kết nối đến Firebase Emulator tại cổng 9099 bị từ chối khi đăng nhập tài khoản B. Chưa xác định nguyên nhân ngắt kết nối. Sau khi khởi động lại trình giả lập, ca này qua cả ba lần chạy riêng, giữ nguyên kiểm tra và mã ứng dụng. Không dùng tài khoản thật hay gọi dịch vụ YouTube và Gemini thật để tạo lỗi.
+
+### Xác minh lỗi dịch vụ trên Beta
+
+- [Bản ứng dụng e5a283d](https://github.com/Huuviet05/hanami/commit/e5a283d1a010c8d61937dcde74f4c6cf68983306) đã lên [Hanami Beta](https://hanami-nihongo.vercel.app). [Vercel Production](https://vercel.com/veito/hanami-nihongo/7pDdMD68i3Ghximw9NkYf1gKQ4qe) báo READY. Đạt 28/28 kiểm tra công khai bằng `pnpm beta:check`.
+- Trong phiên khách Chrome mới, kiểm tra cảnh báo phiên Google hết hạn qua URL và chặn đọc lịch ôn trong trình duyệt thử. Chuyển sang tiếng Anh ở 1366 px, tiếng Nhật ở 360 px rồi tiếng Việt ở 640 px. Cả hai cảnh báo đổi đúng ngôn ngữ, không tràn ngang, giữ mặt sau thẻ và không có lỗi JavaScript chưa xử lý. Lỗi nhà cung cấp cần đăng nhập chỉ được thử ở môi trường cô lập.
