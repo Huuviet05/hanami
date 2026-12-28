@@ -967,3 +967,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Đã qua lint, TypeScript, build, 200/200 ca Node, 31/31 ca Chrome cho khách và 80/80 ca tài khoản trong một lượt 5,1 phút, không thử lại. Một ca trước đó bấm phím chấm thẻ trong lúc menu đang đóng. Ca này hiện đợi menu ẩn hẳn rồi mới gửi phím.
 - Đã chạy riêng `pnpm test:live` sau build. Hai phiên Chrome dùng Firebase Emulator và lệnh lưu phòng trên PostgreSQL cách ly, qua máy chủ HTTP thử nghiệm. Chủ phòng duyệt khách, khóa sảnh, tải lại sau khi chốt, cùng trả lời ba câu và đồng hạng khi tắt thưởng. Kiểm tra giao diện khách 360 px, hạn chế chuyển động và bảng điểm tối. Các API tài khoản khác dùng dữ liệu mô phỏng.
 - `pnpm backup:sql` đã thử không có quyền, PIN trùng, phiên bản cũ và phòng hết hạn. `pnpm backup:drill` đã sao lưu khi có dữ liệu phòng thử và xác nhận khôi phục không mang theo phòng. Tác vụ Windows chạy thủ công lúc 14:04 báo lỗi FULL_ARCHIVE_FAILED. Nhật ký không đủ xác định nguyên nhân. Chạy lại lúc 14:06 trả mã 0.
+
+### Xác minh trên Hanami Beta
+
+- Đã phát hành [853de18](https://github.com/Huuviet05/hanami/commit/853de1877afa13c0896d78f230c669ce6961b70e) lên [Vercel](https://vercel.com/veito/hanami-nihongo/6ERvTuWBrmoejuHpSD2u4c7T6Vaa). Đạt 30/30 kiểm tra công khai của `pnpm beta:check` và 2/2 ca Chrome luyện từ bộ thẻ trên Beta. Đã kiểm tra màn nhập PIN, yêu cầu đăng nhập khi tạo phòng, không trả câu hỏi cho khách chưa vào và phản hồi PIN không tồn tại qua API kết nối Supabase thật. Trận hai người chạy trên môi trường cách ly, chưa chơi bằng hai máy trên Beta.
+- Bản sao từ tác vụ Windows lúc 14:06 đã phục hồi thành công trong Docker. `pnpm backup:status` xác nhận cả lịch và lần phục hồi, 114 tệp Storage. Lần chạy kế tiếp theo lịch 03:00 giờ Việt Nam.
