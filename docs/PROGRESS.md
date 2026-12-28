@@ -936,3 +936,7 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - `pnpm test:accounts --retries=0` đạt **78/78 trong một lượt** với một worker, mất 5,3 phút. Ca cuối đăng nhập được tài khoản B và kiểm tra cách ly dữ liệu. Không bỏ qua ca nào, không có lần thử lại ở hai bước đọc Firebase.
 - Trong 92 lần thăm dò TCP từ sau ca 4 đến khi ca 78 đang chạy, cổng 9099 đều nhận kết nối. Đây là các mẫu đo trong lượt kiểm thử, chưa đủ để xác định nguyên nhân hệ điều hành từ chối kết nối ở lượt cũ.
 - Đã qua `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` với 190/190 ca Node. Dùng Firebase Auth Emulator và máy chủ PostgREST mô phỏng. Không gửi email thật hay thay đổi tài khoản trên Beta.
+
+### Xác minh Beta sau khi sửa bộ kiểm thử
+
+- Đã triển khai lại [commit 72d01e3](https://github.com/Huuviet05/hanami/commit/72d01e3708fccf0e1e0259e818095e579e23bdd7). [Vercel](https://vercel.com/veito/hanami-nihongo/AUJB4BupEAcVmkxgjX4aCmXKtYPo) báo READY. Cả 28 kiểm tra công khai của `pnpm beta:check` đều qua trên [Hanami Beta](https://hanami-nihongo.vercel.app), gồm chuyển hướng đăng nhập, giới hạn quyền khách và từ chối callback thiếu thông tin. Gói ứng dụng không đổi vì Vercel loại trừ cấu hình Playwright, kiểm thử và tài liệu.
