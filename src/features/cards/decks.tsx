@@ -36,8 +36,8 @@ export function Decks({ data, id, initial }: { data: Library; id?: string; initi
     lock.current = true;
     setBusy(true);
     const limit = Number(new FormData(e.currentTarget).get("limit"));
-    const res = await editDeck({ action: "limit", limit }).catch(() => ({ error: tr("Chưa lưu được giới hạn.") }));
-    setMessage(res.error ?? tr("Đã lưu giới hạn thẻ mới."));
+    const res = await editDeck({ action: "limit", limit }).catch(() => ({ error: "Chưa lưu được giới hạn." }));
+    setMessage(res.error ?? "Đã lưu giới hạn thẻ mới.");
     lock.current = false;
     setBusy(false);
   }

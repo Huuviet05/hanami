@@ -1,3 +1,4 @@
+import { diagnostic } from "@/features/content/diagnostics";
 import { getAdminI18n } from "@/i18n/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -135,7 +136,7 @@ export default async function Inspect({
             <div className="text-accent">
               <b>{tr("Chưa thể xuất bản")}</b>
               {issues.map((issue) => (
-                <p key={issue}>{issue}</p>
+                <p key={issue}>{diagnostic(tr, issue)}</p>
               ))}
             </div>
           ) : (

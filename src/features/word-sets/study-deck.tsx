@@ -247,7 +247,7 @@ export function WordSetStudyDeck({
 
       {progressError && (
         <p role="alert" className="text-sm text-accent">
-          {progressError}
+          {tr(progressError)}
         </p>
       )}
 

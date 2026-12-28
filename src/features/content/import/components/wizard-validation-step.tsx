@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -64,6 +65,7 @@ export function WizardValidationStep({
   const [editingRow, setEditingRow] = useState<ValidatedImportRow | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string>>({});
   const [diff, setDiff] = useState<WizardDuplicateDiff | null>(null);
+  const [reportFailed, setReportFailed] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
 
   const filtered = useMemo(() => {
@@ -88,19 +90,22 @@ export function WizardValidationStep({
 
   async function downloadErrorReport(format: "xlsx" | "csv") {
     setReportBusy(true);
+    setReportFailed(false);
     try {
       const res = await fetch("/api/v1/admin/content/import/error-report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ format, issues: allIssues }),
       });
-      if (!res.ok) return;
+      if (!res.ok) return setReportFailed(true);
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `hanami-error-report.${format}`;
       a.click();
       URL.revokeObjectURL(a.href);
+    } catch {
+      setReportFailed(true);
     } finally {
       setReportBusy(false);
     }
@@ -127,6 +132,7 @@ export function WizardValidationStep({
 
   return (
     <div className="grid gap-5">
+      {reportFailed && <p role="alert" className="text-sm text-accent">{tr("Không tải được báo cáo lỗi. Vui lòng thử lại.")}</p>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="surface p-3.5">
           <span className="text-xs text-muted">{tr("Tổng số dòng")}</span>
@@ -186,9 +192,9 @@ export function WizardValidationStep({
               {lessonIssues.map((i, idx) => (
                 <li key={idx} className="grid gap-0.5 py-2.5">
                   <span className={i.severity === "error" ? "font-semibold text-accent" : "font-semibold text-ink-blue"}>
-                    {i.sheet ? `${i.sheet} · ` : ""}{tr("Dòng")} {i.row}: {i.reason_vi}
+                    {i.sheet ? `${i.sheet} · ` : ""}{tr("Dòng")} {i.row}: {diagnostic(tr, i.reason_vi)}
                   </span>
-                  <span className="text-xs text-muted">{i.guidance_vi}</span>
+                  <span className="text-xs text-muted">{diagnostic(tr, i.guidance_vi)}</span>
                 </li>
               ))}
             </ul>
@@ -292,9 +298,14 @@ export function WizardValidationStep({
                               {row.issues.slice(0, 3).map((iss, i) => (
                                 <li key={i}>
                                   <strong className={iss.severity === "error" ? "text-accent" : "text-ink-blue"}>
-                                    {iss.reason_vi}
+                                    {diagnostic(tr, iss.reason_vi)}
                                   </strong>
-                                  <span className="block text-muted">{iss.guidance_vi}</span>
+                                  {iss.severity === "error" && iss.value && (
+                                    <span className="block wrap-anywhere">
+                                      {tr("Giá trị")} · <bdi>{iss.value}</bdi>
+                                    </span>
+                                  )}
+                                  <span className="block text-muted">{diagnostic(tr, iss.guidance_vi)}</span>
                                 </li>
                               ))}
                               {row.issues.length > 3 && (
@@ -414,7 +425,7 @@ export function WizardValidationStep({
       >
         {diff && (
           <div className="grid gap-4">
-            <p className="text-sm font-semibold text-ink-blue">{diff.match.message_vi}</p>
+            <p className="text-sm font-semibold text-ink-blue">{diagnostic(tr, diff.match.message_vi)}</p>
             <div className="diff-grid">
               <div className="diff-col grid gap-1.5">
                 <strong className="text-xs text-muted">{tr("Dữ liệu trong tệp")}</strong>

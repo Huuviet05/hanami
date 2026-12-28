@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireAccount } from "@/features/account/session";
 import seed from "../../../seed/LES-N5-001.json";
 import { parsePackage, lessonSchema } from "./schema";
+import { getAdminI18n } from "@/i18n/admin";
+import { diagnostic } from "./diagnostics";
 import { parseJson } from "./parse-json";
 
 const path = "/quan-tri/hoc-lieu";
@@ -17,20 +19,16 @@ export async function importDraft(_: string, form: FormData) {
     if (!(file instanceof File) || !file.size || file.size > 512 * 1024)
       return "Chọn tệp JSON từ 1 byte đến 512 KB.";
     const parsed = parseJson(await file.text());
-    if ("error" in parsed) return parsed.error;
+    if ("error" in parsed) return diagnostic(await getAdminI18n(), parsed.error);
     input = parsed.data;
   }
   const result = parsePackage(input);
-  if ("error" in result) return result.error;
+  if ("error" in result) return diagnostic(await getAdminI18n(), result.error);
   const { error, data } = await db.rpc("import_lessons", { package: result.lessons });
   if (error) {
     const match = error.message.match(/DUPLICATE_LESSON (\d+) ([\w-]+)/);
     return match
-      ? "Bài " +
-          match[1] +
-          " · id " +
-          match[2] +
-          " đã có phiên bản này. Tăng revision trong tệp để gửi bản sửa."
+      ? (await getAdminI18n())("Bài {0} · id {1} đã có phiên bản này. Tăng revision trong tệp để gửi bản sửa.", match[1], match[2])
       : "Không thể nhập gói. Chưa lưu bài nào.";
   }
   revalidatePath(path);

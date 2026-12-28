@@ -451,7 +451,7 @@ function DeckDialog({
             : { action: mode, id, revision };
     setBusy(true);
     lock.current = true;
-    const result = await editDeck(command).catch(() => ({ error: tr("Không thể lưu. Hãy tải lại và thử lại.") }));
+    const result = await editDeck(command).catch(() => ({ error: "Không thể lưu. Hãy tải lại và thử lại." }));
     lock.current = false;
     setBusy(false);
     if (result.error) setError(result.error);

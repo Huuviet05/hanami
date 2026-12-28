@@ -1,3 +1,5 @@
+import { getAdminI18n } from "@/i18n/admin";
+import { diagnostic } from "@/features/content/diagnostics";
 import ExcelJS from "exceljs";
 import { z } from "zod";
 import { session } from "@/features/account/session";
@@ -40,15 +42,21 @@ export async function POST(request: Request) {
     return Response.json({ code: "INVALID_REQUEST", message_vi: "Không tạo được báo cáo lỗi." }, { status: 400, headers: headersBase });
   }
 
+  // Both formats use the same localized diagnostics. Treat cell contents,
+  // sheet names and item identifiers as opaque spreadsheet data.
+  const tr = await getAdminI18n();
+  const rows = parsed.data.issues.map((i) => ({
+    sheet: i.sheet ?? "", row: i.row, column: i.column, code: i.code,
+    severity: i.severity === "error" ? tr("Lỗi") : tr("Cảnh báo"),
+    value: i.value ?? "", reason: diagnostic(tr, i.reason_vi), guidance: diagnostic(tr, i.guidance_vi),
+  }));
   const stem = `hanami-error-report${parsed.data.batch_code ? `-${parsed.data.batch_code}` : ""}`;
   if (parsed.data.format === "csv") {
     const header = ["Sheet", "Dòng", "Cột", "Mã", "Mức độ", "Giá trị", "Nguyên nhân", "Hướng dẫn sửa"]
-      .map(csvEscape)
+      .map((key) => csvEscape(tr(key)))
       .join(",");
-    const lines = parsed.data.issues.map((i) =>
-      [i.sheet ?? "", String(i.row), i.column, i.code, i.severity === "error" ? "Lỗi" : "Cảnh báo", i.value ?? "", i.reason_vi, i.guidance_vi]
-        .map(csvEscape)
-        .join(","),
+    const lines = rows.map((i) =>
+      [i.sheet, String(i.row), i.column, i.code, i.severity, i.value, i.reason, i.guidance].map(csvEscape).join(","),
     );
     const csv = `\uFEFF${header}\r\n${lines.join("\r\n")}\r\n`;
     return new Response(csv, {
@@ -62,30 +70,23 @@ export async function POST(request: Request) {
   }
 
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("BaoCaoLoi", { views: [{ state: "frozen", ySplit: 1 }] });
+  const ws = wb.addWorksheet(tr("BaoCaoLoi"), { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = [
     { header: "Sheet", key: "sheet", width: 16 },
-    { header: "Dòng", key: "row", width: 8 },
-    { header: "Cột", key: "column", width: 18 },
-    { header: "Mã học liệu", key: "code", width: 20, style: { numFmt: "@" } },
-    { header: "Mức độ", key: "severity", width: 12 },
-    { header: "Giá trị", key: "value", width: 24 },
-    { header: "Nguyên nhân", key: "reason", width: 42 },
-    { header: "Hướng dẫn sửa", key: "guidance", width: 42 },
+    { header: tr("Dòng"), key: "row", width: 8 },
+    { header: tr("Cột"), key: "column", width: 18 },
+    { header: tr("Mã học liệu"), key: "code", width: 20, style: { numFmt: "@" } },
+    { header: tr("Mức độ"), key: "severity", width: 12 },
+    { header: tr("Giá trị"), key: "value", width: 24 },
+    { header: tr("Nguyên nhân"), key: "reason", width: 42 },
+    { header: tr("Hướng dẫn sửa"), key: "guidance", width: 42 },
   ];
   ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
   ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFC53D58" } };
-  for (const i of parsed.data.issues) {
-    ws.addRow({
-      sheet: sanitizeSpreadsheetCell(i.sheet ?? ""),
-      row: i.row,
-      column: sanitizeSpreadsheetCell(i.column),
-      code: sanitizeSpreadsheetCell(i.code),
-      severity: i.severity === "error" ? "Lỗi" : "Cảnh báo",
-      value: sanitizeSpreadsheetCell(i.value ?? ""),
-      reason: sanitizeSpreadsheetCell(i.reason_vi),
-      guidance: sanitizeSpreadsheetCell(i.guidance_vi),
-    });
+  for (const item of rows) {
+    ws.addRow(Object.fromEntries(Object.entries(item).map(([key, value]) =>
+      [key, typeof value === "string" ? sanitizeSpreadsheetCell(value) : value],
+    )));
   }
   const buf = await wb.xlsx.writeBuffer();
   return new Response(new Uint8Array(buf), {

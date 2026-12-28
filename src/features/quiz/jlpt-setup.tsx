@@ -71,7 +71,7 @@ export function JlptSetup({ overview }: { overview: PracticeOverview }) {
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? tr("Chưa tạo được bài luyện JLPT N5."));
+        setError(body?.message_vi ?? "Chưa tạo được bài luyện JLPT N5.");
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);

@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { AlertTriangle, CheckCircle2, ChevronRight, XCircle } from "lucide-react";
 import type { ChecklistItem, EditorSectionId } from "../cms-types";
 
@@ -52,7 +53,7 @@ export function ChecklistSection({
             )}
             <span className="min-w-0 flex-1 text-left">
               <strong className="block text-sm">{tr(item.label_vi)}</strong>
-              <span className="block text-xs text-muted">{item.detail_vi}</span>
+              <span className="block text-xs text-muted">{diagnostic(tr, item.detail_vi)}</span>
             </span>
             <ChevronRight size={16} className="shrink-0 text-muted" />
           </button>
@@ -64,7 +65,7 @@ export function ChecklistSection({
           <strong className="text-accent">{tr("Điều kiện chặn do máy chủ trả về (")}{serverIssues.length})</strong>
           <ul className="grid list-disc gap-1 pl-5 text-xs">
             {serverIssues.map((issue) => (
-              <li key={issue}>{issue}</li>
+              <li key={diagnostic(tr, issue)}>{diagnostic(tr, issue)}</li>
             ))}
           </ul>
         </div>

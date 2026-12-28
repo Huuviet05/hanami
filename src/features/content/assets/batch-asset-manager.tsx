@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import {
   AlertTriangle,
@@ -67,6 +68,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
   const [selectedLinks, setSelectedLinks] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [linkErrors, setLinkErrors] = useState<{ asset_name?: string; reason_vi: string }[]>([]);
   const [matching, setMatching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -74,13 +76,15 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     setMatching(true);
     try {
       const res = await fetch("/api/v1/admin/assets/match", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return setError("Chưa đối chiếu được tài nguyên với Kho học liệu.");
       const json = (await res.json()) as MatchPayload;
       setMatchData({
         matches: json.matches ?? [],
         suggestions: json.suggestions ?? [],
         orphans: json.orphans ?? [],
       });
+    } catch {
+      setError("Lỗi kết nối mạng.");
     } finally {
       setMatching(false);
     }
@@ -91,6 +95,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
     fetch("/api/v1/admin/assets/match", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((json: MatchPayload | null) => {
+        if (!cancelled && !json) setError("Chưa đối chiếu được tài nguyên với Kho học liệu.");
         if (!cancelled && json) {
           setMatchData({
             matches: json.matches ?? [],
@@ -99,7 +104,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
           });
         }
       })
-      .catch(() => null);
+      .catch(() => { if (!cancelled) setError("Lỗi kết nối mạng."); });
     return () => {
       cancelled = true;
     };
@@ -153,7 +158,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         setQueue((prev) =>
           prev.map((q) =>
             q.id === entry.id
-              ? { ...q, status: "duplicate", message: json.message_vi || tr("Tệp đã tồn tại, không ghi đè.") }
+              ? { ...q, status: "duplicate", message: json.message_vi || "Tệp đã tồn tại, không ghi đè." }
               : q,
           ),
         );
@@ -163,7 +168,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
         setQueue((prev) =>
           prev.map((q) =>
             q.id === entry.id
-              ? { ...q, status: "error", message: json.message_vi || tr("Tải tệp thất bại.") }
+              ? { ...q, status: "error", message: json.message_vi || "Tải tệp thất bại." }
               : q,
           ),
         );
@@ -171,12 +176,12 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
       }
       setAssets((prev) => [json, ...prev.filter((a) => !(a.bucket === json.bucket && a.name === json.name))]);
       setQueue((prev) =>
-        prev.map((q) => (q.id === entry.id ? { ...q, status: "done", message: tr("Đã tải lên kho Storage.") } : q)),
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "done", message: "Đã tải lên kho Storage." } : q)),
       );
       return true;
     } catch {
       setQueue((prev) =>
-        prev.map((q) => (q.id === entry.id ? { ...q, status: "error", message: tr("Lỗi kết nối mạng.") } : q)),
+        prev.map((q) => (q.id === entry.id ? { ...q, status: "error", message: "Lỗi kết nối mạng." } : q)),
       );
       return false;
     }
@@ -222,16 +227,19 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
       .map((s) => ({ item_id: s.item_id, bucket: s.bucket, asset_name: s.asset_name }));
     if (links.length === 0) return;
     setError("");
+    setLinkErrors([]);
     const res = await fetch("/api/v1/admin/assets/link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ links }),
-    });
+    }).catch(() => null);
+    if (!res) return setError("Lỗi kết nối mạng.");
     const json = (await res.json().catch(() => ({}))) as { linked?: number; errors?: { reason_vi: string }[]; message_vi?: string };
     if (!res.ok) {
-      setError(json.message_vi || tr("Không gắn được tài nguyên."));
+      setError(json.message_vi || "Không gắn được tài nguyên.");
       return;
     }
+    setLinkErrors(json.errors ?? []);
     setSelectedLinks(new Set());
     setNotice(tr("Đã gắn {0} tài nguyên vào học liệu bản nháp.", json.linked ?? 0));
     await loadMatches();
@@ -246,10 +254,18 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
           {tr(notice)}
         </p>
       )}
+      {linkErrors.length > 0 && (
+        <div role="alert" className="text-sm text-accent wrap-anywhere">
+          <strong>{tr("Lỗi khi gắn tài nguyên")}</strong>
+          <ul>{linkErrors.map((item, index) => (
+            <li key={index}>{item.asset_name && <bdi>{item.asset_name} · </bdi>}{diagnostic(tr, item.reason_vi)}</li>
+          ))}</ul>
+        </div>
+      )}
       {error && (
         <div role="alert" className="danger-zone flex items-center gap-2 p-3.5 text-sm text-accent">
           <AlertTriangle size={16} />
-          {tr(error)}
+          {diagnostic(tr, error)}
         </div>
       )}
 
@@ -317,7 +333,7 @@ export function BatchAssetManager({ initialAssets }: { initialAssets: CmsAsset[]
                       </span>
                       <span className="status-badge" data-tone={meta.tone}>{tr(meta.label)}</span>
                     </div>
-                    {q.message && <p className="text-xs text-muted">{tr(q.message)}</p>}
+                    {q.message && <p className="text-xs text-muted">{diagnostic(tr, q.message)}</p>}
                     {q.bucket === "lesson-audio" ? (
                       <audio controls preload="none" src={q.previewUrl} className="h-8 max-w-xs" />
                     ) : (

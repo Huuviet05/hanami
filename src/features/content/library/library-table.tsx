@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -92,7 +93,7 @@ export function LibraryTable({
   const [sort, setSort] = useState<"updated_desc" | "updated_asc" | "created_desc" | "created_asc" | "code_asc">("updated_desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | { count: number; code: string; reason: string }>("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState<{ open: boolean; item: ContentItem | null }>({ open: false, item: null });
   const [detail, setDetail] = useState<{ open: boolean; loading: boolean; data: ItemDetail | null }>({
@@ -117,9 +118,10 @@ export function LibraryTable({
     return () => window.clearTimeout(id);
   }, [query]);
 
-  const fetchItems = useCallback(async () => {
+  const fetchItems = useCallback(async (blocked?: { code: string; reason_vi: string }[]) => {
     setLoading(true);
-    setError("");
+    const first = blocked?.[0];
+    setError(first ? { count: blocked?.length ?? 0, code: first.code, reason: first.reason_vi } : "");
     try {
       const sp = new URLSearchParams();
       sp.set("item_type", type);
@@ -193,7 +195,7 @@ export function LibraryTable({
       setDetail({ open: true, loading: false, data });
     } catch {
       setDetail({ open: false, loading: false, data: null });
-      setError(tr("Không tải được chi tiết mục học liệu."));
+      setError("Không tải được chi tiết mục học liệu.");
     }
   }
 
@@ -206,23 +208,21 @@ export function LibraryTable({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids, action }),
-    });
+    }).catch(() => null);
+    if (!res) return setError("Không thể kết nối máy chủ để cập nhật trạng thái.");
     const json = (await res.json().catch(() => ({}))) as {
       changed?: number;
       blocked?: { code: string; reason_vi: string }[];
       message_vi?: string;
     };
     if (!res.ok) {
-      setError(json.message_vi || tr("Không thể thay đổi trạng thái mục đã chọn."));
+      setError(json.message_vi || "Không thể thay đổi trạng thái mục đã chọn.");
       return;
     }
-    const blockedMsg = json.blocked?.length
-      ? (" " + tr("{0} mục bị chặn ({1}: {2}).", json.blocked.length, json.blocked[0].code, json.blocked[0].reason_vi))
-      : "";
-    setNotice(
-      tr("{0} {1} mục.{2}", action === "archive" ? "Đã lưu trữ" : "Đã khôi phục", json.changed ?? 0, blockedMsg),
-    );
-    await fetchItems();
+    if (json.changed) {
+      setNotice(tr("{0} {1} mục.{2}", action === "archive" ? tr("Đã lưu trữ") : tr("Đã khôi phục"), json.changed, ""));
+    }
+    await fetchItems(json.blocked);
   }
 
   async function runWorkflow(
@@ -248,13 +248,8 @@ export function LibraryTable({
         message_vi?: string;
       };
       if (!res.ok) {
-        setError(json.message_vi || tr("Không thể cập nhật trạng thái duyệt hoặc xuất bản."));
+        setError(json.message_vi || "Không thể cập nhật trạng thái duyệt hoặc xuất bản.");
         return;
-      }
-      if (json.blocked?.length) {
-        setError(
-          tr("Chưa thể hoàn tất ({0} mục bị chặn): {1} — {2}", json.blocked.length, json.blocked[0].code, json.blocked[0].reason_vi),
-        );
       }
       if (action === "publish") {
         if ((json.published_count ?? 0) > 0 || (json.published_placements ?? 0) > 0) {
@@ -273,9 +268,9 @@ export function LibraryTable({
       }
       setRightsDialog({ open: false, ids: [], reason: "" });
       setDetail({ open: false, loading: false, data: null });
-      await fetchItems();
+      await fetchItems(json.blocked);
     } catch {
-      setError(tr("Không thể kết nối máy chủ để cập nhật trạng thái."));
+      setError("Không thể kết nối máy chủ để cập nhật trạng thái.");
     } finally {
       setWorkflowBusy(false);
     }
@@ -308,7 +303,7 @@ export function LibraryTable({
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as { message_vi?: string };
-        setError(j.message_vi || tr("Chức năng xuất tệp chưa sẵn sàng hoặc có lỗi."));
+        setError(j.message_vi || "Chức năng xuất tệp chưa sẵn sàng hoặc có lỗi.");
         return;
       }
       const blob = await res.blob();
@@ -323,7 +318,7 @@ export function LibraryTable({
       setExportOpen(false);
       setNotice(tr("Đã xuất {0}.", name));
     } catch {
-      setError(tr("Không thể xuất tệp lúc này."));
+      setError("Không thể xuất tệp lúc này.");
     } finally {
       setExportBusy(false);
     }
@@ -393,7 +388,8 @@ export function LibraryTable({
         <div role="alert" className="danger-zone flex flex-wrap items-center justify-between gap-3 p-3.5 text-sm text-accent">
           <span className="flex items-center gap-2">
             <AlertTriangle size={16} />
-            {tr(error)}
+            {typeof error === "string" ? diagnostic(tr, error)
+              : tr("Chưa thể hoàn tất ({0} mục bị chặn): {1} — {2}", error.count, error.code, diagnostic(tr, error.reason))}
           </span>
           <Button type="button" variant="outline" size="small" onClick={() => void fetchItems()}>
             {tr("Thử lại")}

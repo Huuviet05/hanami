@@ -72,3 +72,31 @@ for (const width of [360, 640, 1366]) {
     }
   });
 }
+
+test("A blocked guest schedule stays localized without turning the study card back over", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key: string) {
+      if (this === window.localStorage && key.endsWith(":fsrs")) {
+        throw new DOMException("Storage unavailable", "SecurityError");
+      }
+      return read.call(this, key);
+    };
+  });
+  await page.goto("/bo-tu-vung?cap=N3&bai=12&tu=880");
+  const alert = page.getByRole("alert").filter({ hasText: /lịch ôn|review schedule|復習予定/ });
+  const original = "Không đọc được lịch ôn. Bạn vẫn có thể học trong phiên này.";
+  await expect(alert).toHaveText(original);
+  await page.getByRole("button", { name: "Xem nghĩa" }).click();
+  for (const [locale, message] of [
+    ["en", "Could not read your review schedule. You can still study in this session."],
+    ["ja", "復習予定を読み込めません。このセッションでは引き続き学習できます。"],
+    ["vi", original],
+  ] as const) {
+    await switchTo(page, locale);
+    await expect(alert).toHaveText(message);
+    await expect(page.getByText("tóm lại, nói cách khác")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

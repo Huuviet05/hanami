@@ -52,7 +52,7 @@ export function NoteList({
     setBusy(true);
     const { id, action, revision } = target;
     const result = await manage({ id, action, revision }).catch(() => ({
-      error: tr("Chưa xác nhận được thay đổi. Hãy tải lại."),
+      error: "Chưa xác nhận được thay đổi. Hãy tải lại.",
     }));
     lock.current = false;
     setBusy(false);

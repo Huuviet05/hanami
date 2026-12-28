@@ -67,7 +67,7 @@ export function ReportContentButton({
         | null;
       if (!res.ok || !body?.report_code) {
         setStatus(res.status === 429 ? "error" : "unconfirmed");
-        setErrorMsg(body?.message_vi ?? tr("Chưa gửi được báo lỗi. Bạn có thể thử lại."));
+        setErrorMsg(body?.message_vi ?? "Chưa gửi được báo lỗi. Bạn có thể thử lại.");
         return;
       }
       setStatus("saved");

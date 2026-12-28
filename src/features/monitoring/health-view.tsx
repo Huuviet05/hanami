@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Database, RefreshCw, Search, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -163,7 +164,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
         </div>
         <p className="text-sm text-muted">
           {data.backup.last_success_at
-            ? tr("Mốc dữ liệu PostgreSQL và Storage gần nhất là {0}.{1}", formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh"), data.backup.last_verified_at ? ` Diễn tập phục hồi gần nhất vào ${formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh")}.` : "")
+            ? tr("Mốc dữ liệu PostgreSQL và Storage gần nhất là {0}.{1}", formatDateTime(data.backup.last_success_at, "Asia/Ho_Chi_Minh", tr.locale), data.backup.last_verified_at ? " " + tr("Diễn tập phục hồi gần nhất vào {0}.", formatDateTime(data.backup.last_verified_at, "Asia/Ho_Chi_Minh", tr.locale)) : "")
             : tr("Chưa có bản sao thành công gồm cả PostgreSQL và Storage. Kiểm tra lịch sao lưu và kho mã hóa ngoài GitHub.")}
           {data.backup.pending_deletions > 0
             ? (" " + tr("· Đang chờ hoàn tất {0} yêu cầu xóa tài khoản.", data.backup.pending_deletions))
@@ -178,7 +179,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
             </p>
             <ul className="grid list-disc gap-1 pl-5 text-xs leading-5 text-ink">
               {diagnostics.warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
+                <li key={diagnostic(tr, warning)}>{diagnostic(tr, warning)}</li>
               ))}
             </ul>
           </div>
@@ -208,15 +209,15 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                         </span>
                       </div>
                       <span className="text-xs text-muted tabular">
-                        {formatDateTime(run.started_at, "Asia/Ho_Chi_Minh")}
+                        {formatDateTime(run.started_at, "Asia/Ho_Chi_Minh", tr.locale)}
                       </span>
                     </div>
                     <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted tabular">
-                      <span>{tr("Thời lượng:")} {formatDurationMs(run.started_at, run.finished_at)}</span>
+                      <span>{tr("Thời lượng:")} {tr.duration(tr(formatDurationMs(run.started_at, run.finished_at)))}</span>
                       <span>{tr("Kích thước:")} {formatBytes(run.size_bytes)}</span>
                       {run.restore_verified_at ? (
                         <span>
-                          {tr("Xác minh:")} {formatDateTime(run.restore_verified_at, "Asia/Ho_Chi_Minh")}
+                          {tr("Xác minh:")} {formatDateTime(run.restore_verified_at, "Asia/Ho_Chi_Minh", tr.locale)}
                         </span>
                       ) : (
                         <span>{tr("Chưa xác minh phục hồi")}</span>
@@ -305,7 +306,7 @@ export function HealthDashboardView({ initial }: { initial: HealthPayload }) {
                     <span className="text-xs text-muted">{it.operation}</span>
                   </div>
                   <span className="text-xs text-muted">
-                    {formatDateTime(it.occurred_at, "Asia/Ho_Chi_Minh")}
+                    {formatDateTime(it.occurred_at, "Asia/Ho_Chi_Minh", tr.locale)}
                   </span>
                 </div>
                 <p className="text-xs text-muted">

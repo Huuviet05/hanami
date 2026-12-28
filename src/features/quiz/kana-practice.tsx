@@ -63,7 +63,7 @@ export function KanaPractice() {
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? tr("Chưa tạo được lượt luyện chữ. Hãy thử lại."));
+        setError(body?.message_vi ?? "Chưa tạo được lượt luyện chữ. Hãy thử lại.");
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);

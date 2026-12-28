@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -257,7 +258,7 @@ export function AssetManager({
             }`}
           >
             {uploadState === "ok" ? <CheckCircle2 size={16} /> : uploadState === "error" || uploadState === "duplicate" ? <AlertTriangle size={16} /> : null}
-            <span>{typeof uploadMsg === "string" ? tr(uploadMsg) : tr(...uploadMsg)}</span>
+            <span>{typeof uploadMsg === "string" ? diagnostic(tr, uploadMsg) : tr(...uploadMsg)}</span>
           </p>
         )}
       </div>

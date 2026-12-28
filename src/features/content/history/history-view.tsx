@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
@@ -118,7 +119,7 @@ export function HistoryView({
       setNotice(tr("Đã dừng đợt nhập. Các dòng đã lưu vẫn được giữ."));
       await loadList();
     } catch {
-      setError(tr("Chưa dừng được đợt nhập. Hãy tải lại lịch sử để kiểm tra trạng thái."));
+      setError("Chưa dừng được đợt nhập. Hãy tải lại lịch sử để kiểm tra trạng thái.");
     } finally {
       setLoading(false);
     }
@@ -133,7 +134,7 @@ export function HistoryView({
       setDetail({ open: true, batch: json.batch, items: json.items ?? [], loading: false });
     } catch {
       setDetail({ open: false, batch: null, items: [], loading: false });
-      setError(tr("Không tải được chi tiết lần nhập."));
+      setError("Không tải được chi tiết lần nhập.");
     }
   }
 
@@ -149,12 +150,13 @@ export function HistoryView({
         reason_vi: i.error_message_vi ?? "",
         guidance_vi: i.guidance_vi ?? "",
       }));
+    setError("");
     const res = await fetch("/api/v1/admin/content/import/error-report", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ format: "xlsx", batch_code: batch.batch_code, issues }),
-    });
-    if (!res.ok) return;
+    }).catch(() => null);
+    if (!res?.ok) return setError("Không tải được báo cáo lỗi. Vui lòng thử lại.");
     const blob = await res.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -169,19 +171,19 @@ export function HistoryView({
       const res = await fetch(`/api/v1/admin/content/imports/${batch.id}/undo`, { cache: "no-store" });
       const json = (await res.json().catch(() => null)) as UndoPreview | null;
       if (!res.ok || !json) {
-        setUndoState((s) => ({ ...s, loading: false, error: tr("Không tải được xem trước hoàn tác.") }));
+        setUndoState((s) => ({ ...s, loading: false, error: "Không tải được xem trước hoàn tác." }));
         return;
       }
       setUndoState((s) => ({ ...s, loading: false, preview: json }));
     } catch {
-      setUndoState((s) => ({ ...s, loading: false, error: tr("Lỗi mạng khi kiểm tra điều kiện hoàn tác.") }));
+      setUndoState((s) => ({ ...s, loading: false, error: "Lỗi mạng khi kiểm tra điều kiện hoàn tác." }));
     }
   }
 
   async function confirmUndo() {
     if (!undoState.batch || undoState.busy) return;
     if (undoState.reason.trim().length < 3) {
-      setUndoState((s) => ({ ...s, error: tr("Nhập lý do hoàn tác (tối thiểu 3 ký tự).") }));
+      setUndoState((s) => ({ ...s, error: "Nhập lý do hoàn tác (tối thiểu 3 ký tự)." }));
       return;
     }
     setUndoState((s) => ({ ...s, busy: true, error: "" }));
@@ -189,7 +191,11 @@ export function HistoryView({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason: undoState.reason.trim() }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setUndoState((s) => ({ ...s, busy: false, error: "Lỗi kết nối mạng." }));
+      return;
+    }
     const json = (await res.json().catch(() => ({}))) as {
       batch_code?: string;
       archived_count?: number;
@@ -197,7 +203,7 @@ export function HistoryView({
       message_vi?: string;
     };
     if (!res.ok) {
-      setUndoState((s) => ({ ...s, busy: false, error: json.message_vi || tr("Không thể hoàn tác lần nhập này.") }));
+      setUndoState((s) => ({ ...s, busy: false, error: json.message_vi || "Không thể hoàn tác lần nhập này." }));
       return;
     }
     setUndoState({ open: false, batch: null, preview: null, reason: "", loading: false, busy: false, error: "" });
@@ -219,7 +225,7 @@ export function HistoryView({
       {error && (
         <div role="alert" className="danger-zone flex items-center gap-2 p-3.5 text-sm text-accent">
           <AlertTriangle size={16} />
-          {tr(error)}
+          {diagnostic(tr, error)}
         </div>
       )}
 
@@ -439,7 +445,7 @@ export function HistoryView({
                       <td className="tabular">
                         {it.previous_version ?? "—"} → {it.resulting_version ?? "—"}
                       </td>
-                      <td className="text-xs text-muted">{it.error_message_vi || "—"}</td>
+                      <td className="text-xs text-muted">{it.error_message_vi ? diagnostic(tr, it.error_message_vi) : "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -458,7 +464,7 @@ export function HistoryView({
         <div className="grid gap-4 text-sm">
           {undoState.loading && <p className="text-muted">{tr("Đang kiểm tra điều kiện an toàn…")}</p>}
           {undoState.error && (
-            <p role="alert" className="danger-zone p-3 text-accent">{undoState.error}</p>
+            <p role="alert" className="danger-zone p-3 text-accent">{diagnostic(tr, undoState.error)}</p>
           )}
           {undoState.preview && (
             <>
@@ -471,7 +477,7 @@ export function HistoryView({
                   <strong>{tr("Không thể hoàn tác vì có điều kiện chặn:")}</strong>
                   <ul className="list-disc pl-4">
                     {undoState.preview.blockers.slice(0, 6).map((bl, idx) => (
-                      <li key={idx}><strong>{bl.code}:</strong> {bl.reason_vi}</li>
+                      <li key={idx}><strong>{bl.code}:</strong> {diagnostic(tr, bl.reason_vi)}</li>
                     ))}
                   </ul>
                 </div>

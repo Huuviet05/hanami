@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ContentItem } from "../shared/types";
 import Link from "next/link";
@@ -137,7 +138,7 @@ export function LessonEditor({
         } | null;
         if (!res.ok || !data?.id) {
           setSaveState(res.status === 409 ? "conflict" : "error");
-          setMessage(data?.message_vi ?? tr("Chưa tạo được bản nháp. Kiểm tra lại thông tin."));
+          setMessage(data?.message_vi ?? "Chưa tạo được bản nháp. Kiểm tra lại thông tin.");
           return;
         }
         setDirty(false);
@@ -168,7 +169,7 @@ export function LessonEditor({
       }
       if (!res.ok) {
         setSaveState("error");
-        setMessage(data?.message_vi ?? tr("Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại."));
+        setMessage(data?.message_vi ?? "Chưa lưu được bản nháp. Kiểm tra dữ liệu và thử lại.");
         return;
       }
       setPicked([]);
@@ -179,7 +180,7 @@ export function LessonEditor({
       setMessage(tr("Đã lưu bản nháp (bản lưu #{0}).", data?.edit_version ?? editVersion + 1));
     } catch {
       setSaveState("offline");
-      setMessage(tr("Mất kết nối khi lưu. Thay đổi vẫn được giữ trên màn hình để bạn thử lại."));
+      setMessage("Mất kết nối khi lưu. Thay đổi vẫn được giữ trên màn hình để bạn thử lại.");
     } finally {
       savingRef.current = false;
     }
@@ -204,7 +205,7 @@ export function LessonEditor({
       setMessage(tr("Đã tải lại phiên bản mới nhất (bản lưu #{0}).", data.edit_version));
     } catch {
       setSaveState("error");
-      setMessage(tr("Chưa tải lại được phiên bản mới nhất."));
+      setMessage("Chưa tải lại được phiên bản mới nhất.");
     }
   }
 
@@ -251,7 +252,7 @@ export function LessonEditor({
           }`}
         >
           {saveState === "saved" ? <ShieldCheck size={17} className="mt-0.5 shrink-0" /> : <AlertTriangle size={17} className="mt-0.5 shrink-0" />}
-          <span>{tr(message)}</span>
+          <span>{diagnostic(tr, message)}</span>
         </p>
       )}
 

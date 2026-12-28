@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useMemo, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import {
@@ -137,7 +138,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok || !json.table) {
-        setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không đọc được tệp đã chọn.")));
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không đọc được tệp đã chọn."));
         return;
       }
       setTable(json.table);
@@ -157,7 +158,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         await runValidation(json.table, json.default_sheet || "", nextMap);
       }
     } catch {
-      setError(tr("Lỗi mạng khi tải tệp lên máy chủ."));
+      setError("Lỗi mạng khi tải tệp lên máy chủ.");
     } finally {
       setBusy(false);
     }
@@ -197,7 +198,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
     });
     const json = (await res.json().catch(() => ({}))) as { preset?: MappingPreset; message_vi?: string };
     if (!res.ok || !json.preset) {
-      setError(json.message_vi || tr("Chưa lưu được cấu hình ánh xạ."));
+      setError(json.message_vi || "Chưa lưu được cấu hình ánh xạ.");
       return;
     }
     setPresets((prev) => [json.preset!, ...prev.filter((p) => p.id !== json.preset!.id)]);
@@ -249,7 +250,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         message_vi?: string;
       };
       if (!res.ok) {
-        setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không kiểm tra được dữ liệu.")));
+        setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không kiểm tra được dữ liệu."));
         return;
       }
       setSummary(json.summary ?? EMPTY_SUMMARY);
@@ -262,7 +263,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       }
       setStep(4);
     } catch {
-      setError(tr("Lỗi mạng khi kiểm tra dữ liệu."));
+      setError("Lỗi mạng khi kiểm tra dữ liệu.");
     } finally {
       setBusy(false);
     }
@@ -309,7 +310,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         });
         const json = (await res.json().catch(() => ({}))) as CommitResult & { message_vi?: string };
         if (!res.ok) {
-          setError(json.message_vi || (res.status === 413 ? importTooLarge : tr("Không nhập được gói bài học.")));
+          setError(json.message_vi || (res.status === 413 ? importTooLarge : "Không nhập được gói bài học."));
           return;
         }
         setProgress({ done: lessonPackages.length, total: lessonPackages.length });
@@ -321,7 +322,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
         .filter((r) => r.normalized && r.status !== "error" && r.status !== "skipped")
         .map((r) => r.normalized!);
       if (committable.length === 0) {
-        setError(tr("Không có dòng hợp lệ nào để nhập."));
+        setError("Không có dòng hợp lệ nào để nhập.");
         return;
       }
       setProgress({ done: 0, total: committable.length });
@@ -362,7 +363,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       }
       if (latest) setCommitResult(latest);
     } catch {
-      setError(tr("Mất kết nối mạng khi lưu dữ liệu. Nhấn Xác nhận nhập để gửi lại (chống ghi trùng tự động)."));
+      setError("Mất kết nối mạng khi lưu dữ liệu. Nhấn Xác nhận nhập để gửi lại (chống ghi trùng tự động).");
     } finally {
       setBusy(false);
     }
@@ -419,7 +420,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
       {error && (
         <div role="alert" className="danger-zone flex items-start gap-2 p-4 text-sm text-accent">
           <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-          <span>{tr(error)}</span>
+          <span>{diagnostic(tr, error)}</span>
         </div>
       )}
       {notice && (
@@ -817,7 +818,7 @@ export function ImportWizard({ initialType = "vocabulary" }: { initialType?: Imp
                 {!isLesson && (
                   <p aria-live="polite">{tr("Dự kiến tạo")} {plan.create}{tr(", cập nhật")} {plan.update}{tr(", bỏ qua")} {plan.skip} {tr("dòng.")}</p>
                 )}
-                {!isLesson && plan.conflict && <p role="alert" className="text-accent">{plan.conflict}</p>}
+                {!isLesson && plan.conflict && <p role="alert" className="text-accent">{diagnostic(tr, plan.conflict)}</p>}
                 {summary.error > 0 && (
                   <p className="text-accent">
                     {tr("Lưu ý:")} {summary.error} {tr("dòng đang có lỗi sẽ không được gửi nhập.")}

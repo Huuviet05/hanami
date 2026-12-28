@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { diagnostic } from "@/features/content/diagnostics";
 import { useState, type FormEvent } from "react";
 import { AlertTriangle, Save } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
@@ -214,12 +215,12 @@ export function ItemEditorDialog({
         return;
       }
       if (!res.ok) {
-        setError(json.message_vi || tr("Chưa lưu được học liệu. Kiểm tra các trường bắt buộc."));
+        setError(json.message_vi || "Chưa lưu được học liệu. Kiểm tra các trường bắt buộc.");
         return;
       }
       onSaved(item ? tr("Đã lưu {0} (phiên bản mới).", f.code) : tr("Đã tạo bản nháp {0}.", json.code ?? f.code));
     } catch {
-      setError(tr("Lỗi kết nối mạng khi lưu học liệu. Thử lại."));
+      setError("Lỗi kết nối mạng khi lưu học liệu. Thử lại.");
     } finally {
       setBusy(false);
     }
@@ -241,7 +242,7 @@ export function ItemEditorDialog({
           <div role="alert" className="danger-zone flex items-start gap-2 p-3 text-sm text-accent">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>
-              {tr(error)}
+              {diagnostic(tr, error)}
               {conflictVersion !== null && (
                 <span className="mt-1 block text-xs text-muted">
                   {tr("Phiên bản mới nhất trên máy chủ: v")}{conflictVersion}.

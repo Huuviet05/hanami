@@ -121,22 +121,28 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
     await Promise.all(containers.flatMap(node => node?.getAnimations().map(a => a.finished) ?? []));
   });
   await scene.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  const frame = await scene.screenshot({
-    path: test.info().outputPath("jlpt-live.png"), animations: "allow", scale: "css",
-  });
-  const firstInkRow = await page.evaluate(async png => {
-    const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
-    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-    const ctx = new OffscreenCanvas(image.width, 66).getContext("2d")!;
-    ctx.drawImage(image, 0, 0);
-    image.close();
-    const { data, width } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
-    // The cranes are the only dark blue shapes in the light sky above the title.
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] < 100 && data[i + 2] > data[i]) return Math.floor(i / (4 * width));
-    }
-    return -1;
-  }, frame.toString("base64"));
+  // Chromium can return a background-only frame immediately after reload.
+  // Wait for ink, then check the very first painted row, including row zero.
+  let firstInkRow = -1;
+  await expect.poll(async () => {
+    const frame = await scene.screenshot({
+      path: test.info().outputPath("jlpt-live.png"), animations: "allow", scale: "css",
+    });
+    firstInkRow = await page.evaluate(async png => {
+      const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const ctx = new OffscreenCanvas(image.width, 66).getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      image.close();
+      const { data, width } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+      // The cranes are the only dark blue shapes in the light sky above the title.
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] < 100 && data[i + 2] > data[i]) return Math.floor(i / (4 * width));
+      }
+      return -1;
+    }, frame.toString("base64"));
+    return firstInkRow;
+  }, { message: "Live JLPT scene must paint the cranes" }).toBeGreaterThanOrEqual(0);
   expect(firstInkRow).toBeGreaterThanOrEqual(5);
 
   for (const vp of [
@@ -191,7 +197,8 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
     }
     expect(paths[2].samples[20].width).toBeGreaterThan(49);
     for (const link of await page.locator(".jlpt-actions a").all()) {
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      // During resize Chrome may still be applying a fractional translation.
+      await expect.poll(async () => (await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
     await capture(page, vp.name);
   }

@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from "@playwright/test";
 import ExcelJS from "exceljs";
+import { readFile } from "node:fs/promises";
 import { fixture } from "./fixtures/auth-server";
 
 const { state, server, contentStore } = fixture();
@@ -63,6 +64,41 @@ function makeTinyWav(): Buffer {
   return buf;
 }
 
+async function switchLanguage(page: Page, language: string, locale: string) {
+  await page.locator(".language-trigger").click();
+  await page.getByRole("menuitemradio", { name: language }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", locale);
+}
+
+async function checkTranslatedIssues(page: Page) {
+  await switchLanguage(page, "English", "en");
+  const row = page.getByRole("row").filter({ hasText: "VOC-E2E-002" });
+  await expect(row).toContainText("Level must be N5, N4, N3, N2 or N1.");
+  await expect(row).toContainText("Choose N5, N4, N3, N2 or N1.");
+  const csv = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Error report (.csv)" }).click();
+  const text = await readFile(await (await csv).path(), "utf8");
+  expect(text).toContain("How to fix");
+  expect(text).toContain("Row 4 · level: Level must be N5, N4, N3, N2 or N1.");
+  expect(text).toContain("VOC-E2E-002");
+  await switchLanguage(page, "日本語", "ja");
+  await expect(row).toContainText("レベルはN5、N4、N3、N2、N1のいずれかにしてください。");
+  await expect(row).not.toContainText(/Cấp độ phải|Vui lòng chọn/);
+  await expect(row.getByText("N6", { exact: true })).toBeVisible();
+  const xlsx = page.waitForEvent("download");
+  await page.getByRole("button", { name: "エラーレポート（.xlsx）" }).click();
+  const report = new ExcelJS.Workbook();
+  await report.xlsx.readFile(await (await xlsx).path());
+  const sheet = report.getWorksheet("エラーレポート")!;
+  expect(sheet.getCell("H1").text).toBe("修正方法");
+  const cells = JSON.stringify(sheet.getSheetValues());
+  expect(cells).toContain("4行目 · level：レベルはN5");
+  expect(cells).toContain("N6");
+  expect(cells).not.toContain("Cấp độ phải");
+  await switchLanguage(page, "Tiếng Việt", "vi");
+  await expect(row).toContainText("Cấp độ phải là N5");
+}
+
 async function buildSampleVocabXlsx(): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("TuVung");
@@ -100,6 +136,7 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
   await login(page);
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  test.setTimeout(75_000);
   // 1. Overview page preserves legacy buttons & shows real overview counts
   await page.goto("/quan-tri/hoc-lieu");
   await expect(page.getByRole("link", { name: "Tạo bài nháp mới" })).toBeVisible();
@@ -120,6 +157,11 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
     name: "too-large.csv", mimeType: "text/csv", buffer: Buffer.alloc(limit * 1024 * 1024 + 1),
   });
   await expect(page.getByRole("alert").filter({ hasText: `Tệp vượt giới hạn ${limit} MB` })).toBeVisible();
+  await switchLanguage(page, "English", "en");
+  await expect(page.getByRole("alert").filter({ hasText: "The file exceeds " + limit + " MB" })).toBeVisible();
+  await switchLanguage(page, "日本語", "ja");
+  await expect(page.getByRole("alert").filter({ hasText: "上限の" + limit + " MB" })).toBeVisible();
+  await switchLanguage(page, "Tiếng Việt", "vi");
   expect(sent).toBe(false);
   const xlsxBuf = await buildSampleVocabXlsx();
   await page.locator('input[type="file"]').setInputFiles({
@@ -136,8 +178,9 @@ test("IMP · luồng đầy đủ Admin/Editor: Wizard XLSX + sửa lỗi inline
   await page.getByRole("button", { name: /Kiểm tra & xem trước/ }).click();
 
   // Step 4: Validation catches N6 & skips EXAMPLE row
-  await expect(page.getByText("N6")).toBeVisible();
+  await expect(page.locator('tr[data-status="error"]').getByText("N6", { exact: true })).toBeVisible();
   await shot(page, "imp-wizard");
+  await checkTranslatedIssues(page);
   await page.getByRole("button", { name: "Sửa nhanh dòng 4" }).click();
   const levelInput = page.locator("label", { hasText: "level" }).locator("input");
   await levelInput.fill("N5");

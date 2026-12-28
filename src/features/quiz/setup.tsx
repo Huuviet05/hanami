@@ -104,7 +104,7 @@ export function PracticeSetup({
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? tr("Chưa tạo được bài luyện. Hãy thử lại."));
+        setError(body?.message_vi ?? "Chưa tạo được bài luyện. Hãy thử lại.");
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);

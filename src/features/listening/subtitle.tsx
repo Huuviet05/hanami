@@ -49,7 +49,7 @@ export function Subtitle({ code, revision, line, words, pattern, start, pause }:
     setStatus("");
     const message = await saveClip({ code, deck, revision, line: line.id,
       at_ms: Math.round(start * 1000), ...(sense ? { sense } : {}) }).catch(() => null);
-    setStatus(message ?? tr("Chưa lưu được. Hãy kiểm tra lại nguồn và bộ thẻ."));
+    setStatus(message ?? "Chưa lưu được. Hãy kiểm tra lại nguồn và bộ thẻ.");
     lock.current = false;
     setBusy(false);
   }

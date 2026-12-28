@@ -75,7 +75,7 @@ export function MistakeBook({ initial }: { initial: MistakeList }) {
       });
       const body = (await res.json().catch(() => null)) as { attempt_id?: string; message_vi?: string } | null;
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? tr("Chưa tạo được lượt luyện lại."));
+        setError(body?.message_vi ?? "Chưa tạo được lượt luyện lại.");
         return;
       }
       router.push("/luyen-tap/" + body.attempt_id);
