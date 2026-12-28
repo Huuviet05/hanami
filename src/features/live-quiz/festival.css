@@ -182,6 +182,7 @@
   .popup:has(.look-room) {width:min(94vw,32rem);max-height:94dvh;padding:1rem}
   .look-room .look-grid {max-height:clamp(165px,calc(94dvh - 27rem),22rem)}
   .look-grid .live-avatar {width:clamp(48px,8dvh,68px)}
+  .look-room .look-tabs:lang(en) button {flex:1 1 auto;min-width:44px;padding-inline:.1rem}
   .look-room .look-grid {scroll-snap-type:y proximity}
   .look-room .look-grid button {scroll-snap-align:start}
 }

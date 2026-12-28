@@ -56,6 +56,14 @@ test("Festival · browse new looks and keep the mascot when using a set",async({
     await page.getByRole("button",{name:button,exact:true}).press("Enter");
     await pick(tab);
     await pick(option);
+    if(language==="English"){
+      const labels=dialog.locator(".look-tabs button");
+      expect(await labels.evaluateAll(nodes=>nodes.every(node=>{
+        const text=document.createRange();
+        text.selectNodeContents(node);
+        return text.getClientRects().length===1&&node.clientWidth>=44;
+      }))).toBe(true);
+    }
     await shot(language==="English"?"sets-en":"sets-ja");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
