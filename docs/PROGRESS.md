@@ -850,3 +850,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Trên trang Hôm nay và bản học thử, mỗi con hạc bay trong 14 giây từ ngoài mép trái đến khi khuất hẳn bên phải. Cả đàn lượn trên khoảng trời chừa riêng phía trên chữ rồi hạ dần về phía Phú Sĩ. Chế độ giảm chuyển động giữ nguyên cảnh tĩnh.
 - Đã qua build, kiểm tra kiểu, lint các tệp liên quan và 18 ca Chrome. Đo 101 vị trí mỗi con trên bản học thử ở 6 chiều rộng từ 320 đến 1920 px với tiếng Việt, Anh và Nhật. Khoảng cách nhỏ nhất tới chữ trong các mẫu là 8 px.
+
+### Sửa lỗi hạc bị cắt ở mép trên thẻ JLPT
+
+- Tái hiện trên Chrome khi hoạt ảnh đang chạy. Tách đường bay ngang và nhịp lượn dọc thành hai nhóm SVG, giữ độ cao cơ sở trên đường ngang. Bổ sung kiểm thử đọc điểm ảnh trước khi dừng hoạt ảnh để đo tọa độ.
+- Trên thẻ N3 rộng 520 px với tài khoản giả lập, đã kiểm tra 116 khung hình trong hơn 14 giây. Nét hạc cao nhất trong mẫu cách mép trên 11 px. Đã qua build, kiểm tra kiểu, lint các tệp liên quan, 15 ca Chrome học thử và ngôn ngữ cùng 3 ca tài khoản. Ca Hôm nay qua hai lần liên tiếp.

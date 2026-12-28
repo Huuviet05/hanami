@@ -111,6 +111,31 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
   await page.reload();
   await expect(page.locator(".sakura-progress .petal")).toHaveCount(0);
 
+  // Check the live paint before seeking animations. Chrome can report correct
+  // SVG bounds while its compositor draws the cranes against the top edge.
+  const scene = page.locator(".jlpt-scene");
+  await page.locator("main.page-enter").evaluate(async main => {
+    await Promise.all(main.getAnimations().map(a => a.finished));
+  });
+  await scene.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const frame = await scene.screenshot({
+    path: test.info().outputPath("jlpt-live.png"), animations: "allow", scale: "css",
+  });
+  const firstInkRow = await page.evaluate(async png => {
+    const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const ctx = new OffscreenCanvas(image.width, 66).getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    image.close();
+    const { data, width } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    // The cranes are the only dark blue shapes in the light sky above the title.
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 100 && data[i + 2] > data[i]) return Math.floor(i / (4 * width));
+    }
+    return -1;
+  }, frame.toString("base64"));
+  expect(firstInkRow).toBeGreaterThanOrEqual(5);
+
   for (const vp of [
     { w: 1920, h: 1080, name: "r-today-1920" },
     { w: 1366, h: 768, name: "r-today-desktop" },
@@ -121,7 +146,6 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
     await page.setViewportSize({ width: vp.w, height: vp.h });
     await fit(page);
     await expect(page.locator(".home-petal:visible")).toHaveCount(vp.w <= 640 ? 11 : 22);
-    const scene = page.locator(".jlpt-scene");
     const paths = await scene.evaluate(card => {
       const bounds = card.getBoundingClientRect();
       const text = [...card.querySelectorAll("h2, .level-progress, .track, :scope > p")]
@@ -131,20 +155,22 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
         const crossing = animations.find(a => (a as CSSAnimation).animationName === "crane-traverse")!;
         const { delay = 0, duration } = crossing.effect!.getComputedTiming();
         const saved = animations.map(a => a.currentTime);
+        animations.forEach(a => a.pause());
         const samples = Array.from({ length: 41 }, (_, i) => {
-          // Seek the whole bird together, including both wings. Stop just
-          // before the next iteration so we can check the trailing edge.
-          const at = Number(duration) * (1 + Math.min(i / 40, .999)) + delay;
+          // Sample just inside both ends of the cycle to avoid rounding
+          // across the exact instant when the horizontal position resets.
+          const phase = Math.max(.001, Math.min(i / 40, .999));
+          const at = Number(duration) * (1 + phase) + delay;
           animations.forEach(a => { a.currentTime = at; });
           const r = bird.getBoundingClientRect();
           return {
             left: r.left - bounds.left, right: r.right - bounds.right, width: r.width,
-            clear: r.top >= bounds.top && r.bottom < bounds.bottom &&
+            clear: r.top >= bounds.top + 5 && r.bottom < bounds.bottom &&
               text.every(t => r.bottom <= t.top || r.left >= t.right || r.top >= t.bottom),
             opaque: getComputedStyle(bird).opacity === "1",
           };
         });
-        animations.forEach((a, index) => { a.currentTime = saved[index]; });
+        animations.forEach((a, index) => { a.currentTime = saved[index]; a.play(); });
         return samples;
       });
     });

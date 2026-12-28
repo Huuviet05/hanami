@@ -541,24 +541,27 @@
   }
   .fuji-wing-l { --stroke: wing-flap-l; transform-origin: 87% 96%; }
   .fuji-wing-r { --stroke: wing-flap-r; transform-origin: 56% 96%; }
-  /* The horizontal speed stays constant while each bird banks gently.
-     Descend towards Fuji only after clearing the title. */
+  /* Chrome can drop an animated SVG translate when compositing transform
+     on the same node. Keep the cruising height on the horizontal path
+     and animate the gentle rise and dive on a separate group. */
   .jlpt .crane-route {
-    animation: crane-traverse 14s linear infinite, crane-arc 14s ease-in-out infinite;
-    animation-delay: var(--entry);
+    --crossing: 14s;
+    animation: crane-traverse var(--crossing) linear var(--entry) infinite;
   }
-  .jlpt .crane-route:nth-child(1) { --entry: -3.4s; --high: 25px; --low: 42px; --dip: 63px; }
-  .jlpt .crane-route:nth-child(2) { --entry: -10.6s; --high: 38px; --low: 49px; --dip: 80px; }
-  .jlpt .crane-route:nth-child(3) { --entry: -7.1s; --high: 34px; --low: 40px; --dip: 58px; }
+  .jlpt .crane-route:nth-child(1) { --entry: -3.4s; --cruise: 42px; --rise: -14px; --dip: 21px; }
+  .jlpt .crane-route:nth-child(2) { --entry: -10.6s; --cruise: 49px; --rise: -11px; --dip: 31px; }
+  .jlpt .crane-route:nth-child(3) { --entry: -7.1s; --cruise: 41px; --rise: -4px; --dip: 17px; }
+  .jlpt .crane-glide {
+    animation: crane-arc var(--crossing) ease-in-out var(--entry) infinite;
+  }
   @keyframes crane-traverse {
-    from { transform: translateX(-46px); }
-    to { transform: translateX(calc(100% + 46px)); }
+    from { transform: translate(-46px, var(--cruise)); }
+    to { transform: translate(calc(100% + 46px), var(--cruise)); }
   }
   @keyframes crane-arc {
-    0%, 44% { translate: 0 var(--low); }
-    23%, 64% { translate: 0 var(--high); }
-    86% { translate: 0 var(--dip); }
-    100% { translate: 0 var(--high); }
+    0%, 44% { transform: translateY(0); }
+    23%, 64%, 100% { transform: translateY(var(--rise)); }
+    86% { transform: translateY(var(--dip)); }
   }
   @keyframes crane-crossing {
     0%    { transform: translate(142px, 48px); opacity: 0; }
