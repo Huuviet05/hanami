@@ -840,3 +840,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Vẽ lại ba con hạc trên nền Phú Sĩ, mỗi con có nhịp vỗ và lượn riêng. Dành khoảng trời cho đàn hạc, đưa thanh tiến độ JLPT về bên trái và gom hai nút thao tác ở hàng dưới. Khi người dùng chọn giảm chuyển động, đàn hạc đứng yên và lá rơi được ẩn.
 - Trang luyện nghe N3 đổi sang một cột theo chiều rộng của vùng học để các nút vẫn nằm trong màn hình khi phóng to 200%.
 - Đã qua build, lint, kiểm tra kiểu, 175 kiểm thử Node, 28 ca Chrome công khai và 12 ca tài khoản giả lập được chọn. Đã xem lại bố cục sáng, tối, 320–1920 px và kiểm tra chuyển động của cảnh bằng các khung hình từ Chrome.
+
+### Đường bay của đàn hạc
+
+- Ba con hạc lần lượt bay từ trái sang phải, lượn lên trên Phú Sĩ và ra khỏi khung. Mỗi lượt dài 11,2 giây. Nhịp cánh riêng, kích thước chim và hiệu ứng lá phong được giữ nguyên. Khi bật giảm chuyển động, cả đàn đứng yên trong khung.
+- Kiểm thử đo quãng bay thực của từng con hạc ở sáu thời điểm thay vì chỉ kiểm tra tên hiệu ứng. Đã qua build, lint các tệp liên quan, 10 ca Chrome học thử và 3 ca tài khoản giả lập. Ở 320, 360, 390, 640 và 1366 px, đã kiểm tra 81 vị trí mỗi đường bay trên thẻ học thử, không chồng tiêu đề hay thanh tiến độ.

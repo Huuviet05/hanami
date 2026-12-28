@@ -123,11 +123,32 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
     await expect(page.locator(".home-petal:visible")).toHaveCount(vp.w <= 640 ? 11 : 22);
     const scene = page.locator(".jlpt-scene");
     const sky = await scene.boundingBox();
-    const bird = await scene.locator(".bird-3").boundingBox();
-    expect(bird!.width).toBeGreaterThan(49);
-    expect(bird!.x).toBeGreaterThan((await scene.locator("h2").boundingBox())!.x + 123);
-    expect(bird!.y).toBeGreaterThan(sky!.y);
-    expect(bird!.y + bird!.height).toBeLessThan((await scene.locator(".track").boundingBox())!.y);
+    const tracks = await scene.locator(".crane-route").evaluateAll((birds) => birds.map((bird) => {
+      // Sample the rendered path without waiting for a full flight or relying
+      // on the wall clock when Chrome happens to capture the dashboard.
+      const flight = bird.getAnimations()[0];
+      const { delay = 0, duration } = flight.effect!.getComputedTiming();
+      const current = flight.currentTime;
+      const samples = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75].map((phase) => {
+        flight.currentTime = delay + Number(duration) * (1 + phase);
+        const { x, y, width, height } = bird.getBoundingClientRect();
+        return { x, y, width, height, opacity: getComputedStyle(bird).opacity };
+      });
+      flight.currentTime = current;
+      return samples;
+    }));
+    expect(tracks).toHaveLength(3);
+    const bar = await scene.locator(".track").boundingBox();
+    for (const path of tracks) {
+      expect(path.at(-1)!.x - path[0].x).toBeGreaterThan(110);
+      for (const [index, sample] of path.entries()) {
+        if (index) expect(sample.x).toBeGreaterThan(path[index - 1].x);
+        expect(Number(sample.opacity)).toBeGreaterThan(.95);
+        expect(sample.y).toBeGreaterThan(sky!.y);
+        expect(sample.y + sample.height).toBeLessThan(bar!.y);
+      }
+    }
+    expect(tracks[2][3].width).toBeGreaterThan(49);
     for (const link of await page.locator(".jlpt-actions a").all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
@@ -146,6 +167,7 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".home-petals")).toHaveCSS("display", "none");
+  await expect(page.locator(".crane-route").first()).toHaveCSS("animation-name", "none");
   await expect(page.locator(".fuji-wing").first()).toHaveCSS("animation-name", "none");
   await expect(page.locator(".fuji-flock")).toBeVisible();
   await expect(page.locator(".hero-atmosphere")).toHaveCSS("display", "none");

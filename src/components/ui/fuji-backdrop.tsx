@@ -47,21 +47,23 @@ function Cranes() {
   return (
     <g className="fuji-flock" strokeLinejoin="round" strokeLinecap="round">
       {CRANES.map(({ x, y, scale, tilt }, index) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${scale}) rotate(${tilt})`}>
-          <g className={`fuji-bird-flight bird-${index + 1}`}>
-            <g className="fuji-wing fuji-wing-r" fill="var(--wing-shadow)">
-              <path d="M-5 1Q-4-8 0-12L-4-23Q1-21 5-14Q7-10 5 0Z" />
-              <path fill="currentColor" d="M-1-12L-7-22L-3-20L-5-24Q3-21 5-14L3-15L3-12L1-14Z" />
-            </g>
-            <path d="M-9 1L-29 4M-9 2L-26 6" stroke="var(--crane-feet, currentColor)" strokeWidth="1.2" />
-            <path stroke="var(--crane-rim, none)" strokeWidth=".65" fill="currentColor" d="M-18 2Q-11-5 2-3L9-1Q12-1 18-6Q20-9 23-7L30-6L23-5Q20-5 17-2Q11 3 4 3Q-2 6-10 3L-16 5L-13 2Z" />
-            <path fill="#fff8e7" d="M-12 0Q-7-6 5-2L7 1Q2 5-9 2L-6 1Z" />
-            <path d="M6-2Q12 0 19-7" stroke="#fffaf0" strokeWidth=".95" />
-            <path d="M19-7Q21-10 24-7L22-6.3Z" fill="#da4944" />
-            <g className="fuji-wing fuji-wing-l">
-              <path fill="currentColor" d="M4 1Q1-10-9-16Q-17-22-25-21L-20-18L-26-19L-20-15L-25-16L-19-12L-23-12Q-19-8-13-7L-16-6L-11-4L-13-3Q-6 2 4 1Z" />
-              <path fill="#fff9eb" d="M3.5 0Q0-10-10-16L-19-19L-13-14L-18-15L-11-10L-15-11L-9-6L-12-6Q-7-1 3.5 0Z" />
-              <path fill="var(--wing-shadow)" d="M2-1L-11-14L-7-8L-10-9L-5-4L-8-5Z" />
+        <g key={x} className="crane-route" transform={`translate(${x} ${y})`}>
+          <g transform={`scale(${scale}) rotate(${tilt})`}>
+            <g className={`fuji-bird-flight bird-${index + 1}`}>
+              <g className="fuji-wing fuji-wing-r" fill="var(--wing-shadow)">
+                <path d="M-5 1Q-4-8 0-12L-4-23Q1-21 5-14Q7-10 5 0Z" />
+                <path fill="currentColor" d="M-1-12L-7-22L-3-20L-5-24Q3-21 5-14L3-15L3-12L1-14Z" />
+              </g>
+              <path d="M-9 1L-29 4M-9 2L-26 6" stroke="var(--crane-feet, currentColor)" strokeWidth="1.2" />
+              <path stroke="var(--crane-rim, none)" strokeWidth=".65" fill="currentColor" d="M-18 2Q-11-5 2-3L9-1Q12-1 18-6Q20-9 23-7L30-6L23-5Q20-5 17-2Q11 3 4 3Q-2 6-10 3L-16 5L-13 2Z" />
+              <path fill="#fff8e7" d="M-12 0Q-7-6 5-2L7 1Q2 5-9 2L-6 1Z" />
+              <path d="M6-2Q12 0 19-7" stroke="#fffaf0" strokeWidth=".95" />
+              <path d="M19-7Q21-10 24-7L22-6.3Z" fill="#da4944" />
+              <g className="fuji-wing fuji-wing-l">
+                <path fill="currentColor" d="M4 1Q1-10-9-16Q-17-22-25-21L-20-18L-26-19L-20-15L-25-16L-19-12L-23-12Q-19-8-13-7L-16-6L-11-4L-13-3Q-6 2 4 1Z" />
+                <path fill="#fff9eb" d="M3.5 0Q0-10-10-16L-19-19L-13-14L-18-15L-11-10L-15-11L-9-6L-12-6Q-7-1 3.5 0Z" />
+                <path fill="var(--wing-shadow)" d="M2-1L-11-14L-7-8L-10-9L-5-4L-8-5Z" />
+              </g>
             </g>
           </g>
         </g>
