@@ -171,17 +171,22 @@ test("Redesign · Trang Hôm nay, lời chào, Sakura Progress và đa màn hìn
           };
         });
         animations.forEach((a, index) => { a.currentTime = saved[index]; a.play(); });
-        return samples;
+        const distance = samples.at(-1)!.left - samples[0].left;
+        const pixelsPerSecond = distance / (.998 * Number(duration) / 1000);
+        return { samples, pixelsPerSecond };
       });
     });
     expect(paths).toHaveLength(3);
-    for (const path of paths) {
+    for (const { samples: path, pixelsPerSecond } of paths) {
+      // A wider card should extend the trip rather than speed up the flock.
+      expect(pixelsPerSecond).toBeGreaterThan(14);
+      expect(pixelsPerSecond).toBeLessThan(23);
       expect(path[0].left + path[0].width).toBeLessThan(0);
       expect(path.at(-1)!.right - path.at(-1)!.width).toBeGreaterThan(0);
       expect(path.every((point, i) => !i || point.left > path[i - 1].left)).toBe(true);
       expect(path.filter(p => !p.clear || !p.opaque)).toEqual([]);
     }
-    expect(paths[2][20].width).toBeGreaterThan(49);
+    expect(paths[2].samples[20].width).toBeGreaterThan(49);
     for (const link of await page.locator(".jlpt-actions a").all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }

@@ -855,3 +855,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Tái hiện trên Chrome khi hoạt ảnh đang chạy. Tách đường bay ngang và nhịp lượn dọc thành hai nhóm SVG, giữ độ cao cơ sở trên đường ngang. Bổ sung kiểm thử đọc điểm ảnh trước khi dừng hoạt ảnh để đo tọa độ.
 - Trên thẻ N3 rộng 520 px với tài khoản giả lập, đã kiểm tra 116 khung hình trong hơn 14 giây. Nét hạc cao nhất trong mẫu cách mép trên 11 px. Đã qua build, kiểm tra kiểu, lint các tệp liên quan, 15 ca Chrome học thử và ngôn ngữ cùng 3 ca tài khoản. Ca Hôm nay qua hai lần liên tiếp.
+
+### Khôi phục tốc độ bay trên thẻ JLPT
+
+- Thời gian bay thay đổi theo chiều rộng thẻ để giữ tốc độ ngang khoảng 17–20 px/giây như lúc hạc bay trên nền Phú Sĩ. Thẻ rộng 520 px có chu kỳ 30,6 giây, tính cả đoạn ngoài hai mép. Giữ nhịp cánh riêng, hạ đỉnh đường bay của hạc lớn 2 px.
+- Bổ sung kiểm tra tốc độ trong ca Hôm nay. Đã qua build, kiểm tra kiểu, lint tệp kiểm thử và hai lượt Chrome với tài khoản giả lập. Đã đo đường bay ở 6 chiều rộng với 3 ngôn ngữ, không chồng chữ hay cắt cánh ở mép trên.
