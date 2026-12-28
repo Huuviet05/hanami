@@ -28,10 +28,10 @@ export async function sources(user: Member) {
   return { listed, unavailable: !!user && !library };
 }
 
-export async function loadPool(user: Member, id: string) {
+export async function loadDeck(user: Member, id: string) {
   const unit = catalog.units.get(id);
-  if (unit) return unit.pool;
+  if (unit) return unit;
   if (!user) return;
   const library = await getLibrary(user);
-  if (library) return personalPool(library, id, catalog.lookup)?.pool;
+  if (library) return personalPool(library, id, catalog.lookup);
 }

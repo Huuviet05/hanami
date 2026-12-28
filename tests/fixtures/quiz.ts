@@ -189,6 +189,7 @@ const modeLabels: Record<StoredAttempt["mode"], string> = {
 
 export function quizFixture(source = fixtureBank) {
   const attempts = new Map<string, StoredAttempt>();
+  const focus=new Map<string,number>();
   const mistakes = new Map<string, StoredMistake>();
   const createRequests = new Map<string, string>();
   const kanaQuestions = new Map<string, FixtureQuestion>();
@@ -692,6 +693,19 @@ export function quizFixture(source = fixtureBank) {
       return { status: 200, body: { attempt_id: attemptId, replayed: false, total: storedItems.length } };
     }
 
+    if(path==="/rest/v1/rpc/quiz_journal"){
+      const a=attempts.get(String(payload.id));
+      if(!a||a.owner_id!==ownerId)return {status:200,body:{error:"missing"}};
+      if(payload.op==="focus"&&!a.submitted_at){
+        const key=String(payload.itemId);
+        const ms=(payload.spans as number[][]).reduce((n,[from,to])=>n+to-from,0);
+        focus.set(key,(focus.get(key)??0)+ms);
+        return {status:200,body:{ok:true}};
+      }
+      if(payload.op==="classic"&&a.submitted_at)return {status:200,body:{items:Object.fromEntries(a.items.map(q=>
+        [q.item_id,{ms:focus.get(q.item_id)??null,mistake:mistakes.get(ownerId+":"+q.question.id)?.id??null}]))}};
+      return {status:200,body:{error:"denied"}};
+    }
     if (path === "/rest/v1/rpc/read_quiz_attempt") {
       const a = attempts.get(String(input.attempt_id));
       if (!a || a.owner_id !== ownerId) return { status: 200, body: null };

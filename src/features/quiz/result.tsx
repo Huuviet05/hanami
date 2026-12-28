@@ -168,6 +168,9 @@ export function QuizResultView({
                 {tr("Luyện lại")}
               </Link>
             ) : null}
+            <Link href={"/quiz/luot-lam/"+result.attempt_id+"?classic=1"} className={buttonVariants({variant:"outline"})}>
+              {tr("Xem báo cáo chi tiết")}
+            </Link>
             <Link href="/so-loi" className={buttonVariants({ variant: "outline" })}>
               <NotebookPen />
               {tr("Mở sổ lỗi")}

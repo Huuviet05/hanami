@@ -141,7 +141,7 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
     const text = isJsonContent || !path.startsWith("/storage/v1/object/") ? rawBuf.toString("utf8") : "";
     const input = text ? JSON.parse(text) : {};
 
-    if (live && ["/rest/v1/rpc/live_quiz","/rest/v1/rpc/quiz_studio","/rest/v1/rpc/quiz_assignment"].includes(path)) {
+    if (live && ["/rest/v1/rpc/live_quiz","/rest/v1/rpc/quiz_journal","/rest/v1/rpc/quiz_studio","/rest/v1/rpc/quiz_assignment"].includes(path)) {
       return send(await live(input.payload,path.split("/").at(-1)!,String(req.headers["x-hanami-session"]??"")));
     }
 

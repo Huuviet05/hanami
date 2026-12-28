@@ -45,7 +45,7 @@ await sandbox(async db => {
       }
       const {rpc,token,payload}=JSON.parse(body);
       if (req.method !== "POST" || payload.issuer !== "b".repeat(64) ||
-        !["live_quiz","quiz_studio","quiz_assignment"].includes(rpc) || !["","c".repeat(64),"d".repeat(64)].includes(token))
+        !["live_quiz","quiz_journal","quiz_studio","quiz_assignment"].includes(rpc) || !["","c".repeat(64),"d".repeat(64)].includes(token))
         throw Error("Invalid test call");
       const hex = Buffer.from(JSON.stringify(payload)).toString("hex");
       const sql = "set role anon; set request.headers = '{\"x-hanami-session\":\""+token+"\"}'; " +

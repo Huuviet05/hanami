@@ -78,7 +78,8 @@ test("QUI-08 · exclude overlapping aliases, readings, archived and suspended ca
 
 test("Tickets bind user, source snapshot, timestamp and config, never store an answer key", () => {
   const {ticket}=start();
-  assert.deepEqual(Object.keys(readTicket(ctx,ticket,102)).sort(),["config","expires","hints","index","nonce","revision"]);
+  assert.deepEqual(Object.keys(readTicket(ctx,ticket,102)).sort(),["config","expires","hints","index","nonce","revision","run"]);
+  assert.match(readTicket(ctx,ticket,102).run,/^[0-9a-f-]{36}$/);
   assert.equal(readTicket({...ctx,owner:"other"},ticket,101),null);
   assert.equal(readTicket(ctx,ticket+"x",101),null);
   assert.equal(readTicket(ctx,ticket,3_600_100),null);

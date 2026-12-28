@@ -111,11 +111,18 @@ try {
   await expect(page.locator(".studio-row").first()).toBeVisible();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   console.log("PASS Thư viện quiz công khai có nội dung, không tràn 360 px");
-  for (const path of ["/quiz/soan", "/quiz/bao-cao", "/quiz/bai-giao"]) {
+  for (const path of ["/quiz/soan", "/quiz/bao-cao", "/quiz/bai-giao",
+    "/quiz/luot-lam", "/quiz/luot-lam/00000000-0000-4000-8000-000000000000",
+    "/quiz/luot-lam/00000000-0000-4000-8000-000000000000/luyen-lai"]) {
     await page.goto(path);
     await expect(page).toHaveURL(login);
     console.log("PASS Khách cần đăng nhập", path);
   }
+  const clock=await context.request.get("/api/v1/quiz-time");
+  assert.equal(clock.status(),200);
+  assert.ok(Number.isSafeInteger((await clock.json()).now));
+  assert.match(clock.headers()["cache-control"],/no-store/);
+  console.log("PASS Mốc đo thời gian quiz lấy từ máy chủ, không lưu đệm");
   await page.goto("/phong/bai/00000000-0000-4000-8000-000000000000");
   await expect(page.locator(".live-wrap [role=alert]")).toHaveText("Không tìm thấy bài giao.");
   await expect(page.locator(".live-choices")).toHaveCount(0);

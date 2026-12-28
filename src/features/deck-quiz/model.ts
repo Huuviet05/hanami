@@ -25,7 +25,7 @@ export type Review = {
   readings: string[];
 };
 export type Round = { ticket: string; number: number; total: number; question: Question; clues: string[] };
-export type Outcome = { review: Review; next?: Round; retry?: Round };
+export type Outcome = { reportId?:string; review: Review; next?: Round; retry?: Round };
 export const request = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("start"), config }),
   z.strictObject({ action: z.literal("hint"), ticket: z.string().max(524288) }),

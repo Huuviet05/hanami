@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { learner } from "@/features/study/repository";
@@ -21,7 +22,8 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
     <Frame role={user.role}>
       <ActivityTracker />
       <p className="kicker">{tr("Làm bài và kiểm tra")}</p>
-      <h1 className="mb-6">{tr("Luyện tập")}</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2"><h1>{tr("Luyện tập")}</h1>
+        <Link href="/quiz/luot-lam" className="inline-flex min-h-11 items-center font-semibold text-accent">{tr("Lượt làm của tôi")}</Link></div>
       {overview ? (
         <PracticeSetup
           overview={overview}

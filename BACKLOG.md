@@ -1,6 +1,6 @@
 # Danh sách công việc cho web học tiếng Nhật
 
-[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.3.2 đã đánh dấu 74 mục, gồm 45/45 P0, 23/84 P1 và 6/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
+[Đặc tả 2.0](./docs/Dac-ta-web-hoc-tieng-Nhat.md) có 164 yêu cầu. Đến đợt 13.4 đã đánh dấu 77 mục, gồm 45/45 P0, 26/84 P1 và 6/35 P2. Xem [lộ trình đề xuất](#waves-v2). Đánh dấu sau khi hoàn tất triển khai và kiểm tra cả trường hợp thành công lẫn trường hợp biên. Các mục đã được sắp theo quan hệ phụ thuộc.
 
 ## P0 / A · Tài khoản và học liệu (5)
 
@@ -191,13 +191,13 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 12.7 · Tổ chức học liệu | MED-10, OPS-06 | [Thư mục lồng nhau và nhập hàng loạt](./docs/PROGRESS.md#wave-12-7) đã chạy trên Beta. Ghép phụ đề theo tên, báo lỗi từng nguồn, giữ nguyên bản trùng. |
 | 12.8 · Chia sẻ chỉ xem | MED-10, CMS-09, OPS-06 | [Liên kết thư mục hoặc tệp](./docs/PROGRESS.md#wave-12-8) đã kiểm tra trên Beta. Khách xem khi chủ ngoại tuyến. Thu hồi riêng từng liên kết, giới hạn quyền tới từng phần tệp. |
 | Bổ sung · Cây bộ thẻ | DEK-01, DEK-02, SRS-01, OPS-06 | [Ôn cả nhánh, thùng rác và xóa vĩnh viễn](./docs/PROGRESS.md#deck-tree). Xác nhận riêng cho một thẻ, bộ đang mở hoặc toàn tài khoản. |
-| 13.1 · Quiz từ bộ thẻ | QUI-05–08 | [Chọn nhiều và ghép cặp](./docs/PROGRESS.md#wave-13-1) đã nghiệm thu. Có gợi ý và luyện lại. Còn đối chiếu từ đồng nghĩa và lưu cờ dùng gợi ý dài hạn. |
+| 13.1 · Quiz từ bộ thẻ | QUI-05–08 | [Chọn nhiều và ghép cặp](./docs/PROGRESS.md#wave-13-1) đã nghiệm thu. Có gợi ý và luyện lại. Đợt 13.4 lưu cờ dùng gợi ý. Còn đối chiếu từ đồng nghĩa. |
 | 13.1 · Phòng quiz cá nhân | LIV-01–04 | [Ưu tiên sớm theo yêu cầu](./docs/PROGRESS.md#live-quiz). Chủ phòng tạo PIN, duyệt khách, cả phòng trả lời cùng câu và xem bảng điểm. LIV-01 còn chế độ đội nên chưa đóng nhóm phụ thuộc. |
 | 13.2 · Thư viện quiz và thi đội | LIV-01–05, LIV-06, LIV-10 | [Soạn, duyệt, công khai và thi đội](./docs/PROGRESS.md#wave-13-2). Đã có báo cáo theo người và câu. Đợt 13.3 bổ sung nhịp tự làm. Còn cùng mở câu để chữa và đo thời gian chủ động. |
 | 13.3 · Giao bài và sảnh quiz | LIV-09, QUI-08 | [Mã QR, ảnh đại diện, bục xếp hạng, chọn nhiều, đúng/sai và bài tự làm có hạn](./docs/PROGRESS.md#wave-13-3). Luyện từ bộ thẻ chọn từ 1 đến hết số câu hợp lệ. |
 | 13.3.1 · Trận dài và 30 người | LIV-01–05, LIV-10 | [Chọn số câu tới hết bộ, thử 30 phiên cùng gửi](./docs/PROGRESS.md#wave-13-3-1). Đã lưu đủ 450 và 5.640 đáp án trên máy chủ cách ly. |
 | 13.3.2 · Soạn và nhập quiz | QUI-08, LIV-01, LIV-09, LIV-10 | [Soạn 1–500 câu, nhập Excel, CSV hoặc JSON](./docs/PROGRESS.md#wave-13-3-2). Kiểm tra từng dòng trước khi thêm. Dùng cùng quiz để luyện, mở phòng và giao bài. |
-| 13.4 · Phân tích lượt luyện | QUI-07–10 | Lưu lượt nộp bất biến, đo thời gian chủ động theo câu, báo cáo và liên kết bài sửa sai. |
+| 13.4 · Phân tích lượt luyện | QUI-07–10 | [Báo cáo từng lượt cá nhân](./docs/PROGRESS.md#wave-13-4), thời gian chủ động theo câu, số gợi ý và lượt sửa sai độc lập. QUI-08 còn đối chiếu đáp án đồng nghĩa. |
 | 14 · Kho đề | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | Đếm câu thực dùng theo cấp, dạng và khối. Chặn đề thiếu phần, tệp hoặc quyền. Luyện nhanh vẫn hoạt động. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |
@@ -245,7 +245,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] [QUI-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-04) Nhập đáp án tiếng Nhật — Cần QUI-03
 - [x] [QUI-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-05) Chọn nhiều đáp án — Cần QUI-03
 - [x] [QUI-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-06) Ghép cặp từ và nghĩa — Cần QUI-03
-- [ ] [QUI-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-07) Chế độ luyện có gợi ý — Cần QUI-03
+- [x] [QUI-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-07) Chế độ luyện có gợi ý — Cần QUI-03
 - [ ] [QUI-08](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-08) Tạo quiz từ bộ thẻ — Cần DEK-02, QUI-03
 - [ ] [JLT-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-09) Danh mục dạng câu theo cấp và phiên bản — Cần JLT-01, CMS-02
 - [ ] [JLT-02](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-02) Luyện theo dạng câu — Cần JLT-01, JLT-09
@@ -284,7 +284,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [AID-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#aid-03) Giải thích một câu — Cần VOC-02, GRM-01, AID-08
 - [x] [MED-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-06) Ghi âm và đối chiếu — Cần MED-05
 - [ ] [JLT-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-04) Đồng hồ và chuyển phần — Cần JLT-03
-- [ ] [QUI-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-09) Thời gian trả lời theo từng câu — Cần QUI-03, OPS-01
+- [x] [QUI-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-09) Thời gian trả lời theo từng câu — Cần QUI-03, OPS-01
 - [ ] [JLT-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-07) Báo cáo theo kỹ năng — Cần JLT-03, QUI-09
 - [ ] [JLT-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-05) Phần nghe trong chế độ thi — Cần JLT-04, MED-03
 - [ ] [JLT-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-06) Khôi phục lượt thi — Cần JLT-04
@@ -292,7 +292,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [x] [SRS-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-10) Lịch sử và hoàn tác trên từng thẻ — Cần SRS-05
 - [x] [SRS-11](./docs/Dac-ta-web-hoc-tieng-Nhat.md#srs-11) Dự báo số thẻ đến hạn — Cần SRS-01, SRS-04
 - [x] [MED-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#med-10) Thư viện riêng và chỉnh mốc phụ đề — Cần MED-02, MED-03
-- [ ] [QUI-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-10) Phân tích lượt luyện và phương án sai — Cần QUI-09, ERR-01
+- [x] [QUI-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#qui-10) Phân tích lượt luyện và phương án sai — Cần QUI-09, ERR-01
 - [ ] [JLT-11](./docs/Dac-ta-web-hoc-tieng-Nhat.md#jlt-11) Từ kết quả thi đến bài luyện cùng dạng — Cần JLT-08, ERR-07
 - [ ] [PLN-09](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-09) Điểm kinh nghiệm từ hoạt động đã xác nhận — Cần PLN-05, SRS-03, QUI-03
 - [ ] [PLN-10](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-10) Nhiệm vụ ngày và tuần — Cần PLN-09

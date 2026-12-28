@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { pairAt, type Config, type Question } from "./model";
 
 export function Answers({ question, config, selected, select, disabled }: {
-  question: Question; config: Config; selected: number[]; select: (next: number[]) => void; disabled: boolean;
+  question: Question; config: Pick<Config,"direction"|"kind">; selected: number[]; select: (next: number[]) => void; disabled: boolean;
 }) {
   const tr = useI18n();
   const [pending, setPending] = useState<{ side: number; index: number }>();

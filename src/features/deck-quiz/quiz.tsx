@@ -1,4 +1,6 @@
 "use client";
+import {useFocus} from "../quiz-journal/use-focus";
+import {base} from "../quiz-journal/model";
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
@@ -28,6 +30,8 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
   const lock = useRef(false);
   const top = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  const [step,setStep]=useState(0);
+  const finish=useFocus(round?String(step):"",busy||!!outcome||leaving||finished);
   const pairs = config.kind === "pairs";
   const current = props.sources.find(s => s.id === config.source)!;
 
@@ -40,6 +44,7 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
   function move(next?: Round) {
     setOutcome(undefined);
     setSelected(pairs ? [-1,-1,-1,-1] : []);
+    setStep(n=>n+1);
     setRound(next);
     setError("");
   }
@@ -56,7 +61,7 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
     setBusy(true);
     setError("");
     try {
-      const data = await quizStep(input);
+      const data = await quizStep(input,input.action==="check"?await finish():[]);
       if ("error" in data) return setError(data.error);
       if ("review" in data && round) {
         setEntries(prev => [...prev, { question: round.question, review: data.review }]);
@@ -88,13 +93,15 @@ export function DeckQuiz(props: { sources: Source[]; initial: string; unavailabl
         <ArrowLeft size={17}/>{tr(props.signedIn ? "Luyện tập" : "Từ vựng Nhật – Việt")}</Link>}
     <div ref={top} tabIndex={-1} className="dq-stage">
       {!round ? <Setup {...props} config={config} update={v => { setConfig(v); setError(""); }} busy={busy} start={start} />
-        : finished ? <Results entries={entries} original={original} config={config} reset={reset} again={start} busy={busy}
+        : finished ? <>
+          {outcome?.reportId&&<Link href={base+"/"+outcome.reportId} className="studio-link text-accent font-semibold">{tr("Xem báo cáo chi tiết")}</Link>}
+          <Results entries={entries} original={original} config={config} reset={reset} again={start} busy={busy}
           retry={outcome?.retry ? () => {
             setOriginal(original ?? entries);
             setEntries([]);
             setFinished(false);
             move(outcome.retry);
-          } : undefined} />
+          } : undefined} /></>
         : <section className="surface dq-form">
           <div className="dq-counter">
             <strong>{tr("Câu {0}", round.number)} / {round.total}</strong>

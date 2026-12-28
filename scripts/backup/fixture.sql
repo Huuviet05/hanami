@@ -9,6 +9,9 @@ insert into public.profiles(user_id) select id from hanami_private.accounts;
 insert into hanami_private.quiz_sets(owner_id,draft) select id,'{"title":"Quiz","questions":[{}]}' from hanami_private.accounts;
 insert into hanami_private.quiz_assignments(owner_id,deadline,quiz,players)
 select id, now()+interval '24 hours','{"title":"Bài giao","cards":[{"correct":1}]}','[{"name":"A","marks":[{"choice":1}]}]' from hanami_private.accounts;
+insert into hanami_private.quiz_runs(owner_id,id,source,title,total,answered,correct,finished_at)
+select id,gen_random_uuid(),'studio:test','題',1,1,0,now() from hanami_private.accounts;
+insert into hanami_private.quiz_run_answers select owner_id,id,0,'{"outcome":"wrong","ms":13000}' from hanami_private.quiz_runs;
 insert into hanami_private.quiz_reports(id,owner_id,snapshot) select gen_random_uuid(),id,'{"players":[]}' from hanami_private.accounts;
 insert into hanami_private.course_progress(owner_id,term_id,revision,entry)
 select id,'mimi-n3-u01-001',2,'{"level":"N3","unit":1,"stt":1,"schedule":{"due":"2027-01-01T00:00:00Z"}}'

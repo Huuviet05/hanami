@@ -12,6 +12,14 @@ Next.js App Router tách phiên người học khỏi bản mẫu trong trình d
 - Quiz đã lưu giữ định dạng cũ khi thiếu kind. Câu đúng/sai dùng hai phương án. Chọn nhiều dùng bốn bit biểu thị tập lựa chọn, chỉ tính đúng nếu trùng cả tập. Báo cáo thống kê riêng từng lựa chọn nên tổng tỷ lệ có thể vượt 100%.
 - Luyện từ bộ thẻ dùng capacity chung cho giao diện và kiểm tra máy chủ. Chọn một hoặc nhiều dựa vào số từ có nhóm cùng từ loại hợp lệ, ghép cặp dựa vào số nhóm đủ bốn từ. Vé lượt luyện dài được gia hạn khi tiếp tục làm bài.
 
+## Lịch sử quiz cá nhân · 13.4
+
+- Đường dẫn /quiz/luot-lam lấy 30 lượt đã hoàn thành mỗi trang qua quiz_journal. Máy chủ nhận diện chủ sở hữu qua phiên tài khoản, kiểm tra khóa phát hành riêng và giới hạn truy cập bằng RLS. Chỉ máy chủ chuyển dữ liệu sang giao diện. Khách luyện thử không lưu lịch sử trên tài khoản.
+- Với quiz tự soạn và bộ thẻ, máy chủ chấm từng câu, ghi lựa chọn, đáp án, lời giải, cách đọc, cờ gợi ý và thời gian tại thời điểm chấm. Mỗi lần ghi khóa dòng quiz_runs, xác minh nguồn và thứ tự rồi thêm vào quiz_run_answers. Gửi lại cùng lựa chọn giữ bản ghi đầu. Câu cuối đồng thời chốt lượt. RPC từ chối đọc lượt chưa hoàn thành. Lượt dở sau 7 ngày không hoạt động được dọn khi chủ tài khoản bắt đầu ghi lượt khác. Xóa tài khoản xóa cả hai bảng theo khóa ngoại.
+- Các bài trong public.attempts tiếp tục dùng read_quiz_attempt, chỉ mở báo cáo sau khi nộp. Tái sử dụng kết quả và quyền xem của từng câu. Luyện lại qua ID riêng trong Sổ lỗi. Với quiz tự soạn và bộ thẻ, lượt sửa sai đọc bản đã chốt và chỉ nhận đề cùng phương án trước khi trả lời. Lượt mới có mã riêng. Không ghi thay đổi vào lịch FSRS.
+- Trình duyệt hiệu chỉnh performance.now() bằng /api/v1/quiz-time rồi đo các khoảng hiển thị có mạng. Dừng khi ẩn trang, mất mạng, đổi câu hoặc gửi chấm. Luồng quiz theo từng bước tính hợp các khoảng trên máy chủ khi chấm. Với bài cho phép nhiều tab mở cùng mã lượt, lưu int8multirange trong attempt_items.active_windows mỗi 20 giây, khi rời câu và trước khi nộp. Cơ sở dữ liệu cắt theo thời điểm bắt đầu và thời gian máy chủ, gộp khoảng trùng, khóa ghi sau khi nộp. Nếu kết nối gián đoạn, thử gửi lại trong trang đang mở. Nếu đóng hẳn trang trước khi truyền thành công, phần thời gian chưa gửi có thể bị thiếu.
+- Chỉ đưa số đo có dữ liệu vào trung bình. Thời gian dùng cho phân tích cá nhân, không đổi điểm hay hạn thi. Phòng trực tiếp và bài giao dùng báo cáo riêng. Thay đổi schema nằm ở 20261228093306_quiz_journal.sql.
+
 ## Soạn và nhập quiz · 13.3.2
 
 - Trình soạn tại `/quiz/soan` giữ danh sách theo thứ tự và chỉ hiển thị nhóm 10 nút điều hướng cùng một câu đang sửa. `MAX_QUESTIONS` trong `quiz-studio/model.ts` giới hạn 500 câu cho cả bộ soạn, chỉ số lượt luyện (0–499) và bài giao. Tác giả có thể nhập nối tiếp hoặc tự gõ.

@@ -4,7 +4,7 @@ import type { Config, Question, Reply, Request, Review, Word } from "./model";
 import type { Pool } from "./pool";
 
 type Ticket = {
-  config: Config; nonce: string; expires: number; revision: string;
+  config: Config; nonce: string; run?:string; expires: number; revision: string;
   index: number; hints: number; missed?: number[]; focus?: number[];
 };
 type Context = { secret: string; owner: string };
@@ -81,7 +81,7 @@ export function question(ctx: Context, state: Pick<Ticket, "config" | "nonce" | 
 export function play(ctx: Context, input: Request, pool: Pool, now = Date.now()): Reply {
   const revision = mac(ctx, "words:" + JSON.stringify(pool.words));
   const state: Ticket | null = input.action === "start"
-    ? { config: input.config, nonce: randomUUID(), expires: now + 60 * 60_000, revision, index: 0, hints: 0 }
+    ? { config: input.config, nonce: randomUUID(), run:randomUUID(), expires: now + 60 * 60_000, revision, index: 0, hints: 0 }
     : readTicket(ctx, input.ticket, now);
   if (!state || state.revision !== revision) return { error: "Bộ thẻ đã đổi hoặc lượt luyện đã hết hạn. Hãy tạo bài mới." };
   const { config, index } = state;
@@ -115,5 +115,5 @@ export function play(ctx: Context, input: Request, pool: Pool, now = Date.now())
   if (!review.right) missed.push(state.focus?.[index] ?? index);
   if (index + 1 < config.count) return { review, next: show({ ...state, index: index+1, hints:0, missed }) };
   if (!missed.length) return { review };
-  return { review, retry:show({ ...state, index:0, hints:0, focus:missed, missed:[], config:{...config,count:missed.length} }) };
+  return { review, retry:show({ ...state, run:randomUUID(), index:0, hints:0, focus:missed, missed:[], config:{...config,count:missed.length} }) };
 }

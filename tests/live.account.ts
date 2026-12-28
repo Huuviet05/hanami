@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { fixture } from "./fixtures/auth-server";
 import { login } from "./fixtures/auth-emulator";
 
+import {checkJournal} from "./fixtures/quiz-journal";
 import { checkQuizImport } from "./fixtures/quiz-bulk";
 import { runLoad } from "./fixtures/live-load";
 
@@ -243,4 +244,10 @@ test("Studio bulk · xlsx, CSV, JSON, 500 questions, practice, live and assignme
   test.skip(process.env.HANAMI_LIVE_SQL!=="1","Isolated PostgreSQL required");
   test.setTimeout(120000);
   await checkQuizImport(page);
+});
+
+test("QUI-10 · journal, per-item time, private retry and deck snapshots",async({page})=>{
+  test.skip(process.env.HANAMI_LIVE_SQL!=="1","Isolated PostgreSQL required");
+  test.setTimeout(120000);
+  await checkJournal(page);
 });

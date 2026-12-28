@@ -173,6 +173,16 @@ test("QUI-01, QUI-02 & empty state · 7 vs 10 không lặp, lưu nháp qua reloa
   await expect(page.locator("html")).toHaveClass(/dark/);
   await fit(page);
   await capture(page, "d-result-dark");
+  await page.getByRole("link",{name:"Xem báo cáo chi tiết"}).click();
+  await expect(page.locator(".jr-line")).toHaveCount(7);
+  await expect(page.locator(".jr-summary")).toContainText("Đã đo 1/7 câu");
+  await expect(page.locator(".jr-seconds").last()).toHaveText("Chưa đo được");
+  await fit(page);
+  await capture(page,"d-journal-dark");
+  await page.getByRole("button",{name:/Luyện lại \d+ câu/}).click();
+  await expect(page).toHaveURL(/\/luyen-tap\/[0-9a-f-]+$/);
+  expect(page.url()).not.toBe(savedUrl);
+  await expect(page.locator(".quiz-option").first()).toBeVisible();
 
   // Verify reloaded attempt stays submitted and locked.
   await page.goto(savedUrl);
@@ -273,6 +283,7 @@ test("T07, LES-04, ERR-01, ERR-02 & T08 · Gọi món 4/5, gửi lại chống t
   await page.getByRole("button", { name: "Nộp bài" }).click();
   await expect(page.getByText(/Mất kết nối khi nộp bài/)).toBeVisible();
   await page.getByRole("button", { name: "Gửi lại" }).click();
+  await expect.poll(()=>submitIds.length).toBe(2);
   expect(submitIds).toEqual([submitIds[0], submitIds[0]]);
 
   await expect(page.getByRole("heading", { name: "4/5 câu đúng · 80%" })).toBeVisible();

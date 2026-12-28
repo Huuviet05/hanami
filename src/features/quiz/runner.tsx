@@ -2,6 +2,7 @@
 
 import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
+import {useFocus} from "../quiz-journal/use-focus";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -61,6 +62,9 @@ export function QuizRunner({
 
   const safeIndex = Math.min(Math.max(0, index), Math.max(0, items.length - 1));
   const current = items[safeIndex];
+  const [flushing,setFlushing]=useState(false);
+  const busy=sync.submitting||flushing;
+  const flush=useFocus(current?.item_id??"",busy||disabled||sync.submitUnconfirmed,attemptId);
   const answeredCount = items.filter((item) => sync.choices[item.item_id] != null).length;
   const progressRatio = items.length ? (safeIndex + 1) / items.length : 0;
 
@@ -72,9 +76,13 @@ export function QuizRunner({
   }
 
   async function handleSubmit() {
-    if (disabled || sync.submitting) return;
-    const result = await sync.submitAttempt();
-    if (result) onSubmitted(result);
+    if (disabled || busy) return;
+    setFlushing(true);
+    try{
+      if(!sync.submitUnconfirmed)await flush();
+      const result=await sync.submitAttempt();
+      if(result)onSubmitted(result);
+    }finally{setFlushing(false);}
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
@@ -166,6 +174,7 @@ export function QuizRunner({
                 key={item.item_id}
                 type="button"
                 className="quiz-pill"
+                disabled={busy}
                 aria-current={i === safeIndex ? "step" : undefined}
                 data-answered={answered ? "true" : "false"}
                 aria-label={tr("Câu {0}{1}", i + 1, answered ? tr(", đã chọn") : tr(", chưa làm"))}
@@ -204,7 +213,7 @@ export function QuizRunner({
           className="quiz-fieldset"
           data-motion={mode === "jlpt" ? "off" : "on"}
           data-dir={dir}
-          disabled={sync.submitting || sync.status === "stale"}
+          disabled={busy || sync.status === "stale"}
         >
           <legend className="text-lg font-semibold leading-snug sm:text-xl">
             {safeIndex + 1}. {current.prompt}
@@ -283,7 +292,7 @@ export function QuizRunner({
               type="button"
               variant="ghost"
               size="small"
-              disabled={sync.submitting || sync.status === "stale"}
+              disabled={busy || sync.status === "stale"}
               onClick={() => sync.select(current.item_id, null)}
             >
               {tr("Bỏ chọn câu này")}
@@ -305,7 +314,7 @@ export function QuizRunner({
         <Button
           type="button"
           variant="outline"
-          disabled={safeIndex === 0 || sync.submitting}
+          disabled={safeIndex === 0 || busy}
           onClick={() => goTo(safeIndex - 1)}
         >
           <ArrowLeft />
@@ -314,7 +323,7 @@ export function QuizRunner({
 
         <div className="flex flex-wrap items-center gap-2">
           {!isLast && (
-            <Button type="button" variant="soft" disabled={sync.submitting} onClick={() => goTo(safeIndex + 1)}>
+            <Button type="button" variant="soft" disabled={busy} onClick={() => goTo(safeIndex + 1)}>
               {tr("Câu tiếp")}
               <ArrowRight />
             </Button>
@@ -322,10 +331,10 @@ export function QuizRunner({
           <Button
             type="button"
             variant={isLast ? "default" : "ink"}
-            disabled={disabled || sync.submitting || sync.status === "stale"}
+            disabled={disabled || busy || sync.status === "stale"}
             onClick={() => void handleSubmit()}
           >
-            {sync.submitting ? (
+            {busy ? (
               <>
                 <Loader2 size={17} className="motion-safe:animate-spin" />
                 {tr("Đang chấm…")}
