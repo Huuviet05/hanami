@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { Asset, Question } from "../session/question";
 import { label, reference } from "../session/cache";
+import { supplements, shape } from "./edition";
 import { sections, subjects } from "../workbook/plan";
 import { clock, stats, type Item, type Run } from "./model";
 import type { Api } from "./client";
@@ -35,7 +36,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         <p>{tr("Sai {0} · Bỏ trống {1}", wrong.length, blank.length)}</p>
         <p className={s.muted}>{tr("Đây là kết quả tự đối chiếu, không quy đổi sang điểm JLPT.")}</p>
         <p className={s.muted}>{tr("Thời gian từng phần")} · {run.elapsed.map(clock).join(" / ")}</p>
-        <p className={s.muted}>{tr("Kiến thức ngôn ngữ")} · {stats(run.marks, key, items.filter(i => i.subject === "V" || i.subject === "G")).correct}/{items.length - 44}</p>
+        <p className={s.muted}>{tr("Kiến thức ngôn ngữ")} · {stats(run.marks, key, items.filter(i => i.subject === "V" || i.subject === "G")).correct}/{shape(run.period).V + shape(run.period).G}</p>
       </div>
       <div className={s.totals}>
         {sections.map(subject => {
@@ -79,6 +80,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         </div>
         {!locked && <Button onClick={() => grade(true)}>{tr("Chấm lượt luyện")}</Button>}
         <a className={s.minor} href={reference(run.period, item.subject)} target="_blank" rel="noopener noreferrer">LearnWithSubs · {label(run.period)}</a>
+        {supplements[run.period] === item.subject && <a className={s.minor} href={"https://gokakuya.com/en/exams/n3-" + run.period + "/answers"} target="_blank" rel="noopener noreferrer">Gokakuya · {label(run.period)}</a>}
       </aside>
     </div>
   </>;

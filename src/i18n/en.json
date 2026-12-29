@@ -2609,8 +2609,6 @@
   "Bỏ lượt thi này? Bạn sẽ không nhận được điểm.": "Abandon this exam? You will not receive a score.",
   "Bỏ lượt thi": "Abandon exam",
   "Đã dừng vì sự cố nghe": "Stopped due to an audio issue",
-  "Đã nghe hết 28 câu. Hãy nộp bài.": "All 28 recordings have played. Submit your exam.",
-  "Đoạn {0}/28": "Track {0}/28",
   "Phát âm thanh": "Play audio",
   "Chốt đáp án sau {0} giây": "Answer locks in {0}s",
   "Dừng thi vì sự cố nghe? Lượt này được lưu riêng và không tính điểm.": "End due to an audio issue? This exam will be recorded separately without a score.",
@@ -2631,5 +2629,8 @@
   "Về phòng thi": "Exam room",
   "Ngữ pháp và đọc hiểu": "Grammar and reading",
   "Kiến thức ngôn ngữ": "Language knowledge",
-  "Có {0} kỳ đủ cấu trúc để thi thử. Các kỳ khác vẫn mở trong kho luyện tập.": "{0} sessions meet the mock exam format. Other sessions are available for practice."
+  "Đã nghe hết {0} câu. Hãy nộp bài.": "All {0} recordings have played. Submit your exam.",
+  "Đoạn {0}/{1}": "Track {0}/{1}",
+  "Có {0} kỳ thi thử. Số câu thay đổi theo kỳ.": "{0} mock exams. Question counts vary by session.",
+  "Kỳ này dùng thêm học liệu từ Gokakuya.": "This session includes additional material from Gokakuya."
 }

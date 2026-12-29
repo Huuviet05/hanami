@@ -23,7 +23,7 @@ export function Taking({ api, initial, items, display, home }: {
   const item = items[at];
   const listening = run.stage === 2;
   const book = useMemo(() => ({ asset: (name: string) => api.asset(run.id, name) }), [api, run.id]);
-  const locked = expired || busy || !!failure || run.played >= 28;
+  const locked = expired || busy || !!failure || listening && run.played >= items.length;
   const filled = marks.filter(Boolean).length;
   const move = (i: number) => {
     if (locked || listening) return;

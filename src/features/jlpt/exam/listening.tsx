@@ -9,6 +9,7 @@ import s from "./exam.module.css";
 export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<typeof useExam>; name: string }) {
   const tr = useI18n();
   const { run, busy, expired, failure, action, save } = exam;
+  const total = exam.sheet.marks.length;
   const audio = useRef<HTMLAudioElement>(null);
   const position = useRef(run.checkpoint);
   const [attempt, retry] = useState(0);
@@ -17,7 +18,7 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
   const reported = useRef(false);
   useEffect(() => {
     const el = audio.current;
-    if (!el || expired || run.played >= 28) return;
+    if (!el || expired || run.played >= total) return;
     let active = true, url = "";
     api.asset(run.id, name).then(blob => {
       if (!active) return;
@@ -29,7 +30,7 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
       el.pause();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [api, attempt, expired, name, run.id, run.played]);
+  }, [api, attempt, expired, name, run.id, run.played, total]);
 
   useEffect(() => {
     if (expired || failure || busy) return;
@@ -51,7 +52,7 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
     if (el) void el.play().catch(() => set("ready"));
   }
 
-  if (run.played === 28) return <p>{tr("Đã nghe hết 28 câu. Hãy nộp bài.")}</p>;
+  if (run.played === total) return <p>{tr("Đã nghe hết {0} câu. Hãy nộp bài.", total)}</p>;
   return <div className={s.listening}>
     <audio ref={audio} preload="auto"
       onLoadedMetadata={e => {
@@ -69,7 +70,7 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
         }
       }}
       onEnded={() => set("ended")} onError={() => set("error")}/>
-    <div className={s.row}><Headphones size={19}/><strong>{tr("Đoạn {0}/28", run.played + 1)}</strong>
+    <div className={s.row}><Headphones size={19}/><strong>{tr("Đoạn {0}/{1}", run.played + 1, total)}</strong>
       {mode === "playing" && tr("Đang phát")}
       {mode === "load" && tr("Đang tải âm thanh…")}
       {mode === "ready" && <Button disabled={busy || expired || !!failure} onClick={play}><Play/>{tr("Phát âm thanh")}</Button>}

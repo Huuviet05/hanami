@@ -109,14 +109,41 @@ Phiên bản v1 dùng xác nhận quyền học chung từ chủ dự án cho 29
 
 ## Thi thử N3 trên Hanami
 
-Đăng nhập, mở [Thi thử JLPT N3](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu), chọn kỳ, thử loa và xác nhận nghe rõ. Có 13 kỳ đủ cấu trúc trong 29 kỳ của gói v1. Mỗi đề có 35 câu từ vựng, 22 hoặc 23 câu ngữ pháp, 16 câu đọc và 28 câu nghe. Đây là học liệu theo nhãn kỳ từ LearnWithSubs, chưa xác minh là đề gốc do JLPT phát hành.
+Đăng nhập, mở [Thi thử JLPT N3](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu), chọn kỳ, thử loa và xác nhận nghe rõ. Có đủ 29 kỳ trong kho thi thử. Mỗi đề có 34 hoặc 35 câu từ vựng, 22 hoặc 23 câu ngữ pháp, 16 câu đọc và 27 hoặc 28 câu nghe. Đây là học liệu theo nhãn kỳ từ LearnWithSubs, chưa xác minh là đề gốc do JLPT phát hành.
 
 | Phần | Thời gian | Cách làm |
 | --- | --- | --- |
 | Từ vựng | 30 phút | Chọn câu trên phiếu, đánh dấu để xem lại trong phần |
 | Ngữ pháp và đọc hiểu | 70 phút | Dùng chung đồng hồ, chuyển giữa hai nhóm trên phiếu |
-| Nghe hiểu | 40 phút | Phát lần lượt 28 MP3 theo câu, có 5 giây sau mỗi đoạn để chốt lựa chọn |
+| Nghe hiểu | 40 phút | Phát lần lượt 27 hoặc 28 MP3 theo câu, có 5 giây sau mỗi đoạn để chốt lựa chọn |
 
 [Hướng dẫn JLPT 2026, trang 2](https://www.jlpt.jp/reference/pdf/guide_2026.pdf#page=2) là căn cứ thời lượng. Kho cung cấp các đoạn rời, không có bản ghi liền mạch của buổi thi. Bấm phát nếu trình duyệt chặn tự phát. Nếu tải lỗi, thử lại hoặc kết thúc do sự cố để lưu một lượt không tính điểm.
 
 Giờ vẫn chạy khi đóng trang. Đợi thông báo đã lưu trước khi đổi thiết bị. Có thể nghỉ giữa các phần, giới hạn cả lượt là 24 giờ. Nếu mất mạng, kết nối lại và lưu trước hạn. Khi hết giờ chỉ tính phần đã lưu trên máy chủ. Chỉ xem đáp án sau khi hoàn thành toàn bộ bài. Lịch sử lưu số câu đúng và thời gian theo tài khoản. [Điểm JLPT chuẩn hóa](https://www.jlpt.jp/e/about/pdf/scaledscore_e.pdf) không thể suy ra từ tỷ lệ đúng. Luyện lại câu sai hoặc thêm câu bỏ trống chỉ chấm trên trang hiện tại, không đổi lịch sử.
+
+### Đối chiếu 16 kỳ bổ sung · 29/12/2026
+
+Phòng thi dùng gói gốc LearnWithSubs và bản bổ sung riêng cho thi thử. Trang luyện từng kỹ năng vẫn giữ thứ tự v1 để bản nháp cũ tiếp tục trỏ đúng câu. Mỗi liên kết bên dưới dẫn tới nguồn đối chiếu có đáp án, chỉ mở sau khi đã nộp nếu đang làm bài.
+
+| Kỳ | Kết quả rà soát | Tổng câu |
+| --- | --- | ---: |
+| [12/2025](https://gokakuya.com/en/exams/n3-2025-12/answers) | Khôi phục từ vựng 14, đối chiếu bốn phương án phân biệt và cùng vị trí đáp án | 101 |
+| [07/2024](https://gokakuya.com/en/exams/n3-2024-07/answers) | Nghe nhóm 4 câu 3 | 101 |
+| [12/2023](https://gokakuya.com/en/exams/n3-2023-12/answers) | Nghe nhóm 4 câu 1–4 | 101 |
+| [07/2023](https://gokakuya.com/en/exams/n3-2023-07/answers) | Nghe nhóm 1 câu 3–4 và nhóm 4 câu 1–4 | 101 |
+| [07/2022](https://okjlpt.com/zh-Hant/n3/papers/2022-07) | [Gokakuya](https://gokakuya.com/en/exams/n3-2022-07/answers) cũng có 34 câu từ vựng. Giữ nguyên | 100 |
+| [12/2020](https://gokakuya.com/en/exams/n3-2020-12/answers) | Nghe nhóm 4 câu 1–4 | 101 |
+| [12/2017](https://gokakuya.com/en/exams/n3-2017-12/answers) | Nghe nhóm 1 câu 1 và nhóm 4 câu 3 | 102 |
+| [12/2016](https://gokakuya.com/en/exams/n3-2016-12/answers) | Ngữ pháp 14–23, giữ đúng vị trí ★ | 102 |
+| [12/2015](https://gokakuya.com/en/exams/n3-2015-12/answers) | Ngữ pháp 14–23. Câu đọc cuối có bảng tham chiếu riêng | 102 |
+| [12/2014](https://gokakuya.com/en/exams/n3-2014-12/answers) | Ngữ pháp 14–23 | 102 |
+| [07/2014](https://gokakuya.com/en/exams/n3-2014-07/answers) | Ngữ pháp 14–23 | 102 |
+| [12/2013](https://gokakuya.com/en/exams/n3-2013-12/answers) | Ngữ pháp 14–23 | 102 |
+| [07/2013](https://gokakuya.com/en/exams/n3-2013-07/answers) | Ngữ pháp 14–23 | 102 |
+| [12/2012](https://gokakuya.com/en/exams/n3-2012-12/answers) | Ngữ pháp 14–23 | 102 |
+| [12/2011](https://gokakuya.com/en/exams/n3-2011-12/answers) | Nghe nhóm 1 câu 2. [OK JLPT](https://okjlpt.com/en/n3/papers/2011-12) có 27 câu nghe | 101 |
+| [07/2011](https://okjlpt.com/zh-Hans/n3/papers/2011-07) | [Gokakuya](https://gokakuya.com/en/exams/n3-2011-07/answers) cũng có 27 câu nghe. Giữ nguyên | 101 |
+
+- 18 câu nghe dùng MP3 đã có trong bộ nguồn [LearnWithSubs](https://learnwithsubs.uk/vi/jlpt/n3/) nhưng bị loại khỏi gói v1 do thiếu hình, thiếu lựa chọn hoặc hình hỏng. Khớp nhóm, số câu, số phương án và vị trí đáp án với Gokakuya. Dùng hình cùng câu, xác nhận SHA-256 và giải mã qua Chrome. Không chèn lời thoại làm gợi ý.
+- 70 câu ngữ pháp lấy theo đề cùng kỳ của Gokakuya, giữ nội dung và thứ tự phương án. So vị trí được đánh dấu với phần giải của nguồn. Khi so với [bảng tổng hợp độc lập](https://www.scribd.com/document/885818943/%C4%90ap-An-Jlpt-n3-Update-290724), câu 14 tháng 12/2015 có chênh lệch. Giữ đáp án Gokakuya theo thứ tự ghép trong phần giải và vị trí ★ trên [bản đề trang 5](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/De-N3-12-2015.pdf#page=5).
+- Có chênh lệch số phương án đúng giữa hai trang ở một số câu **đã có** trong v1, nhất là đọc hiểu 12/2020. Số thứ tự đơn lẻ không xác định được đáp án nếu các nguồn đảo câu hoặc lựa chọn. Giữ nguyên câu và khóa gốc. Cần thẩm định tiếp các điểm khác biệt với tài liệu độc lập. Chưa xác minh từng kỳ là bản thi chính thức hoặc có hồ sơ cấp phép riêng từ từng nguồn.

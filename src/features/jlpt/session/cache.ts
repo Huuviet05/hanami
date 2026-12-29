@@ -38,13 +38,14 @@ export async function openSessions(file: Blob) {
   return sessionBook(part);
 }
 
-export function sessionBook(part: (name: string) => Promise<ArrayBuffer>) {
+export function sessionBook(part: (name: string) => Promise<ArrayBuffer>,
+  counts: (s: Session) => Record<Subject, number> = s => catalog[s]) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
   return {
     async section(session: Session, subject: Subject) {
       const path = session + "/" + subject;
       const rows: SessionItem[] = JSON.parse(decoder.decode(await part(path + ".json")));
-      if (!rows.length || rows.length !== catalog[session][subject] || rows.some(item =>
+      if (!rows.length || rows.length !== counts(session)[subject] || rows.some(item =>
         ![3, 4].includes(item.choices) || item.choices !== item.options.length ||
         (subject === "L") !== !!item.sound || (subject === "R" && !item.passage))) {
         throw new Error("Invalid section");

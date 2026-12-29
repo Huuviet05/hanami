@@ -2609,8 +2609,6 @@
   "Bỏ lượt thi này? Bạn sẽ không nhận được điểm.": "この模試を中止しますか？採点されません。",
   "Bỏ lượt thi": "受験を中止",
   "Đã dừng vì sự cố nghe": "音声トラブルのため中止",
-  "Đã nghe hết 28 câu. Hãy nộp bài.": "全28問の再生が終了しました。提出してください。",
-  "Đoạn {0}/28": "音声 {0}/28",
   "Phát âm thanh": "音声を再生",
   "Chốt đáp án sau {0} giây": "あと{0}秒で解答を確定",
   "Dừng thi vì sự cố nghe? Lượt này được lưu riêng và không tính điểm.": "音声トラブルのため中止しますか？採点せず記録します。",
@@ -2631,5 +2629,8 @@
   "Về phòng thi": "模試に戻る",
   "Ngữ pháp và đọc hiểu": "文法・読解",
   "Kiến thức ngôn ngữ": "言語知識",
-  "Có {0} kỳ đủ cấu trúc để thi thử. Các kỳ khác vẫn mở trong kho luyện tập.": "模試の形式を満たすのは{0}回です。他の回は練習用に利用できます。"
+  "Đã nghe hết {0} câu. Hãy nộp bài.": "全{0}問の再生が終了しました。提出してください。",
+  "Đoạn {0}/{1}": "音声 {0}/{1}",
+  "Có {0} kỳ thi thử. Số câu thay đổi theo kỳ.": "模試は全{0}回です。問題数は実施回により異なります。",
+  "Kỳ này dùng thêm học liệu từ Gokakuya.": "この回にはGokakuyaの補足教材も含まれます。"
 }

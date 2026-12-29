@@ -3,6 +3,7 @@ import { ArrowRight, AudioLines, BookOpen, Check, Clock3, Headphones, History, T
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { label, type Session } from "../session/cache";
+import { shape, supplements } from "./edition";
 import { clock, minutes, parts, periods, range, type Lobby } from "./model";
 import s from "./exam.module.css";
 
@@ -33,6 +34,7 @@ export function Entrance({ lobby, busy, offset, page, read, start }: {
   const [heard, confirm] = useState(false);
   const active = lobby.history.find(h => h.status === "running" || h.status === "break");
   const chosen = lobby.active ?? period;
+  const { V, G, R, L } = shape(chosen);
   return <>
     <section className={s.cover}>
       <div className={s.seal} aria-hidden="true"><span lang="ja">模擬試験</span><b>N3</b><span>{label(chosen)}</span></div>
@@ -48,7 +50,7 @@ export function Entrance({ lobby, busy, offset, page, read, start }: {
       <ol className={s.plan}>
         {parts.map((part, i) => {
           const Icon = [Type, BookOpen, AudioLines][i];
-          return <li key={part}><Icon aria-hidden size={20}/><strong>{tr(part)}</strong><span>{tr("{0} phút", minutes[i])}</span></li>;
+          return <li key={part}><Icon aria-hidden size={20}/><strong>{tr(part)}</strong><span>{tr("{0} câu", [V, G + R, L][i])} · {tr("{0} phút", minutes[i])}</span></li>;
         })}
       </ol>
     </section>
@@ -69,9 +71,10 @@ export function Entrance({ lobby, busy, offset, page, read, start }: {
         </>}
     </div>
     <div className={s.notes}>
-      <p><Check size={17}/>{tr("Có {0} kỳ đủ cấu trúc để thi thử. Các kỳ khác vẫn mở trong kho luyện tập.", periods.length)}</p>
+      <p><Check size={17}/>{tr("Có {0} kỳ thi thử. Số câu thay đổi theo kỳ.", periods.length)}</p>
       <p><Check size={17}/>{tr("Giờ thi vẫn chạy khi đóng trang. Nghỉ giữa các phần, hoàn thành trong 24 giờ. Nộp hết bài mới xem đáp án.")}</p>
       <p><Check size={17}/>{tr("Đề ôn tập theo nhãn kỳ của LearnWithSubs. Chưa xác minh là nguyên đề do ban tổ chức công bố.")}</p>
+      {supplements[chosen] && <p><Check size={17}/>{tr("Kỳ này dùng thêm học liệu từ Gokakuya.")}</p>}
     </div>
     <h2 className={s.history}><History size={21}/>{tr("Lịch sử thi thử")}</h2>
     {!lobby.history.length && <p className={s.muted}>{tr("Lượt thi đầu tiên của bạn sẽ xuất hiện ở đây.")}</p>}

@@ -18,7 +18,7 @@ begin
  perform set_config('request.headers','{"x-hanami-session":"exam-a"}',true);
  if public.n3_exam(start-'speaker')->>'error' is distinct from 'invalid'
    or public.n3_exam(start-'issuer')->>'error' is distinct from 'denied'
-   or public.n3_exam(start||'{"period":"2025-12"}')->>'error' is distinct from 'invalid'
+   or public.n3_exam(start||'{"period":"2015-07"}')->>'error' is distinct from 'invalid'
    or public.n3_exam(start||'{"assets":{}}')->>'error' is distinct from 'missing' then raise exception 'preflight';end if;
  r:=public.n3_exam(start);
  if r?'key' or r->>'stage' is distinct from '0' or public.n3_exam(start)->>'error' is distinct from 'conflict' then raise exception 'start %',r;end if;

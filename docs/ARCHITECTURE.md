@@ -371,3 +371,7 @@ Có thể đặt `$env:HANAMI_YOUTUBE_STANDARD = "1"` trong phiên kiểm tra ri
 - `POST /api/v1/jlpt/exam` kiểm origin, phiên, tài khoản và lệnh. RPC `n3_exam` yêu cầu phiên và khóa máy chủ, khóa giao dịch theo chủ sở hữu, kiểm phiên bản mỗi lần ghi. `hanami_private.n3_exams` dùng RLS, một lượt mở mỗi người. Bài dở không hẹn giờ, FSRS và bảng điểm khóa học độc lập.
 - Hạn do PostgreSQL đặt. Máy khách đếm theo đồng hồ đơn điệu, cập nhật theo thời gian phản hồi. Khi hết giờ, kể cả khi rời trang, yêu cầu kế tiếp khóa phần trước khi xét thay đổi. Hai phần đầu chuyển sang nghỉ, phần cuối chấm trên máy chủ. Lượt mở quá 24 giờ được đánh dấu bỏ dở. Lỗi nghe có trạng thái kết thúc riêng, không chấm.
 - Chỉ gửi nội dung phần đang mở. Trong phần nghe chỉ cấp tệp câu hiện tại. Đáp án chỉ trả sau khi hoàn tất. Chặn xem điểm chi tiết lượt cũ, chấm luyện trực tuyến và phát lại qua kho trực tuyến cùng kỳ khi đang thi. Không kiểm soát được tài liệu người dùng đã giữ trên máy. Luyện lại trong bộ nhớ trang, không ghi ngược vào kết quả.
+
+### Bản bổ sung cho thi thử N3
+
+Migration 42 thêm bucket riêng `n3-exam`. Quy tắc đọc kiểm phiên, quyền học v1, quyền học v2 và chứng thực máy chủ dành riêng cho v2. Chỉ cho thêm khi có cửa sổ nhập tạm. `edition.ts` chỉ chứa thông tin cấu trúc và chỉ mục toàn vẹn. `storedBook(config, period)` đọc phần bổ sung cho 14 kỳ, giữ khóa chấm tách riêng, dùng lại tệp gốc ở các phần không thay đổi. `storedBook(config)` vẫn chỉ đọc v1. Máy chủ và ứng dụng dùng biên câu theo kỳ. Giữ nguyên các bản ghi v1, không đổi mã câu đã lưu trong chế độ luyện.

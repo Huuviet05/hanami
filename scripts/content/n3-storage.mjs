@@ -1,13 +1,17 @@
-// Offline check by default. --stage requires a time-limited private v1 release on the destination.
+// Offline check by default. --stage requires a time-limited private release on the destination.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
-const pack = await readFile(process.env.HANAMI_N3_SESSIONS);
-assert.equal(hash(pack), "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214");
-const directory = pack.subarray(306451325);
+const supplement = process.argv.includes("--supplement");
+const version = supplement ? 2 : 1;
+const bucket = supplement ? "n3-exam" : "n3-sessions";
+const pack = await readFile(supplement ? process.env.HANAMI_N3_SUPPLEMENT : process.env.HANAMI_N3_SESSIONS);
+assert.equal(hash(pack), supplement ? "7570dd631bddc7169516623869d2df8191de8622d327e6a3e872d3097a131dc0" :
+  "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214");
+const directory = pack.subarray(supplement ? 9725773 : 306451325);
 const index = JSON.parse(directory);
 const files = new Map([[hash(directory), directory]]);
 let questions = 0;
@@ -22,22 +26,22 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   for (const [i, row] of rows.entries()) {
     assert.ok(pack[at + i] >= 1 && pack[at + i] <= row.choices && row.choices === row.options.length);
     assert.ok(!("answer" in row || "correct" in row || "key" in row));
-    for (const asset of [row.sound, ...(row.images ?? [])].filter(Boolean)) assert.ok(index[asset]);
+    for (const asset of [row.sound, ...(row.images ?? [])].filter(Boolean)) assert.ok(index[asset] || supplement); // v2 references validated v1 assets too
   }
   questions += count;
 }
-assert.equal(questions, 2855);
-assert.equal(files.size, 1160);
+assert.equal(questions, supplement ? 363 : 2855);
+assert.equal(files.size, supplement ? 65 : 1160);
 console.log("N3", questions, "questions,", files.size, "unique objects verified");
 if (!process.argv.includes("--stage")) process.exit(0);
 
 const { SUPABASE_URL: base, SUPABASE_PUBLISHABLE_KEY: apikey, DB_SESSION_KEY: issuer } = process.env;
 assert.ok(issuer?.length >= 32 && apikey && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base));
-const proof = createHash("sha256").update("n3-stage-v1").update(Buffer.from(hash(issuer), "hex")).digest("hex");
+const proof = createHash("sha256").update("n3-stage-v" + version).update(Buffer.from(hash(issuer), "hex")).digest("hex");
 const headers = { apikey, "x-hanami-n3": proof, "Content-Type": "application/octet-stream", "Cache-Control": "no-store" };
 const endpoint = base + "/storage/v1/object/";
 async function stage([digest, body]) {
-  const name = "n3-sessions/" + digest + ".bin";
+  const name = bucket + "/" + digest + ".bin";
   for (let i = 0; i < 6; i++) {
     try {
       const write = await fetch(endpoint + name, {

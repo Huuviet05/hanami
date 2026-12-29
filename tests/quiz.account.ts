@@ -207,7 +207,11 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await page.getByRole("link", { name: "Thi thử JLPT N3", exact: true }).click();
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const periods = page.getByLabel("Chọn kỳ thi");
-  await expect(periods.locator("option")).toHaveCount(13);
+  await expect(periods.locator("option")).toHaveCount(29);
+  await periods.selectOption("2022-07");
+  await expect(page.getByText(/140 phút · 100 câu/)).toBeVisible();
+  await periods.selectOption("2011-12");
+  await expect(page.getByText(/27 câu · 40 phút/)).toBeVisible();
   await periods.selectOption("2024-12");
   await expect(btn("Bắt đầu thi")).toBeDisabled();
   await btn("Thử loa").click();

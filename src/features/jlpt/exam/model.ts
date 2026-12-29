@@ -1,11 +1,8 @@
 import { sessions, type Session, type SessionItem } from "../session/cache";
-import { catalog } from "../session/catalog";
 import type { Subject } from "../workbook/plan";
+import { shape } from "./edition";
 
-export const periods = sessions.filter(period => {
-  const { V, G, R, L, omitted } = catalog[period];
-  return !omitted.length && V === 35 && G >= 22 && R === 16 && L === 28;
-});
+export const periods = sessions;
 export const parts = ["Từ vựng", "Ngữ pháp và đọc hiểu", "Nghe hiểu"] as const;
 export const minutes = [30, 70, 40];
 export type Item = SessionItem & { subject: Subject; index: number };
@@ -21,8 +18,9 @@ export type Run = Omit<History, "total" | "created_at"> & {
 export type Sheet = { pos: number; marks: number[]; flags: number[]; checkpoint: number };
 
 export function range(period: Session, stage: number): [number, number] {
-  const end = catalog[period].G + 51;
-  return stage === 0 ? [0, 35] : stage === 1 ? [35, end] : [end, end + 28];
+  const { V, G, R, L } = shape(period);
+  const end = V + G + R;
+  return stage === 0 ? [0, V] : stage === 1 ? [V, end] : [end, end + L];
 }
 
 export function sliceSheet(run: Run): Sheet {
@@ -33,7 +31,14 @@ export function sliceSheet(run: Run): Sheet {
   };
 }
 
-export function validatePaper(items: Item[]) {
+export function validatePaper(items: Item[], period: Session) {
+  const { V, G, R, L } = shape(period);
+  const expected = 'V'.repeat(V) + 'G'.repeat(G) + 'R'.repeat(R) + 'L'.repeat(L);
+  if (items.map(i => i.subject).join('') !== expected) throw Error('Incomplete paper');
+  const sounds = items.filter(i => i.subject === 'L');
+  if (new Set(sounds.map(i => i.sound)).size !== L || sounds.some(i => !i.sound ||
+    ((i.group === 1 || i.group === 4) && !i.images?.length && !i.options.every(Boolean))))
+    throw Error('Incomplete listening');
   const seen = new Set<string>();
   const texts = new Map<string, number>();
   for (const row of items) {
@@ -42,7 +47,9 @@ export function validatePaper(items: Item[]) {
     seen.add(identity);
     if (row.subject === "R" && row.passage) texts.set(row.passage, (texts.get(row.passage) ?? 0) + 1);
   }
-  if ([...texts.values()].join() !== "1,1,1,1,3,3,4,2") throw Error("Incomplete passage");
+  // December 2015 has a separate reference table for the final question.
+  const groups = period === "2015-12" ? "1,1,1,1,3,3,4,1,1" : "1,1,1,1,3,3,4,2";
+  if ([...texts.values()].join() !== groups) throw Error("Incomplete passage");
 }
 
 export function clock(seconds: number) {
