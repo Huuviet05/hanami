@@ -30,8 +30,9 @@ export async function storedBook(config: Settings) {
   // The directory is immutable and contains no account state. Never cache a session or a signed URL.
   if (!index) index = JSON.parse(new TextDecoder().decode(await fetchEntry(directory)));
   const entries = index;
-  return sessionBook(async name => {
+  const descriptor = (name: string) => {
     if (!entries || !Object.hasOwn(entries, name)) throw Error("Unknown asset");
-    return fetchEntry(entries[name]);
-  });
+    return entries[name];
+  };
+  return { ...sessionBook(name => fetchEntry(descriptor(name))), descriptor };
 }

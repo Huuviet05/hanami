@@ -106,3 +106,17 @@ Phiên bản v1 dùng xác nhận quyền học chung từ chủ dự án cho 29
 - Loại 19 câu. Một câu từ vựng tháng 12/2025 trùng phương án, 14 câu nghe thiếu hình hoặc lựa chọn và 4 câu có hình bị hỏng khi giải mã. Giữ số gốc bị khuyết trên phiếu. Khi mở phần có loại câu, xem danh sách trong thông báo. Không suy đoán nội dung thiếu. Một số địa chỉ liên lạc trong đoạn đọc bị nguồn ẩn.
 - Kho học riêng trên Supabase tách khỏi mã ứng dụng. Chỉ mục được đối chiếu với thông số cố định trong `src/features/jlpt/session/catalog.ts`. Đọc từng vùng theo nhu cầu, kiểm SHA-256 trước khi dùng. Khóa chấm nằm ở vùng riêng chỉ đọc khi nộp. Hiển thị chữ và furigana bằng React, không chạy HTML từ nguồn. Tệp cá nhân không phải cơ chế chống gian lận.
 - Kiểm thử tích hợp nhận đường dẫn riêng từ `HANAMI_N3_SESSIONS`. Dùng `pnpm test` và `pnpm test:accounts tests/quiz.account.ts -g "N3 theo kỳ|N3 trực tuyến"`. Không đưa dữ liệu, tệp tạm hay ảnh đề vào Git, Vercel hoặc nhật ký CI.
+
+## Thi thử N3 trên Hanami
+
+Đăng nhập, mở [Thi thử JLPT N3](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu), chọn kỳ, thử loa và xác nhận nghe rõ. Có 13 kỳ đủ cấu trúc trong 29 kỳ của gói v1. Mỗi đề có 35 câu từ vựng, 22 hoặc 23 câu ngữ pháp, 16 câu đọc và 28 câu nghe. Đây là học liệu theo nhãn kỳ từ LearnWithSubs, chưa xác minh là đề gốc do JLPT phát hành.
+
+| Phần | Thời gian | Cách làm |
+| --- | --- | --- |
+| Từ vựng | 30 phút | Chọn câu trên phiếu, đánh dấu để xem lại trong phần |
+| Ngữ pháp và đọc hiểu | 70 phút | Dùng chung đồng hồ, chuyển giữa hai nhóm trên phiếu |
+| Nghe hiểu | 40 phút | Phát lần lượt 28 MP3 theo câu, có 5 giây sau mỗi đoạn để chốt lựa chọn |
+
+[Hướng dẫn JLPT 2026, trang 2](https://www.jlpt.jp/reference/pdf/guide_2026.pdf#page=2) là căn cứ thời lượng. Kho cung cấp các đoạn rời, không có bản ghi liền mạch của buổi thi. Bấm phát nếu trình duyệt chặn tự phát. Nếu tải lỗi, thử lại hoặc kết thúc do sự cố để lưu một lượt không tính điểm.
+
+Giờ vẫn chạy khi đóng trang. Đợi thông báo đã lưu trước khi đổi thiết bị. Có thể nghỉ giữa các phần, giới hạn cả lượt là 24 giờ. Nếu mất mạng, kết nối lại và lưu trước hạn. Khi hết giờ chỉ tính phần đã lưu trên máy chủ. Chỉ xem đáp án sau khi hoàn thành toàn bộ bài. Lịch sử lưu số câu đúng và thời gian theo tài khoản. [Điểm JLPT chuẩn hóa](https://www.jlpt.jp/e/about/pdf/scaledscore_e.pdf) không thể suy ra từ tỷ lệ đúng. Luyện lại câu sai hoặc thêm câu bỏ trống chỉ chấm trên trang hiện tại, không đổi lịch sử.

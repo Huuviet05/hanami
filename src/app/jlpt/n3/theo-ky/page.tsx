@@ -19,8 +19,11 @@ export default async function SessionPage({ searchParams }: PageProps<"/jlpt/n3/
   const subject = latest?.period === period ? latest.subject : null;
   return (
     <Frame role={user.role}>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
       <Link className="inline-flex min-h-11 items-center gap-1 font-semibold text-muted hover:text-accent"
         href="/jlpt?level=N3"><ChevronLeft size={18}/>{tr("Tra cứu JLPT")}</Link>
+      <Link className="inline-flex min-h-11 items-center font-semibold text-accent" href="/jlpt/n3/thi-thu">{tr("Thi thử JLPT N3")}</Link>
+      </div>
       <SessionReader key={user.id + period} owner={user.id} period={period} online={!!latest}
         initialSubject={subject === "G" || subject === "R" || subject === "L" ? subject : "V"}/>
     </Frame>

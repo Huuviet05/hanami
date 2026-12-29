@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/client";
 import type { SessionBook, SessionItem } from "./cache";
 import styles from "./session.module.css";
 
-export function Asset({ book, name }: { book: SessionBook; name: string }) {
+export function Asset({ book, name }: { book: Pick<SessionBook, "asset">; name: string }) {
   const tr = useI18n();
   const [attempt, retry] = useState(0);
   const [src, setSrc] = useState("");
@@ -71,7 +71,7 @@ function Passage({ item }: { item: SessionItem }) {
 }
 
 export function Question({ item, book, mark, correct, choose, locked }: {
-  item: SessionItem; book: SessionBook; mark: number; correct?: number; choose: (n: number) => void; locked: boolean;
+  item: SessionItem; book: Pick<SessionBook, "asset">; mark: number; correct?: number; choose: (n: number) => void; locked: boolean;
 }) {
   const tr = useI18n();
   const showReading = !item.id.startsWith("v");

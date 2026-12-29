@@ -197,6 +197,51 @@ test("JLPT N3 · đủ 28 MP3 tập 2 và lời thoại nối trang, giữ nháp
   expect(requests).toEqual([]);
 });
 
+test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và khóa phần", async ({ page }) => {
+  const pack = process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack, "Requires the approved N3 session data");
+  state.n3 = n3Store(pack!);
+  await login(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/jlpt?level=N3");
+  await page.getByRole("link", { name: "Thi thử JLPT N3", exact: true }).click();
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const periods = page.getByLabel("Chọn kỳ thi");
+  await expect(periods.locator("option")).toHaveCount(13);
+  await periods.selectOption("2024-12");
+  await expect(btn("Bắt đầu thi")).toBeDisabled();
+  await btn("Thử loa").click();
+  await page.getByLabel(/Tôi nghe rõ/).check();
+  await fit(page);
+  const start = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/exam") && r.request().postDataJSON()?.op === "start");
+  await btn("Bắt đầu thi").click();
+  const data = await (await start).json();
+  expect(data.items).toHaveLength(35);
+  expect(data.run.key).toBeUndefined();
+  expect(data.run.solution).toBeUndefined();
+  await expect(page.getByRole("timer")).toHaveText(/30:00|29:5\d/);
+  await btn("Xem lại").press("Space");
+  await expect(btn("Bỏ đánh dấu")).toHaveAttribute("aria-pressed","true");
+  await expect(btn("Nộp phần này")).toBeEnabled();
+  await page.getByRole("group", { name: "Phương án trả lời" }).getByRole("button").first().click();
+  await expect(page.getByText("Đã chọn 1/35 câu")).toBeVisible();
+  await fit(page);
+  await expect(btn("Nộp phần này")).toBeEnabled();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await fit(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  state.n3!.expire();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(btn("Bắt đầu phần thi")).toBeVisible();
+  await expect(btn("Câu trước")).toHaveCount(0);
+  await expect(page.getByText(/Đáp án [1-4]/)).toHaveCount(0);
+  await btn("Bắt đầu phần thi").click();
+  await expect(page.getByRole("timer")).toHaveText(/70:00|69:5\d/);
+  await btn("Câu 23 · Chưa trả lời").click();
+  await expect(page.getByRole("button", {name:"Câu 23 · Chưa trả lời"})).toHaveAttribute("aria-current","step");
+  await fit(page);
+});
+
 test("N3 trực tuyến · tự mở, đồng bộ hai thiết bị, giữ bản mới và chấm sau nộp", async ({ page, browser }) => {
   const pack = process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack, "Requires verified N3 archive");

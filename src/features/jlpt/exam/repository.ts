@@ -1,0 +1,57 @@
+import "server-only";
+import type { Json } from "@/lib/supabase/database";
+import type { Settings } from "@/lib/supabase/client";
+import type { session } from "@/features/account/session";
+import { storedBook } from "../session/storage";
+import type { Session } from "../session/cache";
+import { sections, type Subject } from "../workbook/plan";
+import { range, validatePaper, type Item, type Run } from "./model";
+
+type Member = NonNullable<Awaited<ReturnType<typeof session>>>;
+export async function rpc(user: Member, env: Settings, query: Record<string, Json>) {
+  const { data, error } = await user.db.rpc("n3_exam", { payload: { ...query, issuer: env.issuer } });
+  if (error || !data || Array.isArray(data) || typeof data !== "object") throw Error("Unavailable");
+  return data;
+}
+
+async function paper(env: Settings, period: Session, skills: Subject[]) {
+  const book = await storedBook(env);
+  const groups = await Promise.all(skills.map(s => book.section(period, s)));
+  let index = skills[0] === "V" ? 0 : range(period, skills[0] === "L" ? 2 : 1)[0];
+  const items: Item[] = groups.flatMap((group, i) => group.rows.map(row => ({
+    ...row, subject: skills[i], index: index++,
+  })));
+  return { book, items, groups };
+}
+
+export async function prepare(env: Settings, period: Session) {
+  const { book, items, groups } = await paper(env, period, sections);
+  validatePaper(items);
+  const keys = await Promise.all(groups.map(g => g.submit()));
+  const assets: Record<string, number> = {};
+  for (const row of items) {
+    for (const name of [row.sound, ...(row.images ?? [])]) {
+      if (!name) continue;
+      const [, size, hash] = book.descriptor(name);
+      assets[hash + ".bin"] = size;
+    }
+  }
+  return { assets, solution: keys.flatMap(k => k.key), choices: items.map(i => i.choices) };
+}
+
+export async function questions(env: Settings, run: Run) {
+  if (run.status === "done") return (await paper(env, run.period, sections)).items;
+  if (run.status !== "running") return [];
+  const skills: Subject[] = run.stage === 0 ? ["V"] : run.stage === 1 ? ["G", "R"] : ["L"];
+  const { items } = await paper(env, run.period, skills);
+  return items;
+}
+
+export async function media(env: Settings, run: Run, name: string) {
+  if (run.status !== "done" && (run.status !== "running" || run.stage !== 2 || run.played >= 28))
+    return null;
+  const { items, book } = await paper(env, run.period, ["L"]);
+  if (!items.some(row => (run.status === "done" || row.index === run.pos) &&
+    (row.sound === name || row.images?.includes(name)))) return null;
+  return book.asset(name);
+}

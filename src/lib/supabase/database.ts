@@ -274,6 +274,7 @@ export type Database = {
       quiz_journal: { Args: { payload: Json }; Returns: Json }
       quiz_assignment: { Args: { payload: Json }; Returns: Json }
       quiz_studio: { Args: { payload: Json }; Returns: Json }
+      n3_exam: { Args: { payload: Json }; Returns: Json }
       n3_progress: { Args: { payload: Json }; Returns: Json }
       quiz_wardrobe: { Args: { payload: Json }; Returns: Json }
       live_quiz: { Args: { payload: Json }; Returns: Json }

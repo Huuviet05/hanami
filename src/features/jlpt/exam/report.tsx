@@ -1,0 +1,85 @@
+import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
+import { Asset, Question } from "../session/question";
+import { label, reference } from "../session/cache";
+import { sections, subjects } from "../workbook/plan";
+import { clock, stats, type Item, type Run } from "./model";
+import type { Api } from "./client";
+import s from "./exam.module.css";
+
+export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api }) {
+  const tr = useI18n();
+  const key = run.key!;
+  const { correct, wrong, blank } = stats(run.marks, key, items);
+  const [onlyWrong, setOnlyWrong] = useState(false);
+  const errors = onlyWrong ? wrong : items.filter(i => run.marks[i.index] !== key[i.index]);
+  const [mode, set] = useState<"all" | "wrong" | "blank" | "retry">("all");
+  const [at, move] = useState(0);
+  const [answers, mark] = useState<Record<number, number>>({});
+  const [graded, grade] = useState(false);
+  const book = useMemo(() => ({ asset: (name: string) => api.asset(run.id, name) }), [api, run.id]);
+  const retry = mode === "retry";
+  const rows = retry ? errors : mode === "wrong" ? wrong : mode === "blank" ? blank : items;
+  const item = rows[at], index = item.index;
+  const value = retry ? answers[index] ?? 0 : run.marks[index];
+  const locked = !retry || graded;
+  const choose = (n: number) => mark(prev => ({ ...prev, [index]: n }));
+  const start = (m: typeof mode, mistakes = false) => { setOnlyWrong(mistakes); move(0); set(m); grade(false); mark({}); };
+  return <>
+    <section className={s.summary}>
+      <div>
+        <p className={s.kicker}>N3 · {label(run.period)} · {clock(run.elapsed.reduce((a,b) => a+b,0))}</p>
+        <h1>{tr("Đúng {0}/{1} câu", correct, items.length)} · {Math.round(correct*100/items.length)}%</h1>
+        <p>{tr("Sai {0} · Bỏ trống {1}", wrong.length, blank.length)}</p>
+        <p className={s.muted}>{tr("Đây là kết quả tự đối chiếu, không quy đổi sang điểm JLPT.")}</p>
+        <p className={s.muted}>{tr("Thời gian từng phần")} · {run.elapsed.map(clock).join(" / ")}</p>
+        <p className={s.muted}>{tr("Kiến thức ngôn ngữ")} · {stats(run.marks, key, items.filter(i => i.subject === "V" || i.subject === "G")).correct}/{items.length - 44}</p>
+      </div>
+      <div className={s.totals}>
+        {sections.map(subject => {
+          const list = items.filter(row => row.subject === subject);
+          const result = stats(run.marks, key, list);
+          return <div key={subject}><span>{tr(subjects[subject])}</span>
+            <progress max={list.length} value={result.correct} aria-label={tr(subjects[subject])}/>
+            <b>{result.correct}/{list.length}</b><small>{tr("Bỏ trống {0}", result.blank.length)}</small></div>;
+        })}
+      </div>
+    </section>
+    <div className={s.row}>
+      <Button variant="outline" aria-pressed={mode === "all"} onClick={() => start("all")}>{tr("Tất cả câu hỏi")}</Button>
+      <Button variant="outline" aria-pressed={mode === "wrong"} disabled={!wrong.length} onClick={() => start("wrong")}>{tr("Câu sai")} · {wrong.length}</Button>
+      <Button variant="outline" aria-pressed={mode === "blank"} disabled={!blank.length} onClick={() => start("blank")}>{tr("Bỏ trống {0}", blank.length)}</Button>
+      {!!wrong.length && <Button variant="outline" onClick={() => start("retry", true)}><RotateCcw/>{tr("Luyện lại câu sai")}</Button>}
+      <Button disabled={!wrong.length && !blank.length} onClick={() => start("retry")}><RotateCcw/>{tr("Luyện lại câu sai và bỏ trống")}</Button>
+    </div>
+    {retry && <div className={s.listening} role="status">
+      {graded ? tr("Luyện lại đúng {0}/{1} câu", errors.filter(r => answers[r.index] === key[r.index]).length, errors.length) :
+        tr("Đã chọn {0}/{1} câu", Object.keys(answers).length, errors.length)}
+      {" · "}{tr("Điểm thi ban đầu được giữ nguyên.")}
+    </div>}
+    <div className={s.workspace}>
+      <div className={s.main}>
+        <Question key={index} item={item} book={book} mark={value} correct={locked ? key[index] : undefined} locked={locked} choose={choose}/>
+        {item.sound && <Asset name={item.sound} book={book} key={index}/>}
+        {!locked && !item.options.some(Boolean) && <div className={s.numbers}>
+          {Array.from({length:item.choices},(_,i) => <button key={i} aria-pressed={value === i+1} onClick={() => choose(i+1)}>{i+1}</button>)}
+        </div>}
+      </div>
+      <aside className={s.aside}>
+        <strong>{tr(subjects[item.subject])} · {at+1}/{rows.length}</strong>
+        {locked && <p role="status">{value ? tr("Đã chọn {0}", value) : tr("Chưa trả lời")} · {tr("Đáp án {0}", key[index])}</p>}
+        <div className={s.row}>
+          <Button variant="outline" aria-label={tr("Câu trước")} disabled={!at} onClick={() => move(at-1)}><ArrowLeft/></Button>
+          <select aria-label={tr("Chọn câu")} value={at} onChange={e => move(Number(e.target.value))}>
+            {rows.map((row,i) => <option key={row.index} value={i}>{i+1} · {tr(subjects[row.subject])}</option>)}
+          </select>
+          <Button variant="outline" aria-label={tr("Câu tiếp theo")} disabled={at===rows.length-1} onClick={() => move(at+1)}><ArrowRight/></Button>
+        </div>
+        {!locked && <Button onClick={() => grade(true)}>{tr("Chấm lượt luyện")}</Button>}
+        <a className={s.minor} href={reference(run.period, item.subject)} target="_blank" rel="noopener noreferrer">LearnWithSubs · {label(run.period)}</a>
+      </aside>
+    </div>
+  </>;
+}

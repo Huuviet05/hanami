@@ -3,6 +3,7 @@ import { session } from "@/features/account/session";
 import { settings } from "@/lib/supabase/client";
 import { isSession, type Session } from "@/features/jlpt/session/cache";
 import { catalog } from "@/features/jlpt/session/catalog";
+import { rpc } from "@/features/jlpt/exam/repository";
 import { storedBook } from "@/features/jlpt/session/storage";
 
 const section = { account: z.uuid(), period: z.custom<Session>(isSession), subject: z.enum(["V","G","R","L"]) };
@@ -30,6 +31,17 @@ export async function POST(request: Request) {
     const user = await session();
     if (!user) return reply(401);
     if (user.id !== command.account) return reply(403);
+    if (command.action === "submit" || command.action === "asset") {
+      const gate = await rpc(user, env, { op: "gate" });
+      if (gate.error) return reply(403);
+      if (isSession(gate.active)) {
+        if (command.action === "submit" && gate.active === command.period) return reply(403);
+        if (command.action === "asset") {
+          const { rows } = await (await storedBook(env)).section(gate.active, "L");
+          if (rows.some(row => row.sound === command.name || row.images?.includes(command.name))) return reply(403);
+        }
+      }
+    }
     if (command.action === "asset") {
       // Storage rechecks the app session and release status on each read.
       const asset = await (await storedBook(env)).asset(command.name);

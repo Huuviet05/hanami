@@ -62,6 +62,9 @@ try {
       `);
       await db.sql(`
         select hanami_private.award_quiz(id,'live',gen_random_uuid(),2,now()) from hanami_private.accounts where firebase_uid='drill-1';
+        insert into hanami_private.n3_exams(owner_id,period,created_at,started_at,updated_at,deadline,marks,choices,solution)
+          select id,'2024-12',now(),now(),now(),now()+interval '30 minutes',array_fill(0,array[101]),
+             array_fill(4,array[101]),array_fill(2,array[101]) from hanami_private.accounts where firebase_uid='drill-1';
         insert into hanami_private.n3_drafts(owner_id,period,subject,position,marks)
           select id,'2026-07','R',2,'[1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]' from hanami_private.accounts where firebase_uid='drill-1';
         update hanami_private.accounts set quiz_look=31680,quiz_look_revision=3 where firebase_uid='drill-1';
@@ -188,6 +191,7 @@ try {
       assert.equal(await db.sql("select score from public.attempts;"), "4");
       assert.equal(await db.sql("select firebase_uid from hanami_private.accounts;"), "drill-1");
       assert.equal(await db.sql("select quiz_look||':'||quiz_look_revision from hanami_private.accounts;"), "31680:3");
+      assert.equal(await db.sql("select cardinality(marks) from hanami_private.n3_exams;"), "101");
       assert.equal(await db.sql("select marks->>2 from hanami_private.n3_drafts;"), "2");
       assert.equal(await db.sql("select sum(xp) from hanami_private.quiz_xp;"), "19");
       assert.equal(await db.sql("select count(*) from hanami_private.sessions;"), "0");

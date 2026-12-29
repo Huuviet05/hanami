@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { directory } from "../../src/features/jlpt/session/catalog";
 
@@ -19,7 +19,31 @@ export function n3Store(path: string) {
   const last = new Map<string, RecordDraft>();
   const proof = createHash("sha256").update("n3-read-v1")
     .update(createHash("sha256").update("b".repeat(64)).digest()).digest("hex");
+  // Browser fixture. PostgreSQL transitions and ownership are checked in n3_exam.sql.
+  let exam = { id: randomUUID(), period:"", revision:1, status:"running", stage:0, pos:0,
+    deadline: "", marks: Array<number>(101).fill(0), flags: [] as number[], checkpoint:0, played:0, faults:0 };
   return {
+    expire() { exam.deadline = new Date(0).toISOString(); },
+    exam(cmd: { op:string; period:string; marks:number[]; pos:number; flags:number[]; solution:number[] }) {
+      const now = new Date().toISOString();
+      if (cmd.op === "list") return { available:true, active:null, history:[] };
+      if (cmd.op === "start") {
+        if (cmd.solution.length !== 101) throw Error("Missing key");
+        exam.period = cmd.period;
+        exam.deadline = new Date(Date.now()+1800000).toISOString();
+      } else if (cmd.op === "read" && exam.deadline < now) {
+        exam = { ...exam, stage:1, pos:35, status:"break" };
+      } else if (cmd.op === "next") {
+        exam.status = "running";
+        exam.deadline = new Date(Date.now()+4200000).toISOString();
+      } else if (cmd.op === "save") {
+        exam.marks.splice(exam.stage ? 35 : 0, cmd.marks.length,...cmd.marks);
+        exam.pos=cmd.pos;
+        exam.flags=cmd.flags;
+      }
+      exam.revision++;
+      return {...exam, now, saved:now};
+    },
     object(name: string, token: unknown) {
       if (token === proof) return objects.get(name);
     },

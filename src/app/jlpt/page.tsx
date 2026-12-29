@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays } from "lucide-react";
+import { BookOpen, CalendarDays, Timer } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
@@ -32,7 +32,8 @@ export default async function JlptPage({ searchParams }: PageProps<"/jlpt">) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>{tr("Tra cứu JLPT")}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/jlpt/n3/theo-ky" className={buttonVariants()}><CalendarDays/>{tr("Luyện N3 theo kỳ")}</Link>
+          <Link href="/jlpt/n3/thi-thu" className={buttonVariants()}><Timer/>{tr("Thi thử JLPT N3")}</Link>
+          <Link href="/jlpt/n3/theo-ky" className={buttonVariants({ variant: "outline" })}><CalendarDays/>{tr("Luyện N3 theo kỳ")}</Link>
           <Link href="/jlpt/n3" className={buttonVariants({ variant: "outline" })}><BookOpen/>{tr("Làm bài N3 từ tuyển tập chính thức")}</Link>
         </div>
       </div>

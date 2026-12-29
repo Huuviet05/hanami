@@ -80,6 +80,10 @@ export function verifyBackupManifest(manifest, payloadBuffer = null, nowMs = Dat
       errors.push("Thiếu hoặc sai số dòng bảng bộ từ vựng dùng chung.");
     }
   }
+  if ((manifest.exam_digest !== undefined || counts?.n3_exams !== undefined) &&
+      (!Number.isSafeInteger(counts?.n3_exams) || counts.n3_exams < 0 ||
+       typeof manifest.exam_digest!=="string" || !/^[a-f0-9]{64}$/.test(manifest.exam_digest)))
+    errors.push("Thiếu đối soát thi thử N3.");
   if ((manifest.n3_digest !== undefined || counts?.n3_drafts !== undefined) &&
       (!Number.isSafeInteger(counts?.n3_drafts) || counts.n3_drafts < 0 ||
        typeof manifest.n3_digest!=="string" || !/^[a-f0-9]{64}$/.test(manifest.n3_digest)))
