@@ -72,7 +72,7 @@ export function sessionBook(part: (name: string) => Promise<ArrayBuffer>) {
 
 export type Loaded = {
   rows: SessionItem[];
-  submit: (sheet: Draft) => Promise<{ key: number[] }>;
+  submit: (sheet: Draft, revision?: number) => Promise<{ key: number[] }>;
   sync?: Sync;
 };
 export type SessionBook = {

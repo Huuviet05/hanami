@@ -1262,3 +1262,12 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Migration 40 đã áp dụng. Kiểm tra đọc 1.160 đối tượng ở mức chính sách bằng giao dịch hoàn tác. Không thay đổi điểm hoặc quyền tài khoản cũ. Bản sao trước và sau nâng cấp đều đã phục hồi cách ly với 114 tệp động. Bản sao tĩnh N3 đã giải mã và khớp SHA-256. Tác vụ Windows 03:00 dùng bộ 40 migration. Xem [quy trình sao lưu](BACKUP_RESTORE.md).
 - Đạt 244/244 kiểm thử với ba gói thật, 29 nhóm SQL, diễn tập sao lưu, lint, typecheck, build và 14/14 ca Chrome chọn lọc. Kiểm thử hai ngữ cảnh trình duyệt dùng Firebase Emulator và máy chủ thử đọc đúng byte từ gói gốc. Kiểm tra xung đột, ảnh và phát MP3, bàn phím, 360 px, chữ 200% và chế độ tệp cũ.
 - [Mã 900a259](https://github.com/Huuviet05/hanami/commit/900a25922d4aba4f02d7e5b92124f942e63c8e5d) đã lên [Vercel Beta](https://vercel.com/veito/hanami-nihongo/89NkAszyPjnYiLwHxJqpgqbFKeSE). Đạt 48 kiểm tra Beta. API riêng từ chối khách mở, lưu và nộp (401), từ chối nguồn gửi sai (403). Storage từ chối đọc công khai, đọc khi thiếu phiên và dùng lại quyền nhập. Đối soát sau phát hành còn 2 tài khoản, 2 lượt, 114 tệp cũ, không còn tài khoản kiểm tra. Chưa chạy trọn luồng bằng tài khoản cá nhân trên Beta.
+
+<a id="wave-14-n3-sync"></a>
+
+## Đợt 14 · Kiểm tra bài dở trên Beta · 29/12/2026
+
+- Dùng tài khoản học viên kỹ thuật riêng trên Supabase thật, hai phiên độc lập trên Chrome máy tính và Chrome mô phỏng Pixel 5. Không thử đăng nhập Google hoặc thiết bị vật lý. Đối chiếu khóa đáp án phần nghe tháng 12/2025 với gói đã kiểm tra. Hai phiên cùng báo 1 đúng, 1 sai, 26 trống. Đã kiểm tra tín hiệu âm thanh, phát và tua ba MP3 cùng ảnh minh họa.
+- Trước khi sửa, tab máy tính mở sẵn vẫn chấm phiếu trắng tháng 12/2024 khi điện thoại đã lưu câu đầu. Khi ngắt kết nối tải âm thanh cũng không có cách thử lại tại câu.
+- Kiểm tra bản mới khi quay lại tab, có mạng hoặc bấm đồng bộ. Giữ thay đổi cục bộ trong lúc đang ghi hoặc lưu lỗi. Chặn nộp khi chưa lưu và từ chối phiếu khác bản trên máy chủ trước khi trả đáp án, kể cả với tab cũ. Cho thử lại ảnh hoặc âm thanh tại chỗ.
+- Lint, typecheck, build, 244/244 ca tự động và 15/15 ca Chrome chọn lọc đạt. Bao gồm mô phỏng lỗi mạng khi lưu, đồng bộ khi quay lại, chống chấm bài cũ và tải lại MP3.

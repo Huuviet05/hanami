@@ -22,7 +22,7 @@ export function SessionReader({ owner, period, online, initialSubject }: {
   const [attempt, retry] = useState(0);
   const [dirty, setDirty] = useState<"clear" | "saving" | "failed">("clear");
   const leave = () => {
-    if (dirty === "clear" || !book) return true;
+    if (dirty === "clear") return true;
     if (!window.confirm(tr("Lựa chọn chưa đồng bộ. Rời phần này có thể mất thay đổi. Tiếp tục?"))) return false;
     setDirty("clear");
     return true;

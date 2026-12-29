@@ -5,7 +5,8 @@ import { useI18n } from "@/i18n/client";
 import { selfCheck } from "../answer-sheet";
 import type { Workbook } from "./pack";
 import { useDraft } from "./use-draft";
-import type { Draft, Sync } from "../session/cloud";
+import { SyncStatus } from "./sync-status";
+import { DraftConflict, type Draft, type Sync } from "../session/cloud";
 import { plan, type Edition, type Subject } from "./plan";
 import { AudioPlayer, Paper } from "./media";
 import styles from "./workbook.module.css";
@@ -30,7 +31,7 @@ type Sheet = { key: number[] };
 export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, items, submitSheet, paper, audio, sync, reload, setDirty }: {
   storageKey: string;
   items: T[];
-  submitSheet: (sheet: Draft) => Promise<R>;
+  submitSheet: (sheet: Draft, revision?: number) => Promise<R>;
   sync?: Sync;
   reload?: () => void;
   setDirty?: (dirty: "clear" | "saving" | "failed") => void;
@@ -41,10 +42,11 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
   audio?: (item: T) => ReactNode;
 }) {
   const tr = useI18n();
-  const { draft, persist, state } = useDraft(storageKey, items, sync, setDirty);
   const [review, setReview] = useState<R>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
+  const info = useDraft(storageKey, items, sync, setDirty, !!review || checking);
+  const { draft, persist, state } = info;
   const { marks, at } = draft;
   const item = items[at];
   const total = marks.length;
@@ -70,12 +72,15 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
   }
 
   async function submit() {
-    if (checking || review) return;
+    if (checking || review || !info.canSubmit) return;
     if (filled < total && !window.confirm(tr("Còn {0} câu trống. Nộp phần này để xem đáp án?", total - filled))) return;
     setChecking(true);
     setError(false);
-    try { setReview(await submitSheet(draft)); }
-    catch { setError(true); }
+    try { setReview(await submitSheet(draft, info.version())); }
+    catch (cause) {
+      if (cause instanceof DraftConflict) info.conflict();
+      else setError(true);
+    }
     finally { setChecking(false); }
   }
 
@@ -122,17 +127,9 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
             <span>{tr("Đã chọn {0}/{1} câu", filled, total)}</span>
             {review
               ? <Button variant="outline" size="small" onClick={retry}><RotateCcw/>{tr("Làm lại")}</Button>
-              : <Button size="small" onClick={submit} disabled={checking}>{tr("Nộp phần này")}</Button>}
+              : <Button size="small" onClick={submit} disabled={checking || !info.canSubmit}>{tr("Nộp phần này")}</Button>}
           </div>
-          {sync && (
-            <div className="text-sm text-muted" role={state === "failed" || state === "conflict" ? "alert" : "status"}>
-              {state === "saving" ? tr("Đang lưu…") : state === "failed" ? (
-                <>{tr("Chưa lưu được. Giữ trang này mở và thử lại.")} <Button variant="outline" onClick={() => void persist(draft)}>{tr("Lưu lại")}</Button></>
-              ) : state === "conflict" ? (
-                <>{tr("Thiết bị khác đã lưu bản mới hơn. Lựa chọn trên trang này chưa được lưu.")} <Button variant="outline" onClick={reload}>{tr("Tải bản mới")}</Button></>
-              ) : state === "saved" || sync.initial ? tr("Đã lưu vào tài khoản") : tr("Tự lưu theo tài khoản")}
-            </div>
-          )}
+          {sync && <SyncStatus info={info} reload={reload} started={!!sync.initial}/>}
           {error && <p role="alert">{sync ? tr("Chưa chấm được bài. Hãy thử lại.") : tr("Không đọc được đáp án. Hãy mở lại gói đề nguyên gốc.")}</p>}
           {!sync && state === "failed" && <p role="alert">{tr("Không lưu được trên máy. Đổi phần hoặc tải lại sẽ mất lựa chọn mới.")}</p>}
         </div>

@@ -2574,5 +2574,12 @@
   "Kho trực tuyến tạm thời chưa sẵn sàng.": "現在オンライン問題集は利用できません。",
   "Chưa mở được đề. Kiểm tra kết nối hoặc đăng nhập lại.": "問題を開けません。接続を確認するか、再ログインしてください。",
   "Đang mở đề…": "問題を読み込み中…",
-  "Luyện trực tiếp trên Hanami": "Hanamiで練習"
+  "Luyện trực tiếp trên Hanami": "Hanamiで練習",
+  "Bài trên thiết bị khác mới hơn. Tải bản mới để tiếp tục. Thay đổi chưa lưu ở đây sẽ bị bỏ.": "別の端末で更新されました。続けるには最新版を読み込んでください。この端末の未保存の変更は失われます。",
+  "Đang kiểm tra bài dở…": "解答の保存状況を確認中…",
+  "Chưa kiểm tra được bài trên thiết bị khác.": "他の端末の解答を確認できませんでした。",
+  "Đã cập nhật từ thiết bị khác": "別の端末の解答を反映しました",
+  "Kiểm tra bài trên thiết bị khác": "他の端末の変更を確認",
+  "Không tải được âm thanh.": "音声を読み込めませんでした。",
+  "Không tải được hình minh họa.": "図を読み込めませんでした。"
 }

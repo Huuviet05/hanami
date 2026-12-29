@@ -9,8 +9,9 @@ const section = { account: z.uuid(), period: z.custom<Session>(isSession), subje
 const sheet = { marks: z.array(z.int().min(0).max(4)).min(1).max(35), at: z.int().min(0).max(34) };
 const input = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("open"), ...section }),
+  z.strictObject({ action: z.literal("progress"), ...section }),
   z.strictObject({ action: z.literal("save"), ...section, ...sheet, revision: z.int().min(0).max(999999999) }),
-  z.strictObject({ action: z.literal("submit"), ...section, ...sheet }),
+  z.strictObject({ action: z.literal("submit"), ...section, ...sheet, revision: z.int().nonnegative().optional() }),
   z.strictObject({ action: z.literal("asset"), account: z.uuid(), name: z.string().regex(/^[a-f0-9]{16}\.(mp3|png)$/) }),
 ]);
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       return new Response(asset, { headers: { ...headers, "Content-Type": asset.type } });
     }
     const { period, subject } = command;
-    if (command.action !== "open" && (command.marks.length !== catalog[period][subject] ||
+    if ("marks" in command && (command.marks.length !== catalog[period][subject] ||
         command.at >= command.marks.length)) return reply(400);
     const payload = command.action === "save"
       ? { period, subject, at: command.at, marks: command.marks, revision: command.revision }
@@ -46,6 +47,15 @@ export async function POST(request: Request) {
     if (data.error === "conflict") return reply(409);
     if (data.error || typeof data.revision !== "number") return reply(400);
     if (command.action === "save") return reply(200, { revision: data.revision });
+    if (command.action === "progress") return reply(200, data);
+    // Older tabs may not yet send a revision. In either case, never grade
+    // answers different from the latest saved sheet for this account.
+    if (command.action === "submit") {
+      const saved = data.revision === 0 ? command.marks.map(() => 0) : data.marks;
+      if ((command.revision !== undefined && command.revision !== data.revision) ||
+          !Array.isArray(saved) || saved.length !== command.marks.length ||
+          command.marks.some((mark, i) => mark !== saved[i])) return reply(409);
+    }
     const book = await storedBook(env);
     const section = await book.section(period, subject);
     if (command.action === "open") return reply(200, { rows: section.rows, draft: data });

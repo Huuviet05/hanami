@@ -2,9 +2,12 @@ import type { Loaded, Session, SessionBook, SessionItem } from "./cache";
 import type { Subject } from "../workbook/plan";
 
 export type Draft = { at: number; marks: number[] };
+export class DraftConflict extends Error {}
+export type Snapshot = Draft & { revision: number };
 export type Sync = {
-  initial: Draft | null;
-  save: (draft: Draft) => Promise<"saved" | "conflict">;
+  initial: Snapshot | null;
+  latest: () => Promise<Snapshot>;
+  save: (draft: Draft, revision: number) => Promise<number>;
 };
 
 export function cloudBook(account: string): SessionBook {
@@ -19,6 +22,7 @@ export function cloudBook(account: string): SessionBook {
 
   async function read(body: object) {
     const response = await call(body);
+    if (response.status === 409) throw new DraftConflict();
     if (!response.ok) throw Error("Unavailable");
     return response;
   }
@@ -29,22 +33,21 @@ export function cloudBook(account: string): SessionBook {
     },
     async section(period: Session, subject: Subject): Promise<Loaded> {
       const target = { period, subject };
-      const { rows, draft }: { rows: SessionItem[]; draft: Draft & { revision: number } } =
+      const { rows, draft }: { rows: SessionItem[]; draft: Snapshot } =
         await (await read({ ...target, action: "open" })).json();
-      let revision = draft.revision;
       return {
         rows,
-        async submit(sheet) {
-          return (await read({ ...target, action: "submit", ...sheet })).json();
+        async submit(sheet, revision) {
+          return (await read({ ...target, action: "submit", revision, ...sheet })).json();
         },
         sync: {
-          initial: revision ? { marks: draft.marks, at: draft.at } : null,
-          async save(sheet) {
-            const response = await call({ ...target, action: "save", ...sheet, revision });
-            if (response.status === 409) return "conflict";
-            if (!response.ok) throw Error("Save failed");
-            revision = (await response.json()).revision;
-            return "saved";
+          initial: draft.revision ? draft : null,
+          async latest() {
+            return (await read({ ...target, action: "progress" })).json();
+          },
+          async save(sheet, revision) {
+            const response = await read({ ...target, action: "save", ...sheet, revision });
+            return (await response.json()).revision;
           },
         },
       };

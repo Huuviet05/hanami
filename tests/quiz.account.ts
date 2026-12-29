@@ -258,6 +258,75 @@ test("N3 trực tuyến · tự mở, đồng bộ hai thiết bị, giữ bản
   } finally { await phone.close(); }
 });
 
+test("N3 trực tuyến · tab cũ không được chấm, lấy bản mới và thử lại MP3 khi mất mạng", async ({ page }) => {
+  const pack = process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack, "Requires verified N3 archive");
+  const store = n3Store(pack!);
+  state.n3 = store;
+  await login(page);
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const response = (action: string) => page.waitForResponse(r =>
+    r.url().endsWith("/api/v1/jlpt/n3") && r.request().postDataJSON()?.action === action);
+  const open = response("open");
+  await page.goto("/jlpt/n3/theo-ky?ky=2024-12");
+  const { account, period, subject } = (await open).request().postDataJSON();
+  await expect(btn("Câu 1 · Chọn 1")).toBeVisible();
+
+  const marks = Array(35).fill(0);
+  marks[0] = 1;
+  store.progress(account, { period, subject, revision: 0, at: 0, marks });
+  const submit = response("submit");
+  page.once("dialog", d => d.accept());
+  await btn("Nộp phần này").click();
+  const stale = await submit;
+  expect(stale.status()).toBe(409);
+  // Exercise an older tab that did not yet send a revision. Inspect the
+  // response through the request context, independent of Chrome's body cache.
+  const legacy = await page.request.post("/api/v1/jlpt/n3", {
+    headers: { origin: new URL(page.url()).origin },
+    data: { account, period, subject, action: "submit", marks: Array(35).fill(0), at: 0 },
+  });
+  expect(legacy.status()).toBe(409);
+  expect(await legacy.json()).toEqual({});
+  await expect(page.getByText(/Đáp án [1-4]/)).toHaveCount(0);
+  await expect(btn("Nộp phần này")).toBeDisabled();
+  await btn("Tải bản mới").click();
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "true");
+
+  store.progress(account, { period, subject, revision: 1, at: 1, marks: [1, 2, ...marks.slice(2)] });
+  const progress = response("progress");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  expect((await progress).status()).toBe(200);
+  await expect(btn("Câu 2 · Chọn 2")).toHaveAttribute("aria-pressed", "true");
+
+  let failAsset = true;
+  let failSave = true;
+  await page.route("**/api/v1/jlpt/n3", async route => {
+    const { action } = route.request().postDataJSON();
+    if (action === "asset" && failAsset) {
+      failAsset = false;
+      return route.abort("internetdisconnected");
+    }
+    if (action === "save" && failSave) {
+      failSave = false;
+      return route.abort("internetdisconnected");
+    }
+    return route.continue();
+  });
+  await btn("Câu 2 · Chọn 3").click();
+  await expect(btn("Lưu lại")).toBeVisible();
+  await expect(btn("Nộp phần này")).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(btn("Câu 2 · Chọn 3")).toHaveAttribute("aria-pressed", "true");
+  await btn("Lưu lại").click();
+  await expect(page.getByText("Đã lưu vào tài khoản")).toBeVisible();
+  await btn("Nghe hiểu 28").click();
+  await expect(page.getByText(/Không tải được âm thanh/)).toBeVisible();
+  await btn("Thử lại").click();
+  await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
+  await expect.poll(() => page.locator("audio").evaluate(el => (el as HTMLAudioElement).duration)).toBeGreaterThan(0);
+});
+
 test("N3 theo kỳ · dữ liệu riêng, chuyển kỳ, bài đọc, nghe, chấm và giữ nháp", async ({ page }) => {
   const pack = process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack, "Requires personal N3 session data");

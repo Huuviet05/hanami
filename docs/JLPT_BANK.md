@@ -86,7 +86,7 @@ Tổng cộng 201 câu từng thi theo hai năm **xuất bản**. Không xác đ
 
 ## Luyện N3 theo kỳ
 
-Đăng nhập rồi vào [Luyện N3 theo kỳ](https://hanami-nihongo.vercel.app/jlpt/n3/theo-ky). Chọn tháng và kỹ năng, hoặc tiếp tục phần vừa lưu trên thiết bị khác. Mỗi tài khoản có bản riêng theo kỳ và kỹ năng. Đợi thông báo đã lưu trước khi rời trang. Khi có xung đột, nút **Tải bản mới** lấy lựa chọn từ máy chủ và bỏ thay đổi chưa lưu trên trang này. Nộp từng phần để xem đáp án. Mở lại phần đã làm và nộp lại nếu muốn xem kết quả. Không cộng điểm FSRS hay xếp hạng.
+Đăng nhập rồi vào [Luyện N3 theo kỳ](https://hanami-nihongo.vercel.app/jlpt/n3/theo-ky). Chọn tháng và kỹ năng, hoặc tiếp tục phần vừa lưu trên thiết bị khác. Mỗi tài khoản có bản riêng theo kỳ và kỹ năng. Đợi thông báo đã lưu trước khi rời trang. Khi quay lại tab, Hanami kiểm tra bản mới cùng kỳ và kỹ năng. Nút **Kiểm tra bài trên thiết bị khác** cho phép chủ động lấy bản mới. Nếu đang lưu hoặc lưu lỗi, nút nộp tạm ngưng để tránh chấm nhầm. Chọn **Lưu lại** khi có mạng. Nếu ảnh hoặc MP3 tải lỗi, chọn **Thử lại** ngay bên cạnh để giữ vị trí câu. Khi có xung đột, nút **Tải bản mới** lấy lựa chọn từ máy chủ và bỏ thay đổi chưa lưu trên trang này. Nộp từng phần để xem đáp án. Mở lại phần đã làm và nộp lại nếu muốn xem kết quả. Không cộng điểm FSRS hay xếp hạng.
 
 **Dùng tệp trên máy** vẫn mở `N3-TheoKy.hanami` và giữ bài dở cũ trên trình duyệt đó. Chế độ này độc lập với bài dở trực tuyến. Hai tuyển tập chính thức 2012 và 2018 ở trang riêng vẫn dùng tệp cá nhân.
 

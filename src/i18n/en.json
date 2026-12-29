@@ -2574,5 +2574,12 @@
   "Kho trực tuyến tạm thời chưa sẵn sàng.": "The online library is temporarily unavailable.",
   "Chưa mở được đề. Kiểm tra kết nối hoặc đăng nhập lại.": "Could not open the paper. Check your connection or sign in again.",
   "Đang mở đề…": "Opening paper…",
-  "Luyện trực tiếp trên Hanami": "Practise on Hanami"
+  "Luyện trực tiếp trên Hanami": "Practise on Hanami",
+  "Bài trên thiết bị khác mới hơn. Tải bản mới để tiếp tục. Thay đổi chưa lưu ở đây sẽ bị bỏ.": "Another device saved a newer draft. Load it to continue. Unsaved changes here will be discarded.",
+  "Đang kiểm tra bài dở…": "Checking your draft…",
+  "Chưa kiểm tra được bài trên thiết bị khác.": "Could not check your draft on other devices.",
+  "Đã cập nhật từ thiết bị khác": "Updated from another device",
+  "Kiểm tra bài trên thiết bị khác": "Check for changes on other devices",
+  "Không tải được âm thanh.": "Could not load audio.",
+  "Không tải được hình minh họa.": "Could not load the illustration."
 }

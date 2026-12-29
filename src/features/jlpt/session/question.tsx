@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { SessionBook, SessionItem } from "./cache";
 import styles from "./session.module.css";
 
 export function Asset({ book, name }: { book: SessionBook; name: string }) {
   const tr = useI18n();
+  const [attempt, retry] = useState(0);
   const [src, setSrc] = useState("");
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -22,8 +24,15 @@ export function Asset({ book, name }: { book: SessionBook; name: string }) {
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [name, book]);
-  if (failed) return <p role="alert">{tr("Không đọc được trang hoặc âm thanh. Hãy kiểm tra lại tệp.")}</p>;
+  }, [name, book, attempt]);
+  if (failed) return (
+    <div role="alert" className="my-3 text-sm">
+      {name.endsWith(".mp3") ? tr("Không tải được âm thanh.") : tr("Không tải được hình minh họa.")}{" "}
+      <Button variant="outline" onClick={() => { setSrc(""); setFailed(false); retry(n => n + 1); }}>
+        {tr("Thử lại")}
+      </Button>
+    </div>
+  );
   if (!src) return <p role="status">{tr("Đang kiểm tra tệp…")}</p>;
   return name.endsWith(".mp3")
     ? <audio controls lang="ja" className="my-3 w-full min-w-0" aria-label={tr("Nghe hiểu")} preload="metadata" src={src} onError={() => setFailed(true)}/>
