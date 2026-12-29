@@ -52,7 +52,7 @@ export function AudioPlayer({ book, year, item }: Context) {
   const file = tracks[item.group];
   return (
     <div className={styles.audio}>
-      {item.track ? <Media key={item.track} {...{ book, year, track: item.track }}/> : (
+      {item.track && book.hasAudio(year) ? <Media key={item.track} {...{ book, year, track: item.track }}/> : (
         <>
           <label>
             <span><Headphones size={18}/> {tr("Chọn MP3 cho nhóm {0} của tập 2", item.group)}</span>
@@ -64,7 +64,7 @@ export function AudioPlayer({ book, year, item }: Context) {
           {file ? <>
             <small>{file.name}</small>
             <Media key={item.group + ":" + file.name + file.lastModified} {...{ file, book, year }}/>
-          </> : <p className="text-sm text-muted">{tr("Gói chưa có âm thanh tập 2. Dùng bản nghe riêng đúng nhóm hoặc nộp phần này để đọc lời thoại.")}</p>}
+          </> : <p className="text-sm text-muted">{tr("Gói chưa có âm thanh tập 2. Mở Hanami-N3-Full.zip để nghe từng câu hoặc chọn MP3 riêng cho nhóm này.")}</p>}
         </>
       )}
     </div>

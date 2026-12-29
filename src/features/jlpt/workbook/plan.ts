@@ -14,20 +14,36 @@ export type Item = {
   instructions?: number;
 };
 
+// Each entry lists only the PDF pages containing that question. A response
+// can end on the same page that introduces the next listening group.
+const transcripts: Record<Edition, number[][][]> = {
+  2012: [
+    [[1], [2], [2], [2, 3], [3], [3, 4]],
+    [[4, 5], [5], [5, 6], [6], [6], [6, 7]],
+    [[7, 8], [8], [8, 9]],
+    [[9], [9, 10], [10], [10]],
+    [[10], [11], [11], [11], [11], [11], [12], [12]],
+  ],
+  2018: [
+    [[1], [2], [2], [3], [3], [3, 4]],
+    [[5], [5], [6], [6], [7], [7, 8]],
+    [[9], [9], [10]],
+    [[10], [11], [11], [11]],
+    [[12], [12], [12], [12], [12], [13], [13], [13], [13]],
+  ],
+};
+
 function listening(year: Edition, group: number, n: number) {
   const pair = Math.floor((n - 1) / 2);
   const second = year === 2018;
   const pages = second
     ? [4 + Math.floor(n / 2), 9 + pair, 12, 14 + pair, 16]
     : [4 + pair, 8 + pair, 11, 13 + pair, 15];
-  const script = second
-    ? [[1, 2, 3], [4, 5, 6, 7], [8, 9, 10], [10, 11], [11, 12, 13]]
-    : [[1, 2, 3], [4, 5, 6], [7, 8], [9, 10], [10, 11, 12]];
   return {
     number: n, group, choices: group >= 4 ? 3 : 4,
-    pages: [pages[group - 1]], script: script[group - 1],
+    pages: [pages[group - 1]], script: transcripts[year][group - 1][n - 1],
     instructions: (second ? [3, 8, undefined, 13] : [3, 7, undefined, 12])[group - 1],
-    track: second ? undefined : "L" + group + "-" + n + ".mp3",
+    track: "L" + group + "-" + n + ".mp3",
   };
 }
 

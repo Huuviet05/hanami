@@ -106,7 +106,7 @@ test("JLPT N3 · gói riêng, làm bài, nghe, nộp và mở lại tại máy",
   await expect(page.getByText(/Bỏ trống 26/)).toBeVisible();
   await btn("Xem lời thoại").click();
   await ready();
-  await expect(page.getByAltText("Lời thoại · trang 10")).toBeVisible();
+  await expect(page.getByAltText("Lời thoại · trang 12")).toBeVisible();
   await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
   await page.setViewportSize({ width: 360, height: 800 });
   await btn("Phóng to").click();
@@ -137,6 +137,62 @@ test("JLPT N3 · gói riêng, làm bài, nghe, nộp và mở lại tại máy",
   await pick().setInputFiles(pack!);
   await expect(btn("Câu 1 · Chọn 3")).toHaveAttribute("aria-pressed", "true");
   expect(posts).toEqual([]);
+});
+
+test("JLPT N3 · đủ 28 MP3 tập 2 và lời thoại nối trang, giữ nháp của gói cũ", async ({ page }) => {
+  const full = process.env.HANAMI_N3_FULL;
+  test.skip(!full, "Requires the personal package with volume 2 audio");
+  await login(page);
+  await page.setViewportSize({ width: 360, height: 820 });
+  await page.goto("/jlpt/n3");
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const pick = page.locator('input[accept=".zip"]');
+  const requests: string[] = [];
+  page.on("request", req => {
+    if (req.method() === "POST" || (req.resourceType() === "media" && !req.url().startsWith("blob:"))) {
+      requests.push(req.url());
+    }
+  });
+  const original = process.env.HANAMI_N3_PACK;
+  await pick.setInputFiles(original ?? full!);
+  await btn("Tập 2 · 2018").click();
+  await btn("Nghe hiểu 28").click();
+  await btn("Câu 1 · Chọn 1").click();
+  await btn("Đóng tài liệu").click();
+  await pick.setInputFiles(full!);
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('input[accept*=".mp3"]')).toHaveCount(0);
+  const audio = page.locator("audio");
+  const urls = new Set<string>();
+  for (let i = 0; i < 28; i++) {
+    await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).duration)).toBeGreaterThan(1);
+    const current = await audio.evaluate(el => (el as HTMLAudioElement).currentSrc);
+    expect(current).toMatch(/^blob:/);
+    urls.add(current);
+    if ([0, 6, 12, 15, 19, 27].includes(i)) {
+      await audio.evaluate(async el => {
+        const player = el as HTMLAudioElement;
+        player.muted = true;
+        await player.play();
+      });
+      await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeGreaterThan(0.05);
+    }
+    if (i === 0) await fit(page);
+    if (i < 27) await btn("Câu tiếp theo").click();
+  }
+  expect(urls.size).toBe(28);
+  await expect(btn("Xem lời thoại")).toHaveCount(0);
+  await btn("Nhóm 1 · Câu 6 · Chưa trả lời").click();
+  page.once("dialog", dialog => dialog.accept());
+  await btn("Nộp phần này").click();
+  await expect(page.getByText(/Bỏ trống 27/)).toBeVisible();
+  await btn("Xem lời thoại").click();
+  for (const n of [3, 4]) await expect(page.getByAltText("Lời thoại · trang " + n)).toBeVisible();
+  await btn("Nhóm 2 · Câu 6 · Chưa trả lời").click();
+  await btn("Xem lời thoại").click();
+  for (const n of [7, 8]) await expect(page.getByAltText("Lời thoại · trang " + n)).toBeVisible();
+  await fit(page);
+  expect(requests).toEqual([]);
 });
 
 test("JLPT · tra cứu theo kỳ tách biệt bài Hanami và chấm phiếu trên máy", async ({ page }) => {

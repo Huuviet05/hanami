@@ -57,7 +57,7 @@ Nguồn phân loại là [ngân hàng N5](../seed/LES-N5-001.json), [các bài N
 
 ## Làm bài N3 trong Hanami với gói cá nhân
 
-1. Đăng nhập, mở [Làm bài N3](https://hanami-nihongo.vercel.app/jlpt/n3) trong Tra cứu JLPT và chọn `Hanami-N3.zip` trên máy. Giữ nguyên ZIP. Trang chỉ đọc tệp đã chọn trong trình duyệt qua HTTPS hoặc localhost.
+1. Đăng nhập, mở [Làm bài N3](https://hanami-nihongo.vercel.app/jlpt/n3) trong Tra cứu JLPT và chọn `Hanami-N3-Full.zip` trên máy. Giữ nguyên ZIP. Trang chỉ đọc tệp đã chọn trong trình duyệt qua HTTPS hoặc localhost.
 2. Chọn tập, kỹ năng rồi bấm số câu. Dùng nút phóng to và cuộn trong trang đề. Phần đọc hiểu giữ số 24–39 theo sách. Nghe hiểu đánh số lại từ 1 theo nhóm. Bấm lại phương án đã tô để bỏ chọn.
 3. Nộp từng kỹ năng để đối chiếu đáp án, xem số đúng, sai và bỏ trống. Phần nghe mở thêm lời thoại. Có thể làm lại từng phần. Đây là tỷ lệ đúng khi tự học, không quy đổi thành điểm JLPT.
 4. Khi mở lại, chọn cùng tệp, tập và kỹ năng. Hanami lưu vị trí và các lựa chọn trong localStorage theo tài khoản, tập và kỹ năng. Đổi thiết bị, đổi trình duyệt hoặc xóa dữ liệu trang sẽ không khôi phục được bản nháp. Không gửi bài làm vào máy chủ, không đồng bộ FSRS hay sổ lỗi.
@@ -65,14 +65,21 @@ Nguồn phân loại là [ngân hàng N5](../seed/LES-N5-001.json), [các bài N
 | Tập | Từ vựng | Ngữ pháp | Đọc hiểu | Nghe hiểu | Âm thanh |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 2012 | 33 | 23 | 16 | 27 | 27 MP3 theo câu |
-| 2018 | 35 | 23 | 16 | 28 | Chưa có MP3 trong gói. Có thể mở riêng một tệp cho mỗi nhóm nghe. |
+| 2018 | 35 | 23 | 16 | 28 | 28 MP3 theo câu trong gói đầy đủ |
 
-Tổng cộng 201 câu từng thi theo hai năm **xuất bản**. Không xác định tháng và năm thi gốc của từng câu. Không sinh đề, lời giải, giọng đọc hay đáp án. Nguồn đề, đáp án và lời thoại là hai tuyển tập của [Japan Foundation và JEES](https://www.jpf.go.jp/e/publish/japanese/index.html) trên [Official Worldwide Japanese-Language Proficiency Test Website](https://www.jlpt.jp/e/samples/sampleindex.html). Bản nghe tách theo câu của tập 2012 từ [JLPT Boot Camp](https://jlptbootcamp.com/2013/02/the-official-jlpt-n3-practice-workbook/). Khi kiểm tra, cả năm URL MP3 tập 2018 đều chuyển sang [bảo trì](https://www.jlpt.jp/maintenance.html). Không gắn tệp của tập 2012 vào tập 2018. Tệp tự chọn cho tập 2 chỉ phát tại máy, không xác nhận được nội dung thuộc đúng nhóm.
+Tổng cộng 201 câu từng thi theo hai năm **xuất bản**. Không xác định tháng và năm thi gốc của từng câu. Không sinh đề, lời giải, giọng đọc hay đáp án. Nguồn đề, đáp án và lời thoại là hai tuyển tập của [Japan Foundation và JEES](https://www.jpf.go.jp/e/publish/japanese/index.html) trên [Official Worldwide Japanese-Language Proficiency Test Website](https://www.jlpt.jp/e/samples/sampleindex.html). Bản nghe tách theo câu của tập 2012 từ [JLPT Boot Camp](https://jlptbootcamp.com/2013/02/the-official-jlpt-n3-practice-workbook/).
+
+### Xác minh phần nghe tập 2018
+
+- Cả năm đường dẫn nghe trên JLPT chuyển sang [bảo trì](https://www.jlpt.jp/maintenance.html). Bản đầy đủ dùng 28 tệp nghe theo câu từ [LearnWithSubs](https://learnwithsubs.uk/en/jlpt/n3/2016-12/listening). Chỉ dùng bản thu của từng câu, không nhập bản dịch hay lời giải của trang này.
+- Đã đối chiếu 5 nhóm gồm 6, 6, 3, 4 và 9 câu. Từng lời thoại tiếng Nhật ở nguồn đối chiếu khớp nhất với đúng câu cùng vị trí trong PDF sau khi bỏ lớp cách đọc và chuẩn hóa ký tự. Đáp án của cả 28 câu trùng với phiếu chính thức. Đã giải mã tất cả MP3 và nghe mẫu. Chưa thể đối chiếu bản thu với từng byte của tệp JLPT khi nguồn gốc đang bảo trì.
+- Trang đối chiếu ghi tháng 12/2016. Phần nghe trùng tập 2018 nên không thêm đề hay gán kỳ thi từ nhãn này. [Japan Foundation](https://www.jpfbj.cn/sys/?p=7765) xác nhận phạm vi công bố sau năm 2010 giới hạn ở các tuyển tập. [Ôn JLPT](https://onjlpt.com/n3/202507) ghi là đề ôn tập. Các bản gắn nhãn kỳ thi khác chưa có căn cứ để xác nhận là nguyên đề có đáp án và bản nghe chính thức.
+- Gói cũ `Hanami-N3.zip` vẫn mở được và có thể phát tệp người học chọn riêng theo nhóm cho tập 2. Đổi sang gói đầy đủ vẫn giữ vị trí, lựa chọn của cùng tài khoản trong cùng trình duyệt. Các trang chứa phần tiếp theo của một câu đều có thể xem sau khi nộp.
 
 ### Kiểm tra gói và bảo mật
 
 - Chỉ dùng riêng theo [điều kiện của JLPT](https://www.jlpt.jp/e/policy.html). Không đưa tài liệu, đáp án, đoạn nghe, ảnh chụp đề hoặc ZIP vào Git, Vercel, Storage hoặc thư mục public. Mã công khai chỉ chứa bố cục, số câu và dấu kiểm tra toàn vẹn. Trang chưa có OCR hay văn bản thay thế cho nội dung câu hỏi trên ảnh.
-- `scripts/content/pack-n3-workbooks.py` dùng Python 3.10+, pdfplumber và Poppler pdftoppm. Chạy `python scripts/content/pack-n3-workbooks.py <thu-muc-nguon> <tep-zip-moi>` với cả hai đường dẫn ngoài repo. Nguồn là PDF của từng tập theo mẫu `{2012|2018}-N3{V|G|R|L|answer|script}.pdf` và MP3 `2012-L{nhóm}-{câu}.mp3`. Công cụ loại câu ví dụ, kiểm thứ tự, số phương án, số trang và CRC, dừng nếu đã có tệp đích.
+- `scripts/content/pack-n3-workbooks.py` dùng Python 3.10+, pdfplumber và Poppler pdftoppm. Chạy `python scripts/content/pack-n3-workbooks.py <thu-muc-nguon> <tep-zip-moi>` với cả hai đường dẫn ngoài repo. Nguồn là PDF của từng tập theo mẫu `{2012|2018}-N3{V|G|R|L|answer|script}.pdf` và 55 MP3 `{2012|2018}-L{nhóm}-{câu}.mp3`. Công cụ loại câu ví dụ, kiểm thứ tự, số phương án, số trang và CRC, dừng nếu đã có tệp đích.
 - Trình đọc chỉ nhận bản đóng gói đã đối chiếu. Nó kiểm kích thước, SHA-256 của chỉ mục và từng vùng dữ liệu khi đọc. Thay nguồn hay phiên bản bộ kết xuất có thể thay đổi byte. Khi đó cần kiểm định lại, cập nhật thông số công khai trong `workbook/pack.ts`, kiểm thử lại và đổi phiên bản khóa lưu nháp nếu thứ tự câu thay đổi. Không tự tin cậy chỉ mục bên trong một ZIP bất kỳ.
 - `File.slice` chỉ đọc trang và âm thanh cần dùng. Khi nộp mới đọc mục đáp án của kỹ năng đó, sau đó mới có thể mở lời thoại. Người giữ tệp gốc vẫn có thể tự giải nén. Chỉ dùng cho tự học, không dùng để tổ chức thi có giám sát.
-- Đặt biến `HANAMI_N3_PACK` thành đường dẫn tuyệt đối tới ZIP riêng để chạy thêm kiểm tra gói thật với `pnpm test` và `pnpm test:accounts tests/quiz.account.ts -g "JLPT N3"`. Không lưu ảnh chụp hoặc dấu vết trình duyệt chứa đề trong CI.
+- Đặt `HANAMI_N3_PACK` tới ZIP cũ và `HANAMI_N3_FULL` tới ZIP đầy đủ, dùng đường dẫn tuyệt đối ngoài repo để chạy thêm kiểm tra gói thật với `pnpm test` và `pnpm test:accounts tests/quiz.account.ts -g "JLPT N3"`. Không lưu ảnh chụp hoặc dấu vết trình duyệt chứa đề trong CI.

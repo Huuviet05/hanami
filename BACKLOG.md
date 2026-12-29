@@ -206,7 +206,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 13.10 · Tối ưu Quiz | LIV-01–04, LIV-06, LIV-10 | [Ghim và tìm quiz, thiết lập nhanh, tự chuyển câu có kiểm soát, phục hồi kết nối và lọc báo cáo dài](./docs/PROGRESS.md#wave-13-10). |
 | 14 · Kho luyện Hanami | JLT-09, JLT-02, CMS-03–05, CMS-08, JLT-10 | [Luyện theo cấp, kỹ năng, dạng và chủ đề](./docs/PROGRESS.md#wave-14). Đã kiểm tra quyền, cụm đọc, tệp và thử loa. Còn CMS chuyên sâu và kiểm tra mẫu đề thi đủ phần. |
 | 14 · Nguồn đề từng kỳ | JLT-02, JLT-09, CMS-02 | [Tra cứu theo kỳ và tuyển tập chính thức](./docs/PROGRESS.md#wave-14-sources). Chưa có nguyên đề N1–N5 được xác minh và cho phép phát hành. Chỉ đưa vào kho đề gốc khi đối chiếu được từng kỳ và quyền với ban tổ chức. |
-| 14 · Tự học N3 | JLT-02, JLT-09 | [Trình làm bài N3](./docs/PROGRESS.md#wave-14-n3-workbook) đọc gói cá nhân gồm 201 câu của hai tuyển tập. Đủ 27 đoạn nghe tập 1. Còn thiếu âm thanh tập 2 và nguồn nguyên đề theo kỳ được phép dùng. |
+| 14 · Tự học N3 | JLT-02, JLT-09 | [Trình làm bài N3](./docs/PROGRESS.md#wave-14-n3-workbook) đọc gói cá nhân gồm 201 câu của hai tuyển tập. Đủ 55 bản nghe cho hai tập, hỗ trợ ZIP cũ. Còn thiếu nguyên đề theo kỳ được xác minh và cho phép sử dụng. |
 | 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | Đồng hồ máy chủ, khóa phần, thử mất mạng và sự cố nghe. Chữa đề rồi luyện câu mới. Chỉ mở cấp đã đủ dữ liệu. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |
 | 17 · Trợ giảng | AID-08 trước AID-01–03, AID-09 | Kiểm tra đồng ý, hạn mức, nhãn máy tạo, hủy và xóa dữ liệu. Khi dịch vụ lỗi vẫn học thủ công được. |

@@ -26,6 +26,10 @@ https://www.jlpt.jp/e/samples/sampleindex.html
 https://www.jlpt.jp/e/policy.html
 2012 listening questions split by JLPT Boot Camp (questions only, no intermission).
 https://jlptbootcamp.com/2013/02/the-official-jlpt-n3-practice-workbook/
+2018 listening questions: individual recordings via LearnWithSubs.
+https://learnwithsubs.uk/en/jlpt/n3/2016-12/listening
+Matched to the published 2018 transcript and answer sheet.
+The label on the third-party page does not establish the original exam date.
 """
 
 
@@ -98,12 +102,18 @@ def build(source, target):
                     store(f"{year}/{part}{i}.png", page.read_bytes())
             for part, keys in extract_keys(source / f"{year}-N3answer.pdf", year):
                 store(f"{year}/{part}.key", keys)
-        for group, count in enumerate(COUNTS[2012][3], 1):
-            for item in range(1, count + 1):
-                data = (source / f"2012-L{group}-{item}.mp3").read_bytes()
-                if len(data) < 4096 or not (data.startswith(b"ID3") or data[0] == 255):
-                    raise ValueError("Invalid listening track")
-                store(f"2012/L{group}-{item}.mp3", data)
+        digests = set()
+        for year, counts in COUNTS.items():
+            for group, count in enumerate(counts[3], 1):
+                for item in range(1, count + 1):
+                    name = f"L{group}-{item}.mp3"
+                    data = (source / f"{year}-{name}").read_bytes()
+                    digest = hashlib.sha256(data).digest()
+                    if (len(data) < 4096 or not (data.startswith(b"ID3") or data[0] == 255)
+                            or digest in digests):
+                        raise ValueError(f"Invalid or duplicate recording: {year}/{name}")
+                    digests.add(digest)
+                    store(f"{year}/{name}", data)
         index = json.dumps(files, separators=(",", ":")).encode()
         store("index.json", index)
         offset, length, digest = files["index.json"]

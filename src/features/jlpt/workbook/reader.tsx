@@ -66,8 +66,8 @@ export function WorkbookReader({ owner }: { owner: string }) {
           </div>
           <div>
             <h2><BookOpen size={24} aria-hidden/>{tr("Hai tuyển tập · 201 câu")}</h2>
-            <p>{tr("Tập 1 có 99 câu, kèm 27 đoạn nghe. Tập 2 có 102 câu, cần thêm MP3 riêng cho phần nghe.")}</p>
-            <p>{tr("Chọn Hanami-N3.zip trên máy, không giải nén. Chọn kỹ năng và nộp từng phần để xem đáp án.")}</p>
+            <p>{tr("Tập 1 có 99 câu, tập 2 có 102 câu. Bản đầy đủ có 55 đoạn nghe, mỗi câu một bản thu.")}</p>
+            <p>{tr("Chọn Hanami-N3-Full.zip trên máy, không giải nén. Bạn vẫn có thể dùng gói cũ để tiếp tục bài đang làm.")}</p>
             <input type="file" hidden accept=".zip" ref={input} aria-label={tr("Chọn gói đề N3")}
               onChange={e => {
                 const file = e.target.files?.[0];
@@ -77,7 +77,7 @@ export function WorkbookReader({ owner }: { owner: string }) {
             <Button disabled={busy} onClick={() => input.current?.click()}>
               <FileArchive/>{busy ? tr("Đang kiểm tra tệp…") : tr("Chọn gói đề N3")}
             </Button>
-            {error && <p className="text-accent!" role="alert">{tr("Không đọc được gói đề. Hãy chọn bản Hanami-N3.zip nguyên gốc.")}</p>}
+            {error && <p className="text-accent!" role="alert">{tr("Không đọc được gói đề. Chọn tệp Hanami-N3-Full.zip hoặc Hanami-N3.zip nguyên gốc.")}</p>}
             <p className="flex items-start gap-2 text-sm"><LockKeyhole className="mt-1 shrink-0" size={16}/>
               {tr("Tệp chỉ mở trên thiết bị này. Lần sau chọn lại gói để tiếp tục bài đang làm trên cùng trình duyệt.")}
             </p>
@@ -86,7 +86,7 @@ export function WorkbookReader({ owner }: { owner: string }) {
       )}
       <footer className={styles.credit}>
         {tr("Chỉ dùng để tự học. Không chia sẻ lại gói đề.")} · Japan Foundation / JEES ·
-        {" "}<span lang="en">Official Worldwide Japanese-Language Proficiency Test Website (www.jlpt.jp) · JLPT Boot Camp (2012)</span>
+        {" "}<span lang="en">Official Worldwide Japanese-Language Proficiency Test Website (www.jlpt.jp) · JLPT Boot Camp (2012) · LearnWithSubs (2018)</span>
       </footer>
     </div>
   );

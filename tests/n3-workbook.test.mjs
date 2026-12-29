@@ -19,8 +19,11 @@ test("Workbook numbering, choice counts and page transitions match both editions
     assert.equal(listening[14].choices, 4);
     assert.equal(listening[15].choices, 3);
     assert.equal(listening.at(-1).number, second ? 9 : 8);
-    assert.equal(listening.filter(x => x.track).length, second ? 0 : 27);
-    assert.equal(new Set(listening.map(x => x.track)).size, second ? 1 : 27);
+    assert.ok(listening.every(x => x.track && x.script.length));
+    assert.equal(new Set(listening.map(x => x.track)).size, listening.length);
+    assert.deepEqual(listening[5].script, [3, 4]);
+    assert.deepEqual(listening[11].script, second ? [7, 8] : [6, 7]);
+    assert.deepEqual(listening.at(-1).script, [second ? 13 : 12]);
   }
 });
 
@@ -40,10 +43,15 @@ test("An unrelated, truncated or forged ZIP cannot open", async () => {
   await assert.rejects(openWorkbook({ size: 60100625, slice: () => new Blob(["{}"]) }), /data/);
 });
 
-const pack = process.env.HANAMI_N3_PACK;
-test("Private integration: verify all 201 original items, pages, transcripts and 27 MP3s", { skip: !pack }, async () => {
+test("Original workbook: 201 items, pages, transcripts and 27 MP3s",
+  { skip: !process.env.HANAMI_N3_PACK }, () => verify(process.env.HANAMI_N3_PACK, false));
+test("Full workbook: 201 items, pages, transcripts and 55 MP3s",
+  { skip: !process.env.HANAMI_N3_FULL }, () => verify(process.env.HANAMI_N3_FULL, true));
+
+async function verify(pack, full) {
   const file = await openAsBlob(pack);
   const reads = [];
+  let count = 0;
   const book = await openWorkbook({ size: file.size, slice: (a, b) => {
     reads.push(b - a);
     return file.slice(a, b);
@@ -51,6 +59,7 @@ test("Private integration: verify all 201 original items, pages, transcripts and
   assert.equal(reads.length, 1);
   assert.equal("script" in book, false);
   for (const year of editions) {
+    assert.equal(book.hasAudio(year), year === 2012 || full);
     for (const subject of sections) {
       const items = plan(year, subject);
       const start = reads.length;
@@ -59,7 +68,8 @@ test("Private integration: verify all 201 original items, pages, transcripts and
         assert.equal(await image.slice(1, 4).text(), "PNG");
       }
       for (const { track } of items) {
-        if (!track) continue;
+        if (!track || !book.hasAudio(year)) continue;
+        count++;
         const mp3 = await book.audio(year, track);
         assert.ok(mp3.size > 4096 && mp3.type === "audio/mpeg");
       }
@@ -72,6 +82,7 @@ test("Private integration: verify all 201 original items, pages, transcripts and
       }
     }
   }
+  assert.equal(count, full ? 55 : 27);
   const damaged = await openWorkbook({ size: file.size, slice: (a, b) => b - a === 33 ? new Blob(["bad"]) : file.slice(a, b) });
   await assert.rejects(damaged.submit(2012, "V"), /data/);
-});
+}
