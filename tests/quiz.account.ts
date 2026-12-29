@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { login } from "./fixtures/auth-emulator";
+import { n3Store } from "./fixtures/n3-store";
 import { fixture } from "./fixtures/auth-server";
 import { cardFixture } from "./fixtures/cards";
 import { readFileSync } from "node:fs";
@@ -20,6 +21,7 @@ test.afterAll(() => {
   server.close();
 });
 test.beforeEach(() => {
+  state.n3 = null;
   state.cards = cardFixture();
   state.quiz = quizFixture();
   state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
@@ -193,6 +195,67 @@ test("JLPT N3 · đủ 28 MP3 tập 2 và lời thoại nối trang, giữ nháp
   for (const n of [7, 8]) await expect(page.getByAltText("Lời thoại · trang " + n)).toBeVisible();
   await fit(page);
   expect(requests).toEqual([]);
+});
+
+test("N3 trực tuyến · tự mở, đồng bộ hai thiết bị, giữ bản mới và chấm sau nộp", async ({ page, browser }) => {
+  const pack = process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack, "Requires verified N3 archive");
+  state.n3 = n3Store(pack!);
+  await login(page);
+  const url = "/jlpt/n3/theo-ky";
+  const btn = (view: Page, name: string) => view.getByRole("button", { name, exact: true });
+  const opened = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/n3") && r.request().postDataJSON()?.action === "open");
+  await page.goto(url + "?ky=2025-12");
+  const result = await opened;
+  expect(result.status()).toBe(200);
+  expect(result.headers()["cache-control"]).toContain("no-store");
+  expect(Object.keys(await result.json()).sort()).toEqual(["draft", "rows"]);
+  const account = result.request().postDataJSON().account;
+  const bad = await page.evaluate(async account => {
+    const call = (data: object) => fetch("/api/v1/jlpt/n3", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+    }).then(r => r.status);
+    return Promise.all([
+      call({ action: "asset", name: "2025-12/V.key", account }),
+      call({ action: "submit", period: "2025-12", subject: "V", account }),
+      call({ action: "open", period: "2025-12", subject: "V", account: crypto.randomUUID() }),
+    ]);
+  }, account);
+  expect(bad).toEqual([400, 400, 403]);
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await btn(page, "Câu 1 · Chọn 1").press("Space");
+  await btn(page, "Câu tiếp theo").click();
+  await expect(page.getByText("Đã lưu vào tài khoản")).toBeVisible();
+  await fit(page);
+  const phone = await browser.newPage({
+    storageState: { cookies: await page.context().cookies(), origins: [] },
+    viewport: { width: 360, height: 800 }, hasTouch: true,
+  });
+  try {
+    await phone.goto(url);
+    await expect(phone.getByRole("combobox", { name: "Chọn kỳ thi" })).toHaveValue("2025-12");
+    await expect(btn(phone, "Nhóm 1 · Câu 1 · Đã chọn 1")).toBeVisible();
+    await expect(btn(phone, "Câu 2 · Chọn 2")).toBeVisible();
+    await fit(phone);
+    await btn(phone, "Câu 2 · Chọn 2").click();
+    await expect(phone.getByText("Đã lưu vào tài khoản")).toBeVisible();
+    await btn(page, "Câu 2 · Chọn 3").click();
+    await btn(page, "Tải bản mới").click();
+    await expect(btn(page, "Câu 2 · Chọn 2")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/Đáp án [1-4]/)).toHaveCount(0);
+    page.once("dialog", dialog => dialog.accept());
+    await btn(page, "Nộp phần này").click();
+    await expect(page.getByText(/Bỏ trống 32/)).toBeVisible();
+    await btn(phone, "Nghe hiểu 28").click();
+    await btn(phone, "Nhóm 4 · Câu 1 · Chưa trả lời").click();
+    await expect(phone.getByAltText("Hình minh họa câu nghe")).toBeVisible();
+    const audio = phone.locator("audio");
+    await expect(audio).toHaveAttribute("src", /^blob:/);
+    await audio.evaluate(async el => { const a = el as HTMLAudioElement; a.muted = true; await a.play(); });
+    await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeGreaterThan(.05);
+    await phone.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await fit(phone);
+  } finally { await phone.close(); }
 });
 
 test("N3 theo kỳ · dữ liệu riêng, chuyển kỳ, bài đọc, nghe, chấm và giữ nháp", async ({ page }) => {

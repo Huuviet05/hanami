@@ -1,3 +1,4 @@
+import type { Draft, Sync } from "./cloud";
 import type { Subject } from "../workbook/plan";
 import { readEntry, type Entry } from "../workbook/slice";
 import { catalog, directory, length } from "./catalog";
@@ -34,6 +35,11 @@ export async function openSessions(file: Blob) {
     if (!Object.hasOwn(entries, name)) throw new Error("Missing entry");
     return readEntry(file, entries[name]);
   }
+  return sessionBook(part);
+}
+
+export function sessionBook(part: (name: string) => Promise<ArrayBuffer>) {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
   return {
     async section(session: Session, subject: Subject) {
       const path = session + "/" + subject;
@@ -64,5 +70,12 @@ export async function openSessions(file: Blob) {
   };
 }
 
-export type SessionBook = Awaited<ReturnType<typeof openSessions>>;
-export type Loaded = Awaited<ReturnType<SessionBook["section"]>>;
+export type Loaded = {
+  rows: SessionItem[];
+  submit: (sheet: Draft) => Promise<{ key: number[] }>;
+  sync?: Sync;
+};
+export type SessionBook = {
+  section: (session: Session, subject: Subject) => Promise<Loaded>;
+  asset: (name: string) => Promise<Blob>;
+};

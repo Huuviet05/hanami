@@ -82,6 +82,7 @@ function SessionDetails({ period, owner }: { period: Period; owner: string }) {
   const source = externalPractice(period);
   const id = period.year + "-" + String(period.month).padStart(2, "0");
   const mark = usePracticeMark(owner, periodKey(period));
+  const available = period.level === "N3" && Object.hasOwn(catalog, id);
   const title = period.level + " · " + tr("Tháng {0}/{1}", period.month, period.year);
 
   return (
@@ -91,9 +92,9 @@ function SessionDetails({ period, owner }: { period: Period; owner: string }) {
         <span aria-hidden lang="ja">{period.month}月</span>
       </div>
       <div className={styles.inner}>
-        <h3><CircleHelp size={18} />{tr("Chưa có đề gốc đã xác minh")}</h3>
-        <p className={styles.explain}>{tr("Hanami chưa có bản đề gốc được phép phát hành cho kỳ này. Bạn có thể dùng phiếu trả lời cùng tài liệu của mình.")}</p>
-        {period.level === "N3" && Object.hasOwn(catalog, id) && (
+        {available ? <h3><BookOpen size={18}/>{tr("Luyện trực tiếp trên Hanami")}</h3> : <h3><CircleHelp size={18} />{tr("Chưa có đề gốc đã xác minh")}</h3>}
+        <p className={styles.explain}>{available ? tr("Đề ôn tập theo nhãn kỳ của LearnWithSubs. Chưa xác minh là nguyên đề do ban tổ chức công bố.") : tr("Hanami chưa có bản đề gốc được phép phát hành cho kỳ này. Bạn có thể dùng phiếu trả lời cùng tài liệu của mình.")}</p>
+        {available && (
           <Link className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline"
             href={"/jlpt/n3/theo-ky?ky=" + id}>
             <BookOpen size={18}/>{tr("Làm đề ôn tập kỳ này trong Hanami")}

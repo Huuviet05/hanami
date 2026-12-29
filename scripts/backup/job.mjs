@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { digest, probeStorage, storageSource, validScopedStorage } from "./storage.mjs";
+import { checkN3 } from "./n3.mjs";
 import { archive } from "./archive.mjs";
 
 // A direct PostgreSQL job can update the existing run ledger without the application's session issuer.
@@ -12,6 +13,7 @@ export async function daily(db, root, recipient, download) {
   await db.sql(`insert into hanami_private.backup_runs(id,kind,status,created_by,storage_read_digest)
   values ('${id}','full','running','hanami-backup',${verifier});`);
   try {
+    await checkN3(db, root);
     if (token && !download) await probeStorage(process.env, token);
     const copy = await archive(db, root, recipient, false, download ?? storageSource(process.env, fetch, token));
     const latest = await archive(db, root, recipient, true);

@@ -1,22 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, FolderOpen, LockKeyhole, X } from "lucide-react";
+import { Cloud, ExternalLink, FolderOpen, LockKeyhole, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { AnswerPanel } from "../workbook/practice";
 import { sections, subjects, type Subject } from "../workbook/plan";
+import { cloudBook } from "./cloud";
 import { catalog } from "./catalog";
 import { isSession, label, openSessions, reference, sessions, type Loaded, type Session, type SessionBook } from "./cache";
 import { Asset, Question } from "./question";
 import styles from "./session.module.css";
 
-export function SessionReader({ owner, period }: { owner: string; period: string }) {
+export function SessionReader({ owner, period, online, initialSubject }: {
+  owner: string; period: string; online: boolean; initialSubject: Subject;
+}) {
   const tr = useI18n();
   const pick = useRef<HTMLInputElement>(null);
-  const [book, setBook] = useState<SessionBook>();
+  const [cloud] = useState(() => cloudBook(owner));
+  const [book, setBook] = useState<SessionBook | undefined>(online ? cloud : undefined);
+  const [attempt, retry] = useState(0);
+  const [dirty, setDirty] = useState<"clear" | "saving" | "failed">("clear");
+  const leave = () => {
+    if (dirty === "clear" || !book) return true;
+    if (!window.confirm(tr("Lựa chọn chưa đồng bộ. Rời phần này có thể mất thay đổi. Tiếp tục?"))) return false;
+    setDirty("clear");
+    return true;
+  };
   const [session, setSession] = useState<Session>(isSession(period) ? period : sessions[0]);
-  const [subject, setSubject] = useState<Subject>("V");
+  const [subject, setSubject] = useState<Subject>(initialSubject);
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
   const counts = catalog[session];
@@ -40,19 +52,29 @@ export function SessionReader({ owner, period }: { owner: string; period: string
     <div className={styles.root}>
       <div className={styles.top}>
         <h1>{tr("Luyện N3 theo kỳ")}</h1>
-        {book && <Button variant="ghost" onClick={() => setBook(undefined)}><X/>{tr("Đóng tài liệu")}</Button>}
+        {book === cloud ? (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="inline-flex items-center gap-2 font-semibold text-muted"><Cloud size={18}/>{tr("Kho trực tuyến · {0} kỳ", sessions.length)}</span>
+            <Button disabled={dirty === "saving"} variant="ghost" onClick={() => { if (leave()) setBook(undefined); }}><FolderOpen/>{tr("Dùng tệp trên máy")}</Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {online && <Button variant="outline" onClick={() => setBook(cloud)}><Cloud/>{tr("Mở kho trực tuyến")}</Button>}
+            {book && <Button variant="ghost" onClick={() => setBook(undefined)}><X/>{tr("Đóng tài liệu")}</Button>}
+          </div>
+        )}
       </div>
       <p className="mt-1 text-sm text-muted">{tr("Đề ôn tập theo nhãn kỳ của LearnWithSubs. Chưa xác minh là nguyên đề do ban tổ chức công bố.")}</p>
       <div className={styles.bar}>
         <label>
           <span>{tr("Chọn kỳ thi")}</span>
-          <select value={session} onChange={e => { if (isSession(e.target.value)) setSession(e.target.value); }}>
+          <select disabled={dirty === "saving"} value={session} onChange={e => { if (isSession(e.target.value) && leave()) setSession(e.target.value); }}>
             {sessions.map(id => <option key={id} value={id}>{label(id)}</option>)}
           </select>
         </label>
         <div className={styles.skills} role="group" aria-label={tr("Kỹ năng")}>
           {sections.map(s => (
-            <button key={s} aria-pressed={subject === s} onClick={() => setSubject(s)}>
+            <button disabled={dirty === "saving"} key={s} aria-pressed={subject === s} onClick={() => { if (s !== subject && leave()) setSubject(s); }}>
               {tr(subjects[s])}<span>{counts[s]}</span>
             </button>
           ))}
@@ -66,9 +88,12 @@ export function SessionReader({ owner, period }: { owner: string; period: string
         </p>
       )}
       {book ? (
-        <Section key={storageKey} {...{ book, session, subject, storageKey }}/>
+        <Section key={storageKey + attempt + (book === cloud ? "cloud" : "file")}
+          {...{ book, session, subject, storageKey, setDirty }} online={book === cloud}
+          reload={() => { setDirty("clear"); retry(i => i + 1); }}/>
       ) : (
         <section className={styles.intro}>
+          {!online && <p role="status">{tr("Kho trực tuyến tạm thời chưa sẵn sàng.")} <Button variant="outline" onClick={() => location.reload()}>{tr("Thử lại")}</Button></p>}
           <div className={styles.stamp} aria-hidden><strong>N3</strong><span lang="ja">日本語</span><b>{label(session)}</b></div>
           <div>
             <h2>{tr("Mở gói cá nhân · {0} kỳ", sessions.length)}</h2>
@@ -99,7 +124,8 @@ export function SessionReader({ owner, period }: { owner: string; period: string
   );
 }
 
-function Section({ book, session, subject, storageKey }: {
+function Section({ book, session, subject, storageKey, online, reload, setDirty }: {
+  online: boolean; reload: () => void; setDirty: (dirty: "clear" | "saving" | "failed") => void;
   book: SessionBook; session: Session; subject: Subject; storageKey: string;
 }) {
   const tr = useI18n();
@@ -110,10 +136,11 @@ function Section({ book, session, subject, storageKey }: {
       .catch(() => { if (active) setLoaded(null); });
     return () => { active = false; };
   }, [book, session, subject]);
+  if (loaded === null && online) return <p role="alert">{tr("Chưa mở được đề. Kiểm tra kết nối hoặc đăng nhập lại.")} <Button onClick={reload}>{tr("Thử lại")}</Button></p>;
   if (loaded === null) return <p role="alert">{tr("Không đọc được phần này. Hãy mở lại tệp gốc.")}</p>;
-  if (!loaded) return <p role="status">{tr("Đang kiểm tra tệp…")}</p>;
+  if (!loaded) return <p role="status">{online ? tr("Đang mở đề…") : tr("Đang kiểm tra tệp…")}</p>;
   return (
-    <AnswerPanel storageKey={storageKey} items={loaded.rows} submitSheet={loaded.submit}
+    <AnswerPanel storageKey={storageKey} items={loaded.rows} submitSheet={loaded.submit} sync={loaded.sync} reload={reload} setDirty={setDirty}
       paper={view => <Question book={book} {...view}/>}
       audio={item => item.sound ? <Asset key={item.sound} name={item.sound} book={book}/> : null}/>
   );

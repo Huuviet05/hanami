@@ -1,6 +1,6 @@
 import type { Entry } from "../workbook/slice";
 
-// Counts and integrity metadata only. Private materials stay on the learner’s device.
+// Counts and integrity metadata only. No question text, keys or media.
 export const length = 306574493;
 export const directory: Entry = [306451325, 123168, "b916337894433e9d1cb910b2f4c6c259ba9f941a8b45f03fe2f86dcf7141fc1b"];
 export const catalog = {

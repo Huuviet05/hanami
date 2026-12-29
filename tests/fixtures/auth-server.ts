@@ -1,3 +1,4 @@
+import type { n3Store } from "./n3-store";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import lesson from "../../seed/LES-N5-001.json" with { type: "json" };
@@ -20,6 +21,7 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const otherUser = { id: randomUUID(), email: "other@example.invalid" };
   const state = {
+    n3: null as ReturnType<typeof n3Store> | null,
     course: [] as (typeof lesson)[],
     cards: cardFixture(),
     cardsOther: cardFixture(),
@@ -226,6 +228,13 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
           ? otherUser
           : null;
     if (!actor) return send(null);
+    if (path === "/rest/v1/rpc/n3_progress") return send(state.n3?.progress(actor.id, input.payload) ?? { error: "denied" });
+    if (path.startsWith("/storage/v1/object/authenticated/n3-sessions/")) {
+      const bytes = state.n3?.object(path.split("/").at(-1)!, req.headers["x-hanami-n3"]);
+      if (!bytes) return send(null, 403);
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      return res.end(bytes);
+    }
     if (path === "/rest/v1/rpc/sync_course_progress") return send(courseProgress(actor.id, input.payload));
     const activeProfile = actor.id === user.id ? state.profile : state.otherProfile;
     if (path === "/rest/v1/rpc/manage_library") return send(sharing.owner(input.payload));

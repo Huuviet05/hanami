@@ -292,7 +292,9 @@ html:has(.app-shell) {
 }
 @media (max-width: 640px) {
   .site-header { padding-inline: max(12px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
-  .brand { font-size: 1.12rem; gap: 5px; }
+  .brand-row { min-width: 0; }
+  .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand { font-size: min(1.12rem, 5.5vw); gap: 5px; }
   .brand img { width: 29px; }
   .site-actions, .tools { gap: 0; }
   .tools .press:last-child { margin-left: 0; }
@@ -309,7 +311,7 @@ html:has(.app-shell) {
   .mobile-nav .nav-item { font-size: .68rem; }
   .site-header:has(.focus-toggle):has(.streak) .brand span { display: none; }
   .tools .streak { font-size: .75rem; padding-inline: 5px; }
-  .site-header:has(.streak) .brand { gap: 3px; font-size: 1.02rem; }
+  .site-header:has(.streak) .brand { gap: 3px; font-size: min(1.02rem, 5.5vw); }
 }
 @media (max-width: 355px) {
   .site-header:has(.tools) .brand span { display: none; }

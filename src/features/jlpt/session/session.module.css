@@ -85,6 +85,9 @@
   .question { position: sticky; top: 80px; max-height: max(420px, 100dvh - 105px); overflow: auto; }
 }
 @media (max-width: 850px) {
+  .top > div, .top button, .root button { min-width: 0; max-width: 100%; }
+  .top button { padding-inline: 8px; }
+  .root button { white-space: normal; }
   .bar label { width: 100%; }
   .bar select { flex: 1; min-width: 0; }
   .skills { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); }

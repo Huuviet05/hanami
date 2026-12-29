@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { session } from "@/features/account/session";
+import { settings } from "@/lib/supabase/client";
+import { isSession, type Session } from "@/features/jlpt/session/cache";
+import { catalog } from "@/features/jlpt/session/catalog";
+import { storedBook } from "@/features/jlpt/session/storage";
+
+const section = { account: z.uuid(), period: z.custom<Session>(isSession), subject: z.enum(["V","G","R","L"]) };
+const sheet = { marks: z.array(z.int().min(0).max(4)).min(1).max(35), at: z.int().min(0).max(34) };
+const input = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("open"), ...section }),
+  z.strictObject({ action: z.literal("save"), ...section, ...sheet, revision: z.int().min(0).max(999999999) }),
+  z.strictObject({ action: z.literal("submit"), ...section, ...sheet }),
+  z.strictObject({ action: z.literal("asset"), account: z.uuid(), name: z.string().regex(/^[a-f0-9]{16}\.(mp3|png)$/) }),
+]);
+const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+const reply = (status: number, body: unknown = {}) => Response.json(body, { status, headers });
+
+export async function POST(request: Request) {
+  const env = settings();
+  if (!env) return reply(503);
+  if (request.headers.get("origin") !== env.origin) return reply(403);
+  if (!request.headers.get("content-type")?.startsWith("application/json") ||
+      Number(request.headers.get("content-length")) > 2048) return reply(400);
+  const parsed = input.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return reply(400);
+  const command = parsed.data;
+  try {
+    const user = await session();
+    if (!user) return reply(401);
+    if (user.id !== command.account) return reply(403);
+    if (command.action === "asset") {
+      // Storage rechecks the app session and release status on each read.
+      const asset = await (await storedBook(env)).asset(command.name);
+      return new Response(asset, { headers: { ...headers, "Content-Type": asset.type } });
+    }
+    const { period, subject } = command;
+    if (command.action !== "open" && (command.marks.length !== catalog[period][subject] ||
+        command.at >= command.marks.length)) return reply(400);
+    const payload = command.action === "save"
+      ? { period, subject, at: command.at, marks: command.marks, revision: command.revision }
+      : { period, subject };
+    const { data, error } = await user.db.rpc("n3_progress", { payload });
+    if (error || !data || typeof data !== "object" || Array.isArray(data)) return reply(503);
+    if (data.error === "denied") return reply(403);
+    if (data.error === "conflict") return reply(409);
+    if (data.error || typeof data.revision !== "number") return reply(400);
+    if (command.action === "save") return reply(200, { revision: data.revision });
+    const book = await storedBook(env);
+    const section = await book.section(period, subject);
+    if (command.action === "open") return reply(200, { rows: section.rows, draft: data });
+    if (command.marks.some((mark, i) => mark > section.rows[i].choices)) return reply(400);
+    return reply(200, await section.submit());
+  } catch { return reply(503); }
+}

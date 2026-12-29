@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { selfCheck } from "../answer-sheet";
 import type { Workbook } from "./pack";
-import { plan, restoreDraft, type Edition, type Subject } from "./plan";
+import { useDraft } from "./use-draft";
+import type { Draft, Sync } from "../session/cloud";
+import { plan, type Edition, type Subject } from "./plan";
 import { AudioPlayer, Paper } from "./media";
 import styles from "./workbook.module.css";
 
@@ -25,10 +27,13 @@ export function Practice({ book, year, subject, storageKey }: {
 type Question = { group: number; number: number; choices: number };
 type Sheet = { key: number[] };
 
-export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, items, submitSheet, paper, audio }: {
+export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, items, submitSheet, paper, audio, sync, reload, setDirty }: {
   storageKey: string;
   items: T[];
-  submitSheet: () => Promise<R>;
+  submitSheet: (sheet: Draft) => Promise<R>;
+  sync?: Sync;
+  reload?: () => void;
+  setDirty?: (dirty: "clear" | "saving" | "failed") => void;
   paper: (view: {
     item: T; review?: R; mark: number; correct?: number; choose: (n: number) => void;
     locked: boolean;
@@ -36,11 +41,7 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
   audio?: (item: T) => ReactNode;
 }) {
   const tr = useI18n();
-  const [draft, setDraft] = useState(() => {
-    try { return restoreDraft(localStorage.getItem(storageKey), items); }
-    catch { return restoreDraft(null, items); }
-  });
-  const [unsaved, setUnsaved] = useState(false);
+  const { draft, persist, state } = useDraft(storageKey, items, sync, setDirty);
   const [review, setReview] = useState<R>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
@@ -52,12 +53,7 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
 
   function update(at: number, marks = draft.marks) {
     if (checking) return;
-    const next = { at, marks };
-    setDraft(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      setUnsaved(false);
-    } catch { setUnsaved(true); }
+    void persist({ at, marks });
   }
 
   function choose(value: number) {
@@ -78,7 +74,7 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
     if (filled < total && !window.confirm(tr("Còn {0} câu trống. Nộp phần này để xem đáp án?", total - filled))) return;
     setChecking(true);
     setError(false);
-    try { setReview(await submitSheet()); }
+    try { setReview(await submitSheet(draft)); }
     catch { setError(true); }
     finally { setChecking(false); }
   }
@@ -128,8 +124,17 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
               ? <Button variant="outline" size="small" onClick={retry}><RotateCcw/>{tr("Làm lại")}</Button>
               : <Button size="small" onClick={submit} disabled={checking}>{tr("Nộp phần này")}</Button>}
           </div>
-          {error && <p role="alert">{tr("Không đọc được đáp án. Hãy mở lại gói đề nguyên gốc.")}</p>}
-          {unsaved && <p role="alert">{tr("Không lưu được trên máy. Đổi phần hoặc tải lại sẽ mất lựa chọn mới.")}</p>}
+          {sync && (
+            <div className="text-sm text-muted" role={state === "failed" || state === "conflict" ? "alert" : "status"}>
+              {state === "saving" ? tr("Đang lưu…") : state === "failed" ? (
+                <>{tr("Chưa lưu được. Giữ trang này mở và thử lại.")} <Button variant="outline" onClick={() => void persist(draft)}>{tr("Lưu lại")}</Button></>
+              ) : state === "conflict" ? (
+                <>{tr("Thiết bị khác đã lưu bản mới hơn. Lựa chọn trên trang này chưa được lưu.")} <Button variant="outline" onClick={reload}>{tr("Tải bản mới")}</Button></>
+              ) : state === "saved" || sync.initial ? tr("Đã lưu vào tài khoản") : tr("Tự lưu theo tài khoản")}
+            </div>
+          )}
+          {error && <p role="alert">{sync ? tr("Chưa chấm được bài. Hãy thử lại.") : tr("Không đọc được đáp án. Hãy mở lại gói đề nguyên gốc.")}</p>}
+          {!sync && state === "failed" && <p role="alert">{tr("Không lưu được trên máy. Đổi phần hoặc tải lại sẽ mất lựa chọn mới.")}</p>}
         </div>
         <section className={styles.overview} aria-label={tr("Danh sách câu hỏi")}>
           {Array.from(new Set(items.map(i => i.group))).map(group => (
@@ -150,7 +155,7 @@ export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, i
           ))}
         </section>
       </div>
-      <p className="mt-4 text-sm text-muted">{tr("Chỉ lưu lựa chọn và vị trí câu trên trình duyệt này. Mở lại phần đã làm và nộp để xem kết quả.")}</p>
+      {!sync && <p className="mt-4 text-sm text-muted">{tr("Chỉ lưu lựa chọn và vị trí câu trên trình duyệt này. Mở lại phần đã làm và nộp để xem kết quả.")}</p>}
     </>
   );
 }

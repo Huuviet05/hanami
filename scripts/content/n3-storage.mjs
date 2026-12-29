@@ -1,0 +1,70 @@
+// Offline check by default. --stage requires a time-limited private v1 release on the destination.
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import assert from "node:assert/strict";
+
+const hash = bytes => createHash("sha256").update(bytes).digest("hex");
+const pack = await readFile(process.env.HANAMI_N3_SESSIONS);
+assert.equal(hash(pack), "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214");
+const directory = pack.subarray(306451325);
+const index = JSON.parse(directory);
+const files = new Map([[hash(directory), directory]]);
+let questions = 0;
+for (const [name, [offset, size, digest]] of Object.entries(index)) {
+  const body = pack.subarray(offset, offset + size);
+  assert.equal(hash(body), digest);
+  files.set(digest, body);
+  if (!name.endsWith(".json")) continue;
+  const rows = JSON.parse(body);
+  const [at, count] = index[name.replace(".json", ".key")];
+  assert.equal(rows.length, count);
+  for (const [i, row] of rows.entries()) {
+    assert.ok(pack[at + i] >= 1 && pack[at + i] <= row.choices && row.choices === row.options.length);
+    assert.ok(!("answer" in row || "correct" in row || "key" in row));
+    for (const asset of [row.sound, ...(row.images ?? [])].filter(Boolean)) assert.ok(index[asset]);
+  }
+  questions += count;
+}
+assert.equal(questions, 2855);
+assert.equal(files.size, 1160);
+console.log("N3", questions, "questions,", files.size, "unique objects verified");
+if (!process.argv.includes("--stage")) process.exit(0);
+
+const { SUPABASE_URL: base, SUPABASE_PUBLISHABLE_KEY: apikey, DB_SESSION_KEY: issuer } = process.env;
+assert.ok(issuer?.length >= 32 && apikey && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(base));
+const proof = createHash("sha256").update("n3-stage-v1").update(Buffer.from(hash(issuer), "hex")).digest("hex");
+const headers = { apikey, "x-hanami-n3": proof, "Content-Type": "application/octet-stream", "Cache-Control": "no-store" };
+const endpoint = base + "/storage/v1/object/";
+async function stage([digest, body]) {
+  const name = "n3-sessions/" + digest + ".bin";
+  for (let i = 0; i < 6; i++) {
+    try {
+      const write = await fetch(endpoint + name, {
+        headers, method: "POST", body, redirect: "error", signal: AbortSignal.timeout(45000),
+      });
+      const duplicate = !write.ok && (write.status === 409 || /Duplicate|already exists/i.test(await write.text()));
+      if (!write.ok && !duplicate) throw Error("Storage insert " + write.status);
+      if (write.ok) await write.arrayBuffer();
+      // No upsert. A duplicate only counts after comparing the bytes read back.
+      const read = await fetch(endpoint + "authenticated/" + name, {
+        headers, redirect: "error", signal: AbortSignal.timeout(45000),
+      });
+      if (!read.ok) throw Error("Storage read " + read.status);
+      assert.equal(hash(Buffer.from(await read.arrayBuffer())), digest);
+      return;
+    } catch (error) {
+      if (i === 5 || / (401|403)$/.test(error.message)) throw error;
+      await delay(600 * 2 ** i);
+    }
+  }
+}
+const pending = files.entries();
+let verified = 0;
+await Promise.all(Array.from({ length: 5 }, async () => {
+  for (const file of pending) {
+    await stage(file);
+    if (++verified % 100 === 0) console.log("Verified", verified);
+  }
+}));
+console.log("Storage verified", verified);

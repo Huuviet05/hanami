@@ -2561,5 +2561,18 @@
   "Chọn từ gần nghĩa nhất với phần gạch chân.": "下線部と意味が最も近いものを選んでください。",
   "Chọn câu dùng đúng từ đã cho.": "この言葉の使い方として正しい文を選んでください。",
   "Chọn phương án ở vị trí ★ khi sắp xếp đúng câu.": "正しく並べたときに★に入るものを選んでください。",
-  "Chọn phương án phù hợp với chỗ trống.": "空欄に入る最も適切なものを選んでください。"
+  "Chọn phương án phù hợp với chỗ trống.": "空欄に入る最も適切なものを選んでください。",
+  "Chưa chấm được bài. Hãy thử lại.": "採点できませんでした。もう一度お試しください。",
+  "Chưa lưu được. Giữ trang này mở và thử lại.": "保存できませんでした。ページを閉じずに再試行してください。",
+  "Lưu lại": "再保存",
+  "Thiết bị khác đã lưu bản mới hơn. Lựa chọn trên trang này chưa được lưu.": "別の端末で更新されました。このページの変更は未保存です。",
+  "Tải bản mới": "最新版を読み込む",
+  "Lựa chọn chưa đồng bộ. Rời phần này có thể mất thay đổi. Tiếp tục?": "未同期の変更が失われる可能性があります。このセクションを離れますか？",
+  "Kho trực tuyến · {0} kỳ": "オンライン問題集 · 全{0}回",
+  "Dùng tệp trên máy": "端末のファイルを使う",
+  "Mở kho trực tuyến": "オンライン問題集を開く",
+  "Kho trực tuyến tạm thời chưa sẵn sàng.": "現在オンライン問題集は利用できません。",
+  "Chưa mở được đề. Kiểm tra kết nối hoặc đăng nhập lại.": "問題を開けません。接続を確認するか、再ログインしてください。",
+  "Đang mở đề…": "問題を読み込み中…",
+  "Luyện trực tiếp trên Hanami": "Hanamiで練習"
 }

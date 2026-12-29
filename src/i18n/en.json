@@ -2561,5 +2561,18 @@
   "Chọn từ gần nghĩa nhất với phần gạch chân.": "Choose the closest meaning to the underlined expression.",
   "Chọn câu dùng đúng từ đã cho.": "Choose the sentence that uses the word correctly.",
   "Chọn phương án ở vị trí ★ khi sắp xếp đúng câu.": "Arrange the sentence and select the option at ★.",
-  "Chọn phương án phù hợp với chỗ trống.": "Choose the best fit for the blank."
+  "Chọn phương án phù hợp với chỗ trống.": "Choose the best fit for the blank.",
+  "Chưa chấm được bài. Hãy thử lại.": "Unable to check your answers. Try again.",
+  "Chưa lưu được. Giữ trang này mở và thử lại.": "Not saved. Keep this page open and try again.",
+  "Lưu lại": "Retry save",
+  "Thiết bị khác đã lưu bản mới hơn. Lựa chọn trên trang này chưa được lưu.": "Another device saved a newer version. Your changes here are unsaved.",
+  "Tải bản mới": "Load latest",
+  "Lựa chọn chưa đồng bộ. Rời phần này có thể mất thay đổi. Tiếp tục?": "Your changes have not synced. Leave this section and risk losing them?",
+  "Kho trực tuyến · {0} kỳ": "Online library · {0} sessions",
+  "Dùng tệp trên máy": "Use local file",
+  "Mở kho trực tuyến": "Open online library",
+  "Kho trực tuyến tạm thời chưa sẵn sàng.": "The online library is temporarily unavailable.",
+  "Chưa mở được đề. Kiểm tra kết nối hoặc đăng nhập lại.": "Could not open the paper. Check your connection or sign in again.",
+  "Đang mở đề…": "Opening paper…",
+  "Luyện trực tiếp trên Hanami": "Practise on Hanami"
 }
