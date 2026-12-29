@@ -1299,3 +1299,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Cập nhật đồng hồ, điều hướng, bộ đếm nghe và chấm theo biên từng phần cho đề 100, 101 và 102 câu. Trang luyện riêng giữ dữ liệu v1. Không dịch vị trí câu cũ trong bản nháp, lịch sử hoặc FSRS.
 - Migration 42 trên Supabase, kho bổ sung riêng 65 đối tượng, đọc lại và so từng SHA-256. Chrome giải mã 18 ảnh và 18 MP3 có tín hiệu. Lịch 03:00 dùng 42 migration. Thử khôi phục trước và sau trên môi trường cách ly, đối chiếu 114 đối tượng động và bản mã hóa bổ sung riêng.
 - Đạt lint, typecheck, build, 249 kiểm thử khi có cả hai gói, 31 nhóm SQL, diễn tập phục hồi và 12 ca trình duyệt liên quan. Kiểm tra dữ liệu đọc từng phần, mọi khóa đáp án, âm thanh và hình của 29 kỳ, đối chiếu các câu đã có trong v1.
+
+### Xác minh trên Beta sau khi mở 29 kỳ
+
+- [Bản 0567450](https://github.com/Huuviet05/hanami/commit/0567450acabde4955cfb88c9dbe271383cc7ffa0) đã lên [Vercel Beta](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu), đủ 49 kiểm tra trước đăng nhập. Học viên tạm mở cả 29 kỳ, kết thúc sớm 13 kỳ đã có, nộp và chấm đủ 16 kỳ bổ sung. Kết quả lấy lại từ lịch sử khớp 1.623 đáp án trong gói, nội dung 89 câu bổ sung và toàn bộ 36 tệp hình, âm thanh theo từng byte.
+- Chrome máy tính và Pixel 5 mô phỏng đã hiển thị câu ngữ pháp 14 và 23 tháng 12/2015, tải hình và phát thử câu nghe đầu tháng 12/2017, khôi phục phần nghe 27 câu của tháng 12/2011 khi chuyển thiết bị. Không chạy hết 140 phút cho từng kỳ hoặc kiểm tra trên điện thoại vật lý. Việc đối chiếu tệp xác minh toàn vẹn kỹ thuật, chưa chứng minh độ chính xác của mọi câu trong nguồn.
+- Đã thu hồi các phiên và xóa duy nhất học viên tạm cùng 29 lượt kiểm tra. Sau dọn còn 2 tài khoản, 2 lượt làm cũ, 1.160 đối tượng kho gốc và 65 đối tượng bổ sung.
