@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { Check, X } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import type { SessionBook, SessionItem } from "./cache";
+import styles from "./session.module.css";
+
+export function Asset({ book, name }: { book: SessionBook; name: string }) {
+  const tr = useI18n();
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    let url = "";
+    book.asset(name).then(blob => {
+      if (live) {
+        url = URL.createObjectURL(blob);
+        setSrc(url);
+      }
+    }).catch(() => { if (live) setFailed(true); });
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [name, book]);
+  if (failed) return <p role="alert">{tr("Không đọc được trang hoặc âm thanh. Hãy kiểm tra lại tệp.")}</p>;
+  if (!src) return <p role="status">{tr("Đang kiểm tra tệp…")}</p>;
+  return name.endsWith(".mp3")
+    ? <audio controls lang="ja" className="my-3 w-full min-w-0" aria-label={tr("Nghe hiểu")} preload="metadata" src={src} onError={() => setFailed(true)}/>
+    : <Image unoptimized width={720} height={512} className={styles.diagram} alt={tr("Hình minh họa câu nghe")}
+      src={src} onError={() => setFailed(true)}/>;
+}
+
+// Render plain text and the original ruby readings, never HTML from the source.
+function Japanese({ value, reading = true }: { value: string; reading?: boolean }) {
+  return <>{value.split(/(｜[^｜《》\n]+《[^《》\n]+》|【[^】\n]+】)/u).map((token, i) => {
+    const ruby = /^｜(.+)《(.+)》$/u.exec(token);
+    if (ruby) return reading ? <ruby key={i}>{ruby[1]}<rt>{ruby[2]}</rt></ruby> : ruby[1];
+    if (token.startsWith("【") && token.endsWith("】")) return <u key={i}>{token.slice(1, -1)}</u>;
+    return token;
+  })}</>;
+}
+
+function Passage({ item }: { item: SessionItem }) {
+  return (
+    <div className={styles.passage} tabIndex={0}>
+      {item.passage?.split(/(⧉\d+⧉)/).map((fragment, i) => {
+        const rows = /^⧉(\d+)⧉$/.exec(fragment);
+        if (!rows) return <Japanese key={i} value={fragment}/>;
+        return (
+          <table key={i}><tbody>
+            {item.tables?.[Number(rows[1])]?.map((row, y) => (
+              <tr key={y}>{row.map(([text, width, height], x) => (
+                <td key={x} colSpan={width} rowSpan={height}><Japanese value={text}/></td>
+              ))}</tr>
+            ))}
+          </tbody></table>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Question({ item, book, mark, correct, choose, locked }: {
+  item: SessionItem; book: SessionBook; mark: number; correct?: number; choose: (n: number) => void; locked: boolean;
+}) {
+  const tr = useI18n();
+  const showReading = !item.id.startsWith("v");
+  const hint = () => {
+    switch (item.kind) {
+      case "読み方": return tr("Chọn cách đọc của phần gạch chân.");
+      case "漢字表記": return tr("Chọn cách viết của phần gạch chân.");
+      case "言い換え類義": return tr("Chọn từ gần nghĩa nhất với phần gạch chân.");
+      case "用法": return tr("Chọn câu dùng đúng từ đã cho.");
+      case "文の組み立て": return tr("Chọn phương án ở vị trí ★ khi sắp xếp đúng câu.");
+      case "文脈規定":
+      case "文章の文法":
+      case "文法形式の判断": return tr("Chọn phương án phù hợp với chỗ trống.");
+      default: return null;
+    }
+  };
+  const instruction = hint();
+  return (
+    <section key={item.id} className={styles.question}>
+      <header>
+        <strong lang="ja">{item.kind}</strong>
+        <span>{tr("Nhóm {0}", item.group)} · {tr("Câu {0}", item.number)}</span>
+      </header>
+      {instruction && <p className="mt-3 text-sm text-muted">{instruction}</p>}
+      <div className={styles.document} lang="ja">
+        {item.passage && <Passage key={item.id} item={item}/>}
+        {item.images?.map(name => <Asset key={name} book={book} name={name}/>)}
+        {item.prompt && <p className={styles.prompt}><Japanese value={item.prompt} reading={showReading}/></p>}
+      </div>
+      {item.options.some(Boolean) ? (
+        <div role="group" aria-label={tr("Phương án trả lời")} className={styles.options}>
+          {item.options.map((option, i) => {
+            const n = i + 1;
+            return (
+              <button type="button" key={n} disabled={locked} aria-pressed={mark === n} onClick={() => choose(n)}
+                data-result={correct === n ? "right" : correct && mark === n ? "wrong" : undefined}>
+                <span>{n}</span><span lang="ja"><Japanese value={option} reading={showReading}/></span>
+                {correct === n ? <Check size={18}/> : correct && mark === n ? <X size={18}/> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : <p className="text-sm text-muted">{tr("Nghe đoạn ghi âm và chọn số tương ứng trên phiếu.")}</p>}
+    </section>
+  );
+}

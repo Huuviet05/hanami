@@ -80,7 +80,7 @@ export function plan(year: Edition, subject: Subject): Item[] {
   return items;
 }
 
-export function restoreDraft(raw: string | null, items: Item[]) {
+export function restoreDraft(raw: string | null, items: Pick<Item, "choices">[]) {
   try {
     const draft = JSON.parse(raw ?? "null");
     if (Array.isArray(draft?.marks) && draft.marks.length === items.length &&

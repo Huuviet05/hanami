@@ -83,3 +83,22 @@ Tổng cộng 201 câu từng thi theo hai năm **xuất bản**. Không xác đ
 - Trình đọc chỉ nhận bản đóng gói đã đối chiếu. Nó kiểm kích thước, SHA-256 của chỉ mục và từng vùng dữ liệu khi đọc. Thay nguồn hay phiên bản bộ kết xuất có thể thay đổi byte. Khi đó cần kiểm định lại, cập nhật thông số công khai trong `workbook/pack.ts`, kiểm thử lại và đổi phiên bản khóa lưu nháp nếu thứ tự câu thay đổi. Không tự tin cậy chỉ mục bên trong một ZIP bất kỳ.
 - `File.slice` chỉ đọc trang và âm thanh cần dùng. Khi nộp mới đọc mục đáp án của kỹ năng đó, sau đó mới có thể mở lời thoại. Người giữ tệp gốc vẫn có thể tự giải nén. Chỉ dùng cho tự học, không dùng để tổ chức thi có giám sát.
 - Đặt `HANAMI_N3_PACK` tới ZIP cũ và `HANAMI_N3_FULL` tới ZIP đầy đủ, dùng đường dẫn tuyệt đối ngoài repo để chạy thêm kiểm tra gói thật với `pnpm test` và `pnpm test:accounts tests/quiz.account.ts -g "JLPT N3"`. Không lưu ảnh chụp hoặc dấu vết trình duyệt chứa đề trong CI.
+
+## Luyện N3 theo kỳ với tệp cá nhân
+
+Đăng nhập rồi vào [Luyện N3 theo kỳ](https://hanami-nihongo.vercel.app/jlpt/n3/theo-ky). Chọn `N3-TheoKy.hanami` từ máy, chọn tháng và kỹ năng. Tệp mở một lần cho cả 29 kỳ trong phiên. Chỉ lưu vị trí và lựa chọn theo tài khoản, kỳ và phần trên trình duyệt. Nộp từng phần để chấm theo số câu có trong tệp. Trang tự học không gửi kết quả vào Supabase, FSRS hoặc xếp hạng. Nhấn đường dẫn nguồn dưới phiếu nếu muốn xem trang gốc, nơi có thể có sẵn đáp án.
+
+### Nguồn và mức kiểm tra
+
+- Nội dung học đọc từ dữ liệu cá nhân theo danh mục [LearnWithSubs N3](https://learnwithsubs.uk/vi/jlpt/n3/). Có 29 kỳ từ 07/2010 đến 07/2026, không có đủ mọi tháng. Các kỳ theo nhãn của nguồn, chưa được xác nhận là nguyên đề từng kỳ. Không ghép đề khác vào khoảng trống. [Japan Foundation](https://www.jpfbj.cn/sys/?p=7765) phân biệt các tuyển tập đã công bố với đề từng kỳ.
+- [Ôn JLPT](https://onjlpt.com/n3/202512) dùng để kiểm tra cấu trúc. Tháng 12/2025 hiển thị 31 câu nghe, khác với 28 câu trên [LearnWithSubs](https://learnwithsubs.uk/vi/jlpt/n3/2025-12/listening). Không ghép theo số thứ tự và không thu thập tự động theo [điều khoản dịch vụ](https://onjlpt.com/terms).
+- [Gokakuya 12/2024](https://gokakuya.com/en/exams/n3-2024-12/answers) và [12/2025](https://gokakuya.com/en/exams/n3-2025-12/answers) dùng để kiểm tra mẫu. Đã nghe phần mở đầu và đối chiếu bối cảnh, đáp án câu nghe đầu mỗi kỳ, cùng một số đáp án từ vựng tháng 12/2025. Không sao chép ngân hàng này ra ngoài theo [điều khoản](https://gokakuya.com/en/terms).
+- Từng câu giữ thứ tự phương án của LearnWithSubs. Đã so sánh vị trí phương án đánh dấu đúng với số trong phần giải của cùng nguồn. Câu con trong văn bản ngữ pháp và bài đọc được tính riêng. Không tự tạo đề, đáp án, hình, lời thoại hay giọng đọc. Chưa kiểm chứng độc lập từng câu bằng hai nguồn khác.
+- Chrome đã giải mã 792 MP3 và 135 tệp hình giữ lại. Trong 792 MP3, 552 tiêu đề ID3 chứa tháng và năm đọc được, tất cả khớp kỳ. Còn 240 tệp dựa vào việc gắn theo câu ở nguồn. Kiểm tra này không chứng minh nội dung từng bản thu khớp tuyệt đối. Phần nghe 07/2011 và 12/2016 trùng khóa đáp án của tuyển tập 2012 và 2018 tương ứng. Hiển thị cảnh báo trùng khi chọn kỳ.
+
+### Giới hạn dữ liệu
+
+- Tổng 2.855 lượt câu theo kỳ gồm 1.013 từ vựng, 586 ngữ pháp, 464 đọc hiểu và 792 nghe hiểu. Đây là số câu hiển thị khi cộng các kỳ, có thể trùng các tuyển tập. Không quy đổi sang điểm chuẩn hóa. Bảy kỳ có 13 câu ngữ pháp. Kỳ 07/2022 có 34 câu từ vựng trên nguồn.
+- Loại 19 câu. Một câu từ vựng tháng 12/2025 trùng phương án, 14 câu nghe thiếu hình hoặc lựa chọn và 4 câu có hình bị hỏng khi giải mã. Giữ số gốc bị khuyết trên phiếu. Khi mở phần có loại câu, xem danh sách trong thông báo. Không suy đoán nội dung thiếu. Một số địa chỉ liên lạc trong đoạn đọc bị nguồn ẩn.
+- Dữ liệu cá nhân không được phân phối cùng mã, không tải lên dịch vụ và chỉ dành cho tự học. Chỉ mục được đối chiếu với thông số cố định trong `src/features/jlpt/session/catalog.ts`. Đọc từng vùng theo nhu cầu, kiểm SHA-256 trước khi dùng. Khóa chấm nằm ở vùng riêng chỉ đọc khi nộp. Hiển thị chữ và furigana bằng React, không chạy HTML từ nguồn. Tệp cá nhân không phải cơ chế chống gian lận.
+- Kiểm thử tích hợp nhận đường dẫn riêng từ `HANAMI_N3_SESSIONS`. Dùng `pnpm test` và `pnpm test:accounts tests/quiz.account.ts -g "N3 theo kỳ"`. Không đưa dữ liệu, tệp tạm hay ảnh đề vào Git, Vercel hoặc nhật ký CI.

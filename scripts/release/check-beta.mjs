@@ -66,7 +66,7 @@ try {
   await page.setViewportSize({ width: 1366, height: 850 });
   for (const path of [
     "/bo-tu-vung/bo-sung", "/bo-the", "/bo-the?action=trash", "/on-the?all=1", "/on-the?deck=invalid", "/on-the?practice=invalid", "/bai-hoc", "/bai-hoc/goi-mon", "/quan-tri/hoc-lieu", "/quan-tri/he-thong",
-    "/jlpt?level=N3&year=2025&month=7", "/jlpt?level=N5&view=books", "/jlpt?view=practice", "/jlpt/n3",
+    "/jlpt?level=N3&year=2025&month=7", "/jlpt?level=N5&view=books", "/jlpt?view=practice", "/jlpt/n3", "/jlpt/n3/theo-ky",
     "/jlpt?level=N3&jlpt_group=reading&form=notice", "/lo-trinh/n3", "/luyen-nghe/LES-N3-001", "/luyen-nghe/LES-N3-001/chep-chinh-ta",
     "/quan-tri/hoc-lieu/luyen-n3", "/thong-ke", "/cai-dat", "/thu-vien",
   ]) {

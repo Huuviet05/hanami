@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { selfCheck } from "../answer-sheet";
-import type { Review, Workbook } from "./pack";
+import type { Workbook } from "./pack";
 import { plan, restoreDraft, type Edition, type Subject } from "./plan";
 import { AudioPlayer, Paper } from "./media";
 import styles from "./workbook.module.css";
@@ -11,14 +11,37 @@ import styles from "./workbook.module.css";
 export function Practice({ book, year, subject, storageKey }: {
   book: Workbook; year: Edition; subject: Subject; storageKey: string;
 }) {
+  return (
+    <AnswerPanel storageKey={storageKey} items={plan(year, subject)}
+      submitSheet={() => book.submit(year, subject)}
+      paper={({ item, review }) => (
+        <Paper key={(review ? "review" : "practice") + item.group} {...{ book, year, item, subject, review }}/>
+      )}
+      audio={subject === "L" ? item => <AudioPlayer {...{ book, year, item }}/> : undefined}
+    />
+  );
+}
+
+type Question = { group: number; number: number; choices: number };
+type Sheet = { key: number[] };
+
+export function AnswerPanel<T extends Question, R extends Sheet>({ storageKey, items, submitSheet, paper, audio }: {
+  storageKey: string;
+  items: T[];
+  submitSheet: () => Promise<R>;
+  paper: (view: {
+    item: T; review?: R; mark: number; correct?: number; choose: (n: number) => void;
+    locked: boolean;
+  }) => ReactNode;
+  audio?: (item: T) => ReactNode;
+}) {
   const tr = useI18n();
-  const items = plan(year, subject);
   const [draft, setDraft] = useState(() => {
     try { return restoreDraft(localStorage.getItem(storageKey), items); }
     catch { return restoreDraft(null, items); }
   });
   const [unsaved, setUnsaved] = useState(false);
-  const [review, setReview] = useState<Review>();
+  const [review, setReview] = useState<R>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
   const { marks, at } = draft;
@@ -37,6 +60,11 @@ export function Practice({ book, year, subject, storageKey }: {
     } catch { setUnsaved(true); }
   }
 
+  function choose(value: number) {
+    if (checking || review || value < 1 || value > item.choices) return;
+    update(at, marks.map((m, i) => i !== at ? m : m === value ? 0 : value));
+  }
+
   function move(position: number) {
     update(position);
     const desk = document.getElementById("n3-sheet");
@@ -50,7 +78,7 @@ export function Practice({ book, year, subject, storageKey }: {
     if (filled < total && !window.confirm(tr("Còn {0} câu trống. Nộp phần này để xem đáp án?", total - filled))) return;
     setChecking(true);
     setError(false);
-    try { setReview(await book.submit(year, subject)); }
+    try { setReview(await submitSheet()); }
     catch { setError(true); }
     finally { setChecking(false); }
   }
@@ -69,7 +97,7 @@ export function Practice({ book, year, subject, storageKey }: {
   return (
     <>
       <div className={styles.desk} id="n3-sheet">
-        <Paper key={(review ? "review" : "practice") + item.group} {...{ book, year, item, subject, review }}/>
+        {paper({ item, review, mark: marks[at], correct: review?.key[at], choose, locked: checking || !!review })}
         <div className={styles.sheet}>
           <div className={styles.navigation}>
             <Button variant="outline" size="icon" aria-label={tr("Câu trước")} disabled={!at || checking}
@@ -78,7 +106,7 @@ export function Practice({ book, year, subject, storageKey }: {
             <Button variant="outline" size="icon" aria-label={tr("Câu tiếp theo")} disabled={at === total - 1 || checking}
               onClick={() => move(at + 1)}><ChevronRight/></Button>
           </div>
-          {subject === "L" && <AudioPlayer {...{ book, year, item }}/>}
+          {audio?.(item)}
           {review && result ? (
             <div role="status" className={styles.review}>
               <strong>{status(at)}{marks[at] ? " (" + marks[at] + ")" : ""} · {tr("Đáp án {0}", review.key[at])}</strong>
@@ -90,7 +118,7 @@ export function Practice({ book, year, subject, storageKey }: {
               {Array.from({ length: item.choices }, (_, i) => i + 1).map(n => (
                 <button key={n} aria-pressed={marks[at] === n} disabled={checking}
                   aria-label={tr("Câu {0} · Chọn {1}", item.number, n)}
-                  onClick={() => update(at, marks.map((m, i) => i !== at ? m : m === n ? 0 : n))}>{n}</button>
+                  onClick={() => choose(n)}>{n}</button>
               ))}
             </div>
           )}

@@ -195,6 +195,79 @@ test("JLPT N3 · đủ 28 MP3 tập 2 và lời thoại nối trang, giữ nháp
   expect(requests).toEqual([]);
 });
 
+test("N3 theo kỳ · dữ liệu riêng, chuyển kỳ, bài đọc, nghe, chấm và giữ nháp", async ({ page }) => {
+  const pack = process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack, "Requires personal N3 session data");
+  await login(page);
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/jlpt?level=N3&year=2025&month=12");
+  await page.getByRole("link", { name: "Làm đề ôn tập kỳ này trong Hanami" }).click();
+  const pick = page.locator('input[accept=".hanami"]');
+  const select = page.getByRole("combobox", { name: "Chọn kỳ thi" });
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const options = page.getByRole("group", { name: "Phương án trả lời" }).getByRole("button");
+  await expect(select).toHaveValue("2025-12");
+  await expect(select.locator("option")).toHaveCount(29);
+  await expect(page.getByText(/Đã loại câu/)).toBeVisible();
+  await capture(page, "period-open");
+  const outbound: string[] = [];
+  page.on("request", req => {
+    if (req.method() !== "GET" || req.url().includes("learnwithsubs.uk")) outbound.push(req.url());
+  });
+  await pick.setInputFiles({ name: "incomplete.hanami", mimeType: "application/octet-stream", buffer: Buffer.from("N3") });
+  await expect(page.getByText(/Không nhận ra tệp/)).toBeVisible();
+  await pick.setInputFiles(pack!);
+  await expect(options).toHaveCount(4);
+  await expect(page.locator("rt")).toHaveCount(0);
+  await options.first().press("Space");
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Đáp án [1-4]/)).toHaveCount(0);
+  const questionBox = await options.first().boundingBox();
+  const jumpBox = await btn("Nhóm 1 · Câu 2 · Chưa trả lời").boundingBox();
+  expect(jumpBox!.x).toBeGreaterThan(questionBox!.x + questionBox!.width);
+  await capture(page, "period-desk");
+  await btn("Ngữ pháp 22").click();
+  await btn("Nhóm 3 · Câu 22 · Chưa trả lời").click();
+  await expect(page.locator("rt").first()).toBeVisible();
+  await btn("Đọc hiểu 16").click();
+  await btn("Nhóm 4 · Câu 16 · Chưa trả lời").click();
+  await expect(page.getByRole("table").first()).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Đổi chế độ sáng tối" }).click();
+  await fit(page);
+  await capture(page, "period-reading");
+  await btn("Nghe hiểu 28").click();
+  await btn("Nhóm 4 · Câu 1 · Chưa trả lời").click();
+  await expect(page.getByAltText("Hình minh họa câu nghe")).toBeVisible();
+  const audio = page.locator("audio");
+  await expect(audio).toHaveAttribute("src", /^blob:/);
+  await audio.evaluate(async el => {
+    const a = el as HTMLAudioElement;
+    a.muted = true;
+    await a.play();
+  });
+  await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeGreaterThan(0.05);
+  await fit(page);
+  await capture(page, "period-audio");
+  await btn("Câu 1 · Chọn 1").click();
+  page.once("dialog", dialog => dialog.accept());
+  await btn("Nộp phần này").click();
+  await expect(page.getByText(/Bỏ trống 27/)).toBeVisible();
+  await select.selectOption("2016-12");
+  await expect(page.getByText(/trùng tuyển tập 2018/)).toBeVisible();
+  await expect(page.getByText(/13 câu ngữ pháp/)).toBeVisible();
+  await btn("Từ vựng 35").click();
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "false");
+  await select.selectOption("2025-12");
+  await expect(btn("Câu 1 · Chọn 1")).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await fit(page);
+  await btn("Đóng tài liệu").click();
+  await expect(options).toHaveCount(0);
+  expect(outbound).toEqual([]);
+});
+
 test("JLPT · tra cứu theo kỳ tách biệt bài Hanami và chấm phiếu trên máy", async ({ page }) => {
   const practiceRequests: string[] = [];
   page.on("request", req => {

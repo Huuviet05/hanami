@@ -5,6 +5,7 @@ import { ArrowUpRight, BookOpen, Bookmark, BookmarkCheck, CircleHelp } from "luc
 import { useI18n } from "@/i18n/client";
 import { jlptLevel } from "../quiz/model";
 import { archiveUrl, books, externalPractice, historicalBooks, periodKey, sessions, years, type Period } from "./sources";
+import { catalog } from "./session/catalog";
 import { SheetLauncher } from "./sheet-launcher";
 import { usePracticeMark } from "./use-practice-mark";
 import styles from "./archive.module.css";
@@ -79,6 +80,7 @@ function External({ href, label }: { href: string; label: string }) {
 function SessionDetails({ period, owner }: { period: Period; owner: string }) {
   const tr = useI18n();
   const source = externalPractice(period);
+  const id = period.year + "-" + String(period.month).padStart(2, "0");
   const mark = usePracticeMark(owner, periodKey(period));
   const title = period.level + " · " + tr("Tháng {0}/{1}", period.month, period.year);
 
@@ -91,6 +93,12 @@ function SessionDetails({ period, owner }: { period: Period; owner: string }) {
       <div className={styles.inner}>
         <h3><CircleHelp size={18} />{tr("Chưa có đề gốc đã xác minh")}</h3>
         <p className={styles.explain}>{tr("Hanami chưa có bản đề gốc được phép phát hành cho kỳ này. Bạn có thể dùng phiếu trả lời cùng tài liệu của mình.")}</p>
+        {period.level === "N3" && Object.hasOwn(catalog, id) && (
+          <Link className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline"
+            href={"/jlpt/n3/theo-ky?ky=" + id}>
+            <BookOpen size={18}/>{tr("Làm đề ôn tập kỳ này trong Hanami")}
+          </Link>
+        )}
         <SheetLauncher title={title} />
         <div className={styles.ref}>
           <h3>{tr("Đề ôn tập bên ngoài")}</h3>
