@@ -183,3 +183,10 @@ V là từ vựng, G là ngữ pháp, R là đọc hiểu, L là nghe theo nhóm
 | 07/2010 | L1-1 | Khớp mô tả màu và cổ áo với ảnh trong Hanami. |
 
 Đây là rà soát các điểm chênh lệch của bản sưu tầm. Chưa xác nhận đề nguyên bản do đơn vị tổ chức phát hành, chưa thẩm định độc lập từng câu trùng số. Không thêm câu tự soạn. Dữ liệu riêng và các khóa chấm nằm ngoài Git.
+
+<a id="n3-reading-2020"></a>
+## Đợt 15.3 · Xác minh thêm hai dị bản · 30/12/2026
+
+**Đọc hiểu 12/2020.** Kiểm tra trực quan [bản quét](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/N3-T12-2020-Final-Version.pdf#page=7) đến trang PDF 11, so [bảng đáp án trang 15](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/N3-T12-2020-Final-Version.pdf#page=15) với [Gokakuya](https://gokakuya.com/ja/exams/n3-2020-12/answers), [astraJLPT](https://astrajlpt.github.io/astraJLPT-Editorial/papers/N3_12_2020.html) và đối chiếu chủ đề với [JCode](https://jlpt.toolyoyo.com/ja/exam/N3-2020-12). Các khóa khớp 16/16. Trong v4 giữ R1, R2, R4. Thay toàn bộ R3, R5–16 bằng bản chép Gokakuya, gồm các đoạn về thu gom rác, truyền hình, cửa hàng, nghề làm dao và hai bảng lớp văn hóa. Địa chỉ bị che trong bản chép được kiểm tra theo bản quét và astraJLPT. Chín vị trí đổi số đáp án, bốn vị trí còn lại khác bài nhưng trùng số. Không thêm câu tự soạn. Kỳ này vẫn dùng phần nghe bổ sung v2 khi thi thử.
+
+**Ngữ pháp 22 kỳ 07/2023.** [Bảng của Luyện thi tiếng Nhật](https://www.luyenthitiengnhat.edu.vn/mod/page/view.php?id=3510&lang=ja) ghi cùng phương án với [Gokakuya](https://gokakuya.com/ja/exams/n3-2023-07/answers) và [LearnWithSubs](https://learnwithsubs.uk/en/jlpt/n3/2023-07/). [Ghi chú biên tập astraJLPT](https://astrajlpt.github.io/astraJLPT-Editorial/reviews/N3_07_2023.html) đề xuất phương án khác dựa trên cách hiểu đoạn văn và ghi rõ đây là kết luận tạm thời. Giữ khóa hiện có. Các nguồn sưu tầm có thể trùng bản gốc, không coi sự đồng thuận này là xác nhận chính thức của ban tổ chức.

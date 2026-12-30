@@ -2,7 +2,7 @@ import "server-only";
 import type { Json } from "@/lib/supabase/database";
 import type { Settings } from "@/lib/supabase/client";
 import type { session } from "@/features/account/session";
-import { correctedSection } from "../session/errata";
+import { sectionEdition, type Edition } from "../session/errata";
 import { storedBook } from "../session/storage";
 import type { Session } from "../session/cache";
 import { sections, type Subject } from "../workbook/plan";
@@ -16,7 +16,7 @@ export async function rpc(user: Member, env: Settings, query: Record<string, Jso
   return data;
 }
 
-async function paper(env: Settings, period: Session, skills: Subject[], edition: 1 | 3) {
+async function paper(env: Settings, period: Session, skills: Subject[], edition: Edition) {
   const book = await storedBook(env, period, edition);
   const groups = await Promise.all(skills.map(s => book.section(period, s)));
   let index = skills[0] === "V" ? 0 : range(period, skills[0] === "L" ? 2 : 1)[0];
@@ -27,8 +27,8 @@ async function paper(env: Settings, period: Session, skills: Subject[], edition:
 }
 
 export async function prepare(env: Settings, period: Session) {
-  const corrected = sections.some(s => correctedSection(period, s));
-  const { book, items, groups } = await paper(env, period, sections, corrected ? 3 : 1);
+  const edition = sections.map(s => sectionEdition(period, s)).find(v => v !== 1) ?? 1;
+  const { book, items, groups } = await paper(env, period, sections, edition);
   validatePaper(items, period);
   const keys = await Promise.all(groups.map(g => g.submit()));
   const assets: Record<string, number> = {};
@@ -39,7 +39,7 @@ export async function prepare(env: Settings, period: Session) {
       assets[hash + ".bin"] = size;
     }
   }
-  return { ...(corrected ? { edition: 3 } : {}), assets, solution: keys.flatMap(k => k.key), choices: items.map(i => i.choices) };
+  return { ...(edition !== 1 ? { edition } : {}), assets, solution: keys.flatMap(k => k.key), choices: items.map(i => i.choices) };
 }
 
 export async function questions(env: Settings, run: Run) {

@@ -9,7 +9,7 @@ await sandbox(
   async (db) => {
     await upgrade.check(db);
     console.log("FSRS_UPGRADE_AND_CONCURRENT_EDIT PASS");
-    for (const suite of ["p0a", "p0c", "p0d", "p0e", "fsrs", "deck_tools", "deck_tree", "purge_cards", "cms", "content_import", "word_sets", "course_progress", "subtitle_clips", "library", "library_sharing", "live_rooms", "live_rounds", "quiz_studio", "quiz_assignments", "quiz_bulk", "quiz_journal", "live_classroom", "quiz_wardrobe", "quiz_rewards", "n3_cloud", "n3_exam", "n3_exam_supplement", "n3_errata", "backup_operator"]) {
+    for (const suite of ["p0a", "p0c", "p0d", "p0e", "fsrs", "deck_tools", "deck_tree", "purge_cards", "cms", "content_import", "word_sets", "course_progress", "subtitle_clips", "library", "library_sharing", "live_rooms", "live_rounds", "quiz_studio", "quiz_assignments", "quiz_bulk", "quiz_journal", "live_classroom", "quiz_wardrobe", "quiz_rewards", "n3_cloud", "n3_exam", "n3_exam_supplement", "n3_errata", "n3_reading", "backup_operator"]) {
       const sql = await readFile(new URL("../../supabase/tests/" + suite + ".sql", import.meta.url), "utf8");
       const result = await db.sql(sql);
       if (!result.endsWith(" PASS")) throw Error("Thiếu xác nhận của " + suite);

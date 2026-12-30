@@ -1,5 +1,6 @@
 import { sessions, type Session, type SessionItem } from "../session/cache";
 import type { Subject } from "../workbook/plan";
+import type { Edition } from "../session/errata";
 import { shape } from "./edition";
 
 export const periods = sessions;
@@ -12,7 +13,7 @@ export type History = {
 };
 export type Lobby = { available: boolean; active: Session | null; history: History[] };
 export type Run = Omit<History, "total" | "created_at"> & {
-  edition?: 1 | 3;
+  edition?: Edition;
   marks: number[]; flags: number[]; pos: number; revision: number; played: number; checkpoint: number;
   faults: number; saved: string; deadline: string; now: string; key?: number[];
 };

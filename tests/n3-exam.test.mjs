@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { openAsBlob } from "node:fs";
 import { shape, supplements, extraDirectory, extraSize } from "../src/features/jlpt/exam/edition.ts";
-import { correctedFiles, correctedSection, errataDirectory } from "../src/features/jlpt/session/errata.ts";
+import { correctedFiles, correctedSection, errataDirectory, readingDirectory, readingFiles, sectionEdition } from "../src/features/jlpt/session/errata.ts";
 import { catalog, directory } from "../src/features/jlpt/session/catalog.ts";
 import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
 import { openSessions, sessionBook } from "../src/features/jlpt/session/cache.ts";
@@ -164,3 +164,45 @@ for (const patched of [false, true]) {
     assert.equal(added,patched ? 89 : 0);
   });
 }
+
+test("Revised reading is scoped to December 2020 and never replaces the listening supplement", () => {
+  const v4 = periods.flatMap(p => sections.filter(s => sectionEdition(p, s) === 4).map(s => p + "/" + s));
+  assert.deepEqual(v4, ["2020-12/R"]);
+  assert.equal(supplements["2020-12"], "L");
+  assert.equal(sectionEdition("2023-07", "G"), 1);
+});
+
+const reading = process.env.HANAMI_N3_READING;
+const revised = process.env.HANAMI_N3_REVISED;
+test("December 2020 scan revision keeps the three matching texts and both original lookup tables",
+  { skip: !pack || !reading || !revised }, async () => {
+    const file = await openAsBlob(reading);
+    const changes = await index(file, readingDirectory);
+    assert.deepEqual(Object.keys(changes), readingFiles);
+    const part = async name => readEntry(file, changes[name]);
+    const group = await sessionBook(part).section("2020-12", "R");
+    const old = await (await openSessions(await openAsBlob(pack))).section("2020-12", "R");
+    const local = await (await openSessions(await openAsBlob(revised))).section("2020-12", "R");
+    assert.deepEqual(local.rows, group.rows);
+    const keys = (await group.submit()).key;
+    assert.deepEqual((await local.submit()).key, keys);
+    const before = (await old.submit()).key;
+    assert.equal(keys.filter((key, i) => key !== before[i]).length, 9);
+    assert.equal(new Set(group.rows.map(row => row.passage)).size, 8);
+    for (const [i, row] of group.rows.entries()) {
+      if ([0,1,3].includes(i)) assert.deepEqual(row, old.rows[i]);
+      else assert.notEqual(row.passage, old.rows[i].passage);
+      assert.equal(row.number, i+1);
+      assert.equal(row.id, old.rows[i].id);
+      assert.equal(new Set(row.options).size, 4);
+      assert.doesNotMatch(JSON.stringify(row), /Correct answer|protected|<script|"key"/i);
+    }
+    for (const row of group.rows.slice(-2)) {
+      assert.equal(row.tables.length, 2);
+      assert.equal(row.tables[0].length, 7);
+      assert.equal(row.tables[1].length, 4);
+      assert.equal(row.tables[1].at(-1).at(-1)[1], 2);
+    }
+    const damaged = new Blob([await file.slice(0,-1).arrayBuffer(), "X"]);
+    await assert.rejects(index(damaged, readingDirectory));
+  });

@@ -381,3 +381,9 @@ Migration 42 thêm bucket riêng `n3-exam`. Quy tắc đọc kiểm phiên, quy�
 Migration 43 tách sáu đối tượng bất biến trong bucket riêng `n3-errata`. Quyền đọc yêu cầu phiên, xác thực máy chủ v3 và cả hai quyền học v1, v3 đang mở. Chỉ mục có dấu kiểm SHA-256, chứa hai phần ngữ pháp và ba khóa chấm. `session/errata.ts` giới hạn đúng năm đường dẫn có thể thay thế. Thiếu tệp hoặc sai dấu kiểm thì dừng đọc. Không chuyển sang khóa cũ khi gặp lỗi.
 
 Máy chủ đánh dấu `edition=3` khi bắt đầu thi một trong ba kỳ đã sửa. Hàm `n3_exam` lưu phiên bản trong cùng giao dịch với khóa chấm. Khi đọc lại, phiên bản thuộc về lượt thi, máy khách không thể đổi. Lượt cũ giữ nguyên vị trí ★, khóa và điểm. Phần bổ sung v2 vẫn được ghép theo kỳ. Trình luyện từ chối yêu cầu từ tab cũ ở ba phần có thay đổi. Với tệp cá nhân, xác thực chỉ mục của từng bản và tách nháp cục bộ ở đúng phần đã đính chính.
+
+### Đợt 15.3 · Cuộn theo phần và phiên bản đọc 12/2020
+
+`WrittenPaper` hiển thị toàn bộ phần viết, dùng chỉ số tuyệt đối trong đề cho điểm nhảy, vị trí và cờ, chỉ số trong phần cho mảng lựa chọn. Một đoạn đọc chung chỉ hiện một lần cho các câu liền nhau có cùng nội dung và bảng. Cuộn cập nhật chỉ báo cục bộ. Chọn, đánh dấu hoặc nhảy câu đi qua hàng đợi lưu hiện có. Thời hạn do máy chủ quản lý. Nghe giữ quy tắc mỗi lần một câu.
+
+Migration 44 bổ sung `n3-reading` với quyền phiên, xác thực máy chủ riêng và quyền học v1, v4. Kỳ 12/2020 mới ghép R từ v4 và L từ v2 khi thi. Phiên bản 1 và 3 vẫn đọc theo phiên bản đã chốt. Phiếu luyện R mới có khóa riêng theo người, kỳ, kỹ năng và phiên bản. Phiếu cũ được giữ với phiên bản 1. Yêu cầu từ tab cũ không thể ghi lên phiếu mới. Máy chủ chỉ trả khóa khi được phép xem.

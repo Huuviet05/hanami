@@ -5,16 +5,23 @@ import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
-const supplement = process.argv.includes("--supplement");
-const errata = process.argv.includes("--errata");
-assert.ok(!(errata && supplement));
-const version = errata ? 3 : supplement ? 2 : 1;
-const bucket = errata ? "n3-errata" : supplement ? "n3-exam" : "n3-sessions";
-const pack = await readFile(errata ? process.env.HANAMI_N3_ERRATA : supplement ? process.env.HANAMI_N3_SUPPLEMENT : process.env.HANAMI_N3_SESSIONS);
-assert.equal(hash(pack), errata ? "2e57bd55c848633d61eb6fff1911570815e5f126ada64bab93983bbdee901090" :
-  supplement ? "7570dd631bddc7169516623869d2df8191de8622d327e6a3e872d3097a131dc0" :
-  "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214");
-const directory = pack.subarray(errata ? 48795 : supplement ? 9725773 : 306451325);
+const editions = [
+  ["--base", "HANAMI_N3_SESSIONS", "n3-sessions", 306451325, 2855, 1160,
+    "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214"],
+  ["--supplement", "HANAMI_N3_SUPPLEMENT", "n3-exam", 9725773, 363, 65,
+    "7570dd631bddc7169516623869d2df8191de8622d327e6a3e872d3097a131dc0"],
+  ["--errata", "HANAMI_N3_ERRATA", "n3-errata", 48795, 73, 6,
+    "2e57bd55c848633d61eb6fff1911570815e5f126ada64bab93983bbdee901090"],
+  ["--reading", "HANAMI_N3_READING", "n3-reading", 59161, 16, 3,
+    "ce16c0969e7646038696f3c98144e30a42e1e6d235a1dc9a3a44f66a00e98b5e"],
+];
+const args = process.argv.slice(2).filter(a => a !== "--stage");
+const version = editions.findIndex(([flag]) => flag === (args[0] ?? "--base")) + 1;
+assert.ok(args.length <= 1 && version > 0);
+const [, env, bucket, start, count, objects, expected] = editions[version - 1];
+const pack = await readFile(process.env[env]);
+assert.equal(hash(pack), expected);
+const directory = pack.subarray(start);
 const index = JSON.parse(directory);
 const files = new Map([[hash(directory), directory]]);
 let questions = 0;
@@ -22,7 +29,7 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   const body = pack.subarray(offset, offset + size);
   assert.equal(hash(body), digest);
   files.set(digest, body);
-  if (errata && name === "2013-07/L.key") {
+  if (version === 3 && name === "2013-07/L.key") {
     assert.equal(body.length, 28);
     assert.ok(body.every(x => x >= 1 && x <= 4));
     questions += size;
@@ -34,12 +41,12 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   for (const [i, row] of rows.entries()) {
     assert.ok(pack[at + i] >= 1 && pack[at + i] <= row.choices && row.choices === row.options.length);
     assert.ok(!("answer" in row || "correct" in row || "key" in row));
-    for (const asset of [row.sound, ...(row.images ?? [])].filter(Boolean)) assert.ok(index[asset] || supplement); // v2 references validated v1 assets too
+    for (const asset of [row.sound, ...(row.images ?? [])].filter(Boolean)) assert.ok(index[asset] || version === 2); // v2 references validated v1 assets too
   }
   questions += count;
 }
-assert.equal(questions, errata ? 73 : supplement ? 363 : 2855);
-assert.equal(files.size, errata ? 6 : supplement ? 65 : 1160);
+assert.equal(questions, count);
+assert.equal(files.size, objects);
 console.log("N3", questions, "questions,", files.size, "unique objects verified");
 if (!process.argv.includes("--stage")) process.exit(0);
 

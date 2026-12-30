@@ -84,7 +84,7 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   if (!ledger && exams)
     fields.push(`'exam_digest',${fingerprint("n3_exams","to_jsonb(n3_exams)","id")}`);
   if (!ledger && includeN3)
-    fields.push(`'n3_digest',${fingerprint("n3_drafts","to_jsonb(n3_drafts)","owner_id,period,subject")}`);
+    fields.push(`'n3_digest',${fingerprint("n3_drafts","case when edition=1 then to_jsonb(n3_drafts)-'edition' else to_jsonb(n3_drafts) end","owner_id,period,subject,edition")}`);
   if (!ledger && includeRewards)
     fields.push(`'rewards_digest',${fingerprint("quiz_xp","to_jsonb(quiz_xp)","owner_id,kind,event_id")}`);
   if (!ledger && includeWardrobe)

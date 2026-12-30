@@ -79,7 +79,7 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     };
   }, [read, failure]);
 
-  function flush(): Promise<boolean> {
+  const flush = useCallback((): Promise<boolean> => {
     if (queue.current) return queue.current;
     setSaving(true);
     fail(null);
@@ -100,16 +100,16 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     };
     queue.current = write();
     return queue.current;
-  }
+  }, [api, receive]);
 
-  function save(patch: Partial<Sheet>) {
+  const save = useCallback((patch: Partial<Sheet> | ((sheet: Sheet) => Partial<Sheet>)) => {
     if (locked.current || expired || failure === "conflict" || failure === "action") return;
-    const snapshot = { ...local.current, ...patch };
+    const snapshot = { ...local.current, ...(typeof patch === "function" ? patch(local.current) : patch) };
     local.current = snapshot;
     pending.current = snapshot;
     show(snapshot);
     if (!failure) void flush();
-  }
+  }, [expired, failure, flush]);
 
   async function action(op: "finish" | "advance" | "incident" | "abort" | "fault") {
     if (locked.current || failure) return;

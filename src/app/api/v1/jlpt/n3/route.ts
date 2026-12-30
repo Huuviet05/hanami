@@ -2,12 +2,12 @@ import { z } from "zod";
 import { session } from "@/features/account/session";
 import { settings } from "@/lib/supabase/client";
 import { isSession, type Session } from "@/features/jlpt/session/cache";
-import { correctedSection } from "@/features/jlpt/session/errata";
+import { sectionEdition } from "@/features/jlpt/session/errata";
 import { catalog } from "@/features/jlpt/session/catalog";
 import { rpc } from "@/features/jlpt/exam/repository";
 import { storedBook } from "@/features/jlpt/session/storage";
 
-const section = { account: z.uuid(), edition: z.literal(3).optional(), period: z.custom<Session>(isSession), subject: z.enum(["V","G","R","L"]) };
+const section = { account: z.uuid(), edition: z.literal([3, 4]).optional(), period: z.custom<Session>(isSession), subject: z.enum(["V","G","R","L"]) };
 const sheet = { marks: z.array(z.int().min(0).max(4)).min(1).max(35), at: z.int().min(0).max(34) };
 const input = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("open"), ...section }),
@@ -49,14 +49,15 @@ export async function POST(request: Request) {
       return new Response(asset, { headers: { ...headers, "Content-Type": asset.type } });
     }
     const { period, subject } = command;
-    // A pre-release tab may still display the old star position.
-    if (correctedSection(period, subject) && command.edition !== 3) return reply(409);
+    // Do not grade an older tab against different text or a different star position.
+    const edition = sectionEdition(period, subject);
+    if (edition !== (command.edition ?? 1)) return reply(409);
     if ("marks" in command && (command.marks.length !== catalog[period][subject] ||
         command.at >= command.marks.length)) return reply(400);
     const payload = command.action === "save"
       ? { period, subject, at: command.at, marks: command.marks, revision: command.revision }
       : { period, subject };
-    const { data, error } = await user.db.rpc("n3_progress", { payload });
+    const { data, error } = await user.db.rpc("n3_progress", { payload: edition === 4 ? { ...payload, edition } : payload });
     if (error || !data || typeof data !== "object" || Array.isArray(data)) return reply(503);
     if (data.error === "denied") return reply(403);
     if (data.error === "conflict") return reply(409);
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
           !Array.isArray(saved) || saved.length !== command.marks.length ||
           command.marks.some((mark, i) => mark !== saved[i])) return reply(409);
     }
-    const book = await storedBook(env);
+    const book = await storedBook(env, undefined, edition);
     const section = await book.section(period, subject);
     if (command.action === "open") return reply(200, { rows: section.rows, draft: data });
     if (command.marks.some((mark, i) => mark > section.rows[i].choices)) return reply(400);

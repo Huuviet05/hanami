@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { AnswerPanel } from "../workbook/practice";
 import { sections, subjects, type Subject } from "../workbook/plan";
-import { correctedSection } from "./errata";
+import { sectionEdition } from "./errata";
 import { cloudBook } from "./cloud";
 import { catalog } from "./catalog";
 import { isSession, label, openSessions, reference, sessions, type Loaded, type Session, type SessionBook } from "./cache";
@@ -39,7 +39,8 @@ export function SessionReader({ owner, period, online, initialSubject }: {
     return tr("Nhóm {0}", Number(g)) + " · " + tr("Câu {0}", Number(n));
   });
   const duplicate = session === "2016-12" ? 2018 : session === "2011-07" ? 2012 : null;
-  const edition = book?.corrected && correctedSection(session, subject) ? "v3" : "v1";
+  const version = sectionEdition(session, subject);
+  const edition = version === 4 && book?.revised ? "v4" : version === 3 && book?.corrected ? "v3" : "v1";
   const storageKey = ["hanami", "n3-period", edition, owner, session, subject].join(":");
 
   async function open(file: File) {
@@ -120,6 +121,11 @@ export function SessionReader({ owner, period, online, initialSubject }: {
         <a href={reference(session, subject)} target="_blank" rel="noopener noreferrer">
           {tr("Nguồn đề, đáp án và âm thanh")} · LearnWithSubs · {label(session)} <ExternalLink size={16}/>
         </a>
+        {version === 4 && (book === cloud || book?.revised) && (
+          <a href="https://gokakuya.com/ja/exams/n3-2020-12/answers" target="_blank" rel="noopener noreferrer">
+            Gokakuya · {tr(subjects.R)} · {label(session)} <ExternalLink size={16}/>
+          </a>
+        )}
         <p>{tr("Chỉ dùng để tự học. Không chia sẻ lại gói đề.")}</p>
       </footer>
     </div>

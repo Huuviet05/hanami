@@ -96,3 +96,5 @@
   .intro { flex-wrap: wrap; }
   .stamp { display: none; }
 }
+
+.passage[data-full=true] { max-height: none; overflow-x: auto; margin: 0; }

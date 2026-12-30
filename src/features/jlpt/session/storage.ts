@@ -6,17 +6,18 @@ import type { Entry } from "../workbook/slice";
 import { extraDirectory, shape, supplements } from "../exam/edition";
 import { directory } from "./catalog";
 import { sessionBook, type Session } from "./cache";
-import { correctedFiles, errataDirectory } from "./errata";
+import { correctedFiles, errataDirectory, readingDirectory, readingFiles, type Edition } from "./errata";
 
-type Version = 1 | 2 | 3;
+type Version = Edition | 2;
+const buckets = { 1: "n3-sessions", 2: "n3-exam", 3: "n3-errata", 4: "n3-reading" };
 type Index = Record<string, Entry>;
 const indexes = new Map<number, Index>();
 
-export async function storedBook(config: Settings, exam?: Session, edition: 1 | 3 = 3) {
+export async function storedBook(config: Settings, exam?: Session, edition?: Edition) {
   const token = (await cookies()).get(sessionName)?.value ?? "";
   if (!token) throw Error("Session required");
   async function fetchEntry([, size, digest]: Entry, version: Version) {
-    const bucket = version === 1 ? "n3-sessions" : version === 2 ? "n3-exam" : "n3-errata";
+    const bucket = buckets[version];
     const proof = createHash("sha256").update("n3-read-v" + version)
       .update(createHash("sha256").update(config.issuer).digest()).digest("hex");
     const response = await fetch(config.url + "/storage/v1/object/authenticated/" + bucket + "/" + digest + ".bin", {
@@ -47,7 +48,10 @@ export async function storedBook(config: Settings, exam?: Session, edition: 1 | 
     return base[name];
   };
   const book = sessionBook(async name => {
-    if (edition === 3 && correctedFiles.includes(name)) {
+    if ((!edition || edition === 4) && readingFiles.includes(name)) {
+      return fetchEntry((await index(4, readingDirectory))[name], 4);
+    }
+    if ((!edition || edition === 3) && correctedFiles.includes(name)) {
       const corrections = await index(3, errataDirectory);
       return fetchEntry(corrections[name], 3);
     }

@@ -41,7 +41,7 @@ export function Asset({ book, name }: { book: Pick<SessionBook, "asset">; name: 
 }
 
 // Render plain text and the original ruby readings, never HTML from the source.
-function Japanese({ value, reading = true }: { value: string; reading?: boolean }) {
+export function Japanese({ value, reading = true }: { value: string; reading?: boolean }) {
   return <>{value.split(/(｜[^｜《》\n]+《[^《》\n]+》|【[^】\n]+】)/u).map((token, i) => {
     const ruby = /^｜(.+)《(.+)》$/u.exec(token);
     if (ruby) return reading ? <ruby key={i}>{ruby[1]}<rt>{ruby[2]}</rt></ruby> : ruby[1];
@@ -50,9 +50,9 @@ function Japanese({ value, reading = true }: { value: string; reading?: boolean 
   })}</>;
 }
 
-function Passage({ item }: { item: SessionItem }) {
+export function Passage({ item, full = false }: { item: SessionItem; full?: boolean }) {
   return (
-    <div className={styles.passage} tabIndex={0}>
+    <div className={styles.passage} data-full={full} tabIndex={!full || item.tables?.length ? 0 : undefined}>
       {item.passage?.split(/(⧉\d+⧉)/).map((fragment, i) => {
         const rows = /^⧉(\d+)⧉$/.exec(fragment);
         if (!rows) return <Japanese key={i} value={fragment}/>;
@@ -75,20 +75,7 @@ export function Question({ item, book, mark, correct, choose, locked }: {
 }) {
   const tr = useI18n();
   const showReading = !item.id.startsWith("v");
-  const hint = () => {
-    switch (item.kind) {
-      case "読み方": return tr("Chọn cách đọc của phần gạch chân.");
-      case "漢字表記": return tr("Chọn cách viết của phần gạch chân.");
-      case "言い換え類義": return tr("Chọn từ gần nghĩa nhất với phần gạch chân.");
-      case "用法": return tr("Chọn câu dùng đúng từ đã cho.");
-      case "文の組み立て": return tr("Chọn phương án ở vị trí ★ khi sắp xếp đúng câu.");
-      case "文脈規定":
-      case "文章の文法":
-      case "文法形式の判断": return tr("Chọn phương án phù hợp với chỗ trống.");
-      default: return null;
-    }
-  };
-  const instruction = hint();
+  const instruction = useInstruction(item.kind);
   return (
     <section key={item.id} className={styles.question}>
       <header>
@@ -101,20 +88,44 @@ export function Question({ item, book, mark, correct, choose, locked }: {
         {item.images?.map(name => <Asset key={name} book={book} name={name}/>)}
         {item.prompt && <p className={styles.prompt}><Japanese value={item.prompt} reading={showReading}/></p>}
       </div>
-      {item.options.some(Boolean) ? (
-        <div role="group" aria-label={tr("Phương án trả lời")} className={styles.options}>
-          {item.options.map((option, i) => {
-            const n = i + 1;
-            return (
-              <button type="button" key={n} disabled={locked} aria-pressed={mark === n} onClick={() => choose(n)}
-                data-result={correct === n ? "right" : correct && mark === n ? "wrong" : undefined}>
-                <span>{n}</span><span lang="ja"><Japanese value={option} reading={showReading}/></span>
-                {correct === n ? <Check size={18}/> : correct && mark === n ? <X size={18}/> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : <p className="text-sm text-muted">{tr("Nghe đoạn ghi âm và chọn số tương ứng trên phiếu.")}</p>}
+      <Options item={item} mark={mark} correct={correct} locked={locked} choose={choose}/>
     </section>
   );
+}
+
+export function useInstruction(kind: string) {
+  const tr = useI18n();
+  switch (kind) {
+    case "読み方": return tr("Chọn cách đọc của phần gạch chân.");
+    case "漢字表記": return tr("Chọn cách viết của phần gạch chân.");
+    case "言い換え類義": return tr("Chọn từ gần nghĩa nhất với phần gạch chân.");
+    case "用法": return tr("Chọn câu dùng đúng từ đã cho.");
+    case "文の組み立て": return tr("Chọn phương án ở vị trí ★ khi sắp xếp đúng câu.");
+    case "文脈規定":
+    case "文章の文法":
+    case "文法形式の判断": return tr("Chọn phương án phù hợp với chỗ trống.");
+    default: return null;
+  }
+}
+
+export function Options({ item, mark, correct, locked, choose }: {
+  item: SessionItem; mark: number; correct?: number; locked: boolean; choose: (value: number) => void;
+}) {
+  const tr = useI18n();
+  const showReading = !item.id.startsWith("v");
+  return item.options.some(Boolean) ? (
+    <div role="group" aria-label={tr("Phương án trả lời")} className={styles.options}>
+      {item.options.map((option, i) => {
+        const n = i + 1;
+        return (
+          <button type="button" key={n} disabled={locked} aria-pressed={mark === n} onClick={() => choose(n)}
+            data-result={correct === n ? "right" : correct && mark === n ? "wrong" : undefined}>
+            <span>{n}</span><span lang="ja"><Japanese value={option} reading={showReading}/></span>
+            {correct === undefined && mark === n && <Check aria-hidden size={17}/>}
+            {correct === n ? <Check size={18}/> : correct && mark === n ? <X size={18}/> : null}
+          </button>
+        );
+      })}
+    </div>
+  ) : <p className="text-sm text-muted">{tr("Nghe đoạn ghi âm và chọn số tương ứng trên phiếu.")}</p>;
 }

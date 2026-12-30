@@ -1,7 +1,7 @@
 import type { Draft, Sync } from "./cloud";
 import type { Subject } from "../workbook/plan";
 import { readEntry, type Entry } from "../workbook/slice";
-import { correctedIndex } from "./errata";
+import { correctedIndex, revisedDirectory, revisedLength } from "./errata";
 import { catalog, directory, length } from "./catalog";
 
 export type Session = keyof typeof catalog;
@@ -29,11 +29,12 @@ export type SessionItem = {
 // The approved directory authenticates every byte range. Do not open an
 // arbitrary archive or pass question text, keys or media to a remote API.
 export async function openSessions(file: Blob) {
-  if (file.size !== length) throw new Error("Unknown session file");
+  const revised = file.size === revisedLength;
+  if (!revised && file.size !== length) throw new Error("Unknown session file");
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const [offset, size] = directory;
-  let corrected = false;
-  const bytes = await readEntry(file, directory).catch(async () => {
+  let corrected = revised;
+  const bytes = revised ? await readEntry(file, revisedDirectory) : await readEntry(file, directory).catch(async () => {
     const checked = await readEntry(file, [offset, size, correctedIndex]);
     corrected = true;
     return checked;
@@ -43,7 +44,7 @@ export async function openSessions(file: Blob) {
     if (!Object.hasOwn(entries, name)) throw new Error("Missing entry");
     return readEntry(file, entries[name]);
   }
-  return { ...sessionBook(part), corrected };
+  return { ...sessionBook(part), corrected, revised };
 }
 
 export function sessionBook(part: (name: string) => Promise<ArrayBuffer>,
@@ -86,6 +87,7 @@ export type Loaded = {
 };
 export type SessionBook = {
   corrected?: boolean;
+  revised?: boolean;
   section: (session: Session, subject: Subject) => Promise<Loaded>;
   asset: (name: string) => Promise<Blob>;
 };

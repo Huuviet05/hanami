@@ -1,0 +1,47 @@
+.paper {
+  background: var(--panel);
+  container: paper / inline-size;
+  border-block: 1px solid var(--line);
+  --inset: clamp(14px, 3.4cqi, 32px);
+}
+.group {
+  padding: 18px var(--inset);
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+.group h2, .line, .line button { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.group h2 { gap: 14px; font-size: 1.12rem; font-weight: 700; }
+.group h2 span:first-child { color: var(--accent); }
+.group p { margin-top: 5px; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.question, .passage, .question button, .passage [tabindex] { scroll-margin-top: var(--timer-height, 78px); }
+.question { padding: 12px 0 24px; margin-inline: var(--inset); }
+.paper > div + div > .question:first-child { border-top: 1px solid var(--line); }
+.question:focus-visible, .passage:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.line { gap: 4px 12px; justify-content: space-between; }
+.line h3 { font-size: .94rem; font-weight: 700; }
+.line button { color: var(--muted); font-size: .875rem; font-weight: 600; min-height: 44px; min-width: 44px; gap: 6px; }
+.line button:last-child { margin-left: auto; }
+.line button[aria-pressed=true], .line button:enabled:hover { color: var(--accent); }
+.prompt, .passage { line-height: 2; line-break: strict; white-space: pre-line; }
+.prompt { font-size: clamp(1.13rem, 2.55cqi, 1.32rem); margin: 4px 0 16px; }
+.prompt u { text-underline-offset: .2em; text-decoration-thickness: 2px; }
+.passage { margin: 20px var(--inset) 0; font-size: 1.1rem; }
+.paper rt { font-size: .53em; }
+.answers > div { gap: 8px; }
+.answers button { border-radius: 8px; font-size: 1.06rem; padding: 8px 12px; line-height: 1.95; min-height: 48px; }
+.answers button:focus-visible, .line button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container paper (min-width: 26rem) {
+  .answers[data-size=short] > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container paper (min-width: 39rem) {
+  .answers[data-size=medium] > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container paper (min-width: 49rem) {
+  .answers[data-size=short] > div { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@container paper (max-width: 25rem) {
+  .line button { gap: 4px; }
+  .line button:not(:last-child) { order: 3; }
+  .answers button { padding: 6px 9px; }
+  .question { padding-block: 8px 18px; }
+}

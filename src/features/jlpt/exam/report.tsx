@@ -80,7 +80,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         </div>
         {!locked && <Button onClick={() => grade(true)}>{tr("Chấm lượt luyện")}</Button>}
         <a className={s.minor} href={reference(run.period, item.subject)} target="_blank" rel="noopener noreferrer">LearnWithSubs · {label(run.period)}</a>
-        {supplements[run.period] === item.subject && <a className={s.minor} href={"https://gokakuya.com/en/exams/n3-" + run.period + "/answers"} target="_blank" rel="noopener noreferrer">Gokakuya · {label(run.period)}</a>}
+        {(supplements[run.period] === item.subject || (run.edition === 4 && item.subject === "R")) && <a className={s.minor} href={"https://gokakuya.com/en/exams/n3-" + run.period + "/answers"} target="_blank" rel="noopener noreferrer">Gokakuya · {label(run.period)}</a>}
       </aside>
     </div>
   </>;
