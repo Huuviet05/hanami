@@ -387,3 +387,9 @@ Máy chủ đánh dấu `edition=3` khi bắt đầu thi một trong ba kỳ đ�
 `WrittenPaper` hiển thị toàn bộ phần viết, dùng chỉ số tuyệt đối trong đề cho điểm nhảy, vị trí và cờ, chỉ số trong phần cho mảng lựa chọn. Một đoạn đọc chung chỉ hiện một lần cho các câu liền nhau có cùng nội dung và bảng. Cuộn cập nhật chỉ báo cục bộ. Chọn, đánh dấu hoặc nhảy câu đi qua hàng đợi lưu hiện có. Thời hạn do máy chủ quản lý. Nghe giữ quy tắc mỗi lần một câu.
 
 Migration 44 bổ sung `n3-reading` với quyền phiên, xác thực máy chủ riêng và quyền học v1, v4. Kỳ 12/2020 mới ghép R từ v4 và L từ v2 khi thi. Phiên bản 1 và 3 vẫn đọc theo phiên bản đã chốt. Phiếu luyện R mới có khóa riêng theo người, kỳ, kỹ năng và phiên bản. Phiếu cũ được giữ với phiên bản 1. Yêu cầu từ tab cũ không thể ghi lên phiếu mới. Máy chủ chỉ trả khóa khi được phép xem.
+
+### Đợt 15.4 · Lời giải và lỗi thi thử N3
+
+- API POST `/api/v1/jlpt/review` kiểm tra nguồn, phiên và tài khoản. Thao tác đọc gọi lại `n3_exam`, chỉ nhận bài của chính người học đã nộp đủ và không bị khóa bởi lượt thi cùng kỳ. Mỗi lần đọc tệp v5 cần phiên và quyền học còn hiệu lực. Máy chủ xác thực SHA-256, phiên bản và toàn bộ khóa chấm trước khi trả lời. Chỉ lưu đệm chỉ mục bất biến. Phản hồi riêng có `no-store`.
+- `n3_errors` gom các câu sai và bỏ trống trên phiếu đã chốt theo tài khoản, kỳ, phiên bản và chỉ số tuyệt đối. Dòng mới nhất quyết định lựa chọn gốc và tiến độ. Không ghi sao đề hoặc nhân bản lỗi mỗi lần tải. Lệnh `question` khi luyện chỉ trả câu hỏi. Sau khi chấm, lời giải tải riêng từng câu. Giao diện báo cáo tải một lượt cho cả bài.
+- RPC `n3_review` dùng khóa theo chủ tài khoản của `n3_exam`, đối chiếu phiên bản lần lưu, kiểm tra lựa chọn và múi giờ hồ sơ, mặc định Asia/Ho_Chi_Minh. Bảng riêng `n3_retries` chỉ lưu tiến độ luyện của từng vị trí trên phiếu, xóa theo phiếu. Lượt luyện không sửa điểm và không tác động lịch thẻ.

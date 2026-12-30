@@ -10,8 +10,8 @@ import { shape } from "./edition";
 import { range, validatePaper, type Item, type Run } from "./model";
 
 type Member = NonNullable<Awaited<ReturnType<typeof session>>>;
-export async function rpc(user: Member, env: Settings, query: Record<string, Json>) {
-  const { data, error } = await user.db.rpc("n3_exam", { payload: { ...query, issuer: env.issuer } });
+export async function rpc(user: Member, env: Settings, query: Record<string, Json>, name: "n3_exam" | "n3_review" = "n3_exam") {
+  const { data, error } = await user.db.rpc(name, { payload: { ...query, issuer: env.issuer } });
   if (error || !data || Array.isArray(data) || typeof data !== "object") throw Error("Unavailable");
   return data;
 }
@@ -48,6 +48,17 @@ export async function questions(env: Settings, run: Run) {
   const skills: Subject[] = run.stage === 0 ? ["V"] : run.stage === 1 ? ["G", "R"] : ["L"];
   const { items } = await paper(env, run.period, skills, run.edition ?? 1);
   return items;
+}
+
+export async function mistake(env: Settings, run: Run, index: number) {
+  if (run.status !== "done" || !run.key?.[index] || run.marks[index] === run.key[index]) return null;
+  const { V, G, R } = shape(run.period);
+  const subject = index < V ? "V" : index < V + G ? "G" : index < V + G + R ? "R" : "L";
+  const book = await storedBook(env, run.period, run.edition ?? 1);
+  const { rows } = await book.section(run.period, subject);
+  const row = rows[index - { V: 0, G: V, R: V + G, L: V + G + R }[subject]];
+  if (!row) throw Error("Missing question");
+  return { item: { ...row, subject, index }, original: run.marks[index] };
 }
 
 export async function media(env: Settings, run: Run, name: string) {

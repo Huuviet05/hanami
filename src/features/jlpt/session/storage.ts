@@ -8,12 +8,15 @@ import { directory } from "./catalog";
 import { sessionBook, type Session } from "./cache";
 import { correctedFiles, errataDirectory, readingDirectory, readingFiles, type Edition } from "./errata";
 
-type Version = Edition | 2;
-const buckets = { 1: "n3-sessions", 2: "n3-exam", 3: "n3-errata", 4: "n3-reading" };
+import { parseSolutions, solutionDirectory, solutionFile } from "../review/solutions";
+import type { Run } from "../exam/model";
+
+type Version = Edition | 2 | 5;
+const buckets = { 1: "n3-sessions", 2: "n3-exam", 3: "n3-errata", 4: "n3-reading", 5: "n3-solutions" };
 type Index = Record<string, Entry>;
 const indexes = new Map<number, Index>();
 
-export async function storedBook(config: Settings, exam?: Session, edition?: Edition) {
+async function archive(config: Settings) {
   const token = (await cookies()).get(sessionName)?.value ?? "";
   if (!token) throw Error("Session required");
   async function fetchEntry([, size, digest]: Entry, version: Version) {
@@ -39,6 +42,19 @@ export async function storedBook(config: Settings, exam?: Session, edition?: Edi
     indexes.set(version, data);
     return data;
   }
+  return { fetchEntry, index };
+}
+
+export async function storedSolutions(config: Settings, run: Run) {
+  const name = solutionFile(run);
+  const { fetchEntry, index } = await archive(config);
+  const entries = await index(5, solutionDirectory);
+  if (!Object.hasOwn(entries, name)) throw Error("Unknown edition");
+  return parseSolutions(run, await fetchEntry(entries[name], 5));
+}
+
+export async function storedBook(config: Settings, exam?: Session, edition?: Edition) {
+  const { fetchEntry, index } = await archive(config);
   const [base, extra] = await Promise.all([
     index(1, directory), exam && supplements[exam] ? index(2, extraDirectory) : undefined,
   ]);

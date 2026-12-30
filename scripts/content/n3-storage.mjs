@@ -14,6 +14,8 @@ const editions = [
     "2e57bd55c848633d61eb6fff1911570815e5f126ada64bab93983bbdee901090"],
   ["--reading", "HANAMI_N3_READING", "n3-reading", 59161, 16, 3,
     "ce16c0969e7646038696f3c98144e30a42e1e6d235a1dc9a3a44f66a00e98b5e"],
+  ["--solutions", "HANAMI_N3_SOLUTIONS", "n3-solutions", 6235775, 3350, 34,
+    "01704d6a9bc17115181a4e20f9204a1ef77698b6fe51dc0ca28172f7ef3855fb"],
 ];
 const args = process.argv.slice(2).filter(a => a !== "--stage");
 const version = editions.findIndex(([flag]) => flag === (args[0] ?? "--base")) + 1;
@@ -36,6 +38,12 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   }
   if (!name.endsWith(".json")) continue;
   const rows = JSON.parse(body);
+  if (version === 5) {
+    assert.match(name, /^20\d\d-(07|12)\.[134]\.json$/);
+    assert.ok(rows.every(r => r.reason && r.key >= 1 && r.key <= 4 && ["go", "lw", "hanami"].includes(r.source)));
+    questions += rows.length;
+    continue;
+  }
   const [at, count] = index[name.replace(".json", ".key")];
   assert.equal(rows.length, count);
   for (const [i, row] of rows.entries()) {

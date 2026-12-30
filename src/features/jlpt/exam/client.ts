@@ -4,8 +4,8 @@ export class ExamError extends Error {
   constructor(public status: number) { super("Exam request failed"); }
 }
 export function examApi(account: string) {
-  async function request(cmd: object) {
-    const res = await fetch("/api/v1/jlpt/exam", {
+  async function request(cmd: object, endpoint = "exam") {
+    const res = await fetch("/api/v1/jlpt/" + endpoint, {
       method: "POST", cache: "no-store", keepalive: true, signal: AbortSignal.timeout(30000),
       headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...cmd, account }),
     });
@@ -13,6 +13,7 @@ export function examApi(account: string) {
     return res;
   }
   return {
+    async review<T>(cmd: object): Promise<T> { return (await request(cmd, "review")).json(); },
     async list(offset = 0): Promise<Lobby> { return (await request({ op: "list", offset })).json(); },
     async send(cmd: object) {
       const sent = performance.now();

@@ -280,6 +280,56 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await fit(page);
 });
 
+test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi", async ({page}) => {
+  const pack = process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack || !process.env.HANAMI_N3_SOLUTIONS, "Requires private solutions");
+  const store = state.n3 = n3Store(pack!);
+  await login(page);
+  await page.goto("/jlpt/n3/thi-thu");
+  const btn = (name: string) => page.getByRole("button", { name, exact:true });
+  await page.getByLabel("Chọn kỳ thi").selectOption("2021-12");
+  await btn("Thử loa").click();
+  await page.getByLabel(/Tôi nghe rõ/).check();
+  const start = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/exam") && r.request().postDataJSON()?.op === "start");
+  await btn("Bắt đầu thi").click();
+  const response = await start;
+  const {run} = await response.json();
+  const account = response.request().postDataJSON().account;
+  expect(await page.evaluate(async body => (await fetch("/api/v1/jlpt/review", {
+    method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+  })).status, {op:"solutions",id:run.id,account})).toBe(403);
+  store.complete();
+  await page.goto("/jlpt/n3/thi-thu");
+  const open = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/exam") && r.request().postDataJSON()?.op === "read");
+  await page.getByRole("button").filter({hasText:"N3 · 12/2021"}).click();
+  const correct = (await (await open).json()).run.key[0];
+  const title = page.getByRole("heading", {name:"Lời giải tiếng Việt"});
+  await expect(title).toBeVisible();
+  await fit(page);
+  await page.setViewportSize({width:360,height:800});
+  await fit(page);
+  await page.getByRole("link", {name:"Mở Sổ lỗi N3"}).click();
+  await page.getByLabel("Kết quả").selectOption("wrong");
+  await fit(page);
+  await page.getByLabel("Chọn trang này").check();
+  const q = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/review") && r.request().postDataJSON()?.op === "question");
+  await btn("Luyện đã chọn (1)").click();
+  expect(Object.keys(await (await q).json())).toEqual(["item"]);
+  await expect(title).toHaveCount(0);
+  await expect(btn("Chấm câu này")).toBeDisabled();
+  await page.getByRole("group", {name:"Phương án trả lời"}).getByRole("button").nth(correct-1).press("Space");
+  await btn("Chấm câu này").click();
+  await expect(title).toBeVisible();
+  await expect(page.getByText(/Đúng 1.2 ngày/)).toBeVisible();
+  await page.evaluate(() => { document.documentElement.style.fontSize="200%"; });
+  await fit(page);
+  await btn("Quay lại danh sách").click();
+  await page.getByLabel("Kết quả").selectOption("blank");
+  await btn("Xem lời giải").click();
+  await expect(title).toBeVisible();
+  await expect(page.getByRole("status").filter({hasText:"Chưa trả lời"})).toBeVisible();
+});
+
 test("N3 trực tuyến · tự mở, đồng bộ hai thiết bị, giữ bản mới và chấm sau nộp", async ({ page, browser }) => {
   const pack = process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack, "Requires verified N3 archive");

@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { openAsBlob } from "node:fs";
+import { shape, extraDirectory } from "../src/features/jlpt/exam/edition.ts";
+import { periods } from "../src/features/jlpt/exam/model.ts";
+import { errataDirectory, readingDirectory, sectionEdition } from "../src/features/jlpt/session/errata.ts";
+import { directory } from "../src/features/jlpt/session/catalog.ts";
+import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
+import { sessionBook } from "../src/features/jlpt/session/cache.ts";
+import { sections } from "../src/features/jlpt/workbook/plan.ts";
+import { filterErrors, rowKey } from "../src/features/jlpt/review/filters.ts";
+import { solutionFile, solutionDirectory, matches, parseSolutions } from "../src/features/jlpt/review/solutions.ts";
+
+test("N3 solutions require a submitted, keyed paper and a matching answer sheet", () => {
+  const run = { status: "done", period: "2020-12", key: [2] };
+  const row = { id:"test", subject:"R", number:1, key:2, source:"hanami", reason:"Lời giải thử" };
+  const bytes = (...rows) => new TextEncoder().encode(JSON.stringify(rows)).buffer;
+  for (const status of ["running", "break", "incident", "abandoned"])
+    assert.throws(() => solutionFile({...run, status}));
+  assert.throws(() => solutionFile({...run, key:undefined}));
+  assert.throws(() => parseSolutions(run, bytes(row, row)));
+  assert.throws(() => parseSolutions(run, bytes({...row, key:3})));
+  assert.throws(() => parseSolutions(run, bytes({...row, reason:" "})));
+  assert.equal(solutionFile(run), "2020-12.1.json");
+  assert.equal(solutionFile({...run,edition:4}), "2020-12.4.json");
+  assert.equal(matches(parseSolutions(run,bytes(row))[0], {...row, number:2}), false);
+});
+
+test("N3 notebook filters keep a blank distinct from a wrong response and isolate selection by exam", () => {
+  const first = {id:"a",idx:3,period:"2020-12",subject:"V",streak:1,blank:true};
+  const other = {...first,id:"b",period:"2021-12",streak:2,blank:false};
+  const third = {...first,idx:35,subject:"G",blank:false};
+  const all = [first,other,third];
+  assert.notEqual(rowKey(first),rowKey(other));
+  assert.notEqual(rowKey(first),rowKey(third));
+  assert.deepEqual(filterErrors(all,{type:"blank"}), [first]);
+  assert.deepEqual(filterErrors(all,{subject:"V",type:"wrong",progress:"resolved"}), [other]);
+  assert.deepEqual(filterErrors(all,{period:"2020-12",progress:"open"}), [first,third]);
+  assert.deepEqual(filterErrors(all,{subject:"G",progress:"resolved"}), []);
+});
+
+const files = ["SESSIONS","SUPPLEMENT","ERRATA","READING","SOLUTIONS"].map(s => process.env["HANAMI_N3_" + s]);
+test("N3 private solution packs bind every current and legacy explanation to the exact submitted item",
+  { skip: !files.every(Boolean) }, async () => {
+    const archives = await Promise.all([directory,extraDirectory,errataDirectory,readingDirectory,solutionDirectory]
+      .map(async (entry,i) => {
+        const file = await openAsBlob(files[i]);
+        const index = JSON.parse(new TextDecoder().decode(await readEntry(file,entry)));
+        return { index, get: name => readEntry(file,index[name]) };
+      }));
+    const [base,extra,fix,reading,solutions] = archives;
+    let current = 0, legacy = 0, warnings = 0;
+    for (const period of periods) {
+      const latest = sections.map(s => sectionEdition(period,s)).find(v => v !== 1) ?? 1;
+      for (const edition of new Set([latest,1])) {
+        const overlay = edition === 3 ? fix : edition === 4 ? reading : null;
+        const book = sessionBook(name => [overlay,extra,base].find(a => a?.index[name]).get(name),shape);
+        const items = [], key = [];
+        for (const subject of sections) {
+          const group = await book.section(period,subject);
+          items.push(...group.rows.map(item => ({...item,subject})));
+          key.push(...(await group.submit()).key);
+        }
+        const run = {status:"done",period,edition,key};
+        const rows = parseSolutions(run,await solutions.get(solutionFile(run)));
+        for (const [i,row] of rows.entries()) {
+          assert.ok(matches(row,items[i]), solutionFile(run) + " #" + i);
+          assert.ok(row.reason.length >= 70 && /[À-ÿĐđĂăĨĩŨũƠơƯưẠ-ỹ]/u.test(row.reason));
+          if (row.subject === "L") assert.ok(row.translation?.length);
+          assert.ok(!row.notes || row.notes.length <= items[i].choices);
+          if (row.warning) warnings++;
+        }
+        if (edition === latest) current += rows.length;
+        else legacy += rows.length;
+      }
+    }
+    assert.deepEqual([current,legacy,warnings,Object.keys(solutions.index).length],[2944,406,2,33]);
+  });

@@ -9,6 +9,7 @@ export async function checkN3(db, root) {
   await edition(db, root, 1, "n3-sessions", "d41db05c20b7d36ad2f6f7cea71a721b7ad573cbb04b6333ba1adb6f8e20ea1d");
   await edition(db, root, 2, "n3-exam", "7a4cd2a368d2d843d0ebea5347772491a15079187a9055417c1f121ec9e7719f");
   await edition(db, root, 3, "n3-errata", "1df80f756f386de1ceb8b603cb397a905c8f6f29fea3912309f205558b267e5b");
+  await edition(db, root, 5, "n3-solutions", "79ab27621919272c0c18f030abc79b62a6dfc96f7ea07785fdf1a5b001076457");
   await edition(db, root, 4, "n3-reading", "fd5f5cd996a2b6b6e819e9724505322be8bfe4e1c4439719c089556cc26ad88c");
 }
 
