@@ -8,6 +8,7 @@ import { join } from "node:path";
 export async function checkN3(db, root) {
   await edition(db, root, 1, "n3-sessions", "d41db05c20b7d36ad2f6f7cea71a721b7ad573cbb04b6333ba1adb6f8e20ea1d");
   await edition(db, root, 2, "n3-exam", "7a4cd2a368d2d843d0ebea5347772491a15079187a9055417c1f121ec9e7719f");
+  await edition(db, root, 3, "n3-errata", "1df80f756f386de1ceb8b603cb397a905c8f6f29fea3912309f205558b267e5b");
 }
 
 async function edition(db, root, version, bucket, digest) {

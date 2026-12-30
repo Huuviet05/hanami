@@ -374,4 +374,10 @@ Có thể đặt `$env:HANAMI_YOUTUBE_STANDARD = "1"` trong phiên kiểm tra ri
 
 ### Bản bổ sung cho thi thử N3
 
-Migration 42 thêm bucket riêng `n3-exam`. Quy tắc đọc kiểm phiên, quyền học v1, quyền học v2 và chứng thực máy chủ dành riêng cho v2. Chỉ cho thêm khi có cửa sổ nhập tạm. `edition.ts` chỉ chứa thông tin cấu trúc và chỉ mục toàn vẹn. `storedBook(config, period)` đọc phần bổ sung cho 14 kỳ, giữ khóa chấm tách riêng, dùng lại tệp gốc ở các phần không thay đổi. `storedBook(config)` vẫn chỉ đọc v1. Máy chủ và ứng dụng dùng biên câu theo kỳ. Giữ nguyên các bản ghi v1, không đổi mã câu đã lưu trong chế độ luyện.
+Migration 42 thêm bucket riêng `n3-exam`. Quy tắc đọc kiểm phiên, quyền học v1, quyền học v2 và chứng thực máy chủ dành riêng cho v2. Chỉ cho thêm khi có cửa sổ nhập tạm. `edition.ts` chỉ chứa thông tin cấu trúc và chỉ mục toàn vẹn. `storedBook(config, period)` đọc phần bổ sung cho 14 kỳ, giữ khóa chấm tách riêng, dùng lại tệp gốc ở các phần không thay đổi. Ở bản 42, `storedBook(config)` chỉ đọc v1. Máy chủ và ứng dụng dùng biên câu theo kỳ. Giữ nguyên các bản ghi v1, không đổi mã câu đã lưu trong chế độ luyện.
+
+### Đính chính theo phiên bản
+
+Migration 43 tách sáu đối tượng bất biến trong bucket riêng `n3-errata`. Quyền đọc yêu cầu phiên, xác thực máy chủ v3 và cả hai quyền học v1, v3 đang mở. Chỉ mục có dấu kiểm SHA-256, chứa hai phần ngữ pháp và ba khóa chấm. `session/errata.ts` giới hạn đúng năm đường dẫn có thể thay thế. Thiếu tệp hoặc sai dấu kiểm thì dừng đọc. Không chuyển sang khóa cũ khi gặp lỗi.
+
+Máy chủ đánh dấu `edition=3` khi bắt đầu thi một trong ba kỳ đã sửa. Hàm `n3_exam` lưu phiên bản trong cùng giao dịch với khóa chấm. Khi đọc lại, phiên bản thuộc về lượt thi, máy khách không thể đổi. Lượt cũ giữ nguyên vị trí ★, khóa và điểm. Phần bổ sung v2 vẫn được ghép theo kỳ. Trình luyện từ chối yêu cầu từ tab cũ ở ba phần có thay đổi. Với tệp cá nhân, xác thực chỉ mục của từng bản và tách nháp cục bộ ở đúng phần đã đính chính.

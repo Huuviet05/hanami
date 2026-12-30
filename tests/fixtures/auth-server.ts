@@ -231,8 +231,9 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
     if (path === "/rest/v1/rpc/n3_exam" && input.payload.op === "gate") return send({ active: null });
     if (path === "/rest/v1/rpc/n3_exam") return send(state.n3?.exam(input.payload) ?? {error:"denied"});
     if (path === "/rest/v1/rpc/n3_progress") return send(state.n3?.progress(actor.id, input.payload) ?? { error: "denied" });
-    if (path.startsWith("/storage/v1/object/authenticated/n3-sessions/")) {
-      const bytes = state.n3?.object(path.split("/").at(-1)!, req.headers["x-hanami-n3"]);
+    if (path.startsWith("/storage/v1/object/authenticated/n3-sessions/") ||
+        path.startsWith("/storage/v1/object/authenticated/n3-errata/")) {
+      const bytes = state.n3?.object(path.split("/").at(-1)!, req.headers["x-hanami-n3"], path.includes("/n3-errata/"));
       if (!bytes) return send(null, 403);
       res.writeHead(200, { "content-type": "application/octet-stream" });
       return res.end(bytes);

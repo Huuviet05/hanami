@@ -1,4 +1,5 @@
 import type { Loaded, Session, SessionBook, SessionItem } from "./cache";
+import { correctedSection } from "./errata";
 import type { Subject } from "../workbook/plan";
 
 export type Draft = { at: number; marks: number[] };
@@ -32,7 +33,7 @@ export function cloudBook(account: string): SessionBook {
       return (await read({ action: "asset", name })).blob();
     },
     async section(period: Session, subject: Subject): Promise<Loaded> {
-      const target = { period, subject };
+      const target = { period, subject, ...(correctedSection(period, subject) ? { edition: 3 } : {}) };
       const { rows, draft }: { rows: SessionItem[]; draft: Snapshot } =
         await (await read({ ...target, action: "open" })).json();
       return {

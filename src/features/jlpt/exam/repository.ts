@@ -2,6 +2,7 @@ import "server-only";
 import type { Json } from "@/lib/supabase/database";
 import type { Settings } from "@/lib/supabase/client";
 import type { session } from "@/features/account/session";
+import { correctedSection } from "../session/errata";
 import { storedBook } from "../session/storage";
 import type { Session } from "../session/cache";
 import { sections, type Subject } from "../workbook/plan";
@@ -15,8 +16,8 @@ export async function rpc(user: Member, env: Settings, query: Record<string, Jso
   return data;
 }
 
-async function paper(env: Settings, period: Session, skills: Subject[]) {
-  const book = await storedBook(env, period);
+async function paper(env: Settings, period: Session, skills: Subject[], edition: 1 | 3) {
+  const book = await storedBook(env, period, edition);
   const groups = await Promise.all(skills.map(s => book.section(period, s)));
   let index = skills[0] === "V" ? 0 : range(period, skills[0] === "L" ? 2 : 1)[0];
   const items: Item[] = groups.flatMap((group, i) => group.rows.map(row => ({
@@ -26,7 +27,8 @@ async function paper(env: Settings, period: Session, skills: Subject[]) {
 }
 
 export async function prepare(env: Settings, period: Session) {
-  const { book, items, groups } = await paper(env, period, sections);
+  const corrected = sections.some(s => correctedSection(period, s));
+  const { book, items, groups } = await paper(env, period, sections, corrected ? 3 : 1);
   validatePaper(items, period);
   const keys = await Promise.all(groups.map(g => g.submit()));
   const assets: Record<string, number> = {};
@@ -37,21 +39,21 @@ export async function prepare(env: Settings, period: Session) {
       assets[hash + ".bin"] = size;
     }
   }
-  return { assets, solution: keys.flatMap(k => k.key), choices: items.map(i => i.choices) };
+  return { ...(corrected ? { edition: 3 } : {}), assets, solution: keys.flatMap(k => k.key), choices: items.map(i => i.choices) };
 }
 
 export async function questions(env: Settings, run: Run) {
-  if (run.status === "done") return (await paper(env, run.period, sections)).items;
+  if (run.status === "done") return (await paper(env, run.period, sections, run.edition ?? 1)).items;
   if (run.status !== "running") return [];
   const skills: Subject[] = run.stage === 0 ? ["V"] : run.stage === 1 ? ["G", "R"] : ["L"];
-  const { items } = await paper(env, run.period, skills);
+  const { items } = await paper(env, run.period, skills, run.edition ?? 1);
   return items;
 }
 
 export async function media(env: Settings, run: Run, name: string) {
   if (run.status !== "done" && (run.status !== "running" || run.stage !== 2 || run.played >= shape(run.period).L))
     return null;
-  const { items, book } = await paper(env, run.period, ["L"]);
+  const { items, book } = await paper(env, run.period, ["L"], run.edition ?? 1);
   if (!items.some(row => (run.status === "done" || row.index === run.pos) &&
     (row.sound === name || row.images?.includes(name)))) return null;
   return book.asset(name);

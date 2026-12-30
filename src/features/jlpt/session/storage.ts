@@ -6,15 +6,17 @@ import type { Entry } from "../workbook/slice";
 import { extraDirectory, shape, supplements } from "../exam/edition";
 import { directory } from "./catalog";
 import { sessionBook, type Session } from "./cache";
+import { correctedFiles, errataDirectory } from "./errata";
 
+type Version = 1 | 2 | 3;
 type Index = Record<string, Entry>;
 const indexes = new Map<number, Index>();
 
-export async function storedBook(config: Settings, exam?: Session) {
+export async function storedBook(config: Settings, exam?: Session, edition: 1 | 3 = 3) {
   const token = (await cookies()).get(sessionName)?.value ?? "";
   if (!token) throw Error("Session required");
-  async function fetchEntry([, size, digest]: Entry, version: 1 | 2) {
-    const bucket = version === 1 ? "n3-sessions" : "n3-exam";
+  async function fetchEntry([, size, digest]: Entry, version: Version) {
+    const bucket = version === 1 ? "n3-sessions" : version === 2 ? "n3-exam" : "n3-errata";
     const proof = createHash("sha256").update("n3-read-v" + version)
       .update(createHash("sha256").update(config.issuer).digest()).digest("hex");
     const response = await fetch(config.url + "/storage/v1/object/authenticated/" + bucket + "/" + digest + ".bin", {
@@ -29,7 +31,7 @@ export async function storedBook(config: Settings, exam?: Session) {
   }
 
   // Only immutable indexes may be cached. Each object read checks the live session and release.
-  async function index(version: 1 | 2, entry: Entry): Promise<Index> {
+  async function index(version: Version, entry: Entry): Promise<Index> {
     const cached = indexes.get(version);
     if (cached) return cached;
     const data = JSON.parse(new TextDecoder().decode(await fetchEntry(entry, version)));
@@ -44,7 +46,12 @@ export async function storedBook(config: Settings, exam?: Session) {
     if (!Object.hasOwn(base, name)) throw Error("Unknown asset");
     return base[name];
   };
-  const book = sessionBook(name => fetchEntry(descriptor(name), extra && Object.hasOwn(extra, name) ? 2 : 1),
-    exam ? shape : undefined);
+  const book = sessionBook(async name => {
+    if (edition === 3 && correctedFiles.includes(name)) {
+      const corrections = await index(3, errataDirectory);
+      return fetchEntry(corrections[name], 3);
+    }
+    return fetchEntry(descriptor(name), extra && Object.hasOwn(extra, name) ? 2 : 1);
+  }, exam ? shape : undefined);
   return { ...book, descriptor };
 }

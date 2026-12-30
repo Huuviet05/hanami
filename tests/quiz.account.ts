@@ -212,7 +212,7 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await expect(page.getByText(/140 phút · 100 câu/)).toBeVisible();
   await periods.selectOption("2011-12");
   await expect(page.getByText(/27 câu · 40 phút/)).toBeVisible();
-  await periods.selectOption("2024-12");
+  await periods.selectOption(process.env.HANAMI_N3_ERRATA ? "2024-12" : "2021-12");
   await expect(btn("Bắt đầu thi")).toBeDisabled();
   await btn("Thử loa").click();
   await page.getByLabel(/Tôi nghe rõ/).check();
@@ -221,6 +221,7 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await btn("Bắt đầu thi").click();
   const data = await (await start).json();
   expect(data.items).toHaveLength(35);
+  expect(data.run.edition).toBe(process.env.HANAMI_N3_ERRATA ? 3 : 1);
   expect(data.run.key).toBeUndefined();
   expect(data.run.solution).toBeUndefined();
   await expect(page.getByRole("timer")).toHaveText(/30:00|29:5\d/);

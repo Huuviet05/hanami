@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { openAsBlob } from "node:fs";
 import { shape, supplements, extraDirectory, extraSize } from "../src/features/jlpt/exam/edition.ts";
+import { correctedFiles, correctedSection, errataDirectory } from "../src/features/jlpt/session/errata.ts";
 import { catalog, directory } from "../src/features/jlpt/session/catalog.ts";
 import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
 import { openSessions, sessionBook } from "../src/features/jlpt/session/cache.ts";
@@ -30,6 +31,65 @@ test("N3 mock scores distinguish wrong from blank without changing saved answers
 
 const pack = process.env.HANAMI_N3_SESSIONS;
 const extra = process.env.HANAMI_N3_SUPPLEMENT;
+const errata = process.env.HANAMI_N3_ERRATA;
+const corrected = process.env.HANAMI_N3_CORRECTED;
+
+test("N3 corrections only replace the reviewed sections and cannot shadow a supplement", () => {
+  assert.equal(correctedFiles.length, 5);
+  for (const period of periods) {
+    for (const subject of sections) {
+      const affected = ["2013-07/L","2016-07/G","2024-12/G"].includes(period + "/" + subject);
+      assert.equal(correctedSection(period, subject), affected);
+      if (affected) assert.notEqual(supplements[period], subject);
+    }
+  }
+});
+
+test("N3 overlay changes exactly four keys and three star positions across all 29 papers",
+  { skip: !pack || !extra || !errata }, async () => {
+    const [file, additions, patch] = await Promise.all([pack, extra, errata].map(p => openAsBlob(p)));
+    const base = await index(file, directory);
+    const changes = await index(additions, extraDirectory);
+    const fixes = await index(patch, errataDirectory);
+    assert.deepEqual(Object.keys(fixes).sort(), [...correctedFiles].sort());
+    const old = name => changes[name] ? readEntry(additions, changes[name]) : readEntry(file, base[name]);
+    const original = sessionBook(old, shape);
+    const online = sessionBook(name => correctedFiles.includes(name) ? readEntry(patch, fixes[name]) : old(name), shape);
+    const local = corrected && await openSessions(await openAsBlob(corrected));
+    const different = [];
+    let total = 0;
+    for (const period of periods) {
+      const items = [];
+      for (const s of sections) {
+        const before = await original.section(period, s);
+        const after = await online.section(period, s);
+        const oldKey = (await before.submit()).key;
+        const key = (await after.submit()).key;
+        if (local && supplements[period] !== s) {
+          const offline = await local.section(period,s);
+          assert.deepEqual(offline.rows, after.rows);
+          assert.deepEqual((await offline.submit()).key, key);
+        }
+        for (const [i, row] of after.rows.entries()) {
+          const prior = before.rows[i];
+          const id = period + "/" + s + (i + 1);
+          if (oldKey[i] !== key[i]) different.push(id);
+          if (s === "G" && oldKey[i] !== key[i]) {
+            const slot = period === "2016-07" ? 2 : 3;
+            assert.equal(row.prompt.match(/＿+★/u)[0].length, (slot - 1) * 3 + 2);
+            assert.notEqual(row.prompt, prior.prompt);
+            assert.equal(row.prompt.replace("★", "＿"), prior.prompt.replace("★", "＿"));
+            assert.deepEqual({...row, prompt:prior.prompt}, prior);
+          } else assert.deepEqual(row, prior);
+          items.push({...row, subject:s});
+        }
+      }
+      validatePaper(items, period);
+      total += items.length;
+    }
+    assert.equal(total, 2944);
+    assert.deepEqual(different.sort(), ["2013-07/L6","2016-07/G14","2016-07/G15","2024-12/G18"]);
+  });
 
 test("Shape exceptions are explicit and don't change untimed practice", () => {
   assert.deepEqual(range("2011-12", 2), [74, 101]);

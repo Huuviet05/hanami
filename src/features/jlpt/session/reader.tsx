@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { AnswerPanel } from "../workbook/practice";
 import { sections, subjects, type Subject } from "../workbook/plan";
+import { correctedSection } from "./errata";
 import { cloudBook } from "./cloud";
 import { catalog } from "./catalog";
 import { isSession, label, openSessions, reference, sessions, type Loaded, type Session, type SessionBook } from "./cache";
@@ -38,7 +39,8 @@ export function SessionReader({ owner, period, online, initialSubject }: {
     return tr("Nhóm {0}", Number(g)) + " · " + tr("Câu {0}", Number(n));
   });
   const duplicate = session === "2016-12" ? 2018 : session === "2011-07" ? 2012 : null;
-  const storageKey = ["hanami", "n3-period", "v1", owner, session, subject].join(":");
+  const edition = book?.corrected && correctedSection(session, subject) ? "v3" : "v1";
+  const storageKey = ["hanami", "n3-period", edition, owner, session, subject].join(":");
 
   async function open(file: File) {
     setBusy(true);

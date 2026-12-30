@@ -1,6 +1,7 @@
 import type { Draft, Sync } from "./cloud";
 import type { Subject } from "../workbook/plan";
 import { readEntry, type Entry } from "../workbook/slice";
+import { correctedIndex } from "./errata";
 import { catalog, directory, length } from "./catalog";
 
 export type Session = keyof typeof catalog;
@@ -30,12 +31,19 @@ export type SessionItem = {
 export async function openSessions(file: Blob) {
   if (file.size !== length) throw new Error("Unknown session file");
   const decoder = new TextDecoder("utf-8", { fatal: true });
-  const entries: Record<string, Entry> = JSON.parse(decoder.decode(await readEntry(file, directory)));
+  const [offset, size] = directory;
+  let corrected = false;
+  const bytes = await readEntry(file, directory).catch(async () => {
+    const checked = await readEntry(file, [offset, size, correctedIndex]);
+    corrected = true;
+    return checked;
+  });
+  const entries: Record<string, Entry> = JSON.parse(decoder.decode(bytes));
   async function part(name: string) {
     if (!Object.hasOwn(entries, name)) throw new Error("Missing entry");
     return readEntry(file, entries[name]);
   }
-  return sessionBook(part);
+  return { ...sessionBook(part), corrected };
 }
 
 export function sessionBook(part: (name: string) => Promise<ArrayBuffer>,
@@ -77,6 +85,7 @@ export type Loaded = {
   sync?: Sync;
 };
 export type SessionBook = {
+  corrected?: boolean;
   section: (session: Session, subject: Subject) => Promise<Loaded>;
   asset: (name: string) => Promise<Blob>;
 };

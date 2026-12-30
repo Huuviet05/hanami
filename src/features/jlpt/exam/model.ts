@@ -12,6 +12,7 @@ export type History = {
 };
 export type Lobby = { available: boolean; active: Session | null; history: History[] };
 export type Run = Omit<History, "total" | "created_at"> & {
+  edition?: 1 | 3;
   marks: number[]; flags: number[]; pos: number; revision: number; played: number; checkpoint: number;
   faults: number; saved: string; deadline: string; now: string; key?: number[];
 };

@@ -6,12 +6,15 @@ import assert from "node:assert/strict";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const supplement = process.argv.includes("--supplement");
-const version = supplement ? 2 : 1;
-const bucket = supplement ? "n3-exam" : "n3-sessions";
-const pack = await readFile(supplement ? process.env.HANAMI_N3_SUPPLEMENT : process.env.HANAMI_N3_SESSIONS);
-assert.equal(hash(pack), supplement ? "7570dd631bddc7169516623869d2df8191de8622d327e6a3e872d3097a131dc0" :
+const errata = process.argv.includes("--errata");
+assert.ok(!(errata && supplement));
+const version = errata ? 3 : supplement ? 2 : 1;
+const bucket = errata ? "n3-errata" : supplement ? "n3-exam" : "n3-sessions";
+const pack = await readFile(errata ? process.env.HANAMI_N3_ERRATA : supplement ? process.env.HANAMI_N3_SUPPLEMENT : process.env.HANAMI_N3_SESSIONS);
+assert.equal(hash(pack), errata ? "2e57bd55c848633d61eb6fff1911570815e5f126ada64bab93983bbdee901090" :
+  supplement ? "7570dd631bddc7169516623869d2df8191de8622d327e6a3e872d3097a131dc0" :
   "d87c04bdfdff2325d1914003d1fdf5f92077ee7b871db96c43d2e266fb21d214");
-const directory = pack.subarray(supplement ? 9725773 : 306451325);
+const directory = pack.subarray(errata ? 48795 : supplement ? 9725773 : 306451325);
 const index = JSON.parse(directory);
 const files = new Map([[hash(directory), directory]]);
 let questions = 0;
@@ -19,6 +22,11 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   const body = pack.subarray(offset, offset + size);
   assert.equal(hash(body), digest);
   files.set(digest, body);
+  if (errata && name === "2013-07/L.key") {
+    assert.equal(body.length, 28);
+    assert.ok(body.every(x => x >= 1 && x <= 4));
+    questions += size;
+  }
   if (!name.endsWith(".json")) continue;
   const rows = JSON.parse(body);
   const [at, count] = index[name.replace(".json", ".key")];
@@ -30,8 +38,8 @@ for (const [name, [offset, size, digest]] of Object.entries(index)) {
   }
   questions += count;
 }
-assert.equal(questions, supplement ? 363 : 2855);
-assert.equal(files.size, supplement ? 65 : 1160);
+assert.equal(questions, errata ? 73 : supplement ? 363 : 2855);
+assert.equal(files.size, errata ? 6 : supplement ? 65 : 1160);
 console.log("N3", questions, "questions,", files.size, "unique objects verified");
 if (!process.argv.includes("--stage")) process.exit(0);
 

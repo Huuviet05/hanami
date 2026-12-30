@@ -146,4 +146,40 @@ Phòng thi dùng gói gốc LearnWithSubs và bản bổ sung riêng cho thi th�
 
 - 18 câu nghe dùng MP3 đã có trong bộ nguồn [LearnWithSubs](https://learnwithsubs.uk/vi/jlpt/n3/) nhưng bị loại khỏi gói v1 do thiếu hình, thiếu lựa chọn hoặc hình hỏng. Khớp nhóm, số câu, số phương án và vị trí đáp án với Gokakuya. Dùng hình cùng câu, xác nhận SHA-256 và giải mã qua Chrome. Không chèn lời thoại làm gợi ý.
 - 70 câu ngữ pháp lấy theo đề cùng kỳ của Gokakuya, giữ nội dung và thứ tự phương án. So vị trí được đánh dấu với phần giải của nguồn. Khi so với [bảng tổng hợp độc lập](https://www.scribd.com/document/885818943/%C4%90ap-An-Jlpt-n3-Update-290724), câu 14 tháng 12/2015 có chênh lệch. Giữ đáp án Gokakuya theo thứ tự ghép trong phần giải và vị trí ★ trên [bản đề trang 5](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/De-N3-12-2015.pdf#page=5).
-- Có chênh lệch số phương án đúng giữa hai trang ở một số câu **đã có** trong v1, nhất là đọc hiểu 12/2020. Số thứ tự đơn lẻ không xác định được đáp án nếu các nguồn đảo câu hoặc lựa chọn. Giữ nguyên câu và khóa gốc. Cần thẩm định tiếp các điểm khác biệt với tài liệu độc lập. Chưa xác minh từng kỳ là bản thi chính thức hoặc có hồ sơ cấp phép riêng từ từng nguồn.
+- Có chênh lệch số phương án đúng giữa hai trang ở một số câu **đã có** trong v1, nhất là đọc hiểu 12/2020. Số thứ tự đơn lẻ không xác định được đáp án nếu các nguồn đảo câu hoặc lựa chọn. Giữ nguyên câu và khóa gốc. Xem [đối chiếu tiếp theo ngày 30/12](#n3-audit-20261230). Chưa xác minh từng kỳ là bản thi chính thức hoặc có hồ sơ cấp phép riêng từ từng nguồn.
+
+<a id="n3-audit-20261230"></a>
+## Đối chiếu đáp án 29 kỳ N3 · 30/12/2026
+
+Đã so **2.944 vị trí** trong 29 đề thi thử, tính theo thứ tự của Hanami. Với 28 kỳ đến 12/2025, so 2.843 vị trí với [Gokakuya](https://gokakuya.com/ja/exams/n3-2013-07/answers) và [astraJLPT](https://astrajlpt.github.io/astraJLPT-Editorial/papers/N3_12_2024.html). Có 34 số lệch với nguồn đầu, 22 với nguồn sau, gộp còn 41 vị trí. Với 07/2026, so 101 vị trí với [LearnJapaneseAZ](https://learnjapaneseaz.com/jlpt-n3-7-2026.html) và 47 vị trí có dữ liệu của astraJLPT, thêm 2 chỗ lệch. Các trang có thể dùng chung bản chép. Số trùng nhau không chứng minh bản chép đúng hoặc cùng câu.
+
+### Bốn đính chính
+
+- [07/2013, nghe nhóm 1 câu 6](https://gokakuya.com/ja/exams/n3-2013-07/answers) · Nghe lại tệp của Hanami và so với [bản nghe đối chiếu](https://astrajlpt.github.io/astraJLPT-Editorial/listening/N3_07_2013.html). Câu hỏi yêu cầu việc phải làm trước. Sửa khóa chấm, giữ MP3 và thứ tự phương án.
+- [07/2016, ngữ pháp 14 và 15](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/De-N3-7-2016.pdf#page=6) · Đối chiếu vị trí ★ với bản in, [Gokakuya](https://gokakuya.com/ja/exams/n3-2016-07/answers) và astraJLPT. Chuyển ★ từ ô thứ ba sang ô thứ hai, đổi khóa tương ứng.
+- [12/2024, ngữ pháp 18](https://jlpt.toolyoyo.com/exam/N3-2024-12) · Bản đối chiếu, [Gokakuya](https://gokakuya.com/en/exams/n3-2024-12/answers) và astraJLPT cùng đặt ★ ở ô thứ ba. Chuyển từ ô thứ hai sang ô thứ ba và đổi khóa tương ứng. Cả ba câu sắp xếp giữ nguyên văn bản và thứ tự phương án ngoài dấu ★.
+
+### 39 vị trí giữ nguyên
+
+V là từ vựng, G là ngữ pháp, R là đọc hiểu, L là nghe theo nhóm và số câu. Số thứ tự tính từ đầu từng kỹ năng, bắt đầu bằng 1. Các kỳ không có trong bảng hoặc bốn đính chính trên không lệch số với các bảng đã so.
+
+| Kỳ | Vị trí | Căn cứ hoặc giới hạn |
+| --- | --- | --- |
+| 07/2026 | G14, L5-4 | Vị trí ★ khác. Với câu nghe, đối chiếu yêu cầu về tần suất với âm thanh. |
+| 12/2025 | V10 | Bản chép khác cách đọc của từ được hỏi. |
+| 12/2024 | G17 | Đảo thứ tự phương án. |
+| 07/2024 | G8, G15 | Thứ tự phương án và vị trí ★ khác giữa các bản. |
+| 07/2023 | G14, G22 | G14 khác vị trí ★. G22 vẫn còn tranh luận về câu kết đoạn. [Biên tập viên astraJLPT](https://astrajlpt.github.io/astraJLPT-Editorial/reviews/N3_07_2023.html) chọn khác các bảng còn lại. Giữ tạm, cần thêm căn cứ. |
+| 07/2021 | G14, G16, L1-3 | Khác ★, thứ tự phương án hoặc cách mô tả việc vận chuyển giá sách. |
+| 12/2020 | R3, R5, R8, R10–13, R15–16, L1-6 | [Đoạn đọc trên LearnWithSubs](https://learnwithsubs.uk/en/jlpt/n3/2020-12/reading) và [Gokakuya](https://gokakuya.com/ja/exams/n3-2020-12/answers) khác nội dung ở 13 vị trí, trong đó 9 khóa khác số. Giữ câu và khóa đi cùng nhau, chưa xác minh được bản nào đúng kỳ. Câu nghe dùng phương án chữ và hình đánh số khác nhau. |
+| 12/2018 | L2-1, L2-2, L2-4, L2-6 | Hai lựa chọn giữa đổi chỗ. |
+| 12/2017 | V14 | Thứ tự phương án khác. |
+| 12/2015 | G14, R15 | [Bản in trang 5](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/De-N3-12-2015.pdf#page=5) xác nhận ★. Phân biệt vé ngày thường và cuối tuần. |
+| 12/2014 | L5-7 | Đối chiếu ngữ cảnh cấm làm một việc trong lời thoại. |
+| 07/2013 | G13 | Đảo thứ tự phương án. |
+| 07/2012 | G14, L1-1, L2-1, L5-9 | Khác ★. Đọc lại ngữ cảnh nộp giấy đã điền, cuộc hẹn chưa chốt và nhà hàng đóng cửa. |
+| 12/2011 | V18, G14, R15 | Khác từ hỏi hoặc vị trí ★ và phương án. R15 có giảm giá tháng 1 và 2 theo [chú thích dưới bảng ở trang 9](https://www.tiengnhatdongian.com/wp-content/uploads/2023/04/De-N3-12-2011.pdf#page=9). Giữ khóa cũ. |
+| 07/2011 | L1-5 | Phân biệt đèn và cửa sổ trong lời thoại. |
+| 07/2010 | L1-1 | Khớp mô tả màu và cổ áo với ảnh trong Hanami. |
+
+Đây là rà soát các điểm chênh lệch của bản sưu tầm. Chưa xác nhận đề nguyên bản do đơn vị tổ chức phát hành, chưa thẩm định độc lập từng câu trùng số. Không thêm câu tự soạn. Dữ liệu riêng và các khóa chấm nằm ngoài Git.
