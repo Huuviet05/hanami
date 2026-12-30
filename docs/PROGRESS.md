@@ -1313,3 +1313,10 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Migration 43 và sáu đối tượng riêng đã được kiểm tra trên Supabase. Phiên bản gắn với lượt thi, giữ nguyên dữ liệu gốc và điểm cũ. Tệp luyện cá nhân đã sửa có chỉ mục riêng, không ghi đè bản cũ.
 - Đạt lint, typecheck, build, 251 kiểm thử tự động, bộ SQL cách ly, diễn tập khôi phục và 4 ca N3 trên Chrome với Firebase Emulator. Đối chiếu 29 đề trước và sau, xác nhận chỉ đổi bốn khóa và ba vị trí ★. Kiểm tra tệp sửa với chế độ trực tuyến trên máy.
 - Đã phục hồi bản sao thật trước và sau nâng cấp trên PostgreSQL cách ly, đối chiếu 114 tệp động mỗi lượt, thử giải mã bản đính chính và kiểm tra SHA-256. Lịch sao lưu Windows 03:00 đã dùng `runtime-n343`.
+
+### Xác minh đính chính trên Beta
+
+- [Bản 7909b69](https://github.com/Huuviet05/hanami/commit/7909b6980f92e2e7a8c23067b8412e1ee1b7fdcb) đã lên [Vercel Beta](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu). Qua 49 kiểm tra trước đăng nhập.
+- Học viên kỹ thuật thử bốn phần luyện và bốn lượt thi ở 12/2011, 07/2013, 07/2016, 12/2024. Lưu và chấm những câu mục tiêu, kiểm tra chặn bản lưu cũ và không trả khóa trong lúc thi. Nộp sớm, mở lại lịch sử và so đủ nội dung cùng khóa của 406 câu với tệp đã kiểm trên máy. Kỳ 12/2011 dùng v1, ba kỳ sửa dùng v3.
+- Chrome máy tính và Pixel 5 mô phỏng mở đúng bản nháp, hiển thị ★ đã sửa ở hai kỳ ngữ pháp và phát được MP3 câu nghe nhóm 1 câu 6 kỳ 07/2013. Chưa chạy trọn 140 phút từng kỳ hoặc thử trên điện thoại vật lý. Phiên thử dùng tài khoản kỹ thuật trên Supabase, không thử lại đăng nhập Google.
+- Đã thu hồi hai phiên, dọn một học viên kỹ thuật, bốn bản nháp và bốn lượt thi thử. Sau khi dọn, còn hai tài khoản và số lượt thi N3, nháp N3 bằng trước khi thử. Ba kho riêng lần lượt có 1.160, 65 và 6 đối tượng.
