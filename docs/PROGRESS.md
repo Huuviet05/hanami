@@ -1328,3 +1328,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Từ vựng và ngữ pháp – đọc hiểu cuộn theo phần, đánh dấu từng câu, nhảy bằng phiếu và trở lại đoạn chung. Chỉ xác nhận khi nộp cả phần, tự khóa khi hết giờ. Phần nghe vẫn phát tuần tự. Cảnh báo lỗi lưu theo đồng hồ khi cuộn.
 - Đã áp dụng migration 44 trên Supabase, so SHA-256 ba đối tượng v4, giữ phiên bản lượt thi cũ, tách nháp đọc. Sao lưu và phục hồi cách ly trước và sau nâng cấp, kiểm tra 114 tệp động mỗi lần, giải mã thử v4. Lịch Windows 03:00 đã cập nhật.
 - Đạt lint, typecheck, build, 253 kiểm thử tự động, 33 kiểm tra SQL, diễn tập phục hồi và 4 ca N3 trên Chrome. Thử giao diện 360, 820, 1440 px, phóng chữ 200%, thao tác bàn phím, cảnh báo ngoại tuyến, hủy nộp và chuyển phần khi hết giờ.
+
+### Kiểm tra đợt 15.3 trên Beta
+
+- [Mã a88bac6](https://github.com/Huuviet05/hanami/commit/a88bac6f1dab910d790dca6e70341955645a6a46) đã lên [Hanami Beta](https://hanami-nihongo.vercel.app/jlpt/n3/thi-thu). Qua 49 kiểm tra trước đăng nhập.
+- Chrome 360 và 1366 px mở lại phần hai kỳ 12/2020, cuộn tới bảng, chọn và lưu. Có đủ 38 câu, chín đoạn chung gồm cả đoạn điền từ ngữ pháp và hai bảng tra cứu. Kiểm tra nộp và mở lại hai lượt thi qua API, so 202 câu cùng khóa chấm với các tệp đã duyệt. Chấm đúng 16 vị trí đọc 12/2020 và G22 tháng 07/2023. Thử lưu, từ chối bản cũ và chấm cả hai phần ở chế độ luyện.
+- Dùng học viên kỹ thuật riêng, nộp sớm. Không thử trọn 140 phút hay dùng điện thoại vật lý. Đã thu hồi phiên, dọn tài khoản tạm, hai bản nháp và hai lượt thử. Sau khi dọn còn một lượt thi N3 như trước kiểm tra.
