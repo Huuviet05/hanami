@@ -1348,3 +1348,4 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 
 - Bản `470817e` đạt 49 kiểm tra công khai. Dùng học viên thử trên Supabase qua phiên Hanami để nộp kỳ 12/2020. Đã chặn lời giải khi chưa nộp và khi gửi sai tài khoản, so khớp 101 lời giải với tệp riêng, kiểm tra một câu đúng, một sai, 99 bỏ trống và phát MP3 kèm bản dịch trên Chrome.
 - Kiểm tra sổ trong phiên khác với màn hình 360 px, phím Space và cỡ chữ 200%. Luyện đúng nhiều lần cùng ngày vẫn 1/2, gửi lại phiên bản cũ nhận 409. Điểm và lựa chọn ban đầu không đổi. Sau khi xem giao diện thật, bỏ chỉ dẫn mở bản dịch thừa trong ví dụ, tách ô chọn khỏi nhãn và làm rõ bộ lọc trên điện thoại.
+- Bản `5b97869` đã thử mở lại cùng kỳ trên Beta. Máy chủ chặn lời giải, xem câu cũ và chấm lại, đồng thời ẩn cả kỳ khỏi sổ. Thoát lượt thi lại khôi phục 100 mục. Đã bổ sung phép đo khoảng cách thực giữa ô chọn và chữ ở 360 px để phát hiện kiểu chung của trang tài khoản ghi đè bố cục sổ.

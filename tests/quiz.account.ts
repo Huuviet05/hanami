@@ -311,6 +311,13 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   await page.getByRole("link", {name:"Mở Sổ lỗi N3"}).click();
   await page.getByLabel("Kết quả").selectOption("wrong");
   await fit(page);
+  const checkbox = page.locator("li label:has(input[type=checkbox])").first();
+  await expect(checkbox).toBeVisible();
+  expect(await checkbox.evaluate(el => {
+    const box = el.querySelector("input")!.getBoundingClientRect();
+    const text = el.querySelector("span")!.getBoundingClientRect();
+    return text.left - box.right;
+  })).toBeGreaterThanOrEqual(8);
   await page.getByLabel("Chọn trang này").check();
   const q = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/review") && r.request().postDataJSON()?.op === "question");
   await btn("Luyện đã chọn (1)").click();

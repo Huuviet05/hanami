@@ -18,7 +18,7 @@
 .select { position:relative; min-width:0; }
 .select svg { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
 .filters select { appearance:none; width:100%; font-weight:400; padding-inline-end:30px; }
-.check { display:flex; gap:12px; align-items:center; cursor:pointer; min-height:44px; }
+.bar .check, .line .check { display:flex; gap:12px; align-items:center; cursor:pointer; min-height:44px; }
 .check input { width:20px; height:20px; flex:none; accent-color:var(--primary); }
 .bar { padding:10px 14px; background:var(--soft); gap:10px 18px; }
 .bar span, .line small { color:var(--muted); font-size:.9rem; }
