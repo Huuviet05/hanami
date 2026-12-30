@@ -1343,3 +1343,8 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Migration 45 đã qua kiểm thử SQL cách ly và diễn tập phục hồi. Đã kiểm tra bản sao mã hóa kho v5, áp dụng trên Hanami, so khớp đủ 34 đối tượng riêng và phục hồi cách ly bản sao trước lẫn sau nâng cấp (114 tệp động mỗi lần). Tác vụ Windows 03:00 dùng `runtime-n345`.
 - Kiểm tra cục bộ đạt lint, typecheck, build, 256 kiểm thử tự động, 34 kết quả SQL PASS và 5 ca trình duyệt N3. Có thử 360 px, máy tính, phóng chữ 200%, phím Space, chặn lời giải trước khi nộp, lọc và luyện từ sổ.
 - Giới hạn của đợt này là thi thử N3 theo tài khoản. Phần liên kết mục từ với thẻ trong ERR-02 còn mở. Chưa biên tập thủ công từng lời giải.
+
+### Kiểm tra đợt 15.4 trên Beta
+
+- Bản `470817e` đạt 49 kiểm tra công khai. Dùng học viên thử trên Supabase qua phiên Hanami để nộp kỳ 12/2020. Đã chặn lời giải khi chưa nộp và khi gửi sai tài khoản, so khớp 101 lời giải với tệp riêng, kiểm tra một câu đúng, một sai, 99 bỏ trống và phát MP3 kèm bản dịch trên Chrome.
+- Kiểm tra sổ trong phiên khác với màn hình 360 px, phím Space và cỡ chữ 200%. Luyện đúng nhiều lần cùng ngày vẫn 1/2, gửi lại phiên bản cũ nhận 409. Điểm và lựa chọn ban đầu không đổi. Sau khi xem giao diện thật, bỏ chỉ dẫn mở bản dịch thừa trong ví dụ, tách ô chọn khỏi nhãn và làm rõ bộ lọc trên điện thoại.

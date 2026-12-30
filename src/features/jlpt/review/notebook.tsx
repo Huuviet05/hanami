@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BookOpenText, RotateCcw } from "lucide-react";
+import { ArrowLeft, BookOpenText, ChevronDown, RotateCcw } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { examApi } from "../exam/client";
@@ -68,15 +68,18 @@ export function Notebook({ owner, period }: { owner: string; period: string }) {
         {data.active && <p className={s.warning}>{tr("Các câu của kỳ {0} đang ẩn trong lúc thi.", label(data.active))}</p>}
         <div className={s.filters}>
           {options.map(([key,title,values]) => <label key={key}>{title}
-            <select value={filters[key]} onChange={ev => filter(key,ev.target.value)}>
-              <option value="">{tr("Tất cả")}</option>
-              {values.map(([value,name]) => <option value={value} key={value}>{name}</option>)}
-            </select>
+            <span className={s.select}>
+              <select aria-label={title} value={filters[key]} onChange={ev => filter(key,ev.target.value)}>
+                <option value="">{tr("Tất cả")}</option>
+                {values.map(([value,name]) => <option value={value} key={value}>{name}</option>)}
+              </select>
+              <ChevronDown size={16} aria-hidden/>
+            </span>
           </label>)}
         </div>
         {rows.length > 0 ? <>
           <div className={s.bar}>
-            <label className={e.check}>
+            <label className={s.check}>
               <input type="checkbox" checked={all} onChange={() => select(all ?
                 selected.filter(key => !slice.some(r => rowKey(r) === key)) : [...new Set([...selected,...slice.map(rowKey)])])}/>
               {tr("Chọn trang này")}
@@ -89,7 +92,7 @@ export function Notebook({ owner, period }: { owner: string; period: string }) {
           <ul>{slice.map(r => {
             const key = rowKey(r), checked = selected.includes(key);
             return <li key={key} className={s.line}>
-              <label className={e.check}>
+              <label className={s.check}>
                 <input type="checkbox" checked={checked} onChange={() => select(checked ? selected.filter(k => k !== key) : [...selected,key])}/>
                 <span><b>{label(r.period)} · {tr(subjects[r.subject])} · {tr("Câu {0}",r.num)}</b>
                   <small>{r.blank ? tr("Bỏ trống") : tr("Trả lời sai")} · {tr("{0} lần",r.misses)} · {new Date(r.last_seen).toLocaleDateString("vi-VN")}</small>

@@ -3,6 +3,11 @@ import type { Run, Item } from "../exam/model";
 import type { Entry } from "../workbook/slice";
 
 export const solutionDirectory: Entry = [6235775,3324,"60ca3c69e1ecc10187f346ec08d88eb7a802459751959641feaf59cd585e5ead"];
+// Source examples had a reveal control. Hanami shows the example only after grading.
+export function exampleText(value: string) {
+  return value.replace(/[ \t]*\((?:nhấn|nhấp|bấm) để (?:hiện|hiển thị)\)/giu, "").trim();
+}
+
 const solution = z.strictObject({
   id: z.string().min(1), subject: z.enum(["V", "G", "R", "L"]), number: z.int().positive(),
   key: z.int().min(1).max(4), source: z.enum(["lw", "go", "hanami"]), reason: z.string().trim().min(1),

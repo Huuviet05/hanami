@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { label, reference, type Session } from "../session/cache";
 import type { Api } from "../exam/client";
 import type { Item } from "../exam/model";
-import { matches, type Solution } from "./solutions";
+import { exampleText, matches, type Solution } from "./solutions";
 import s from "./review.module.css";
 
 function Text({ value }: { value: string }) {
@@ -40,7 +40,7 @@ export function Explanation({ api, id, period, item, mark, single }: Props) {
     <h2><BookOpenText aria-hidden size={21}/>{tr("Lời giải tiếng Việt")}</h2>
     {row.warning && <p className={s.warning}><Text value={row.warning}/></p>}
     <p><Text value={row.reason}/></p>
-    {row.example && <p><b>{tr("Ví dụ")}</b> · <Text value={row.example}/></p>}
+    {row.example && <p><b>{tr("Ví dụ")}</b> · <Text value={exampleText(row.example)}/></p>}
     {row.notes?.some(Boolean) && <details open={!!mark && mark !== row.key}>
       <summary>{tr("Phân tích các phương án")}</summary>
       <ol>{row.notes.map((note,i) => note && <li key={i}>
