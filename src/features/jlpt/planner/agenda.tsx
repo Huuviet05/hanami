@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { addDays, dailyEvidence, distance, schedule, weekday, type PlannerData, type Preferences } from "./calendar";
+import type { Kind } from "../coach/plan";
+import { PaceTable } from "./pace-table";
 import { Editor, dayName, dateLabel } from "./editor";
 import { Tasks } from "./tasks";
 import s from "./planner.module.css";
@@ -15,9 +17,10 @@ export function Agenda({data,save,open,busy}:Props) {
   const [editing,edit]=useState(!goal);
   const [draft,update]=useState<Preferences>(goal??{target:"",weekdays:[1,2,3,4,5],minutes:budget,skip:false});
   const [selected,select]=useState(today);
+  const [preferred,prefer]=useState<Kind>();
   const prefs=editing?draft:goal!;
   const evidence=useMemo(()=>dailyEvidence(data),[data]);
-  const result=useMemo(()=>schedule(data,prefs,evidence),[data,prefs,evidence]);
+  const result=useMemo(()=>schedule(data,prefs,evidence,preferred),[data,prefs,evidence,preferred]);
   const {days,missing,slots}=result;
   const valid=days>0 && days<=730 && !!prefs.weekdays.length &&
     Number.isInteger(prefs.minutes) && prefs.minutes>0 && prefs.minutes<=240;
@@ -95,7 +98,7 @@ export function Agenda({data,save,open,busy}:Props) {
           <Button variant="ghost" disabled={busy} onClick={()=>begin(true)}>{tr("Dời buổi hôm nay")}</Button>}
       </div>
       {byDate.has(selected) ? <Tasks key={selected} data={data} slot={byDate.get(selected)!} evidence={evidence}
-        open={open} busy={busy} preview={editing||selected!==today} minutes={prefs.minutes}/> :
+        choices={result.choices} prefer={prefer} open={open} busy={busy} preview={editing||selected!==today} minutes={prefs.minutes}/> :
         <div className={s.rest}>
           {selected===prefs.target?tr("Ngày thi"):tr("Ngày nghỉ. Lịch thẻ đến hạn vẫn giữ nguyên.")}
           {next && <Button variant="outline" onClick={()=>select(next.date)}>
@@ -104,6 +107,7 @@ export function Agenda({data,save,open,busy}:Props) {
         </div>}
       <p className={s.note}>{tr("Các buổi tới sẽ cập nhật theo bài đã học và kết quả mới. Mỗi tuần dành một buổi ôn nếu còn chỗ.")}</p>
     </>}
+    <PaceTable speeds={evidence.speeds}/>
     {!editing && <button type="button" className={s.stop} disabled={busy}
       onClick={()=>{if(confirm(tr("Dừng lịch ôn này? Lịch sử học và điểm thi vẫn được giữ.")))save(null);}}>
       {tr("Dừng lịch ôn")}

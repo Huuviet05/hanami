@@ -12,10 +12,10 @@ const account=z.uuid(), id=z.uuid(), revision=z.int().positive(), index=z.int().
 const term=z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u);
 const input=z.discriminatedUnion("op",[
   z.strictObject({account,op:z.literal("overview")}),
-  z.strictObject({account,op:z.literal("start"),kind:z.custom<Kind>(isKind),source_id:id}),
+  z.strictObject({account,op:z.literal("start"),kind:z.custom<Kind>(isKind),source_id:id,limit:z.int().min(1).max(5).optional()}),
   z.strictObject({account,id,op:z.literal("read")}),
   z.strictObject({account,id,op:z.literal("discard"),revision}),
-  z.strictObject({account,id,revision,op:z.enum(["save","finish"]),marks:z.array(z.int().min(0).max(4)).min(1).max(5)}),
+  z.strictObject({account,id,revision,op:z.enum(["save","finish"]),activity:z.array(z.int().min(0).max(7200000)).length(1).optional(),marks:z.array(z.int().min(0).max(4)).min(1).max(5)}),
   z.strictObject({account,id,op:z.literal("asset"),name:z.string().regex(/^[a-f0-9]{16}\.(mp3|png)$/)}),
   z.strictObject({account,id,index,op:z.literal("solutions")}),
   z.strictObject({account,id,index,op:z.literal("lookup"),surface:term,reading:term.optional(),lemma:term.optional()}),
@@ -42,14 +42,16 @@ export async function POST(req:Request) {
       if (snapshot.error) return reject(snapshot.error);
       if (cmd.op==="overview") return reply(200,snapshot);
       // The client can request a type, never supply a period, key or list of items.
-      const spec=plan(snapshot as unknown as Overview,cmd.kind,cmd.source_id);
+      const spec=plan(snapshot as unknown as Overview,cmd.kind,cmd.source_id,cmd.limit);
       if (!spec) return reply(404);
       const {items,solution,choices}=await material(env,spec);
       const drill=await rpc(user,env,{op:"create",...spec,solution,choices},"n3_coach");
       return drill.error ? reject(drill.error) : reply(200,{drill,items});
     }
     const query=cmd.op==="asset" || cmd.op==="lookup" || cmd.op==="solutions" ? {op:"read",id:cmd.id} : cmd;
-    const result=await rpc(user,env,query,"n3_coach");
+    const result="activity" in query && query.activity
+      ? await rpc(user,env,{...query,mode:"drill",activity:query.activity},"n3_timed")
+      : await rpc(user,env,query,"n3_coach");
     if (result.error) return reject(result.error);
     if (cmd.op==="discard" || cmd.op==="save" || cmd.op==="finish") return reply(200,result);
     const drill=result as unknown as Drill;

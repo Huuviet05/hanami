@@ -8,6 +8,7 @@ import { label } from "../session/cache";
 import { Explanation } from "../review/explanation";
 import { StudyTools } from "../review/study-tools";
 import { kinds } from "../review/breakdown";
+import { useActivity } from "../pace/use-activity";
 import { ExamError, type Api } from "../exam/client";
 import { names, type Drill, type PracticePage } from "./plan";
 import e from "../exam/exam.module.css";
@@ -26,6 +27,7 @@ export function Practice({api,initial,home,returnToPlan}:Props) {
   const lock=useRef(false);
   const {id,marks,revision,period,kind}=drill;
   const done=drill.status==="done";
+  const pace=useActivity(1,done||busy||error?-1:0);
   const book=useMemo(()=>({asset:(name:string)=>api.asset(id,name)}),[api,id]);
   const count=marks.filter(Boolean).length;
 
@@ -34,9 +36,11 @@ export function Practice({api,initial,home,returnToPlan}:Props) {
     if (op==="discard" && !confirm(tr("Kết thúc mà không chấm? Các câu đã mở sẽ không được tính là câu mới nữa."))) return;
     lock.current=true; wait(true);
     try {
+      const activity=pace.snapshot();
       const next=await api.coach<Drill>({op,id,revision,...(op==="discard" ? {} :
-        {marks:marks.map((v,i)=>i===index?value:v)})});
+        {activity,marks:marks.map((v,i)=>i===index?value:v)})});
       if (op==="discard") {home();return;}
+      pace.acknowledge(activity);
       update(next);
       if (op==="finish") window.scrollTo(0,0);
     } catch(err) {fail(err instanceof ExamError?err.status:503);}

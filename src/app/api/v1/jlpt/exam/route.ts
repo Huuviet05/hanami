@@ -8,14 +8,15 @@ import type { Session } from "@/features/jlpt/session/cache";
 const id = z.uuid();
 const account = id;
 const revision = z.int().positive();
+const activity=z.array(z.int().min(0).max(7200000)).max(39).optional();
 const input = z.discriminatedUnion("op", [
   z.strictObject({ account, op: z.literal("list"), offset: z.int().min(0).max(1000000) }),
   z.strictObject({ account, op: z.literal("start"), speaker: z.literal(true),
     period: z.custom<Session>(v => periods.includes(v as Session)) }),
   z.strictObject({ account, id, op: z.literal("read") }),
   z.strictObject({ account, id, op: z.literal("asset"), name: z.string().regex(/^[a-f0-9]{16}\.(mp3|png)$/) }),
-  z.strictObject({ account, id, revision, op: z.enum(["finish", "next", "advance", "fault", "incident", "abort"]) }),
-  z.strictObject({ account, id, revision, op: z.literal("save"), pos: z.int().min(0).max(101),
+  z.strictObject({ account, id, revision, activity, op: z.enum(["finish", "next", "advance", "fault", "incident", "abort"]) }),
+  z.strictObject({ account, id, revision, activity, op: z.literal("save"), pos: z.int().min(0).max(101),
     marks: z.array(z.int().min(0).max(4)).min(1).max(39), flags: z.array(z.int().min(0).max(101)).max(39),
     checkpoint: z.int().min(0).max(300) }),
 ]);
@@ -35,7 +36,9 @@ export async function POST(req: Request) {
     const user = await session();
     if (!user) return reply(401);
     if (user.id !== account) return reply(403);
-    const data = await rpc(user, env, cmd.op === "start" ? { ...cmd, ...await prepare(env, cmd.period) }
+    const timed=("activity" in cmd && cmd.activity?.length && ["save","advance","finish"].includes(cmd.op));
+    const data = timed ? await rpc(user,env,{...cmd,mode:"exam"},"n3_timed") :
+      await rpc(user, env, cmd.op === "start" ? { ...cmd, ...await prepare(env, cmd.period) }
       : cmd.op === "asset" ? { op: "read", id: cmd.id } : cmd);
     if (data.error) return reply(data.error === "conflict" ? 409 : data.error === "missing" ? 404 :
       data.error === "invalid" ? 400 : 403);

@@ -12,6 +12,7 @@ const studio = ["quiz_sets", "quiz_reports"];
 export const tables = [
   ...studio,
   "quiz_assignments",
+  "n3_pace",
   "n3_plans",
   "n3_drills",
   "n3_retries",
@@ -36,11 +37,12 @@ export const tables = [
 ];
 const qualify = (t) => (exposed.has(t) ? "public." : "hanami_private.") + t;
 
-export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe, includeN3 = includeRewards, exams = includeN3, retries = exams, drills = retries, plans = drills) {
+export function inventory(ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe, includeN3 = includeRewards, exams = includeN3, retries = exams, drills = retries, plans = drills, pace = plans) {
   const list = ledger
     ? ["deletion_requests"]
     : tables.filter(
         (t) =>
+          (pace || t !== "n3_pace") &&
           (plans || t !== "n3_plans") &&
           (drills || t !== "n3_drills") &&
           (retries || t !== "n3_retries") &&
@@ -87,6 +89,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
       ${fingerprint("quiz_run_answers","to_jsonb(quiz_run_answers)","owner_id,run_id,turn")},
       ${fingerprint("attempt_items","id,active_windows","id","active_windows is not null")}
     )`);
+  if (!ledger && pace)
+    fields.push(`'n3_pace_digest',${fingerprint("n3_pace","to_jsonb(n3_pace)","id")}`);
   if (!ledger && plans)
     fields.push(`'n3_plan_digest',${fingerprint("n3_plans","to_jsonb(n3_plans)","owner_id")}`);
   if (!ledger && drills)
@@ -133,8 +137,8 @@ export function inventory(ledger = false, legacy = false, includeNotes = !legacy
   return "jsonb_build_object(" + fields.join(",") + ")";
 }
 
-export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe, includeN3 = includeRewards, exams = includeN3, retries = exams, drills = retries, plans = drills) {
-  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal, includeWardrobe, includeRewards, includeN3, exams, retries, drills, plans)};`));
+export async function inspect(db, ledger = false, legacy = false, includeNotes = !legacy, includeWordSets = !legacy, includeCourse = !legacy, includeMedia = !legacy, includeSharing = includeMedia, includeTree = !legacy, includeStudio = !legacy, includeAssignments = includeStudio, includeJournal = includeAssignments, includeWardrobe = includeJournal, includeRewards = includeWardrobe, includeN3 = includeRewards, exams = includeN3, retries = exams, drills = retries, plans = drills, pace = plans) {
+  return JSON.parse(await db.sql(`set timezone='UTC';select ${inventory(ledger, legacy, includeNotes, includeWordSets, includeCourse, includeMedia, includeSharing, includeTree, includeStudio, includeAssignments, includeJournal, includeWardrobe, includeRewards, includeN3, exams, retries, drills, plans, pace)};`));
 }
 
 const mediaInventory = `(

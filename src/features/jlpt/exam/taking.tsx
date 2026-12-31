@@ -17,14 +17,14 @@ export function Taking({ api, initial, items, display, home }: {
   api: Api; initial: PageData; items: Item[]; display: (p: PageData) => void; home: () => void;
 }) {
   const tr = useI18n();
-  const exam = useExam(api, initial, display);
+  const [start] = range(initial.run.period, initial.run.stage);
+  const listening = initial.run.stage === 2;
+  const { root, timer, active, setActive } = usePaperNav(start, initial.run.pos, listening);
+  const exam = useExam(api, initial, display, active-start);
   const { run, seconds, sheet, busy, saving, failure, expired, action, save } = exam;
-  const [start] = range(run.period, run.stage);
   const { marks, flags, pos } = sheet;
   const at = pos - start;
   const item = items[at];
-  const listening = run.stage === 2;
-  const { root, timer, active, setActive } = usePaperNav(start, initial.run.pos, listening);
   const book = useMemo(() => ({ asset: (name: string) => api.asset(run.id, name) }), [api, run.id]);
   const locked = expired || busy || !!failure || listening && run.played >= items.length;
   const filled = marks.filter(Boolean).length;

@@ -16,6 +16,10 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
   const [mode, set] = useState<"load" | "ready" | "playing" | "error" | "ended">("load");
   const [gap, wait] = useState(5);
   const reported = useRef(false);
+  useEffect(()=>{
+    exam.pace.audio(mode==="playing" || mode==="ended");
+    return ()=>exam.pace.audio(false);
+  },[exam.pace,mode]);
   useEffect(() => {
     const el = audio.current;
     if (!el || expired || run.played >= total) return;

@@ -10,7 +10,7 @@ import { shape } from "./edition";
 import { range, validatePaper, type Item, type Run } from "./model";
 
 type Member = NonNullable<Awaited<ReturnType<typeof session>>>;
-export async function rpc(user: Member, env: Settings, query: Record<string, Json>, name: "n3_exam" | "n3_review" | "n3_coach" | "n3_planner" = "n3_exam") {
+export async function rpc(user: Member, env: Settings, query: Record<string, Json | undefined>, name: "n3_exam" | "n3_review" | "n3_coach" | "n3_planner" | "n3_timed" = "n3_exam") {
   const { data, error } = await user.db.rpc(name, { payload: { ...query, issuer: env.issuer } });
   if (error || !data || Array.isArray(data) || typeof data !== "object") throw Error("Unavailable");
   return data;

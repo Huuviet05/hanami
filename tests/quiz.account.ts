@@ -408,6 +408,13 @@ test("Lịch ôn thi N3 · xem trước, dời lịch, đồng bộ, đổi dạ
   await fit(page);
   await btn("Lưu lịch ôn").click();
   await expect(btn("Đổi lịch")).toBeVisible();
+  const timing=page.getByText("Thời gian theo 17 dạng câu",{exact:true});
+  await timing.press("Enter");
+  await expect(page.locator("details li").filter({hasText:"Đọc kanji"})).toContainText("50 giây mỗi câu");
+  await expect(page.getByText("Đã đo · 3 câu",{exact:true})).toBeVisible();
+  await fit(page);
+  await timing.press("Enter");
+  await expect(page.getByText("Khoảng 4′10″ cho 5 câu",{exact:false})).toBeVisible();
   await capture(page,"n3-schedule");
   await expect(page.getByText("14 ngày qua · Đúng 12/15 câu đã trả lời")).toBeVisible();
   await page.reload();
@@ -423,6 +430,7 @@ test("Lịch ôn thi N3 · xem trước, dời lịch, đồng bộ, đổi dạ
   await btn("Hôm nay").click();
   const select=page.getByLabel("Đổi dạng câu");
   await select.selectOption("R2");
+  await expect(page.getByText("Khoảng 5′24″ cho 3 câu",{exact:false})).toBeVisible();
   await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
   await fit(page);
   await btn("Luyện 3 câu mới").click();
@@ -469,7 +477,9 @@ test("Năng lực N3 · hai kỳ, khối đọc, lưu từng câu, chấm rồi 
   await fit(page);
   const first=posted("save");
   await choices.first().getByRole("button").first().press("Space");
-  expect((await first).ok()).toBeTruthy();
+  const saved=await first;
+  expect(saved.ok()).toBeTruthy();
+  expect(saved.request().postDataJSON().activity).toHaveLength(1);
   await page.reload();
   await btn("Tiếp tục luyện").click();
   await expect(choices.first().getByRole("button").first()).toHaveAttribute("aria-pressed","true");

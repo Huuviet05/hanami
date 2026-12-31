@@ -208,7 +208,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 | 14 · Nguồn đề từng kỳ | JLT-02, JLT-09, CMS-02 | [Tra cứu theo kỳ và tuyển tập chính thức](./docs/PROGRESS.md#wave-14-sources). Chưa có nguyên đề N1–N5 được xác minh và cho phép phát hành. Chỉ đưa vào kho đề gốc khi đối chiếu được từng kỳ và quyền với ban tổ chức. |
 | 14 · Tự học N3 | JLT-02, JLT-09 | [Trình làm bài N3](./docs/PROGRESS.md#wave-14-n3-workbook) đọc gói cá nhân gồm 201 câu của hai tuyển tập. Đủ 55 bản nghe cho hai tập, hỗ trợ ZIP cũ. Còn thiếu nguyên đề theo kỳ được xác minh và cho phép sử dụng. |
 | 14 · Luyện N3 theo kỳ | JLT-02, JLT-09 | [Mở 29 kỳ sau đăng nhập](./docs/PROGRESS.md#wave-14-n3-cloud), nghe theo câu, đồng bộ bài dở và giữ chế độ tệp cá nhân. Cần bổ sung hồ sơ cấp quyền chi tiết. Chưa xác minh nguyên đề. |
-| 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | [Thi thử N3](./docs/PROGRESS.md#wave-15-1) mở đủ 29 kỳ trong kho, 100–102 câu mỗi kỳ, khóa phần, lưu lịch sử và luyện câu sai. [Đã so 2.944 vị trí, sửa 4 câu](./docs/PROGRESS.md#wave-15-2). [Cuộn theo phần, sửa 13 câu đọc 12/2020 và đối chiếu thêm G22 tháng 07/2023](./docs/PROGRESS.md#wave-15-3). [Lời giải Việt và Sổ lỗi thi thử N3](./docs/PROGRESS.md#wave-15-4) theo ERR-01–03. [Tra từ sau thi, Furigana, lưu thẻ và báo cáo 17 dạng câu](./docs/PROGRESS.md#wave-15-5). [Năng lực N3, biểu đồ nhiều lượt và luyện câu khác cùng dạng](./docs/PROGRESS.md#wave-15-6). [Lịch ôn N3 theo ngày thi và điểm yếu](./docs/PROGRESS.md#wave-15-7). Chưa mở các cấp khác hoặc đánh dấu thành thạo sau luyện. |
+| 15 · Thi thử | JLT-03–08, ERR-07, JLT-11 | [Thi thử N3](./docs/PROGRESS.md#wave-15-1) mở đủ 29 kỳ trong kho, 100–102 câu mỗi kỳ, khóa phần, lưu lịch sử và luyện câu sai. [Đã so 2.944 vị trí, sửa 4 câu](./docs/PROGRESS.md#wave-15-2). [Cuộn theo phần, sửa 13 câu đọc 12/2020 và đối chiếu thêm G22 tháng 07/2023](./docs/PROGRESS.md#wave-15-3). [Lời giải Việt và Sổ lỗi thi thử N3](./docs/PROGRESS.md#wave-15-4) theo ERR-01–03. [Tra từ sau thi, Furigana, lưu thẻ và báo cáo 17 dạng câu](./docs/PROGRESS.md#wave-15-5). [Năng lực N3, biểu đồ nhiều lượt và luyện câu khác cùng dạng](./docs/PROGRESS.md#wave-15-6). [Lịch ôn N3 theo ngày thi và điểm yếu](./docs/PROGRESS.md#wave-15-7). [Ước tính thời gian và điều chỉnh lịch N3 theo tốc độ làm bài](./docs/PROGRESS.md#wave-15-8). Chưa mở các cấp khác hoặc đánh dấu thành thạo sau luyện. |
 | 16 · Học cá nhân | ACC-04, PLN-03–04, PLN-06–07, PLN-09–11 | Gợi ý có lý do, nhiệm vụ theo ngày và tuần, không nhân XP khi gửi lại. Huy hiệu PLN-08 thuộc P2. |
 | 17 · Trợ giảng | AID-08 trước AID-01–03, AID-09 | Kiểm tra đồng ý, hạn mức, nhãn máy tạo, hủy và xóa dữ liệu. Khi dịch vụ lỗi vẫn học thủ công được. |
 | 18 · Phòng học | LIV-01–07, LIV-09–10 | Bổ sung chữa chung, báo cáo thời gian chủ động và phòng tập trung tự nguyện. Đã thử 30 phiên HTTP cách ly. Còn đo trên nhiều thiết bị qua mạng thực. |
@@ -225,9 +225,9 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [ACC-01](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-01) Học thử không đăng ký — Cần QUI-03
 - [ ] [ACC-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-04) Kiểm tra đầu vào — Cần QUI-03
 - [ ] [ACC-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#acc-07) Quản lý thiết bị — Cần ACC-02
-- [ ] [PLN-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-03) Lập lịch theo ngày thi — Cần PLN-02. [Đã có cho N3](./docs/PROGRESS.md#wave-15-7)
+- [ ] [PLN-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-03) Lập lịch theo ngày thi — Cần PLN-02
 - [ ] [PLN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-06) Nhắc học theo giờ — Cần PLN-05
-- [ ] [PLN-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-07) Bài tập theo điểm yếu — Cần ERR-05, QUI-01. [Đã có cho dạng câu thi thử N3](./docs/PROGRESS.md#wave-15-7)
+- [ ] [PLN-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-07) Bài tập theo điểm yếu — Cần ERR-05, QUI-01
 - [ ] [KAN-03](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-03) Âm ghép và trường âm — Cần KAN-01, MED-01
 - [ ] [KAN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-04) Phân biệt chữ gần giống — Cần KAN-02
 - [ ] [KAN-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-05) Tra một chữ kanji — Cần VOC-01
@@ -266,7 +266,7 @@ Xem [CONTENT_IMPORT_GUIDE.md](./docs/CONTENT_IMPORT_GUIDE.md), [CONTENT_DATA_MOD
 - [ ] [OPS-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-05) Xuất dữ liệu cá nhân — Cần ACC-06
 - [ ] [OPS-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#ops-07) Quản lý tác vụ nền — Cần ACC-06
   Đã lưu trạng thái nhập và mã xuất phụ đề. Còn xử lý nền độc lập, dịch và quản lý tác vụ chung.
-- [ ] [PLN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-04) Điều chỉnh khi bỏ buổi — Cần PLN-03. [Đã có cho N3](./docs/PROGRESS.md#wave-15-7)
+- [ ] [PLN-04](./docs/Dac-ta-web-hoc-tieng-Nhat.md#pln-04) Điều chỉnh khi bỏ buổi — Cần PLN-03
 - [ ] [KAN-06](./docs/Dac-ta-web-hoc-tieng-Nhat.md#kan-06) Xem và tô theo nét — Cần KAN-05
 - [ ] [GRM-05](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-05) Tự luyện chia động từ — Cần GRM-04, QUI-04
 - [ ] [GRM-07](./docs/Dac-ta-web-hoc-tieng-Nhat.md#grm-07) Tạo thẻ điền khuyết — Cần GRM-01, DEK-05

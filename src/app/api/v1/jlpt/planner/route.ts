@@ -35,7 +35,7 @@ export async function POST(req:Request) {
     if(state.error) return reply(state.error==="conflict"?409:state.error==="invalid"?400:403);
     if(cmd.op!=="read") return reply(200,state);
     const [catalogue,overview]=await Promise.all([
-      user.db.rpc("catalog"),rpc(user,env,{op:"overview"},"n3_coach"),
+      user.db.rpc("catalog"),rpc(user,env,{op:"overview"},"n3_timed"),
     ]);
     if(overview.error==="locked") return reply(423);
     if(overview.error || catalogue.error) return reply(503);

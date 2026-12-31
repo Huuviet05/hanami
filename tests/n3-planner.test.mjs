@@ -48,8 +48,8 @@ test("Weaknesses need five answers in 14 local days, exclude blanks and earlier 
   const sample={...data,overview:{...empty,papers}};
   const evidence=dailyEvidence(sample);
   assert.deepEqual(evidence.topics.map(t=>[t.kind,t.correct,t.total]),[["V1",2,6],["V2",6,6]]);
-  assert.equal(schedule(sample,goal).slots[0].topics.length,1);
-  assert.equal(schedule(sample,{...goal,minutes:30}).slots[0].topics.length,2);
+  assert.deepEqual(schedule(sample,goal).slots[0].topics.map(t=>t.size),[5,5]);
+  assert.deepEqual(schedule(sample,{...goal,minutes:4}).slots[0].topics.map(t=>t.size),[3]);
   const historical=paper("2020-12","WWWWWWWW","2026-12-21T17:00Z");
   assert.equal(dailyEvidence({...data,overview:{...empty,papers:[historical]}}).topics[0].total,8);
   assert.equal(dailyEvidence({...data,overview:{...empty,papers:[paper("2021-12","WWWW")]}}).topics.length,0);

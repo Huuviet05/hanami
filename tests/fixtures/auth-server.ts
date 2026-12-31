@@ -228,6 +228,8 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
           ? otherUser
           : null;
     if (!actor) return send(null);
+    if (path === "/rest/v1/rpc/n3_timed") return send((input.payload.mode==="exam"
+      ? state.n3?.exam(input.payload) : state.n3?.coach(input.payload)) ?? {error:"denied"});
     if (path === "/rest/v1/rpc/n3_exam" && input.payload.op === "gate") return send({ active: null });
     if (path === "/rest/v1/rpc/n3_exam") return send(state.n3?.exam(input.payload) ?? {error:"denied"});
     if (path === "/rest/v1/rpc/n3_planner") return send(state.n3?.planner(input.payload) ?? {error:"denied"});

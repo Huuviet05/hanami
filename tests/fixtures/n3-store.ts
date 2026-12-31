@@ -56,7 +56,8 @@ export function n3Store(path: string) {
     },
     coach(cmd:{op:string;id:string;source_id:string;period:Paper["period"];kind:Kind;
       positions:number[];solution:number[];marks:number[];revision:number}) {
-      if (cmd.op==="overview") return {papers,drills:drill?[drill]:[],excluded:[]};
+      if (cmd.op==="overview") return {papers,drills:drill?[drill]:[],excluded:[],
+        activity:{[papers[0].id]:[50000,40000,60000,...Array(98).fill(0)]}};
       if (cmd.op==="create" && !drill) {
         answerKey=cmd.solution;
         drill={id:randomUUID(),source_id:cmd.source_id,period:cmd.period,edition:1,kind:cmd.kind,

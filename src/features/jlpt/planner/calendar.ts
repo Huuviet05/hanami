@@ -1,4 +1,5 @@
 import type { Session } from "../session/cache";
+import { estimate, spent, type Speeds } from "../pace/estimate";
 import { analyse } from "../coach/stats";
 import { plan, type Kind, type Overview } from "../coach/plan";
 
@@ -9,7 +10,10 @@ export type CalendarState = {
 export type Lesson = {lesson_id:string; title:string; active?:string|null; completed:boolean};
 export type PlannerData = {state:CalendarState; lessons:Lesson[]; overview:Overview};
 export type Topic = {kind:Kind;source:string;correct:number;total:number;size:number;period:Session};
-export type Slot = {date:string;review:boolean;lesson?:Lesson;topics:Topic[];quota:number};
+export type Slot = {
+  date:string;review:boolean;lesson?:Lesson;topics:Topic[];
+  lessonSeconds:number;usedSeconds:number;freeSeconds:number;
+};
 
 const dayMs = 86400000;
 export function addDays(day:string,n:number) {
@@ -53,11 +57,19 @@ export function dailyEvidence({state:{today,zone},overview}:PlannerData) {
     if(batch) topics.push({kind:g.kind,source:g.source,...counts,size:batch.positions.length,period:batch.period});
   }
   topics.sort((a,b)=>a.correct/a.total-b.correct/b.total || b.total-a.total);
-  return {topics,completed,pending:overview.drills.find(d=>d.status==="open"),
+  return {topics,completed,speeds:estimate(overview),pending:overview.drills.find(d=>d.status==="open"),
     sufficient:[...totals.values()].some(row=>row.total>=5)};
 }
 
-export function schedule(data:PlannerData,prefs:Preferences,evidence=dailyEvidence(data)) {
+// Shorten individual-question drills, but never break a passage into fragments.
+// A smaller limit on a full batch keeps the same source selected by the server.
+function fit(t:Topic,seconds:number,speeds:Speeds):Topic | undefined {
+  const n=Math.min(t.size,Math.floor(seconds/speeds[t.kind].seconds));
+  if(n<1 || (n<t.size && ["G3","R2","R3","R4"].includes(t.kind)))return;
+  return {...t,size:n};
+}
+
+export function schedule(data:PlannerData,prefs:Preferences,evidence=dailyEvidence(data),preferred?:Kind) {
   const {state:{today,learned},lessons}=data;
   const days=distance(today,prefs.target);
   const remaining=lessons.filter(l=>!l.completed).sort((a,b)=>Number(!!b.active)-Number(!!a.active));
@@ -66,7 +78,7 @@ export function schedule(data:PlannerData,prefs:Preferences,evidence=dailyEviden
   if(days>0 && days<=730) for(let i=0;i<days;i++) {
     const date=addDays(today,i);
     if(!prefs.weekdays.includes(weekday(date)) || (!i && prefs.skip)) continue;
-    const slot:Slot={date,review:false,topics:[],quota:prefs.minutes>=30?2:1};
+    const slot:Slot={date,review:false,topics:[],lessonSeconds:0,usedSeconds:0,freeSeconds:0};
     const week=addDays(date,1-weekday(date));
     const group=weeks.get(week) ?? [];
     group.push(slot);weeks.set(week,group);slots.push(slot);
@@ -80,22 +92,39 @@ export function schedule(data:PlannerData,prefs:Preferences,evidence=dailyEviden
     if(spare>0 && !last.lesson && (week.length>1 || !remaining.length)) {last.review=true;spare--;}
   }
   let allocated=0, turn=0;
-  const {topics,completed,pending}=evidence;
+  const {topics,completed,pending,speeds}=evidence;
+  const choices:Topic[]=[];
+  const budget=prefs.minutes*60;
   for(const slot of slots) {
     if(!slot.review && !slot.lesson && allocated<remaining.length) slot.lesson=remaining[allocated++];
     if(!slot.lesson) slot.review=true;
     const current=slot.date===today;
-    const done=current?completed.length:0;
-    const open=current && pending?1:0;
     const used=new Set<Kind>(current?completed.map(d=>d.kind):[]);
-    if(pending && current) used.add(pending.kind);
-    const n=slot.quota-done-open;
-    // Future topics are estimates. Only today's open action can reserve real questions.
-    for(let i=0;i<topics.length && slot.topics.length<n;i++){
-      const topic=topics[(turn+i)%topics.length];
-      if(!used.has(topic.kind)) slot.topics.push(topic);
+    // A lesson is a study block, not a measured quiz. Reserve up to ten minutes.
+    slot.lessonSeconds=slot.lesson?Math.min(600,Math.floor(budget*.6)):0;
+    if(current){
+      slot.usedSeconds=completed.reduce((n,d)=>n+spent(d,data.overview,speeds),0);
+      if(pending)slot.usedSeconds+=pending.positions.length*speeds[pending.kind].seconds;
     }
-    turn+=slot.quota;
+    slot.freeSeconds=Math.max(0,budget-slot.lessonSeconds-slot.usedSeconds);
+    if(current && pending)continue;
+    const order=[...topics.slice(turn),...topics.slice(0,turn)].filter(t=>!used.has(t.kind));
+    if(current){
+      for(const topic of order) {
+        const candidate=fit(topic,slot.freeSeconds,speeds);
+        if(candidate)choices.push(candidate);
+      }
+      const index=order.findIndex(t=>t.kind===preferred);
+      if(index>0)order.unshift(...order.splice(index,1));
+    }
+    for(const topic of order){
+      const candidate=fit(topic,slot.freeSeconds,speeds);
+      if(!candidate)continue;
+      slot.topics.push(candidate);
+      slot.freeSeconds-=candidate.size*speeds[candidate.kind].seconds;
+    }
+    // Rotate forecast topics. Today's order is always recomputed from current evidence.
+    if(topics.length)turn=(turn+slot.topics.length)%topics.length;
   }
-  return {slots,days,remaining:remaining.length,missing:remaining.length-allocated};
+  return {slots,days,remaining:remaining.length,missing:remaining.length-allocated,choices};
 }

@@ -20,7 +20,7 @@ export type Receipt = {
   score:number|null; created_at:string; ended_at:string|null;
 };
 export type Drill = Receipt & { edition:Edition; revision:number; marks:number[]; key?:number[] };
-export type Overview = { papers:Paper[]; excluded:Session[]; drills:Receipt[] };
+export type Overview = { activity?:Record<string,number[]>; papers:Paper[]; excluded:Session[]; drills:Receipt[] };
 export type PracticePage = { drill:Drill; items:Item[] };
 
 // Structural metadata only. A private-pack test checks all 33 editions.
@@ -57,7 +57,8 @@ export function blocks(period:Session, kind:Kind) {
     .filter(block => !block.some(ix => excluded[period]?.includes(subject+(ix-first+1))));
 }
 
-export function plan(data:Overview, kind:Kind, sourceId?:string) {
+export function plan(data:Overview, kind:Kind, sourceId?:string, limit=5) {
+  if(!Number.isInteger(limit)||limit<1||limit>5)return null;
   const source = sourceId ? data.papers.find(p=>p.id===sourceId) : data.papers[0];
   if (!source) return null;
   const taken = new Set([...data.excluded, ...data.papers.map(p=>p.period)]);
@@ -73,5 +74,7 @@ export function plan(data:Overview, kind:Kind, sourceId?:string) {
     if (positions.length>(best?.positions.length ?? 0)) best = {period,positions,kind,source_id:source.id};
     if (positions.length===5) break;
   }
-  return best;
+  if(!best || best.positions.length<=limit)return best;
+  if(["G3","R2","R3","R4"].includes(kind)) return null;
+  return {...best,positions:best.positions.slice(0,limit)};
 }

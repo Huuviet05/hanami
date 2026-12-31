@@ -1,6 +1,8 @@
 # Sao lưu và phục hồi Hanami · OPS-06
 
-**Lịch ôn thi N3 · 01/01/2027.** Tác vụ `HanamiDailyBackup` 03:00 dùng `ops-06\runtime-n347` với 47 migration. Đối chiếu số hàng và `n3_plan_digest` của `hanami_private.n3_plans`. Kiểm tra ngày thi, các thứ rảnh, ngày nghỉ riêng, trạng thái và phiên bản kế hoạch. Bản sao cũ thiếu dấu đối soát chỉ hợp lệ khi bảng kế hoạch tại đích phục hồi trống. Giữ các bản sao học liệu v1–v5 như hướng dẫn bên dưới.
+**Tốc độ làm bài N3 · 01/01/2027.** Tác vụ `HanamiDailyBackup` 03:00 chạy `ops-06\runtime-n348` với 48 migration. Khi phục hồi, giữ `hanami_private.n3_pace` cùng các bài thi và buổi luyện nguồn, so số hàng và `n3_pace_digest`. Chỉ chấp nhận bản cũ thiếu dấu này khi bảng thời gian ở đích cách ly trống. Kho học liệu v1–v5 vẫn có bản mã hóa riêng.
+
+**Lịch ôn thi N3 · 01/01/2027.** Trước đợt 15.8, tác vụ `HanamiDailyBackup` 03:00 dùng `ops-06\runtime-n347` với 47 migration. Đối chiếu số hàng và `n3_plan_digest` của `hanami_private.n3_plans`. Kiểm tra ngày thi, các thứ rảnh, ngày nghỉ riêng, trạng thái và phiên bản kế hoạch. Bản sao cũ thiếu dấu đối soát chỉ hợp lệ khi bảng kế hoạch tại đích phục hồi trống. Giữ các bản sao học liệu v1–v5 như hướng dẫn bên dưới.
 
 **Năng lực N3 · 01/01/2027.** Trước đợt 15.7, lịch 03:00 của `HanamiDailyBackup` dùng `ops-06\runtime-n346` với 46 migration. Khôi phục `n3_drills` cùng các bài thi gốc. Đối chiếu số bản ghi và `n3_drill_digest` để kiểm tra cả lựa chọn, phiên bản, trạng thái và điểm. Nếu bản sao trước migration 46 chưa có dấu này, bảng luyện trên đích phải trống. Sau phục hồi, xác minh một buổi đang dở còn lựa chọn và chưa lộ khóa chấm. Không mở quyền luyện nếu thiếu một trong các kho v1–v5.
 

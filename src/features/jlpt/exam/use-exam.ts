@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExamError, type Api, type PageData } from "./client";
-import { sliceSheet, type Sheet } from "./model";
+import { useActivity } from "../pace/use-activity";
+import { sliceSheet, range, type Sheet } from "./model";
 
-export function useExam(api: Api, initial: PageData, display: (next: PageData) => void) {
+export function useExam(api: Api, initial: PageData, display: (next: PageData) => void, active: number) {
   const [run, setRun] = useState(initial.run);
   const [sheet, show] = useState(() => sliceSheet(run));
   const [offline, setOffline] = useState(false);
@@ -16,6 +17,8 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
   const queue = useRef<Promise<boolean> | null>(null);
   const locked = useRef(false);
   const expired = seconds <= 0;
+  const listeningIndex=sheet.pos-range(run.period,run.stage)[0];
+  const pace=useActivity(sheet.marks.length,expired||busy||failure ? -1 : run.stage===2?listeningIndex:active);
 
   const receive = useCallback((next: PageData) => {
     current.current = next;
@@ -34,8 +37,10 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     locked.current = true;
     setBusy(true);
     try {
+      const before=current.current.run.revision;
       const next = await api.send({ op: "read", id: current.current.run.id });
       if (receive(next)) {
+        if(force || next.run.revision!==before) pace.reset();
         local.current = sliceSheet(next.run);
         pending.current = null;
         show(local.current);
@@ -43,7 +48,7 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
       }
     } catch { fail("action"); }
     finally { locked.current = false; setBusy(false); }
-  }, [api, receive]);
+  }, [api, receive, pace]);
 
   useEffect(() => {
     let checking = false;
@@ -88,7 +93,9 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
         while (pending.current) {
           const snapshot: Sheet = pending.current;
           const { id, revision } = current.current.run;
-          const result = await api.send({ op: "save", id, revision, ...snapshot });
+          const activity=pace.snapshot();
+          const result = await api.send({ op: "save", id, revision, ...snapshot, activity });
+          pace.acknowledge(activity);
           if (!receive(result)) return false;
           if (pending.current === snapshot) pending.current = null;
         }
@@ -100,7 +107,7 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     };
     queue.current = write();
     return queue.current;
-  }, [api, receive]);
+  }, [api, receive, pace]);
 
   const save = useCallback((patch: Partial<Sheet> | ((sheet: Sheet) => Partial<Sheet>)) => {
     if (locked.current || expired || failure === "conflict" || failure === "action") return;
@@ -118,7 +125,9 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     try {
       if (queue.current && !(await queue.current)) return;
       const { id, revision } = current.current.run;
-      const next = await api.send({ op, id, revision });
+      const activity=op==="finish"||op==="advance"?pace.snapshot():undefined;
+      const next = await api.send({ op, id, revision, activity });
+      if(activity) pace.acknowledge(activity);
       if (receive(next)) {
         local.current = sliceSheet(next.run);
         show(local.current);
@@ -128,5 +137,5 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     } finally { locked.current = false; setBusy(false); }
   }
 
-  return { run, sheet, offline, save, action, seconds, expired, busy, saving, failure, read, flush };
+  return { pace, run, sheet, offline, save, action, seconds, expired, busy, saving, failure, read, flush };
 }
