@@ -8,6 +8,7 @@ import { directory } from "../src/features/jlpt/session/catalog.ts";
 import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
 import { sessionBook } from "../src/features/jlpt/session/cache.ts";
 import { sections } from "../src/features/jlpt/workbook/plan.ts";
+import { blocks, layout, names } from "../src/features/jlpt/coach/plan.ts";
 import { kinds } from "../src/features/jlpt/review/breakdown.ts";
 import { filterErrors, rowKey } from "../src/features/jlpt/review/filters.ts";
 import { exampleText, solutionFile, solutionDirectory, matches, parseSolutions } from "../src/features/jlpt/review/solutions.ts";
@@ -64,8 +65,24 @@ test("N3 private solution packs bind every current and legacy explanation to the
           items.push(...group.rows.map(item => ({...item,subject})));
           key.push(...(await group.submit()).key);
         }
+        for (const {kind,subject,start,length} of layout(period)) {
+          const group=items.slice(start,start+length);
+          assert.equal(group.length,length);
+          assert.ok(group.every(q=>q.subject===subject && q.kind===names[kind]));
+          if (edition === latest) {
+            for (const block of blocks(period,kind)) for (const i of block) {
+              if (!items[i].passage) continue;
+              assert.ok(items.every((r,j)=>r.passage!==items[i].passage || block.includes(j)));
+            }
+          }
+        }
         const run = {status:"done",period,edition,key};
         const rows = parseSolutions(run,await solutions.get(solutionFile(run)));
+        if (edition === latest) {
+          for (const {kind} of layout(period)) {
+            for (const i of blocks(period,kind).flat()) assert.ok(!rows[i].warning);
+          }
+        }
         for (const [i,row] of rows.entries()) {
           assert.ok(Object.hasOwn(kinds,items[i].kind));
           assert.ok(matches(row,items[i]), solutionFile(run) + " #" + i);

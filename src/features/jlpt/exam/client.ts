@@ -3,7 +3,7 @@ import type { Item, Lobby, Run } from "./model";
 export class ExamError extends Error {
   constructor(public status: number) { super("Exam request failed"); }
 }
-export function examApi(account: string) {
+export function examApi(account: string, drill = false) {
   async function request(cmd: object, endpoint = "exam") {
     const res = await fetch("/api/v1/jlpt/" + endpoint, {
       method: "POST", cache: "no-store", keepalive: true, signal: AbortSignal.timeout(30000),
@@ -14,7 +14,8 @@ export function examApi(account: string) {
   }
   return {
     account,
-    async review<T>(cmd: object): Promise<T> { return (await request(cmd, "review")).json(); },
+    async review<T>(cmd: object): Promise<T> { return (await request(cmd,drill ? "coach" : "review")).json(); },
+    async coach<T>(cmd: object): Promise<T> { return (await request(cmd,"coach")).json(); },
     async list(offset = 0): Promise<Lobby> { return (await request({ op: "list", offset })).json(); },
     async send(cmd: object) {
       const sent = performance.now();
@@ -24,7 +25,7 @@ export function examApi(account: string) {
       const until = received + Date.parse(run.deadline) - Date.parse(run.now) - (received - sent) / 2;
       return { run, items, until };
     },
-    async asset(id: string, name: string) { return (await request({ op: "asset", id, name })).blob(); },
+    async asset(id: string, name: string) { return (await request({ op: "asset", id, name },drill ? "coach" : "exam")).blob(); },
   };
 }
 export type Api = ReturnType<typeof examApi>;

@@ -59,6 +59,7 @@ export function Notebook({ owner, period }: { owner: string; period: string }) {
   return <div className={e.root}>
     <nav className={e.head}>
       <Link href="/so-loi"><ArrowLeft size={17}/>{tr("Sổ lỗi")}</Link>
+      <Link href="/jlpt/n3/nang-luc">{tr("Năng lực N3")}</Link>
       <Link href="/jlpt/n3/thi-thu">{tr("Thi thử JLPT N3")}</Link>
     </nav>
     <h1>{tr("Sổ lỗi thi thử N3")}</h1>

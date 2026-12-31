@@ -4,7 +4,7 @@ import { StudyTools } from "../review/study-tools";
 import { kinds, type Breakdown } from "../review/breakdown";
 import { Explanation } from "../review/explanation";
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChartNoAxesCombined, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { Asset, Question } from "../session/question";
@@ -62,6 +62,10 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         })}
       </div>
     </section>
+    {!retry && <Link href={"/jlpt/n3/nang-luc?luot="+run.id}
+      className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline">
+      <ChartNoAxesCombined size={18}/>{tr("So sánh nhiều kỳ và luyện cùng dạng")}<ArrowRight size={16}/>
+    </Link>}
     {!retry && <Analysis run={run} items={items} open={g => { start("all"); focus(g); }}/>}
     {(wrong.length > 0 || blank.length > 0) && <div className={s.row + " my-4 border-b border-line pb-3"}>
       <p className={s.muted}>{tr("Câu sai và câu bỏ trống đã vào Sổ lỗi N3. Luyện trong sổ để lưu tiến độ.")}</p>
@@ -84,6 +88,9 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
     <div className={s.workspace}>
       <div className={s.main + " scroll-mt-28"} ref={content} tabIndex={-1}>
         {group && <div className={s.row + " mb-3"}><b>{tr(kinds[group.kind] ?? group.kind)} · {at+1}/{rows.length}</b>
+          <Link className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline"
+            href={"/jlpt/n3/nang-luc?luot="+run.id+"&dang="+group.subject+group.rows[0].group}>
+            {tr("Luyện câu khác cùng dạng")}<ArrowRight size={16}/></Link>
           <Button variant="ghost" onClick={() => start("all")}>{tr("Bỏ lọc dạng câu")}</Button></div>}
         <StudyTools api={api} id={run.id} period={run.period} item={item} enabled={locked}>
         <Question key={index} item={item} book={book} mark={value} correct={locked ? key[index] : undefined} locked={locked} choose={choose}/>

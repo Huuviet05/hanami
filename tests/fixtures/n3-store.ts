@@ -1,12 +1,21 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { errataDirectory } from "../../src/features/jlpt/session/errata";
+import type { Drill,Kind,Paper } from "../../src/features/jlpt/coach/plan";
 import { solutionDirectory } from "../../src/features/jlpt/review/solutions";
 import { directory } from "../../src/features/jlpt/session/catalog";
 
 type RecordDraft = { period: string; subject: string; revision: number; marks: number[]; at: number };
 
 export function n3Store(path: string) {
+  // Fake metadata, never a substitute question or answer key. The server
+  // selects the actual items from the same verified archive as production.
+  const papers:Paper[] = (["2022-12","2021-12"] as const).map((period,i)=>({
+    period,id:randomUUID(),edition:1,ended:new Date(Date.now()-86400000*i).toISOString(),
+    elapsed:[50,30,10],states:(i ? "WWB":"WC").padEnd(101,"C"),
+  }));
+  let drill:Drill|undefined;
+  let answerKey:number[]=[];
   const objects = readObjects(path, directory);
   const solutions = process.env.HANAMI_N3_SOLUTIONS && readObjects(process.env.HANAMI_N3_SOLUTIONS, solutionDirectory);
   const corrections = process.env.HANAMI_N3_ERRATA && readObjects(process.env.HANAMI_N3_ERRATA, errataDirectory);
@@ -33,6 +42,28 @@ export function n3Store(path: string) {
   let exam = { id: randomUUID(), period:"", edition:1, revision:1, status:"running", stage:0, pos:0,
     deadline: "", marks: Array<number>(101).fill(0), flags: [] as number[], checkpoint:0, played:0, faults:0 };
   return {
+    coach(cmd:{op:string;id:string;source_id:string;period:Paper["period"];kind:Kind;
+      positions:number[];solution:number[];marks:number[];revision:number}) {
+      if (cmd.op==="overview") return {papers,drills:drill?[drill]:[],excluded:[]};
+      if (cmd.op==="create" && !drill) {
+        answerKey=cmd.solution;
+        drill={id:randomUUID(),source_id:cmd.source_id,period:cmd.period,edition:1,kind:cmd.kind,
+          positions:cmd.positions,marks:cmd.positions.map(()=>0),score:null,created_at:new Date().toISOString(),
+          revision:1,status:"open",ended_at:null};
+        return drill;
+      }
+      if (!drill || cmd.id!==drill.id) return {error:"missing"};
+      if (cmd.op==="read") return drill;
+      if (cmd.revision!==drill.revision || drill.status!=="open") return {error:"conflict"};
+      drill.revision++;
+      drill.marks=cmd.marks;
+      if (cmd.op==="finish") {
+        drill.status="done"; drill.key=answerKey;
+        drill.score=cmd.marks.filter((v,i)=>v===answerKey[i]).length;
+        drill.ended_at=new Date().toISOString();
+      }
+      return drill;
+    },
     complete() {
       exam.status = "done";
       exam.marks[0] = key[0] % 4 + 1;

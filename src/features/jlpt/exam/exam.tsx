@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChartNoAxesCombined, ChevronLeft } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { label, type Session } from "../session/cache";
@@ -13,7 +13,7 @@ import { Taking } from "./taking";
 import { Report } from "./report";
 import styles from "./exam.module.css";
 
-export function Exam({ owner }: { owner: string }) {
+export function Exam({ owner,initial }: { owner: string; initial?:string }) {
   const tr = useI18n();
   const [api] = useState(() => examApi(owner));
   const [data, setData] = useState<PageData>();
@@ -23,6 +23,10 @@ export function Exam({ owner }: { owner: string }) {
   const [offset, setOffset] = useState(0);
 
   const home = useCallback(async (page = 0) => {
+    if (initial) {
+      window.location.replace("/jlpt/n3/thi-thu");
+      return;
+    }
     setBusy(true);
     fail(0);
     try {
@@ -31,15 +35,18 @@ export function Exam({ owner }: { owner: string }) {
       setData(undefined);
     } catch { fail(503); }
     finally { setBusy(false); }
-  }, [api]);
+  }, [api,initial]);
 
   useEffect(() => {
     let active = true;
-    api.list().then(value => { if (active) setLobby(value); })
-      .catch(() => { if (active) fail(503); })
+    const task=initial ? api.send({op:"read",id:initial}).then(value=>{
+      if (active) setData(value);
+    }) : api.list().then(value => { if (active) setLobby(value); });
+    task
+      .catch(err => { if (active) fail(err instanceof ExamError ? err.status : 503); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [api]);
+  }, [api,initial]);
 
   const display = useCallback((next: PageData) => {
     setData(next);
@@ -68,7 +75,8 @@ export function Exam({ owner }: { owner: string }) {
       <div className={styles.head}>
         {run ? <Button variant="ghost" onClick={() => void home()}><ChevronLeft/>{tr("Phòng thi N3")}</Button>
           : <Link href="/jlpt?level=N3"><ChevronLeft size={18}/>{tr("Tra cứu JLPT")}</Link>}
-        <span lang="ja">日本語能力試験　／　N3</span>
+        {!run && !lobby?.active ? <Link href="/jlpt/n3/nang-luc"><ChartNoAxesCombined size={18}/>{tr("Năng lực N3")}</Link> :
+          <span lang="ja">日本語能力試験　／　N3</span>}
       </div>
       {failure > 0 && (
         <div role="alert" className={styles.error}>

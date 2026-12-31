@@ -8,7 +8,7 @@ import { directory } from "./catalog";
 import { sessionBook, type Session } from "./cache";
 import { correctedFiles, errataDirectory, readingDirectory, readingFiles, type Edition } from "./errata";
 
-import { parseSolutions, solutionDirectory, solutionFile } from "../review/solutions";
+import { decodeSolutions, parseSolutions, solutionDirectory, solutionFile } from "../review/solutions";
 import type { Run } from "../exam/model";
 
 type Version = Edition | 2 | 5;
@@ -45,12 +45,21 @@ async function archive(config: Settings) {
   return { fetchEntry, index };
 }
 
-export async function storedSolutions(config: Settings, run: Run) {
-  const name = solutionFile(run);
+async function solutionBytes(config: Settings,name:string) {
   const { fetchEntry, index } = await archive(config);
   const entries = await index(5, solutionDirectory);
   if (!Object.hasOwn(entries, name)) throw Error("Unknown edition");
-  return parseSolutions(run, await fetchEntry(entries[name], 5));
+  return fetchEntry(entries[name], 5);
+}
+
+export async function storedSolutions(config: Settings, run: Run) {
+  return parseSolutions(run, await solutionBytes(config,solutionFile(run)));
+}
+
+// Server-only validation for the selected drill questions. Never expose this
+// archive to the drill client, even after submitting a subset of an exam.
+export async function drillArchive(config:Settings, period:Session, edition:Edition) {
+  return decodeSolutions(await solutionBytes(config,period+"."+edition+".json"));
 }
 
 export async function storedBook(config: Settings, exam?: Session, edition?: Edition) {

@@ -21,9 +21,13 @@ export function solutionFile(run: Run) {
   return run.period + "." + (run.edition ?? 1) + ".json";
 }
 
+export function decodeSolutions(raw: ArrayBuffer) {
+  return z.array(solution).parse(JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw)));
+}
+
 export function parseSolutions(run: Run, raw: ArrayBuffer) {
   solutionFile(run);
-  const rows = z.array(solution).parse(JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw)));
+  const rows = decodeSolutions(raw);
   if (rows.length !== run.key!.length || rows.some((r,i) => r.key !== run.key![i]))
     throw Error("Mismatched answers");
   return rows;

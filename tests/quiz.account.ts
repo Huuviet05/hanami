@@ -383,6 +383,64 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   await expect(page.getByRole("status").filter({hasText:"Chưa trả lời"})).toBeVisible();
 });
 
+test("Năng lực N3 · hai kỳ, khối đọc, lưu từng câu, chấm rồi xem lại", async ({page})=>{
+  const pack=process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack || !process.env.HANAMI_N3_SOLUTIONS,"Requires verified N3 archive");
+  state.n3=n3Store(pack!);
+  await login(page);
+  const btn=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/jlpt/n3/thi-thu");
+  await page.getByRole("link",{name:"Năng lực N3"}).click();
+  await expect(page.getByText(/2 lượt thi · 2 kỳ · 1 dạng sai lặp lại/)).toBeVisible();
+  await expect(page.getByText("Lỗi lặp lại",{exact:true})).toBeVisible();
+  await fit(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.getByRole("button",{name:/Lượt 1 · Kỳ/}).click();
+  await expect(page.getByText("#1 · N3 · 12/2021")).toBeVisible();
+  await btn("Đọc hiểu").click();
+  await page.getByRole("button",{name:/Đọc đoạn vừa/}).click();
+  await fit(page);
+  const posted=(op:string)=>page.waitForResponse(r=>r.url().endsWith("/api/v1/jlpt/coach")&&r.request().postDataJSON()?.op===op);
+  const opening=posted("start");
+  await btn("Luyện 3 câu mới").click();
+  const response=await opening;
+  const data=await response.json();
+  expect(response.status()).toEqual(200);
+  expect(data.items.length).toEqual(3);
+  expect(new Set(data.items.map((r:{passage:string})=>r.passage)).size).toBe(1);
+  expect(data.drill.key).toBeUndefined();
+  expect(data.drill.solution).toBeUndefined();
+  expect(await page.evaluate(async body=>(await fetch("/api/v1/jlpt/coach",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+  })).status,{op:"solutions",id:data.drill.id,index:data.items[0].index,account:response.request().postDataJSON().account})).toBe(403);
+  await expect(btn("Furigana")).toHaveCount(0);
+  const choices=page.getByRole("group",{name:"Phương án trả lời"});
+  await expect(choices).toHaveCount(3);
+  await expect(btn("Chấm lượt luyện")).toBeDisabled();
+  await fit(page);
+  const first=posted("save");
+  await choices.first().getByRole("button").first().press("Space");
+  expect((await first).ok()).toBeTruthy();
+  await page.reload();
+  await btn("Tiếp tục luyện").click();
+  await expect(choices.first().getByRole("button").first()).toHaveAttribute("aria-pressed","true");
+  for(const i of [1,2]){
+    const saving=posted("save");
+    await choices.nth(i).getByRole("button").first().click();
+    expect((await saving).ok()).toBeTruthy();
+  }
+  await btn("Chấm lượt luyện").click();
+  await expect(page.getByRole("heading",{name:"Lời giải tiếng Việt"})).toBeVisible();
+  await btn("Câu tiếp theo").last().click();
+  await expect(page.getByText("2/3",{exact:true})).toBeVisible();
+  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+  await fit(page);
+  await btn("Năng lực N3").first().click();
+  await expect(page.getByText(/2 lượt thi · 2 kỳ · 1 dạng sai lặp lại/)).toBeVisible();
+  await expect(page.getByRole("button",{name:/Đọc đoạn vừa.*2026/})).toBeVisible();
+  await fit(page);
+});
+
 test("N3 trực tuyến · tự mở, đồng bộ hai thiết bị, giữ bản mới và chấm sau nộp", async ({ page, browser }) => {
   const pack = process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack, "Requires verified N3 archive");
