@@ -1358,3 +1358,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - **Lưu từ** cho sửa nghĩa, chọn bộ đích và chiều ôn, kèm ví dụ và nhãn kỳ, kỹ năng, số câu. Dùng luồng thẻ cá nhân hiện có, phát hiện ghi chú trùng và giữ lịch FSRS. Sau khi lưu có thể mở đúng bộ để tải TSV cho Anki. Tệp chứa nội dung chữ và nhãn, không đồng bộ lịch ôn với Anki.
 - Không thêm migration, thay đổi khóa chấm hay ghi đè đề. Từ điển có giới hạn. Furigana tự động có thể đọc sai tên riêng hoặc từ nhiều cách đọc. Chưa hỗ trợ nhận dạng chữ trong ảnh, liên kết sâu từ thẻ về câu hoặc tổng hợp nhiều lượt.
 - Đã chạy lint, typecheck, build, 259 kiểm thử tự động và 10 ca Chrome về thi thử, sổ lỗi, lưu từ và FSRS. Kiểm tra phân loại toàn bộ 2.944 câu hiện hành và 406 mục lưu trữ. Kiểm thử trình duyệt bao gồm từ trong lời giải, phím Enter, bật tắt ruby, chọn bộ thẻ và ẩn công cụ trước khi chấm.
+
+### Kiểm tra đợt 15.5 trên Beta
+
+- Vercel phát hành `43bafef` lên Hanami Beta. Đạt 49 kiểm tra truy cập. Thử bằng phiên học viên tạm trên Supabase, không kiểm tra lại luồng đăng nhập Google. Máy chủ từ chối tra từ trước khi nộp đủ ba phần và khi tài khoản không khớp.
+- Đã mở báo cáo N3 tháng 12/2020 trên Chrome, thấy 17 dạng và lọc đúng bốn dạng đọc hiểu. Chọn từ trong đề và lời giải, bật tắt Furigana, thử phím Enter, độ rộng 360 px và phóng chữ 200%. Chưa thử điện thoại vật lý.
+- Đã lưu thẻ kèm ví dụ và nguồn, mở đúng bộ đích và đọc lại tệp TSV chứa chữ, cách đọc và nhãn kỳ thi. Chưa nhập tệp vào ứng dụng Anki. Lưu trùng chỉ mở ghi chú cũ, vẫn một thẻ với lịch ban đầu. Điểm và lựa chọn trên bài đã nộp không đổi. Thu hồi phiên và xóa học viên tạm, xác nhận không còn hồ sơ, lượt thi, ghi chú hay thẻ thử.
