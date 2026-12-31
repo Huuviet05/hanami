@@ -65,6 +65,8 @@ try {
         insert into hanami_private.n3_exams(owner_id,period,created_at,started_at,updated_at,deadline,marks,choices,solution)
           select id,'2024-12',now(),now(),now(),now()+interval '30 minutes',array_fill(0,array[101]),
              array_fill(4,array[101]),array_fill(2,array[101]) from hanami_private.accounts where firebase_uid='drill-1';
+        insert into hanami_private.n3_plans(owner_id,target,weekdays,minutes)
+          select id,current_date+90,array[1,4,7],25 from hanami_private.accounts where firebase_uid='drill-1';
         insert into hanami_private.n3_drills(source_id,period,edition,kind,positions,choices,solution,marks)
           select id,'2021-12',1,'V1',array[0,1],array[4,4],array[3,4],array[1,0] from hanami_private.n3_exams;
         insert into hanami_private.n3_retries(exam_id,position,revision,streak,last_day,last_mark)
@@ -197,6 +199,7 @@ try {
       assert.equal(await db.sql("select score from public.attempts;"), "4");
       assert.equal(await db.sql("select firebase_uid from hanami_private.accounts;"), "drill-1");
       assert.equal(await db.sql("select quiz_look||':'||quiz_look_revision from hanami_private.accounts;"), "31680:3");
+      assert.equal(await db.sql("select minutes from hanami_private.n3_plans;"), "25");
       assert.equal(await db.sql("select marks[1] from hanami_private.n3_drills;"), "1");
       assert.equal(await db.sql("select streak from hanami_private.n3_retries;"), "1");
       assert.equal(await db.sql("select cardinality(marks) from hanami_private.n3_exams;"), "101");

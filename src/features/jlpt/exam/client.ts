@@ -15,6 +15,7 @@ export function examApi(account: string, drill = false) {
   return {
     account,
     async review<T>(cmd: object): Promise<T> { return (await request(cmd,drill ? "coach" : "review")).json(); },
+    async planner<T>(cmd: object): Promise<T> { return (await request(cmd,"planner")).json(); },
     async coach<T>(cmd: object): Promise<T> { return (await request(cmd,"coach")).json(); },
     async list(offset = 0): Promise<Lobby> { return (await request({ op: "list", offset })).json(); },
     async send(cmd: object) {

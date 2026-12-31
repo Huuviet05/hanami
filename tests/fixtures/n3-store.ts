@@ -14,6 +14,9 @@ export function n3Store(path: string) {
     period,id:randomUUID(),edition:1,ended:new Date(Date.now()-86400000*i).toISOString(),
     elapsed:[50,30,10],states:(i ? "WWB":"WC").padEnd(101,"C"),
   }));
+  const calendar={today:"2027-01-04",zone:"Asia/Ho_Chi_Minh",budget:15,revision:0,
+    goal:null as Record<string,unknown>|null,learned:[]};
+  for (const [i,p] of papers.entries()) p.ended="2027-01-0"+(4-i)+"T08:00:00Z";
   let drill:Drill|undefined;
   let answerKey:number[]=[];
   const objects = readObjects(path, directory);
@@ -42,6 +45,15 @@ export function n3Store(path: string) {
   let exam = { id: randomUUID(), period:"", edition:1, revision:1, status:"running", stage:0, pos:0,
     deadline: "", marks: Array<number>(101).fill(0), flags: [] as number[], checkpoint:0, played:0, faults:0 };
   return {
+    planner(cmd:{op:string;revision:number;weekdays:number[];target:string;minutes:number;skip:boolean}) {
+      if(cmd.op!=="read"){
+        if(cmd.revision!==calendar.revision) return {error:"conflict"};
+        const {target,minutes,weekdays,skip}=cmd;
+        calendar.goal=cmd.op==="stop"?null:{target,minutes,weekdays,skip};
+        calendar.revision++;
+      }
+      return calendar;
+    },
     coach(cmd:{op:string;id:string;source_id:string;period:Paper["period"];kind:Kind;
       positions:number[];solution:number[];marks:number[];revision:number}) {
       if (cmd.op==="overview") return {papers,drills:drill?[drill]:[],excluded:[]};

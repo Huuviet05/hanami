@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChartNoAxesCombined, ChevronLeft } from "lucide-react";
+import { CalendarDays, ChartNoAxesCombined, ChevronLeft } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { label, type Session } from "../session/cache";
@@ -75,6 +75,7 @@ export function Exam({ owner,initial }: { owner: string; initial?:string }) {
       <div className={styles.head}>
         {run ? <Button variant="ghost" onClick={() => void home()}><ChevronLeft/>{tr("Phòng thi N3")}</Button>
           : <Link href="/jlpt?level=N3"><ChevronLeft size={18}/>{tr("Tra cứu JLPT")}</Link>}
+        {!run && !lobby?.active && <Link href="/jlpt/n3/lich-on"><CalendarDays size={18}/>{tr("Lịch ôn thi N3")}</Link>}
         {!run && !lobby?.active ? <Link href="/jlpt/n3/nang-luc"><ChartNoAxesCombined size={18}/>{tr("Năng lực N3")}</Link> :
           <span lang="ja">日本語能力試験　／　N3</span>}
       </div>

@@ -125,10 +125,12 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
             {tr(label(today.profile.target_level))} · {today.profile.daily_minutes} {tr("phút")}
           </h1>
         </div>
-        <p className="inline-flex items-center gap-2 rounded-full border bg-panel px-3 py-1.5 text-xs font-medium text-muted">
+        {target==="N3" ? <Link className={buttonVariants({variant:"outline"})} href="/jlpt/n3/lich-on">
+          <Target/>{tr("Lịch ôn thi N3")}
+        </Link> : <p className="inline-flex items-center gap-2 rounded-full border bg-panel px-3 py-1.5 text-xs font-medium text-muted">
           <Target size={14} className="text-accent" />
           JLPT {target}
-        </p>
+        </p>}
       </div>
 
       <div className="dashboard today-dashboard">

@@ -22,6 +22,7 @@ test.afterAll(() => {
 });
 test.beforeEach(() => {
   state.n3 = null;
+  state.course = [];
   state.cards = cardFixture();
   state.quiz = quizFixture();
   state.profile = { target_level: "N5", daily_minutes: 15, timezone: "Asia/Ho_Chi_Minh" };
@@ -381,6 +382,54 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   await btn("Xem lời giải").click();
   await expect(title).toBeVisible();
   await expect(page.getByRole("status").filter({hasText:"Chưa trả lời"})).toBeVisible();
+});
+
+test("Lịch ôn thi N3 · xem trước, dời lịch, đồng bộ, đổi dạng và mở buổi luyện",async({page})=>{
+  const pack=process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack || !process.env.HANAMI_N3_SOLUTIONS,"Requires verified N3 archive");
+  state.n3=n3Store(pack!);
+  state.course=Array.from({length:10},(_,i)=>
+    JSON.parse(readFileSync("seed/n3/LES-N3-"+String(i+1).padStart(3,"0")+".json","utf8")));
+  await login(page);
+  const btn=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.goto("/jlpt/n3/thi-thu");
+  await page.getByRole("link",{name:"Lịch ôn thi N3"}).click();
+  const input=page.getByLabel("Ngày thi mục tiêu",{exact:true});
+  await expect(btn("Lưu lịch ôn")).toBeDisabled();
+  await input.fill("2027-01-03");
+  await expect(btn("Lưu lịch ôn")).toBeDisabled();
+  await input.fill("2027-01-05");
+  await expect(page.getByText(/Còn 9 bài chưa xếp được/)).toBeVisible();
+  await input.fill("2027-02-09");
+  await expect(page.getByText("Xem trước lịch ôn")).toBeVisible();
+  await expect(page.getByText(state.course[0].title_vi,{exact:true})).toBeVisible();
+  await fit(page);
+  await page.setViewportSize({width:360,height:800});
+  await fit(page);
+  await btn("Lưu lịch ôn").click();
+  await expect(btn("Đổi lịch")).toBeVisible();
+  await capture(page,"n3-schedule");
+  await expect(page.getByText("14 ngày qua · Đúng 12/15 câu đã trả lời")).toBeVisible();
+  await page.reload();
+  await btn("Dời buổi hôm nay").click();
+  await expect(page.getByText("Ngày nghỉ. Lịch thẻ đến hạn vẫn giữ nguyên.")).toBeVisible();
+  await page.getByRole("button",{name:/Buổi kế tiếp/}).click();
+  await expect(page.getByText(state.course[0].title_vi,{exact:true})).toBeVisible();
+  await btn("Lưu lịch ôn").click();
+  await btn("Đổi lịch").click();
+  await page.getByRole("checkbox",{name:/Nghỉ riêng hôm nay/}).uncheck();
+  await btn("Lưu lịch ôn").click();
+  await btn("Tuần sau").press("Space");
+  await btn("Hôm nay").click();
+  const select=page.getByLabel("Đổi dạng câu");
+  await select.selectOption("R2");
+  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+  await fit(page);
+  await btn("Luyện 3 câu mới").click();
+  await expect(page.getByRole("group",{name:"Phương án trả lời"})).toHaveCount(3);
+  await btn("Lịch ôn thi N3").click();
+  await expect(btn("Tiếp tục luyện")).toBeVisible();
+  state.course=[];
 });
 
 test("Năng lực N3 · hai kỳ, khối đọc, lưu từng câu, chấm rồi xem lại", async ({page})=>{

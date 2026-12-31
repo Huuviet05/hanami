@@ -13,10 +13,11 @@ import { names, type Drill, type PracticePage } from "./plan";
 import e from "../exam/exam.module.css";
 import s from "./coach.module.css";
 
-type Props={api:Api; initial:PracticePage; home:()=>void};
+type Props={api:Api; initial:PracticePage; home:()=>void;returnToPlan?:boolean};
 
-export function Practice({api,initial,home}:Props) {
+export function Practice({api,initial,home,returnToPlan}:Props) {
   const tr=useI18n();
+  const back=returnToPlan?tr("Lịch ôn thi N3"):tr("Năng lực N3");
   const {items}=initial;
   const [drill,update]=useState(initial.drill);
   const [busy,wait]=useState(false);
@@ -47,7 +48,7 @@ export function Practice({api,initial,home}:Props) {
   const shared=!done && items.length>1 && items[0].passage && items.every(r=>r.passage===items[0].passage);
 
   return <div className={s.root+" "+e.root}>
-    <nav><Button variant="ghost" disabled={busy} onClick={home}><ArrowLeft/>{tr("Năng lực N3")}</Button>
+    <nav><Button variant="ghost" disabled={busy} onClick={home}><ArrowLeft/>{back}</Button>
       <Link href={"/jlpt/n3/thi-thu?luot="+drill.source_id}>{tr("Mở bài thi gốc")}<ArrowRight size={16}/></Link></nav>
     <p className={s.kicker}>{tr("Luyện cùng dạng")} · N3 {label(period)}</p>
     <h1>{tr(kinds[names[kind]])}</h1>
@@ -70,7 +71,7 @@ export function Practice({api,initial,home}:Props) {
           <Explanation key={at} api={api} id={id} item={item} period={period} mark={mark} single/>
         </StudyTools>
       </div>
-      <div className={s.control}><Button variant="outline" onClick={home}>{tr("Năng lực N3")}</Button>
+      <div className={s.control}><Button variant="outline" onClick={home}>{back}</Button>
         {at+1<items.length && <Button onClick={()=>show(at+1)}>{tr("Câu tiếp theo")}<ArrowRight/></Button>}
       </div>
     </> : <>

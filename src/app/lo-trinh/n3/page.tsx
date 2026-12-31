@@ -23,7 +23,10 @@ export default async function Course() {
   const { groups, next, done, lessons } = courseFor(rows.data ?? []);
   return <Frame role={role}>
     <p className="kicker">{tr("Học theo chủ đề")}</p>
-    <h1>{tr("Lộ trình N3")}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1>{tr("Lộ trình N3")}</h1>
+      <Link href="/jlpt/n3/lich-on" className={buttonVariants({variant:"outline"})}>{tr("Lịch ôn thi N3")}<ArrowRight/></Link>
+    </div>
     {error || !rows.success ? <p role="alert">{tr("Chưa tải được lộ trình. Hãy thử tải lại trang.")}</p>
       : !lessons.length ? <p className="my-6">{tr("Chưa có bài N3 đã duyệt trong lộ trình.")}</p> :
     <>

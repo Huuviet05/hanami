@@ -65,6 +65,9 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
       +(select count(*) from public.cards where trashed_at is not null)
       +(select count(*) from hanami_private.notes where import_batch is not null)`) !== "0")
       throw Error("Thiếu đối soát cây bộ thẻ");
+    const plans = Object.hasOwn(dbCopy.manifest, "n3_plan_digest");
+    if (!plans && await db.sql("select count(*) from hanami_private.n3_plans") !== "0")
+      throw Error("Thiếu đối soát lịch ôn N3");
     const drills = Object.hasOwn(dbCopy.manifest, "n3_drill_digest");
     if (!drills && await db.sql("select count(*) from hanami_private.n3_drills") !== "0")
       throw Error("Thiếu đối soát buổi luyện N3");
@@ -92,7 +95,7 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     const includesStudio = Object.hasOwn(dbCopy.manifest, "studio");
     if (!includesStudio && await db.sql("select (select count(*) from hanami_private.quiz_sets)+(select count(*) from hanami_private.quiz_reports)") !== "0")
       throw Error("Thiếu đối soát quiz và kết quả trận");
-    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio, includesAssignments, includesJournal, includesWardrobe, includesRewards, includesN3, exams, retries, drills);
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio, includesAssignments, includesJournal, includesWardrobe, includesRewards, includesN3, exams, retries, drills, plans);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")
