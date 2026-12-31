@@ -1375,3 +1375,10 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Lưu từng lựa chọn theo tài khoản. Có thể tiếp tục, kết thúc không chấm hoặc nộp sau khi trả lời đủ. Mở lời giải và công cụ học sau nộp. Điểm luyện tách khỏi bài thi. Chưa đo mức thành thạo dài hạn hoặc mở rộng sang cấp khác.
 - Đã kiểm thử PostgreSQL cách ly, phục hồi mẫu có buổi luyện dở, sao lưu và thử phục hồi Supabase trước và sau migration 46. Mỗi lần kiểm 114 tệp động. Kho bất biến v1–v5 có bản mã hóa riêng. Lịch 03:00 chuyển sang `runtime-n346`.
 - Đạt lint, typecheck, build, 263 kiểm thử tự động và 6 ca trình duyệt N3 với phiên kiểm thử cục bộ. Đã kiểm tra ánh xạ dạng câu của 2.944 vị trí hiện hành và 406 mục lịch sử. Thử 360 px, phóng chữ 200%, phím Space, khôi phục lựa chọn và chặn lời giải trước nộp.
+
+### Kiểm tra đợt 15.6 trên Beta
+
+- Đã phát hành `e1cf595` trên Vercel và đạt 49 kiểm tra truy cập. Dùng các phiên ứng dụng của một học viên kỹ thuật trên Supabase thật, không thử lại bước Google. Từ chối tài khoản không khớp và khóa báo cáo khi đang thi.
+- Thi thử 12/2020 và 12/2021 với lựa chọn thử có chủ đích. Biểu đồ hiện 20% và 30%, chênh 10 điểm phần trăm. Chọn cột mở đúng lượt cũ. Hệ thống nhận ra một dạng sai lặp và gợi ý 5 câu đọc kanji. Bỏ buổi rồi tạo lại không gặp các vị trí vừa mở.
+- Chấm buổi nghe 5/5, phát thử một MP3 trên Chrome, từ chối bản lưu cũ, lời giải trước nộp và câu ngoài buổi. Lưu câu đầu của nhóm đọc 3 câu trên máy tính và tiếp tục bằng phiên Chrome mới rộng 360 px. Nộp, mở lời giải và chuyển câu ở chế độ chữa bài, kiểm tra cỡ chữ 200%. Điểm hai bài thi giữ nguyên. Chưa thử trên điện thoại vật lý.
+- Đã thu hồi các phiên và xóa riêng học viên tạm cùng 2 bài thi và 4 buổi luyện. Kiểm tra lại không còn tài khoản hoặc phiên thử.
