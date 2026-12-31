@@ -1393,3 +1393,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Phạm vi PLN-03, PLN-04 và PLN-07 ở đây là N3. Chỉ dùng đề và buổi luyện được phép mở theo đợt 15.6. Chưa gồm các cấp khác, nhắc lịch ngoài ứng dụng hoặc điểm quiz lớp.
 - Migration 47 đã qua thử nghiệm PostgreSQL cách ly, kiểm tra quyền, tranh chấp phiên bản, dừng lịch và xóa theo tài khoản. Đã phục hồi dữ liệu mẫu có lịch cùng hai bản sao thật trước và sau nâng cấp, mỗi bản kiểm 114 tệp động. Tác vụ 03:00 đã chuyển sang `runtime-n347`.
 - Đạt lint, typecheck, build, 268 kiểm thử tự động, 36 kết quả PASS trong quy trình SQL và 7 ca Chrome về N3. Thử tại 360 px, phóng chữ 200%, điều khiển tuần bằng bàn phím, sửa lịch, mở buổi đọc và tiếp tục từ lịch.
+
+### Kiểm tra đợt 15.7 trên Beta
+
+- Vercel phát hành `152dbbe`, đạt 49 kiểm tra truy cập. Dùng học viên kỹ thuật trên Supabase thật với các phiên ứng dụng độc lập. Không kiểm tra lại đăng nhập Google hoặc điện thoại vật lý.
+- Trên Chrome máy tính, tải đủ 10 bài N3, thử cảnh báo thiếu buổi và lưu kế hoạch 30 ngày. API từ chối sai tài khoản, ngày đích là hôm nay, ngày gửi cũ và phiên bản lịch cũ. Ở phiên Chrome rộng 360 px, đọc lại lịch, dời buổi, tải lại, mở lại hôm nay, thử phóng chữ 200%.
+- Sau hai lượt thử 12/2020 và 12/2021, dạng đọc kanji được ưu tiên với 14/16 câu đúng. Đổi sang viết kanji, mở lại buổi, chấm 5/5, kiểm tra trạng thái đủ lượt, mở lời giải và dừng lịch. Điểm gốc giữ nguyên. Thu hồi phiên và dọn học viên tạm. Kiểm tra không còn tài khoản, kế hoạch, hai bài thi hay buổi luyện thử.
