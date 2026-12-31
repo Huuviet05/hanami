@@ -1409,3 +1409,9 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Chỉ dùng thời gian để lập lịch. Không thay đổi điểm đã chốt, quy tắc thời gian thi, đáp án hay FSRS. Khoảng chưa lưu khi đóng tab hoặc hết giờ có thể thiếu. Không gán thời gian giả cho từng câu trong lịch sử cũ.
 - Đạt lint, typecheck, build, 273 kiểm thử tự động, 7 ca Chrome N3 và kiểm thử PostgreSQL cách ly. Đã kiểm tra phân quyền, chống cộng trùng, loại thời gian ẩn tab, nghỉ dài, nhóm đọc và hai tốc độ khác nhau cho cùng ngân sách 5 phút. Sửa ba dòng chuẩn PLN trong BACKLOG để khớp lại mục đặc tả, giữ ghi chú N3 trong bảng tiến độ.
 - Phục hồi mẫu có thời gian và hai bản sao thật trước và sau migration 48. Mỗi bản thật kiểm 114 tệp động. Tác vụ 03:00 chuyển sang `runtime-n348`.
+
+### Kiểm tra đợt 15.8 trên Beta
+
+- Vercel phát hành `c5e7f4d` và đạt 49 kiểm tra truy cập. Dùng phiên học viên tạm với Supabase thật, không thử lại đăng nhập Google. Trên Chrome, đo thời gian ở 3 câu thi, kiểm tra khóa báo cáo khi đang thi và từ chối gửi lại bản lưu cũ. Nộp hai lượt 12/2020, 12/2021 với lựa chọn kiểm thử.
+- Tạo lịch 4 phút. Khi ưu tiên viết kanji, Hanami xếp 3 câu viết và 1 câu đọc sau khi dành thời gian cho bài học. Kiểm tra bảng 17 dạng. Buổi viết ghi 10.925 ms cho 3 câu theo khoảng chờ của kịch bản. Phiên Chrome khác rộng 360 px hiển thị 4 giây mỗi câu sau làm tròn, thay cho mức tham khảo 30 giây. Đã thử bàn phím, phóng chữ 200%, chữa bài và kiểm tra điểm thi ban đầu. Chưa thử trên điện thoại vật lý.
+- Thu hồi các phiên và xóa riêng học viên kỹ thuật. Đã xác nhận không còn hồ sơ, lịch, hai bài thi, buổi luyện và hai bản ghi thời gian thử.
