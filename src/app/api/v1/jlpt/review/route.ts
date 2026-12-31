@@ -1,3 +1,5 @@
+import { course } from "@/features/word-sets/course-data";
+import { lookupWords } from "@/features/jlpt/review/lexicon";
 import { z } from "zod";
 import { session } from "@/features/account/session";
 import { settings } from "@/lib/supabase/client";
@@ -8,8 +10,10 @@ import { storedSolutions } from "@/features/jlpt/session/storage";
 const id = z.uuid();
 const account = id;
 const index = z.int().min(0).max(101);
+const term = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]+$/u);
 const input = z.discriminatedUnion("op", [
   z.strictObject({ account, op: z.literal("errors") }),
+  z.strictObject({ account, id, index, op: z.literal("lookup"), surface:term, lemma:term.optional(), reading:term.optional() }),
   z.strictObject({ account, id, op: z.literal("solutions"), index: index.optional() }),
   z.strictObject({ account, id, index, reveal: z.boolean(), op: z.literal("question") }),
   z.strictObject({ account, id, index, op: z.literal("retry"), mark: z.int().min(1).max(4), revision: z.int().nonnegative() }),
@@ -44,6 +48,11 @@ export async function POST(req: Request) {
       const row = await mistake(env, run, cmd.index);
       if (!row) return reply(404);
       return reply(200, cmd.reveal ? { ...row, correct: run.key![cmd.index] } : { item: row.item });
+    }
+    if (cmd.op === "lookup") {
+      if (!run.key?.[cmd.index]) return reply(404);
+      const rows = await storedSolutions(env,run);
+      return reply(200, lookupWords(course.search,cmd,rows[cmd.index].words));
     }
     const rows = await storedSolutions(env, run);
     if (cmd.index === undefined) return reply(200, rows);

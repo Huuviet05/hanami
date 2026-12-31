@@ -13,6 +13,7 @@ export function examApi(account: string) {
     return res;
   }
   return {
+    account,
     async review<T>(cmd: object): Promise<T> { return (await request(cmd, "review")).json(); },
     async list(offset = 0): Promise<Lobby> { return (await request({ op: "list", offset })).json(); },
     async send(cmd: object) {

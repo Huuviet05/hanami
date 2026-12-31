@@ -22,8 +22,9 @@ export async function editDeck(input: Command) {
   revalidatePath("/");
   return { error: null, id: data && typeof data === "object" && "id" in data ? data.id : null };
 }
-export async function editorData(id?: string) {
+export async function editorData(id?: string, owner?: string) {
   const user = await session();
+  if (owner && user?.id !== owner) return null;
   const data = user && (await getLibrary(user));
   return data ? { decks: data.decks, note: data.notes.find((n) => n.id === id) } : null;
 }

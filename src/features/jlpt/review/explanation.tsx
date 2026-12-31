@@ -6,11 +6,12 @@ import { label, reference, type Session } from "../session/cache";
 import type { Api } from "../exam/client";
 import type { Item } from "../exam/model";
 import { exampleText, matches, type Solution } from "./solutions";
+import { InlineJapanese } from "./reader";
 import s from "./review.module.css";
 
 function Text({ value }: { value: string }) {
   return <span lang="vi" className="whitespace-pre-line">{value.split(/([\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}々ー「」。、・]+)/u)
-    .map((piece,i) => i%2 ? <span key={i} lang="ja">{piece}</span> : piece)}</span>;
+    .map((piece,i) => i%2 ? <span key={i} lang="ja"><InlineJapanese text={piece}/></span> : piece)}</span>;
 }
 
 type Props = { api: Api; id: string; period: Session; item: Item; mark: number; single?: boolean };

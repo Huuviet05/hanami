@@ -1,0 +1,22 @@
+.tools { display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding-bottom:12px; }
+.tools button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:6px 12px;
+  font-size:.92rem; border-radius:9px; border:1px solid var(--line); background:var(--panel); font-weight:600; }
+.tools button[aria-pressed=true] { background:var(--tint); border-color:var(--accent); color:var(--accent); }
+.tools button:hover { border-color:var(--accent); }
+.tools small { flex-basis:100%; line-height:1.6; font-size:.88rem; color:var(--muted); }
+.ruby { line-height:2.3; }
+.ruby rt { font-size:.54em; font-weight:500; line-height:1.2; }
+button.word { display:inline; padding:0; margin:0; font:inherit; color:inherit; border:0; white-space:normal;
+  text-decoration:underline dotted; text-decoration-color:var(--muted); text-underline-offset:.26em; border-radius:2px; }
+button.word:hover,button.word:focus-visible { background:var(--tint); color:var(--accent); }
+.search { display:flex; gap:8px; align-items:flex-end; }
+.search label { flex:1; min-width:0; }
+.search input { width:100%; min-height:46px; font-size:1rem; }
+.example { padding:12px 14px; margin:16px 0; border-left:3px solid var(--accent); background:var(--soft); line-height:1.85; overflow-wrap:anywhere; }
+.hit { margin:12px 0; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:12px; }
+.hit p { flex:1 1 150px; min-width:0; overflow-wrap:anywhere; }
+.hit b { font-size:1.25rem; }
+.hit small { font-size:.88rem; color:var(--muted); }
+.hit button { min-height:44px; }
+.export { min-height:44px; display:inline-flex; align-items:center; gap:8px; font-weight:600; color:var(--accent); }
+.export:hover { text-decoration:underline; }

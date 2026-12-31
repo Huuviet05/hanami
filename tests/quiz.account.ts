@@ -298,6 +298,10 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   expect(await page.evaluate(async body => (await fetch("/api/v1/jlpt/review", {
     method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
   })).status, {op:"solutions",id:run.id,account})).toBe(403);
+  await expect(btn("Furigana")).toHaveCount(0);
+  expect(await page.evaluate(async body => (await fetch("/api/v1/jlpt/review", {
+    method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+  })).status, {op:"lookup",id:run.id,account,index:0,surface:"日本"})).toBe(403);
   store.complete();
   await page.goto("/jlpt/n3/thi-thu");
   const open = page.waitForResponse(r => r.url().endsWith("/api/v1/jlpt/exam") && r.request().postDataJSON()?.op === "read");
@@ -306,6 +310,47 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   const title = page.getByRole("heading", {name:"Lời giải tiếng Việt"});
   await expect(title).toBeVisible();
   await fit(page);
+  const summary = page.locator("summary").filter({hasText:"Phân tích theo dạng câu"});
+  await summary.click();
+  const rows = summary.locator("..").locator("li button");
+  await expect(rows).toHaveCount(17);
+  await summary.locator("..").getByRole("button",{name:"Nghe hiểu",exact:true}).click();
+  await expect(rows).toHaveCount(5);
+  await rows.first().click();
+  await btn("Bỏ lọc dạng câu").click();
+  await summary.click();
+  await btn("Furigana").click();
+  const original = page.locator("u").first();
+  await expect(original.locator("rt").first()).toBeVisible({timeout:35000});
+  await btn("Tra từ").click();
+  const token = original.getByRole("button").first();
+  await expect(token).toBeVisible();
+  await token.press("Enter");
+  const dialog = page.getByRole("dialog",{name:"Tra từ"});
+  await expect(dialog.getByRole("button",{name:"Lưu từ"}).first()).toBeVisible();
+  const search = dialog.getByLabel("Từ, cách đọc hoặc nghĩa");
+  await search.fill("調査");
+  await search.press("Enter");
+  await expect(dialog.getByText("調査",{exact:true}).first()).toBeVisible();
+  await dialog.getByRole("button",{name:"Lưu từ"}).first().click();
+  await expect(page.locator('input[name="surface"]')).toHaveValue("調査");
+  await expect(page.locator('input[name="vi"]')).toHaveValue(/JLPT N3/);
+  await expect(page.locator('input[name="ja"]')).not.toHaveValue("");
+  const save = page.waitForResponse(r=>r.url().endsWith("/api/v1/notes"));
+  await btn("Lưu thẻ").click();
+  expect((await save).status()).toBe(201);
+  await expect(page.locator('input[name="surface"]')).toHaveCount(0);
+  await expect(dialog.getByRole("link",{name:"Xuất bộ thẻ sang Anki"})).toHaveAttribute("href",/action=export&deck=.+/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await btn("Furigana").click();
+  await expect(original.locator("rt")).toHaveCount(0);
+  const inExplanation = title.locator("..").locator("p button[lang=ja]").first();
+  await inExplanation.click();
+  await expect(dialog.getByLabel("Từ, cách đọc hoặc nghĩa")).not.toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await btn("Tra từ").click();
   await page.setViewportSize({width:360,height:800});
   await fit(page);
   await page.getByRole("link", {name:"Mở Sổ lỗi N3"}).click();
@@ -323,6 +368,7 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   await btn("Luyện đã chọn (1)").click();
   expect(Object.keys(await (await q).json())).toEqual(["item"]);
   await expect(title).toHaveCount(0);
+  await expect(btn("Furigana")).toHaveCount(0);
   await expect(btn("Chấm câu này")).toBeDisabled();
   await page.getByRole("group", {name:"Phương án trả lời"}).getByRole("button").nth(correct-1).press("Space");
   await btn("Chấm câu này").click();

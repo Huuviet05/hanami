@@ -6,6 +6,8 @@ export async function POST(request: Request) {
   if (!accepts(request)) return new Response(null, { status: 403 });
   const user = await session();
   if (!user) return new Response(null, { status: 401 });
+  const owner = request.headers.get("x-hanami-owner");
+  if (owner !== null && owner !== user.id) return new Response(null, {status:403});
   const input = save.safeParse(await request.json().catch(() => null));
   if (!input.success) return new Response(null, { status: 400 });
   const { data, error } = await user.db.rpc("save_note", { payload: input.data });

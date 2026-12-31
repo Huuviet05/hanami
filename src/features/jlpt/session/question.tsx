@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { InlineJapanese, ReadingTools } from "../review/reader";
+import { useContext, useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,16 @@ export function Asset({ book, name }: { book: Pick<SessionBook, "asset">; name: 
 }
 
 // Render plain text and the original ruby readings, never HTML from the source.
-export function Japanese({ value, reading = true }: { value: string; reading?: boolean }) {
+export function Japanese({ value, reading = true, sentence }: { value: string; reading?: boolean; sentence?: string }) {
+  const tools = useContext(ReadingTools);
   return <>{value.split(/(｜[^｜《》\n]+《[^《》\n]+》|【[^】\n]+】)/u).map((token, i) => {
     const ruby = /^｜(.+)《(.+)》$/u.exec(token);
+    if (tools) {
+      if (ruby) return <InlineJapanese key={i} text={ruby[1]} sentence={value} reading={ruby[2]}/>;
+      if (token.startsWith("【") && token.endsWith("】"))
+        return <u key={i}><Japanese value={token.slice(1,-1)} sentence={value}/></u>;
+      return <InlineJapanese key={i} text={token} sentence={sentence ?? value}/>;
+    }
     if (ruby) return reading ? <ruby key={i}>{ruby[1]}<rt>{ruby[2]}</rt></ruby> : ruby[1];
     if (token.startsWith("【") && token.endsWith("】")) return <u key={i}>{token.slice(1, -1)}</u>;
     return token;
@@ -113,17 +121,20 @@ export function Options({ item, mark, correct, locked, choose }: {
 }) {
   const tr = useI18n();
   const showReading = !item.id.startsWith("v");
+  const tools = useContext(ReadingTools);
+  const Tag = tools && locked ? "div" : "button";
   return item.options.some(Boolean) ? (
     <div role="group" aria-label={tr("Phương án trả lời")} className={styles.options}>
       {item.options.map((option, i) => {
         const n = i + 1;
         return (
-          <button type="button" key={n} disabled={locked} aria-pressed={mark === n} onClick={() => choose(n)}
+          <Tag key={n} {...(Tag === "button" ? { type:"button" as const, disabled:locked, "aria-pressed":mark===n, onClick:()=>choose(n) } :
+              { "data-picked":mark===n })}
             data-result={correct === n ? "right" : correct && mark === n ? "wrong" : undefined}>
             <span>{n}</span><span lang="ja"><Japanese value={option} reading={showReading}/></span>
             {correct === undefined && mark === n && <Check aria-hidden size={17}/>}
             {correct === n ? <Check size={18}/> : correct && mark === n ? <X size={18}/> : null}
-          </button>
+          </Tag>
         );
       })}
     </div>

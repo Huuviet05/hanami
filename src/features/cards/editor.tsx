@@ -23,10 +23,11 @@ export type Source = {
   sourceLabel?: string;
   onSaved?: (info: { id: string; directions: Direction[] }) => void;
 };
-type Props = { source?: Source; note?: Note; decks?: Deck[]; deckId?: string; className?: string };
+export type CardDraft = { surface:string; reading:string; gloss:string; example:Example; owner:string; onSaved:(deck:string)=>void };
+type Props = { draft?: CardDraft; source?: Source; note?: Note; decks?: Deck[]; deckId?: string; className?: string };
 type Example = { ja: string; vi: string };
 
-export function Editor({ source, note, decks, deckId, className }: Props) {
+export function Editor({ source, note, decks, deckId, className, draft }: Props) {
   const tr = useI18n();
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState(decks);
@@ -53,13 +54,13 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
     setAdded(undefined);
     setCurrent(note);
     setDuplicate(false);
-    setSuggestion(undefined);
+    setSuggestion(draft?.example);
     setSelected(note?.cards.map((c) => c.direction) ?? ["ja"]);
     setOpen(true);
     if (!decks) {
       lock.current = true;
       setBusy(true);
-      const result = await editorData().catch(() => null);
+      const result = await editorData(undefined,draft?.owner).catch(() => null);
       setOptions(result?.decks);
       if (!result) setError("Chưa tải được bộ thẻ. Đóng và mở lại để thử tiếp.");
       lock.current = false;
@@ -109,13 +110,13 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
     try {
       const res = await fetch("/api/v1/notes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(draft ? { "X-Hanami-Owner":draft.owner } : {}) },
         body: JSON.stringify(data),
       });
       if (!res.ok) throw Error();
       const result = saved.parse(await res.json());
       if (result.duplicate) {
-        const found = await editorData(result.id);
+        const found = await editorData(result.id,draft?.owner);
         if (!found?.note) throw Error();
         setOptions(found.decks);
         setCurrent(found.note);
@@ -125,6 +126,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         );
         setDuplicate(true);
       } else {
+        draft?.onSaved(field("deck"));
         setOpen(false);
         setAdded(result.added ?? 0);
         setBookmarked(true);
@@ -146,7 +148,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         className={className ?? (source ? "mt-4" : "")}
         onClick={start}
       >
-        {source ? (
+        {source || draft ? (
           <>
             {bookmarked ? <BookmarkCheck key="saved" className="check-pop" /> : <BookmarkPlus key="plain" />}
             {tr("Lưu từ")}
@@ -179,7 +181,9 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
         }
       >
         {options && (
-          <form key={current?.id ?? "new"} className="account grid gap-3 sm:gap-4" onSubmit={submit}>
+          <form onKeyDown={event => {
+            if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
+          }} key={current?.id ?? "new"} className="account grid gap-3 sm:gap-4" onSubmit={submit}>
             {duplicate && (
               <p role="status" className="rounded-lg bg-tint p-3 text-sm text-accent">
                 {tr("Đã mở ghi chú cũ. Bạn có thể thêm ví dụ hoặc chiều còn thiếu. Lịch ôn hiện có được giữ nguyên.")}
@@ -218,7 +222,7 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                       name="surface"
                       required
                       maxLength={300}
-                      defaultValue={current?.surface}
+                      defaultValue={current?.surface ?? draft?.surface}
                     />
                   </label>
                   <label>
@@ -228,13 +232,13 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                       name="reading"
                       required
                       maxLength={300}
-                      defaultValue={current?.reading}
+                      defaultValue={current?.reading ?? draft?.reading}
                     />
                   </label>
                 </div>
                 <label>
                   {tr("Nghĩa tiếng Việt")}
-                  <input name="gloss" required maxLength={500} defaultValue={current?.gloss} />
+                  <input name="gloss" required maxLength={500} defaultValue={current?.gloss ?? draft?.gloss} />
                 </label>
               </>
             )}
@@ -296,7 +300,10 @@ export function Editor({ source, note, decks, deckId, className }: Props) {
                 </label>
               </>
             )}
-            <Button type="submit" disabled={busy || !selected.length}>
+            {draft && !options.some(d => !d.archived) && <a className="min-h-11 text-accent underline" href="/muc-tieu">
+              {tr("Chọn mục tiêu để khởi tạo bộ thẻ")}
+            </a>}
+            <Button type="submit" disabled={busy || !selected.length || !options.some(d => !d.archived)}>
               {busy ? tr("Đang lưu…") : current ? tr("Lưu thay đổi") : tr("Lưu thẻ")}
             </Button>
           </form>

@@ -7,6 +7,7 @@ import { subjects } from "../workbook/plan";
 import { label } from "../session/cache";
 import { Asset, Question } from "../session/question";
 import type { Item } from "../exam/model";
+import { StudyTools } from "./study-tools";
 import { Explanation } from "./explanation";
 import type { Mistake } from "./filters";
 import e from "../exam/exam.module.css";
@@ -70,6 +71,7 @@ function Entry({ api, list, reveal, back, at, next }: Props & { at: number; next
     {!item && !error && <p role="status">{tr("Đang tải…")}</p>}
     {item && <div className={e.workspace}>
       <div className={e.main}>
+        <StudyTools api={api} id={id} period={period} item={item} enabled={locked}>
         {item.sound && <Asset name={item.sound} book={book}/>}
         <Question book={book} item={item} mark={value} locked={locked || busy} correct={answer} choose={choose}/>
         {!locked && !item.options.some(Boolean) && <div className={e.numbers}>
@@ -83,6 +85,7 @@ function Entry({ api, list, reveal, back, at, next }: Props & { at: number; next
           {saved && <p>{tr("Đã lưu")} · {saved.streak === 2 ? tr("Đã khắc phục") : tr("Đúng {0}/2 ngày",saved.streak)}</p>}
         </div>}
         {locked && <Explanation api={api} item={item} id={id} period={period} mark={value} single/>}
+        </StudyTools>
       </div>
       <aside className={e.aside}>
         <b>{tr("Câu {0}",row.num)} · {tr("{0} lần",row.misses)}</b>

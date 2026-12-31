@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Analysis } from "../review/analysis";
+import { StudyTools } from "../review/study-tools";
+import { kinds, type Breakdown } from "../review/breakdown";
 import { Explanation } from "../review/explanation";
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
@@ -19,6 +22,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
   const [onlyWrong, setOnlyWrong] = useState(false);
   const errors = onlyWrong ? wrong : items.filter(i => run.marks[i.index] !== key[i.index]);
   const [mode, set] = useState<"all" | "wrong" | "blank" | "retry">("all");
+  const [group, focus] = useState<Breakdown>();
   const [at, setIndex] = useState(0);
   const content = useRef<HTMLDivElement>(null);
   function move(position: number) {
@@ -32,12 +36,12 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
   const [graded, grade] = useState(false);
   const book = useMemo(() => ({ asset: (name: string) => api.asset(run.id, name) }), [api, run.id]);
   const retry = mode === "retry";
-  const rows = retry ? errors : mode === "wrong" ? wrong : mode === "blank" ? blank : items;
+  const rows = group ? (group.errors.length ? group.errors : group.rows) : retry ? errors : mode === "wrong" ? wrong : mode === "blank" ? blank : items;
   const item = rows[at], index = item.index;
   const value = retry ? answers[index] ?? 0 : run.marks[index];
   const locked = !retry || graded;
   const choose = (n: number) => mark(prev => ({ ...prev, [index]: n }));
-  const start = (m: typeof mode, mistakes = false) => { setOnlyWrong(mistakes); move(0); set(m); grade(false); mark({}); };
+  const start = (m: typeof mode, mistakes = false) => { focus(undefined); setOnlyWrong(mistakes); move(0); set(m); grade(false); mark({}); };
   return <>
     <section className={s.summary}>
       <div>
@@ -58,6 +62,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         })}
       </div>
     </section>
+    {!retry && <Analysis run={run} items={items} open={g => { start("all"); focus(g); }}/>}
     {(wrong.length > 0 || blank.length > 0) && <div className={s.row + " my-4 border-b border-line pb-3"}>
       <p className={s.muted}>{tr("Câu sai và câu bỏ trống đã vào Sổ lỗi N3. Luyện trong sổ để lưu tiến độ.")}</p>
       <Link className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline" href={"/so-loi/n3?ky=" + run.period}>
@@ -65,7 +70,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
       </Link>
     </div>}
     <div className={s.row}>
-      <Button variant="outline" aria-pressed={mode === "all"} onClick={() => start("all")}>{tr("Tất cả câu hỏi")}</Button>
+      <Button variant="outline" aria-pressed={!group && mode === "all"} onClick={() => start("all")}>{tr("Tất cả câu hỏi")}</Button>
       <Button variant="outline" aria-pressed={mode === "wrong"} disabled={!wrong.length} onClick={() => start("wrong")}>{tr("Câu sai")} · {wrong.length}</Button>
       <Button variant="outline" aria-pressed={mode === "blank"} disabled={!blank.length} onClick={() => start("blank")}>{tr("Bỏ trống {0}", blank.length)}</Button>
       {!!wrong.length && <Button variant="outline" onClick={() => start("retry", true)}><RotateCcw/>{tr("Luyện lại câu sai")}</Button>}
@@ -78,9 +83,13 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
     </div>}
     <div className={s.workspace}>
       <div className={s.main + " scroll-mt-28"} ref={content} tabIndex={-1}>
+        {group && <div className={s.row + " mb-3"}><b>{tr(kinds[group.kind] ?? group.kind)} · {at+1}/{rows.length}</b>
+          <Button variant="ghost" onClick={() => start("all")}>{tr("Bỏ lọc dạng câu")}</Button></div>}
+        <StudyTools api={api} id={run.id} period={run.period} item={item} enabled={locked}>
         <Question key={index} item={item} book={book} mark={value} correct={locked ? key[index] : undefined} locked={locked} choose={choose}/>
         {item.sound && <Asset name={item.sound} book={book} key={index}/>}
         {locked && <Explanation key={run.id} api={api} id={run.id} period={run.period} item={item} mark={value}/>}
+        </StudyTools>
         {!locked && !item.options.some(Boolean) && <div className={s.numbers}>
           {Array.from({length:item.choices},(_,i) => <button key={i} aria-pressed={value === i+1} onClick={() => choose(i+1)}>{i+1}</button>)}
         </div>}
@@ -94,7 +103,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         <div className={s.row}>
           <Button variant="outline" aria-label={tr("Câu trước")} disabled={!at} onClick={() => move(at-1)}><ArrowLeft/></Button>
           <select aria-label={tr("Chọn câu")} value={at} onChange={e => move(Number(e.target.value))}>
-            {rows.map((row,i) => <option key={row.index} value={i}>{i+1} · {tr(subjects[row.subject])}</option>)}
+            {rows.map((row,i) => <option key={row.index} value={i}>{tr(subjects[row.subject])} · {tr("Câu {0}",row.number)}</option>)}
           </select>
           <Button variant="outline" aria-label={tr("Câu tiếp theo")} disabled={at===rows.length-1} onClick={() => move(at+1)}><ArrowRight/></Button>
         </div>
