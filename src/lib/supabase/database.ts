@@ -348,6 +348,7 @@ export type Database = {
       }
       mark_word_set_progress: { Args: { payload: Json }; Returns: Json }
       sync_course_progress: { Args: { payload: Json }; Returns: Json }
+      sync_grammar_progress: { Args: { payload: Json }; Returns: Json }
       match_unlinked_assets: { Args: { p_names?: string[] }; Returns: Json }
       member_role: { Args: Record<PropertyKey, never>; Returns: string }
       ops_health_summary: { Args: { hours?: number }; Returns: Json }

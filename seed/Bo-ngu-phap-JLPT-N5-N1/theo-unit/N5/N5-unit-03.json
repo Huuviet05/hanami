@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n5-u03-001","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":23,"stt_unit":1,"structure":"Nが","meaning_vi":"Đánh dấu chủ thể, nhấn vào ai hay cái gì","example_ja":"私が行きます。","example_vi":"Tôi sẽ là người đi."},
+  {"id":"jlpt-n5-u03-002","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":24,"stt_unit":2,"structure":"NをV","meaning_vi":"Đánh dấu đối tượng của hành động","example_ja":"水を飲みます。","example_vi":"Tôi uống nước."},
+  {"id":"jlpt-n5-u03-003","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":25,"stt_unit":3,"structure":"場所をV","meaning_vi":"Nơi đi qua hoặc rời khỏi","example_ja":"橋を渡ります。","example_vi":"Tôi đi qua cầu."},
+  {"id":"jlpt-n5-u03-004","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":26,"stt_unit":4,"structure":"場所でV","meaning_vi":"Nơi diễn ra hành động","example_ja":"庭で遊びます。","example_vi":"Tôi chơi ngoài vườn."},
+  {"id":"jlpt-n5-u03-005","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":27,"stt_unit":5,"structure":"NでV","meaning_vi":"Bằng phương tiện, công cụ","example_ja":"箸で食べます。","example_vi":"Tôi ăn bằng đũa."},
+  {"id":"jlpt-n5-u03-006","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":28,"stt_unit":6,"structure":"時にV","meaning_vi":"Thời điểm cụ thể","example_ja":"七時に起きます。","example_vi":"Tôi dậy lúc bảy giờ."},
+  {"id":"jlpt-n5-u03-007","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":29,"stt_unit":7,"structure":"場所へ / に行く","meaning_vi":"Hướng hoặc đích đến","example_ja":"京都へ行きます。","example_vi":"Tôi đi Kyoto."},
+  {"id":"jlpt-n5-u03-008","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":30,"stt_unit":8,"structure":"人にV","meaning_vi":"Người tiếp nhận hành động","example_ja":"友達に手紙を書きます。","example_vi":"Tôi viết thư cho bạn."},
+  {"id":"jlpt-n5-u03-009","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":31,"stt_unit":9,"structure":"人とV","meaning_vi":"Cùng với ai","example_ja":"兄と泳ぎます。","example_vi":"Tôi bơi cùng anh trai."},
+  {"id":"jlpt-n5-u03-010","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":32,"stt_unit":10,"structure":"NとN","meaning_vi":"Liệt kê đầy đủ","example_ja":"パンと卵を買います。","example_vi":"Tôi mua bánh mì và trứng."},
+  {"id":"jlpt-n5-u03-011","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":33,"stt_unit":11,"structure":"NやNなど","meaning_vi":"Kể một số ví dụ","example_ja":"桃や梨などを売ります。","example_vi":"Họ bán đào, lê và các loại quả khác."},
+  {"id":"jlpt-n5-u03-012","level":"N5","unit":3,"unit_title_vi":"Trợ từ trong câu","stt":34,"stt_unit":12,"structure":"NからNまで","meaning_vi":"Từ mốc đầu đến mốc cuối","example_ja":"九時から五時まで働きます。","example_vi":"Tôi làm từ chín giờ đến năm giờ."}
+]

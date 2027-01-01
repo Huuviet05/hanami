@@ -1,0 +1,12 @@
+[
+  {"id":"jlpt-n3-u02-001","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":13,"stt_unit":1,"structure":"Nごとに","meaning_vi":"Mỗi đơn vị, mỗi lần","example_ja":"五分ごとにバスが来る。","example_vi":"Cứ năm phút có một chuyến xe buýt."},
+  {"id":"jlpt-n3-u02-002","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":14,"stt_unit":2,"structure":"数量おきに","meaning_vi":"Cách một khoảng nhất định","example_ja":"一日おきに走る。","example_vi":"Tôi chạy cách ngày."},
+  {"id":"jlpt-n3-u02-003","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":15,"stt_unit":3,"structure":"NからNにかけて","meaning_vi":"Từ khoảng này đến khoảng kia","example_ja":"夜から朝にかけて雪が降った。","example_vi":"Tuyết rơi từ đêm đến sáng."},
+  {"id":"jlpt-n3-u02-004","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":16,"stt_unit":4,"structure":"Nにわたって","meaning_vi":"Trải suốt thời gian hoặc phạm vi","example_ja":"調査は三年にわたって続いた。","example_vi":"Khảo sát kéo dài suốt ba năm."},
+  {"id":"jlpt-n3-u02-005","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":17,"stt_unit":5,"structure":"期間を通して / を通じて","meaning_vi":"Xuyên suốt","example_ja":"一年を通して暖かい。","example_vi":"Quanh năm ấm áp."},
+  {"id":"jlpt-n3-u02-006","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":18,"stt_unit":6,"structure":"単位につき","meaning_vi":"Ứng với mỗi đơn vị","example_ja":"一人につき二枚です。","example_vi":"Mỗi người hai vé."},
+  {"id":"jlpt-n3-u02-007","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":19,"stt_unit":7,"structure":"数量は","meaning_vi":"Ít nhất, ước lượng tối thiểu","example_ja":"一時間はかかる。","example_vi":"Ít nhất cũng mất một giờ."},
+  {"id":"jlpt-n3-u02-008","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":20,"stt_unit":8,"structure":"Nを中心に","meaning_vi":"Lấy làm trung tâm","example_ja":"駅を中心に町が発展した。","example_vi":"Thị trấn phát triển quanh ga."},
+  {"id":"jlpt-n3-u02-009","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":21,"stt_unit":9,"structure":"Nにおいて / におけるN","meaning_vi":"Tại, trong lĩnh vực","example_ja":"医学における進歩は速い。","example_vi":"Y học tiến bộ nhanh."},
+  {"id":"jlpt-n3-u02-010","level":"N3","unit":2,"unit_title_vi":"Khoảng cách, tần suất và phạm vi","stt":22,"stt_unit":10,"structure":"Nとともに","meaning_vi":"Cùng với","example_ja":"家族とともに暮らす。","example_vi":"Tôi sống cùng gia đình."}
+]

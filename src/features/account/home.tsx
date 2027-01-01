@@ -22,6 +22,7 @@ import { HomePetals } from "@/components/ui/home-petals";
 import { begin } from "@/features/content/study";
 import { ShortcutArt } from "@/features/dashboard/shortcut-art";
 import { GuestCourseImport } from "@/features/word-sets/guest-course-import";
+import { GuestGrammarImport } from "@/features/grammar/guest-grammar-import";
 import { todayDashboardSchema } from "@/features/dashboard/today-model";
 import { TodayActivityChart, TodayGoalCard } from "@/features/dashboard/today-widgets";
 import { formatDateTime, modeLabels } from "@/features/quiz/model";
@@ -68,6 +69,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
     return (
       <Frame role={user.role}>
         <GuestCourseImport key={user.id} owner={user.id} />
+        <GuestGrammarImport key={"g-" + user.id} owner={user.id} />
         <section className="surface grid gap-4 p-6">
           <p className="kicker">{tr("Mục tiêu hôm nay")}</p>
           <h1>
@@ -115,6 +117,7 @@ export async function AccountHome({ user }: { user: NonNullable<Awaited<ReturnTy
     <Frame role={user.role} today={today}>
       <HomePetals />
       <GuestCourseImport key={user.id} owner={user.id} />
+      <GuestGrammarImport key={"g-" + user.id} owner={user.id} />
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="kicker today-greeting">

@@ -1,0 +1,17 @@
+[
+  {"id":"jlpt-n5-u04-001","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":35,"stt_unit":1,"structure":"Vます / Vません","meaning_vi":"Làm hoặc không làm, dạng lịch sự","example_ja":"肉は食べません。","example_vi":"Tôi không ăn thịt."},
+  {"id":"jlpt-n5-u04-002","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":36,"stt_unit":2,"structure":"Vました / Vませんでした","meaning_vi":"Đã làm hoặc đã không làm","example_ja":"昨夜は寝ませんでした。","example_vi":"Đêm qua tôi không ngủ."},
+  {"id":"jlpt-n5-u04-003","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":37,"stt_unit":3,"structure":"V辞 / Vない","meaning_vi":"Hiện tại hoặc tương lai thân mật","example_ja":"明日も来る。","example_vi":"Mai tôi cũng đến."},
+  {"id":"jlpt-n5-u04-004","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":38,"stt_unit":4,"structure":"Vた / Vなかった","meaning_vi":"Quá khứ thân mật","example_ja":"昨日は走らなかった。","example_vi":"Hôm qua tôi không chạy."},
+  {"id":"jlpt-n5-u04-005","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":39,"stt_unit":5,"structure":"Vて、V","meaning_vi":"Nối hành động theo trình tự","example_ja":"靴を脱いで入ります。","example_vi":"Tôi cởi giày rồi vào."},
+  {"id":"jlpt-n5-u04-006","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":40,"stt_unit":6,"structure":"Vている","meaning_vi":"Đang làm","example_ja":"今、雨が降っています。","example_vi":"Bây giờ trời đang mưa."},
+  {"id":"jlpt-n5-u04-007","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":41,"stt_unit":7,"structure":"Vている（習慣）","meaning_vi":"Làm thường xuyên","example_ja":"毎日走っています。","example_vi":"Ngày nào tôi cũng chạy."},
+  {"id":"jlpt-n5-u04-008","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":42,"stt_unit":8,"structure":"Vてから","meaning_vi":"Sau khi làm xong","example_ja":"洗ってから切ります。","example_vi":"Tôi rửa xong mới cắt."},
+  {"id":"jlpt-n5-u04-009","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":43,"stt_unit":9,"structure":"V辞 / Nの + 前に","meaning_vi":"Trước khi","example_ja":"寝る前に本を読みます。","example_vi":"Tôi đọc sách trước khi ngủ."},
+  {"id":"jlpt-n5-u04-010","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":44,"stt_unit":10,"structure":"Vた / Nの + あとで","meaning_vi":"Sau khi","example_ja":"食べたあとで散歩します。","example_vi":"Ăn xong tôi đi dạo."},
+  {"id":"jlpt-n5-u04-011","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":45,"stt_unit":11,"structure":"V / Aい / Aな＋な / Nの + とき","meaning_vi":"Khi, lúc","example_ja":"暇なとき、絵を描きます。","example_vi":"Khi rảnh tôi vẽ tranh."},
+  {"id":"jlpt-n5-u04-012","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":46,"stt_unit":12,"structure":"もうVた","meaning_vi":"Đã làm rồi","example_ja":"もう昼ご飯を食べました。","example_vi":"Tôi ăn trưa rồi."},
+  {"id":"jlpt-n5-u04-013","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":47,"stt_unit":13,"structure":"Vます–に行く / 来る / 帰る","meaning_vi":"Đi, đến hoặc về để làm gì","example_ja":"本を借りに来ました。","example_vi":"Tôi đến mượn sách."},
+  {"id":"jlpt-n5-u04-014","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":48,"stt_unit":14,"structure":"Vます–方","meaning_vi":"Cách làm","example_ja":"読み方を教えてください。","example_vi":"Hãy chỉ tôi cách đọc."},
+  {"id":"jlpt-n5-u04-015","level":"N5","unit":4,"unit_title_vi":"Động từ và thời gian","stt":49,"stt_unit":15,"structure":"どうやってV","meaning_vi":"Làm bằng cách nào","example_ja":"どうやって帰りますか。","example_vi":"Bạn về bằng cách nào?"}
+]

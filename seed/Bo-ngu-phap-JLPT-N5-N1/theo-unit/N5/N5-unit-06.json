@@ -1,0 +1,16 @@
+[
+  {"id":"jlpt-n5-u06-001","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":64,"stt_unit":1,"structure":"Nが欲しい","meaning_vi":"Muốn có vật gì","example_ja":"自転車が欲しいです。","example_vi":"Tôi muốn có xe đạp."},
+  {"id":"jlpt-n5-u06-002","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":65,"stt_unit":2,"structure":"Vます–たい","meaning_vi":"Muốn làm","example_ja":"海を見たいです。","example_vi":"Tôi muốn ngắm biển."},
+  {"id":"jlpt-n5-u06-003","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":66,"stt_unit":3,"structure":"Nをください","meaning_vi":"Cho tôi, làm ơn cho","example_ja":"水をください。","example_vi":"Cho tôi xin nước."},
+  {"id":"jlpt-n5-u06-004","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":67,"stt_unit":4,"structure":"Vてください","meaning_vi":"Xin hãy làm","example_ja":"ここに書いてください。","example_vi":"Xin hãy viết ở đây."},
+  {"id":"jlpt-n5-u06-005","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":68,"stt_unit":5,"structure":"Vないでください","meaning_vi":"Xin đừng làm","example_ja":"押さないでください。","example_vi":"Xin đừng đẩy."},
+  {"id":"jlpt-n5-u06-006","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":69,"stt_unit":6,"structure":"Vてもいいですか","meaning_vi":"Xin phép làm gì","example_ja":"座ってもいいですか。","example_vi":"Tôi ngồi được không?"},
+  {"id":"jlpt-n5-u06-007","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":70,"stt_unit":7,"structure":"Vてはいけない","meaning_vi":"Không được phép","example_ja":"ここで泳いではいけません。","example_vi":"Không được bơi ở đây."},
+  {"id":"jlpt-n5-u06-008","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":71,"stt_unit":8,"structure":"Vなくてもいい","meaning_vi":"Không cần làm","example_ja":"急がなくてもいいです。","example_vi":"Không cần vội."},
+  {"id":"jlpt-n5-u06-009","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":72,"stt_unit":9,"structure":"Vなければならない","meaning_vi":"Phải làm","example_ja":"もう帰らなければなりません。","example_vi":"Tôi phải về rồi."},
+  {"id":"jlpt-n5-u06-010","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":73,"stt_unit":10,"structure":"Vましょう","meaning_vi":"Cùng làm nhé","example_ja":"一緒に帰りましょう。","example_vi":"Mình cùng về nhé!"},
+  {"id":"jlpt-n5-u06-011","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":74,"stt_unit":11,"structure":"Vましょうか","meaning_vi":"Đề nghị giúp","example_ja":"荷物を持ちましょうか。","example_vi":"Để tôi xách đồ giúp nhé?"},
+  {"id":"jlpt-n5-u06-012","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":75,"stt_unit":12,"structure":"Vませんか","meaning_vi":"Mời cùng làm","example_ja":"お茶を飲みませんか。","example_vi":"Bạn uống trà cùng tôi nhé?"},
+  {"id":"jlpt-n5-u06-013","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":76,"stt_unit":13,"structure":"Nはどうですか","meaning_vi":"Gợi ý một lựa chọn","example_ja":"金曜日はどうですか。","example_vi":"Thứ sáu thì sao?"},
+  {"id":"jlpt-n5-u06-014","level":"N5","unit":6,"unit_title_vi":"Mong muốn, đề nghị và quy tắc","stt":77,"stt_unit":14,"structure":"ぜひ + lời mời / mong muốn","meaning_vi":"Nhất định, rất mong","example_ja":"ぜひ来てください。","example_vi":"Nhất định hãy đến nhé!"}
+]

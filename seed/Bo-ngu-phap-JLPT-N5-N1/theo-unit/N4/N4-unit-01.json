@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n4-u01-001","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":1,"stt_unit":1,"structure":"V辞ところだ","meaning_vi":"Sắp bắt đầu làm","example_ja":"今から寝るところです。","example_vi":"Tôi sắp đi ngủ."},
+  {"id":"jlpt-n4-u01-002","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":2,"stt_unit":2,"structure":"Vているところだ","meaning_vi":"Đang ở giữa quá trình","example_ja":"今、調べているところです。","example_vi":"Tôi đang tra cứu."},
+  {"id":"jlpt-n4-u01-003","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":3,"stt_unit":3,"structure":"Vたところだ","meaning_vi":"Vừa xong ngay lúc này","example_ja":"今、駅に着いたところです。","example_vi":"Tôi vừa đến ga."},
+  {"id":"jlpt-n4-u01-004","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":4,"stt_unit":4,"structure":"Vたばかりだ","meaning_vi":"Mới làm, theo cảm nhận","example_ja":"先月引っ越したばかりです。","example_vi":"Tôi mới chuyển nhà tháng trước."},
+  {"id":"jlpt-n4-u01-005","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":5,"stt_unit":5,"structure":"まだVていない","meaning_vi":"Vẫn chưa","example_ja":"まだ決めていません。","example_vi":"Tôi vẫn chưa quyết định."},
+  {"id":"jlpt-n4-u01-006","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":6,"stt_unit":6,"structure":"Vてある","meaning_vi":"Kết quả của việc ai đó chủ động làm sẵn","example_ja":"机に地図が置いてあります。","example_vi":"Trên bàn có đặt sẵn bản đồ."},
+  {"id":"jlpt-n4-u01-007","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":7,"stt_unit":7,"structure":"自動詞＋ている","meaning_vi":"Trạng thái sau thay đổi tự nhiên","example_ja":"窓が開いています。","example_vi":"Cửa sổ đang mở."},
+  {"id":"jlpt-n4-u01-008","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":8,"stt_unit":8,"structure":"Vておく","meaning_vi":"Làm trước để chuẩn bị","example_ja":"席を取っておきます。","example_vi":"Tôi sẽ giữ chỗ trước."},
+  {"id":"jlpt-n4-u01-009","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":9,"stt_unit":9,"structure":"Vてしまう","meaning_vi":"Làm xong hết hoặc lỡ làm","example_ja":"財布を忘れてしまった。","example_vi":"Tôi lỡ quên ví."},
+  {"id":"jlpt-n4-u01-010","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":10,"stt_unit":10,"structure":"Vちゃう / じゃう","meaning_vi":"Khẩu ngữ của てしまう / でしまう","example_ja":"全部飲んじゃった。","example_vi":"Tôi uống hết mất rồi."},
+  {"id":"jlpt-n4-u01-011","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":11,"stt_unit":11,"structure":"Vてみる","meaning_vi":"Thử làm","example_ja":"この靴を履いてみます。","example_vi":"Tôi thử đi đôi giày này."},
+  {"id":"jlpt-n4-u01-012","level":"N4","unit":1,"unit_title_vi":"Diễn tiến và trạng thái","stt":12,"stt_unit":12,"structure":"Vたまま / Nのまま","meaning_vi":"Giữ nguyên trạng thái","example_ja":"電気をつけたまま寝た。","example_vi":"Tôi để đèn sáng rồi ngủ."}
+]

@@ -1,0 +1,12 @@
+[
+  {"id":"jlpt-n3-u08-001","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":80,"stt_unit":1,"structure":"Sとしたら","meaning_vi":"Giả sử","example_ja":"一つ選ぶとしたら、どれ？","example_vi":"Nếu chọn một thì bạn chọn cái nào?"},
+  {"id":"jlpt-n3-u08-002","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":81,"stt_unit":2,"structure":"Sとしても","meaning_vi":"Cho dù giả sử","example_ja":"負けたとしても悔いはない。","example_vi":"Dù thua tôi cũng không tiếc."},
+  {"id":"jlpt-n3-u08-003","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":82,"stt_unit":3,"structure":"たとえ〜ても","meaning_vi":"Dẫu cho","example_ja":"たとえ雨でも走る。","example_vi":"Dù trời mưa tôi vẫn chạy."},
+  {"id":"jlpt-n3-u08-004","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":83,"stt_unit":4,"structure":"いくら / どんなに〜ても","meaning_vi":"Dù có đến đâu","example_ja":"いくら待っても来ない。","example_vi":"Đợi mãi vẫn chẳng thấy đến."},
+  {"id":"jlpt-n3-u08-005","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":84,"stt_unit":5,"structure":"Nさえ〜ば","meaning_vi":"Chỉ cần","example_ja":"時間さえあれば行ける。","example_vi":"Chỉ cần có thời gian là tôi đi được."},
+  {"id":"jlpt-n3-u08-006","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":85,"stt_unit":6,"structure":"Vば〜のに","meaning_vi":"Giá như, tiếc vì trái thực tế","example_ja":"早く言えばよかったのに。","example_vi":"Giá mà bạn nói sớm hơn."},
+  {"id":"jlpt-n3-u08-007","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":86,"stt_unit":7,"structure":"AにしてもBにしても","meaning_vi":"Dù chọn A hay B","example_ja":"行くにしても残るにしても、連絡して。","example_vi":"Dù đi hay ở, hãy báo tôi."},
+  {"id":"jlpt-n3-u08-008","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":87,"stt_unit":8,"structure":"Nは別として","meaning_vi":"Tạm gác chuyện đó sang một bên","example_ja":"値段は別として、色はいい。","example_vi":"Chưa bàn giá cả thì màu đẹp."},
+  {"id":"jlpt-n3-u08-009","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":88,"stt_unit":9,"structure":"Sとは限らない","meaning_vi":"Chưa chắc luôn đúng","example_ja":"高い物がいいとは限らない。","example_vi":"Đồ đắt chưa chắc đã tốt."},
+  {"id":"jlpt-n3-u08-010","level":"N3","unit":8,"unit_title_vi":"Điều kiện và ngoại lệ","stt":89,"stt_unit":10,"structure":"Vた場合には","meaning_vi":"Trong trường hợp đã xảy ra việc gì","example_ja":"紛失した場合には届け出てください。","example_vi":"Nếu làm mất hãy trình báo."}
+]

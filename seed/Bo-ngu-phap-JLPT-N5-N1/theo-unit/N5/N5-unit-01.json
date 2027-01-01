@@ -1,0 +1,13 @@
+[
+  {"id":"jlpt-n5-u01-001","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":1,"stt_unit":1,"structure":"NはNです","meaning_vi":"A là B, nói lịch sự","example_ja":"父は医者です。","example_vi":"Bố tôi là bác sĩ."},
+  {"id":"jlpt-n5-u01-002","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":2,"stt_unit":2,"structure":"Nだ","meaning_vi":"Là, cách nói thân mật","example_ja":"今日は休みだ。","example_vi":"Hôm nay được nghỉ."},
+  {"id":"jlpt-n5-u01-003","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":3,"stt_unit":3,"structure":"Nではありません / じゃない","meaning_vi":"Không phải là","example_ja":"これは薬ではありません。","example_vi":"Đây không phải là thuốc."},
+  {"id":"jlpt-n5-u01-004","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":4,"stt_unit":4,"structure":"Nでした","meaning_vi":"Đã từng là, trước đây là","example_ja":"ここは海でした。","example_vi":"Chỗ này trước đây là biển."},
+  {"id":"jlpt-n5-u01-005","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":5,"stt_unit":5,"structure":"Nじゃなかった","meaning_vi":"Đã không phải là","example_ja":"昨日は休みじゃなかった。","example_vi":"Hôm qua không phải ngày nghỉ."},
+  {"id":"jlpt-n5-u01-006","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":6,"stt_unit":6,"structure":"Sか","meaning_vi":"Hỏi một cách lịch sự","example_ja":"田中さんですか。","example_vi":"Anh là anh Tanaka phải không?"},
+  {"id":"jlpt-n5-u01-007","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":7,"stt_unit":7,"structure":"Nも","meaning_vi":"Cũng, thêm một đối tượng","example_ja":"妹も学生です。","example_vi":"Em gái tôi cũng là học sinh."},
+  {"id":"jlpt-n5-u01-008","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":8,"stt_unit":8,"structure":"NのN","meaning_vi":"Sở hữu hoặc bổ nghĩa cho danh từ","example_ja":"姉の車です。","example_vi":"Đây là xe của chị tôi."},
+  {"id":"jlpt-n5-u01-009","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":9,"stt_unit":9,"structure":"Nですか、Nですか","meaning_vi":"Chọn một trong hai","example_ja":"犬ですか、猫ですか。","example_vi":"Là chó hay mèo vậy?"},
+  {"id":"jlpt-n5-u01-010","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":10,"stt_unit":10,"structure":"Nね","meaning_vi":"Tìm sự đồng tình","example_ja":"いい天気ですね。","example_vi":"Trời đẹp nhỉ!"},
+  {"id":"jlpt-n5-u01-011","level":"N5","unit":1,"unit_title_vi":"Giới thiệu và hỏi đáp","stt":11,"stt_unit":11,"structure":"Sよ","meaning_vi":"Báo điều người nghe có thể chưa biết","example_ja":"店は休みですよ。","example_vi":"Hôm nay cửa hàng nghỉ đấy."}
+]

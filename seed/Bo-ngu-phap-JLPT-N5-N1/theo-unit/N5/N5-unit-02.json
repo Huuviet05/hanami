@@ -1,0 +1,13 @@
+[
+  {"id":"jlpt-n5-u02-001","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":12,"stt_unit":1,"structure":"これ / それ / あれ / どれ","meaning_vi":"Cái này, cái đó, cái kia, cái nào","example_ja":"どれが好きですか。","example_vi":"Bạn thích cái nào?"},
+  {"id":"jlpt-n5-u02-002","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":13,"stt_unit":2,"structure":"この / その / あの / どの + N","meaning_vi":"Chỉ rõ vật hoặc người","example_ja":"この傘は軽いです。","example_vi":"Chiếc ô này nhẹ."},
+  {"id":"jlpt-n5-u02-003","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":14,"stt_unit":3,"structure":"ここ / そこ / あそこ / どこ","meaning_vi":"Ở đây, đó, kia, đâu","example_ja":"駅はあそこです。","example_vi":"Ga ở đằng kia."},
+  {"id":"jlpt-n5-u02-004","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":15,"stt_unit":4,"structure":"こちら / そちら / あちら / どちら","meaning_vi":"Phía nào, vị nào, cách nói lịch sự","example_ja":"受付はこちらです。","example_vi":"Quầy lễ tân ở phía này."},
+  {"id":"jlpt-n5-u02-005","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":16,"stt_unit":5,"structure":"どんなN","meaning_vi":"Loại nào, như thế nào","example_ja":"どんな本を読みますか。","example_vi":"Bạn đọc loại sách nào?"},
+  {"id":"jlpt-n5-u02-006","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":17,"stt_unit":6,"structure":"どう / いかが","meaning_vi":"Thế nào, hỏi cảm nhận","example_ja":"味はいかがですか。","example_vi":"Hương vị thế nào ạ?"},
+  {"id":"jlpt-n5-u02-007","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":18,"stt_unit":7,"structure":"場所にNがある","meaning_vi":"Có đồ vật ở một nơi","example_ja":"庭に池があります。","example_vi":"Trong vườn có ao."},
+  {"id":"jlpt-n5-u02-008","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":19,"stt_unit":8,"structure":"場所にNがいる","meaning_vi":"Có người hoặc con vật ở một nơi","example_ja":"外に犬がいます。","example_vi":"Có con chó ở ngoài."},
+  {"id":"jlpt-n5-u02-009","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":20,"stt_unit":9,"structure":"Nは場所にある / いる","meaning_vi":"Nêu vị trí của đối tượng đã biết","example_ja":"鍵は机の上にあります。","example_vi":"Chìa khóa ở trên bàn."},
+  {"id":"jlpt-n5-u02-010","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":21,"stt_unit":10,"structure":"Nの上 / 下 / 中 / 隣","meaning_vi":"Vị trí tương đối","example_ja":"箱の中に何がありますか。","example_vi":"Trong hộp có gì?"},
+  {"id":"jlpt-n5-u02-011","level":"N5","unit":2,"unit_title_vi":"Chỉ vật và xác định vị trí","stt":22,"stt_unit":11,"structure":"NとNの間","meaning_vi":"Giữa hai đối tượng","example_ja":"家は駅と川の間です。","example_vi":"Nhà tôi ở giữa ga và sông."}
+]

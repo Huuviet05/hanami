@@ -1,0 +1,15 @@
+[
+  {"id":"jlpt-n4-u03-001","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":25,"stt_unit":1,"structure":"V意向形","meaning_vi":"Rủ hoặc tự nhủ sẽ làm","example_ja":"少し休もう。","example_vi":"Nghỉ một chút nào!"},
+  {"id":"jlpt-n4-u03-002","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":26,"stt_unit":2,"structure":"V意向形＋と思う","meaning_vi":"Vừa nảy ra ý định","example_ja":"今夜は早く寝ようと思う。","example_vi":"Tối nay tôi định ngủ sớm."},
+  {"id":"jlpt-n4-u03-003","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":27,"stt_unit":3,"structure":"V意向形＋と思っている","meaning_vi":"Có dự định từ trước","example_ja":"来年留学しようと思っています。","example_vi":"Tôi có dự định năm sau đi du học."},
+  {"id":"jlpt-n4-u03-004","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":28,"stt_unit":4,"structure":"V辞 / Vない + つもりだ","meaning_vi":"Có ý định làm hoặc không làm","example_ja":"車は買わないつもりです。","example_vi":"Tôi định không mua xe."},
+  {"id":"jlpt-n4-u03-005","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":29,"stt_unit":5,"structure":"V辞 / Nの + 予定だ","meaning_vi":"Theo lịch dự kiến","example_ja":"明日出発する予定です。","example_vi":"Theo lịch, mai tôi khởi hành."},
+  {"id":"jlpt-n4-u03-006","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":30,"stt_unit":6,"structure":"V辞 / Vない + ことにする","meaning_vi":"Tự quyết định","example_ja":"歩いて帰ることにした。","example_vi":"Tôi quyết định đi bộ về."},
+  {"id":"jlpt-n4-u03-007","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":31,"stt_unit":7,"structure":"V辞 / Vない + ことになる","meaning_vi":"Hoàn cảnh hoặc tập thể quyết định","example_ja":"大阪で働くことになった。","example_vi":"Tôi được phân công làm ở Osaka."},
+  {"id":"jlpt-n4-u03-008","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":32,"stt_unit":8,"structure":"Nにする","meaning_vi":"Chọn một phương án","example_ja":"紅茶にします。","example_vi":"Tôi chọn trà đen."},
+  {"id":"jlpt-n4-u03-009","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":33,"stt_unit":9,"structure":"V辞 / Nの + ために","meaning_vi":"Nhằm đạt mục tiêu chủ động","example_ja":"留学のために貯金する。","example_vi":"Tôi tiết kiệm để đi du học."},
+  {"id":"jlpt-n4-u03-010","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":34,"stt_unit":10,"structure":"V辞 / Vない + ように","meaning_vi":"Để có thể hoặc để tránh","example_ja":"忘れないようにメモする。","example_vi":"Tôi ghi lại để khỏi quên."},
+  {"id":"jlpt-n4-u03-011","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":35,"stt_unit":11,"structure":"V辞 / Vない + ようにする","meaning_vi":"Cố gắng thực hiện","example_ja":"遅れないようにします。","example_vi":"Tôi sẽ cố gắng không đến muộn."},
+  {"id":"jlpt-n4-u03-012","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":36,"stt_unit":12,"structure":"V辞 / Vない + ようにしている","meaning_vi":"Cố duy trì thói quen","example_ja":"毎日歩くようにしています。","example_vi":"Tôi cố đi bộ mỗi ngày."},
+  {"id":"jlpt-n4-u03-013","level":"N4","unit":3,"unit_title_vi":"Kế hoạch và ý chí","stt":37,"stt_unit":13,"structure":"V辞 + ようになる","meaning_vi":"Dần đạt được khả năng hay thói quen","example_ja":"泳げるようになった。","example_vi":"Tôi đã biết bơi."}
+]

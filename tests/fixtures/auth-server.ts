@@ -12,12 +12,14 @@ import { createContentLibraryStore } from "./content-library-store";
 import { mockCatalog } from "./share";
 import { libraryFixture } from "./library";
 import { courseStore } from "./course-progress";
+import { grammarStore } from "./grammar-progress";
 
 // Local PostgREST stand-in for browser tests. Firebase sign-in uses the official Auth Emulator.
 export function fixture(live?: (payload: unknown, rpc:string, token?:string) => Promise<unknown>) {
   const library = libraryFixture();
   const sharing = mockCatalog(library);
   let courseProgress = courseStore();
+  let grammarProgress = grammarStore();
   const user = { id: randomUUID(), email: "test@example.invalid" };
   const otherUser = { id: randomUUID(), email: "other@example.invalid" };
   const state = {
@@ -245,6 +247,7 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
       return res.end(bytes);
     }
     if (path === "/rest/v1/rpc/sync_course_progress") return send(courseProgress(actor.id, input.payload));
+    if (path === "/rest/v1/rpc/sync_grammar_progress") return send(grammarProgress(actor.id, input.payload as Record<string, unknown>));
     const activeProfile = actor.id === user.id ? state.profile : state.otherProfile;
     if (path === "/rest/v1/rpc/manage_library") return send(sharing.owner(input.payload));
     if (path === "/rest/v1/rpc/library_action") return send(library(input.payload));
@@ -1028,5 +1031,5 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
     if (path === "/rest/v1/rpc/report_summary") return send([]);
     return send({ message: "unknown request" }, 404);
   });
-  return { server, state, contentStore, accountId: user.id, resetCourse: () => { courseProgress = courseStore(); } };
+  return { server, state, contentStore, accountId: user.id, resetCourse: () => { courseProgress = courseStore(); }, resetGrammar: () => { grammarProgress = grammarStore(); } };
 }

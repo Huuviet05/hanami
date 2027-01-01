@@ -1,0 +1,12 @@
+[
+  {"id":"jlpt-n3-u04-001","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":36,"stt_unit":1,"structure":"S / Nの + おかげで","meaning_vi":"Nhờ có, kết quả tốt","example_ja":"君のおかげで間に合った。","example_vi":"Nhờ bạn tôi đã kịp giờ."},
+  {"id":"jlpt-n3-u04-002","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":37,"stt_unit":2,"structure":"S / Nの + せいで","meaning_vi":"Tại, do, kết quả xấu","example_ja":"霧のせいで便が遅れた。","example_vi":"Chuyến bay trễ do sương mù."},
+  {"id":"jlpt-n3-u04-003","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":38,"stt_unit":3,"structure":"S / Nの + ために","meaning_vi":"Do nguyên nhân, văn viết","example_ja":"事故のために道が閉鎖された。","example_vi":"Đường bị đóng vì tai nạn."},
+  {"id":"jlpt-n3-u04-004","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":39,"stt_unit":4,"structure":"Vた / Nの + 結果","meaning_vi":"Kết quả của quá trình","example_ja":"話し合った結果、延期に決めた。","example_vi":"Sau khi bàn bạc, chúng tôi quyết định hoãn."},
+  {"id":"jlpt-n3-u04-005","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":40,"stt_unit":5,"structure":"S + ことから","meaning_vi":"Từ chi tiết đó suy ra, bắt nguồn từ","example_ja":"形が似ていることから名が付いた。","example_vi":"Tên gọi xuất phát từ hình dáng giống nhau."},
+  {"id":"jlpt-n3-u04-006","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":41,"stt_unit":6,"structure":"Nがきっかけで","meaning_vi":"Cơ duyên, sự kiện khởi đầu","example_ja":"旅がきっかけで友達になった。","example_vi":"Chúng tôi thành bạn nhờ chuyến đi."},
+  {"id":"jlpt-n3-u04-007","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":42,"stt_unit":7,"structure":"S + からには","meaning_vi":"Một khi đã thì phải","example_ja":"引き受けたからにはやり抜く。","example_vi":"Đã nhận thì tôi sẽ làm đến cùng."},
+  {"id":"jlpt-n3-u04-008","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":43,"stt_unit":8,"structure":"Vて済む / Vずに済む","meaning_vi":"Chỉ cần làm hoặc khỏi phải làm","example_ja":"歩いて行けて、払わずに済んだ。","example_vi":"Đi bộ được nên tôi khỏi phải trả tiền."},
+  {"id":"jlpt-n3-u04-009","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":44,"stt_unit":9,"structure":"Vるといけないから / Vてはいけないから","meaning_vi":"Phòng khi xảy ra điều xấu","example_ja":"濡れるといけないから、袋に入れた。","example_vi":"Tôi cho vào túi để tránh bị ướt."},
+  {"id":"jlpt-n3-u04-010","level":"N3","unit":4,"unit_title_vi":"Nguyên nhân và kết quả","stt":45,"stt_unit":10,"structure":"ついVてしまう","meaning_vi":"Vô tình, lỡ làm","example_ja":"つい秘密を話してしまった。","example_vi":"Tôi lỡ tiết lộ bí mật."}
+]

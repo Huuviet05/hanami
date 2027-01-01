@@ -1,0 +1,13 @@
+﻿id,level,unit,unit_title_vi,stt,stt_unit,structure,meaning_vi,example_ja,example_vi
+"jlpt-n5-u03-001","N5","3","Trợ từ trong câu","23","1","Nが","Đánh dấu chủ thể, nhấn vào ai hay cái gì","私が行きます。","Tôi sẽ là người đi."
+"jlpt-n5-u03-002","N5","3","Trợ từ trong câu","24","2","NをV","Đánh dấu đối tượng của hành động","水を飲みます。","Tôi uống nước."
+"jlpt-n5-u03-003","N5","3","Trợ từ trong câu","25","3","場所をV","Nơi đi qua hoặc rời khỏi","橋を渡ります。","Tôi đi qua cầu."
+"jlpt-n5-u03-004","N5","3","Trợ từ trong câu","26","4","場所でV","Nơi diễn ra hành động","庭で遊びます。","Tôi chơi ngoài vườn."
+"jlpt-n5-u03-005","N5","3","Trợ từ trong câu","27","5","NでV","Bằng phương tiện, công cụ","箸で食べます。","Tôi ăn bằng đũa."
+"jlpt-n5-u03-006","N5","3","Trợ từ trong câu","28","6","時にV","Thời điểm cụ thể","七時に起きます。","Tôi dậy lúc bảy giờ."
+"jlpt-n5-u03-007","N5","3","Trợ từ trong câu","29","7","場所へ / に行く","Hướng hoặc đích đến","京都へ行きます。","Tôi đi Kyoto."
+"jlpt-n5-u03-008","N5","3","Trợ từ trong câu","30","8","人にV","Người tiếp nhận hành động","友達に手紙を書きます。","Tôi viết thư cho bạn."
+"jlpt-n5-u03-009","N5","3","Trợ từ trong câu","31","9","人とV","Cùng với ai","兄と泳ぎます。","Tôi bơi cùng anh trai."
+"jlpt-n5-u03-010","N5","3","Trợ từ trong câu","32","10","NとN","Liệt kê đầy đủ","パンと卵を買います。","Tôi mua bánh mì và trứng."
+"jlpt-n5-u03-011","N5","3","Trợ từ trong câu","33","11","NやNなど","Kể một số ví dụ","桃や梨などを売ります。","Họ bán đào, lê và các loại quả khác."
+"jlpt-n5-u03-012","N5","3","Trợ từ trong câu","34","12","NからNまで","Từ mốc đầu đến mốc cuối","九時から五時まで働きます。","Tôi làm từ chín giờ đến năm giờ."

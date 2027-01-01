@@ -1,0 +1,13 @@
+[
+  {"id":"jlpt-n5-u07-001","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":78,"stt_unit":1,"structure":"Sから、S","meaning_vi":"Vì, nêu lý do","example_ja":"寒いから、窓を閉めます。","example_vi":"Vì lạnh nên tôi đóng cửa sổ."},
+  {"id":"jlpt-n5-u07-002","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":79,"stt_unit":2,"structure":"Sが / けど、S","meaning_vi":"Nhưng, chuyển ý nhẹ","example_ja":"高いけど、おいしいです。","example_vi":"Đắt nhưng ngon."},
+  {"id":"jlpt-n5-u07-003","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":80,"stt_unit":3,"structure":"Vたり、Vたりする","meaning_vi":"Kể một số hoạt động tiêu biểu","example_ja":"本を読んだり寝たりします。","example_vi":"Tôi đọc sách, ngủ và làm vài việc khác."},
+  {"id":"jlpt-n5-u07-004","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":81,"stt_unit":4,"structure":"Vます–ながら","meaning_vi":"Vừa làm việc này vừa làm việc khác","example_ja":"音楽を聞きながら歩きます。","example_vi":"Tôi vừa nghe nhạc vừa đi bộ."},
+  {"id":"jlpt-n5-u07-005","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":82,"stt_unit":5,"structure":"Vないで、V","meaning_vi":"Làm việc sau mà không làm việc trước","example_ja":"食べないで出かけました。","example_vi":"Tôi ra ngoài mà chưa ăn."},
+  {"id":"jlpt-n5-u07-006","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":83,"stt_unit":6,"structure":"S thường + と思う","meaning_vi":"Nghĩ rằng","example_ja":"明日は晴れると思います。","example_vi":"Tôi nghĩ mai trời nắng."},
+  {"id":"jlpt-n5-u07-007","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":84,"stt_unit":7,"structure":"Sでしょう？","meaning_vi":"Xác nhận, tìm sự đồng tình","example_ja":"便利でしょう？","example_vi":"Tiện nhỉ?"},
+  {"id":"jlpt-n5-u07-008","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":85,"stt_unit":8,"structure":"S thường + と言う","meaning_vi":"Nói rằng","example_ja":"彼は行くと言いました。","example_vi":"Anh ấy nói sẽ đi."},
+  {"id":"jlpt-n5-u07-009","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":86,"stt_unit":9,"structure":"V thường + N","meaning_vi":"Mệnh đề bổ nghĩa danh từ","example_ja":"昨日買った靴です。","example_vi":"Đây là đôi giày tôi mua hôm qua."},
+  {"id":"jlpt-n5-u07-010","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":87,"stt_unit":10,"structure":"V辞ことができる","meaning_vi":"Có thể làm","example_ja":"漢字を書くことができます。","example_vi":"Tôi viết được chữ Hán."},
+  {"id":"jlpt-n5-u07-011","level":"N5","unit":7,"unit_title_vi":"Nối ý và diễn đạt suy nghĩ","stt":88,"stt_unit":11,"structure":"Vたことがある","meaning_vi":"Đã từng trải nghiệm","example_ja":"富士山に登ったことがあります。","example_vi":"Tôi từng leo núi Phú Sĩ."}
+]

@@ -1,0 +1,624 @@
+{
+  "name": "Ngữ pháp JLPT Nhật – Việt",
+  "version": "1.0.0",
+  "encoding": "UTF-8",
+  "entry_count": 632,
+  "unit_count": 53,
+  "primary_key": "id",
+  "columns": [
+    "id",
+    "level",
+    "unit",
+    "unit_title_vi",
+    "stt",
+    "stt_unit",
+    "structure",
+    "meaning_vi",
+    "example_ja",
+    "example_vi"
+  ],
+  "json": "jlpt-grammar-n5-n1.json",
+  "csv": "jlpt-grammar-n5-n1.csv",
+  "viewer": "tra-cuu-ngu-phap.html",
+  "guide": "README.md",
+  "unit_index": "muc-luc.csv",
+  "references": "nguon-va-ky-hieu.md",
+  "schema": "du-an/grammar.schema.json",
+  "typescript": "du-an/grammar.d.ts",
+  "sources": [
+    {
+      "name": "日本語NET",
+      "url": "https://nihongokyoshi-net.com/jlpt-grammars/"
+    },
+    {
+      "name": "JLPT Sensei",
+      "url": "https://jlptsensei.com/complete-jlpt-grammar-list/"
+    },
+    {
+      "name": "Hướng dẫn của JLPT",
+      "url": "https://www.jlpt.jp/e/reference/pdf/guidebook_s_e.pdf#page=10"
+    }
+  ],
+  "levels": [
+    {
+      "level": "N5",
+      "count": 100,
+      "unit_count": 8,
+      "json": "theo-cap/N5.json",
+      "csv": "theo-cap/N5.csv",
+      "reference_url": "https://jlptsensei.com/jlpt-n5-grammar-list/",
+      "units": [
+        {
+          "level": "N5",
+          "unit": 1,
+          "unit_title_vi": "Giới thiệu và hỏi đáp",
+          "count": 11,
+          "stt_start": 1,
+          "stt_end": 11,
+          "json": "theo-unit/N5/N5-unit-01.json",
+          "csv": "theo-unit/N5/N5-unit-01.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 2,
+          "unit_title_vi": "Chỉ vật và xác định vị trí",
+          "count": 11,
+          "stt_start": 12,
+          "stt_end": 22,
+          "json": "theo-unit/N5/N5-unit-02.json",
+          "csv": "theo-unit/N5/N5-unit-02.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 3,
+          "unit_title_vi": "Trợ từ trong câu",
+          "count": 12,
+          "stt_start": 23,
+          "stt_end": 34,
+          "json": "theo-unit/N5/N5-unit-03.json",
+          "csv": "theo-unit/N5/N5-unit-03.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 4,
+          "unit_title_vi": "Động từ và thời gian",
+          "count": 15,
+          "stt_start": 35,
+          "stt_end": 49,
+          "json": "theo-unit/N5/N5-unit-04.json",
+          "csv": "theo-unit/N5/N5-unit-04.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 5,
+          "unit_title_vi": "Miêu tả và so sánh",
+          "count": 14,
+          "stt_start": 50,
+          "stt_end": 63,
+          "json": "theo-unit/N5/N5-unit-05.json",
+          "csv": "theo-unit/N5/N5-unit-05.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 6,
+          "unit_title_vi": "Mong muốn, đề nghị và quy tắc",
+          "count": 14,
+          "stt_start": 64,
+          "stt_end": 77,
+          "json": "theo-unit/N5/N5-unit-06.json",
+          "csv": "theo-unit/N5/N5-unit-06.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 7,
+          "unit_title_vi": "Nối ý và diễn đạt suy nghĩ",
+          "count": 11,
+          "stt_start": 78,
+          "stt_end": 88,
+          "json": "theo-unit/N5/N5-unit-07.json",
+          "csv": "theo-unit/N5/N5-unit-07.csv"
+        },
+        {
+          "level": "N5",
+          "unit": 8,
+          "unit_title_vi": "Số lượng, mức độ và tần suất",
+          "count": 12,
+          "stt_start": 89,
+          "stt_end": 100,
+          "json": "theo-unit/N5/N5-unit-08.json",
+          "csv": "theo-unit/N5/N5-unit-08.csv"
+        }
+      ]
+    },
+    {
+      "level": "N4",
+      "count": 113,
+      "unit_count": 9,
+      "json": "theo-cap/N4.json",
+      "csv": "theo-cap/N4.csv",
+      "reference_url": "https://jlptsensei.com/jlpt-n4-grammar-list/",
+      "units": [
+        {
+          "level": "N4",
+          "unit": 1,
+          "unit_title_vi": "Diễn tiến và trạng thái",
+          "count": 12,
+          "stt_start": 1,
+          "stt_end": 12,
+          "json": "theo-unit/N4/N4-unit-01.json",
+          "csv": "theo-unit/N4/N4-unit-01.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 2,
+          "unit_title_vi": "Thời gian và chuyển biến",
+          "count": 12,
+          "stt_start": 13,
+          "stt_end": 24,
+          "json": "theo-unit/N4/N4-unit-02.json",
+          "csv": "theo-unit/N4/N4-unit-02.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 3,
+          "unit_title_vi": "Kế hoạch và ý chí",
+          "count": 13,
+          "stt_start": 25,
+          "stt_end": 37,
+          "json": "theo-unit/N4/N4-unit-03.json",
+          "csv": "theo-unit/N4/N4-unit-03.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 4,
+          "unit_title_vi": "Điều kiện và lời khuyên",
+          "count": 13,
+          "stt_start": 38,
+          "stt_end": 50,
+          "json": "theo-unit/N4/N4-unit-04.json",
+          "csv": "theo-unit/N4/N4-unit-04.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 5,
+          "unit_title_vi": "Phỏng đoán và truyền đạt",
+          "count": 13,
+          "stt_start": 51,
+          "stt_end": 63,
+          "json": "theo-unit/N4/N4-unit-05.json",
+          "csv": "theo-unit/N4/N4-unit-05.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 6,
+          "unit_title_vi": "Lý do, trích dẫn và câu hỏi",
+          "count": 13,
+          "stt_start": 64,
+          "stt_end": 76,
+          "json": "theo-unit/N4/N4-unit-06.json",
+          "csv": "theo-unit/N4/N4-unit-06.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 7,
+          "unit_title_vi": "Mức độ, giới hạn và đánh giá",
+          "count": 12,
+          "stt_start": 77,
+          "stt_end": 88,
+          "json": "theo-unit/N4/N4-unit-07.json",
+          "csv": "theo-unit/N4/N4-unit-07.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 8,
+          "unit_title_vi": "Khả năng, bị động và sai khiến",
+          "count": 12,
+          "stt_start": 89,
+          "stt_end": 100,
+          "json": "theo-unit/N4/N4-unit-08.json",
+          "csv": "theo-unit/N4/N4-unit-08.csv"
+        },
+        {
+          "level": "N4",
+          "unit": 9,
+          "unit_title_vi": "Cho nhận và kính ngữ",
+          "count": 13,
+          "stt_start": 101,
+          "stt_end": 113,
+          "json": "theo-unit/N4/N4-unit-09.json",
+          "csv": "theo-unit/N4/N4-unit-09.csv"
+        }
+      ]
+    },
+    {
+      "level": "N3",
+      "count": 140,
+      "unit_count": 13,
+      "json": "theo-cap/N3.json",
+      "csv": "theo-cap/N3.csv",
+      "reference_url": "https://jlptsensei.com/jlpt-n3-grammar-list/",
+      "units": [
+        {
+          "level": "N3",
+          "unit": 1,
+          "unit_title_vi": "Thời điểm và trình tự",
+          "count": 12,
+          "stt_start": 1,
+          "stt_end": 12,
+          "json": "theo-unit/N3/N3-unit-01.json",
+          "csv": "theo-unit/N3/N3-unit-01.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 2,
+          "unit_title_vi": "Khoảng cách, tần suất và phạm vi",
+          "count": 10,
+          "stt_start": 13,
+          "stt_end": 22,
+          "json": "theo-unit/N3/N3-unit-02.json",
+          "csv": "theo-unit/N3/N3-unit-02.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 3,
+          "unit_title_vi": "Ghép động từ",
+          "count": 13,
+          "stt_start": 23,
+          "stt_end": 35,
+          "json": "theo-unit/N3/N3-unit-03.json",
+          "csv": "theo-unit/N3/N3-unit-03.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 4,
+          "unit_title_vi": "Nguyên nhân và kết quả",
+          "count": 10,
+          "stt_start": 36,
+          "stt_end": 45,
+          "json": "theo-unit/N3/N3-unit-04.json",
+          "csv": "theo-unit/N3/N3-unit-04.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 5,
+          "unit_title_vi": "Biến đổi, tương quan và mức độ",
+          "count": 10,
+          "stt_start": 46,
+          "stt_end": 55,
+          "json": "theo-unit/N3/N3-unit-05.json",
+          "csv": "theo-unit/N3/N3-unit-05.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 6,
+          "unit_title_vi": "Phạm vi và đối tượng",
+          "count": 12,
+          "stt_start": 56,
+          "stt_end": 67,
+          "json": "theo-unit/N3/N3-unit-06.json",
+          "csv": "theo-unit/N3/N3-unit-06.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 7,
+          "unit_title_vi": "So sánh và đối lập",
+          "count": 12,
+          "stt_start": 68,
+          "stt_end": 79,
+          "json": "theo-unit/N3/N3-unit-07.json",
+          "csv": "theo-unit/N3/N3-unit-07.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 8,
+          "unit_title_vi": "Điều kiện và ngoại lệ",
+          "count": 10,
+          "stt_start": 80,
+          "stt_end": 89,
+          "json": "theo-unit/N3/N3-unit-08.json",
+          "csv": "theo-unit/N3/N3-unit-08.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 9,
+          "unit_title_vi": "Nhấn mạnh và liệt kê",
+          "count": 10,
+          "stt_start": 90,
+          "stt_end": 99,
+          "json": "theo-unit/N3/N3-unit-09.json",
+          "csv": "theo-unit/N3/N3-unit-09.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 10,
+          "unit_title_vi": "Nguồn tin và phương thức",
+          "count": 11,
+          "stt_start": 100,
+          "stt_end": 110,
+          "json": "theo-unit/N3/N3-unit-10.json",
+          "csv": "theo-unit/N3/N3-unit-10.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 11,
+          "unit_title_vi": "Phán đoán và suy luận",
+          "count": 9,
+          "stt_start": 111,
+          "stt_end": 119,
+          "json": "theo-unit/N3/N3-unit-11.json",
+          "csv": "theo-unit/N3/N3-unit-11.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 12,
+          "unit_title_vi": "Nghĩa vụ và giới hạn",
+          "count": 13,
+          "stt_start": 120,
+          "stt_end": 132,
+          "json": "theo-unit/N3/N3-unit-12.json",
+          "csv": "theo-unit/N3/N3-unit-12.csv"
+        },
+        {
+          "level": "N3",
+          "unit": 13,
+          "unit_title_vi": "Sắc thái trong hội thoại",
+          "count": 8,
+          "stt_start": 133,
+          "stt_end": 140,
+          "json": "theo-unit/N3/N3-unit-13.json",
+          "csv": "theo-unit/N3/N3-unit-13.csv"
+        }
+      ]
+    },
+    {
+      "level": "N2",
+      "count": 141,
+      "unit_count": 12,
+      "json": "theo-cap/N2.json",
+      "csv": "theo-cap/N2.csv",
+      "reference_url": "https://jlptsensei.com/jlpt-n2-grammar-list/",
+      "units": [
+        {
+          "level": "N2",
+          "unit": 1,
+          "unit_title_vi": "Mốc thời gian và thứ tự",
+          "count": 12,
+          "stt_start": 1,
+          "stt_end": 12,
+          "json": "theo-unit/N2/N2-unit-01.json",
+          "csv": "theo-unit/N2/N2-unit-01.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 2,
+          "unit_title_vi": "Quá trình và kết quả",
+          "count": 14,
+          "stt_start": 13,
+          "stt_end": 26,
+          "json": "theo-unit/N2/N2-unit-02.json",
+          "csv": "theo-unit/N2/N2-unit-02.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 3,
+          "unit_title_vi": "Lý do và căn cứ",
+          "count": 12,
+          "stt_start": 27,
+          "stt_end": 38,
+          "json": "theo-unit/N2/N2-unit-03.json",
+          "csv": "theo-unit/N2/N2-unit-03.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 4,
+          "unit_title_vi": "Điều kiện và giới hạn",
+          "count": 12,
+          "stt_start": 39,
+          "stt_end": 50,
+          "json": "theo-unit/N2/N2-unit-04.json",
+          "csv": "theo-unit/N2/N2-unit-04.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 5,
+          "unit_title_vi": "Khả năng và phủ định",
+          "count": 12,
+          "stt_start": 51,
+          "stt_end": 62,
+          "json": "theo-unit/N2/N2-unit-05.json",
+          "csv": "theo-unit/N2/N2-unit-05.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 6,
+          "unit_title_vi": "Bắt buộc và quyết tâm",
+          "count": 12,
+          "stt_start": 63,
+          "stt_end": 74,
+          "json": "theo-unit/N2/N2-unit-06.json",
+          "csv": "theo-unit/N2/N2-unit-06.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 7,
+          "unit_title_vi": "Nhượng bộ và đối chiếu",
+          "count": 12,
+          "stt_start": 75,
+          "stt_end": 86,
+          "json": "theo-unit/N2/N2-unit-07.json",
+          "csv": "theo-unit/N2/N2-unit-07.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 8,
+          "unit_title_vi": "Đánh giá và góc nhìn",
+          "count": 12,
+          "stt_start": 87,
+          "stt_end": 98,
+          "json": "theo-unit/N2/N2-unit-08.json",
+          "csv": "theo-unit/N2/N2-unit-08.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 9,
+          "unit_title_vi": "Cách thức và tiêu chí",
+          "count": 12,
+          "stt_start": 99,
+          "stt_end": 110,
+          "json": "theo-unit/N2/N2-unit-09.json",
+          "csv": "theo-unit/N2/N2-unit-09.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 10,
+          "unit_title_vi": "Bổ sung và loại trừ",
+          "count": 13,
+          "stt_start": 111,
+          "stt_end": 123,
+          "json": "theo-unit/N2/N2-unit-10.json",
+          "csv": "theo-unit/N2/N2-unit-10.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 11,
+          "unit_title_vi": "Sắc thái và cảm xúc",
+          "count": 11,
+          "stt_start": 124,
+          "stt_end": 134,
+          "json": "theo-unit/N2/N2-unit-11.json",
+          "csv": "theo-unit/N2/N2-unit-11.csv"
+        },
+        {
+          "level": "N2",
+          "unit": 12,
+          "unit_title_vi": "Lời bình và giải thích với もの",
+          "count": 7,
+          "stt_start": 135,
+          "stt_end": 141,
+          "json": "theo-unit/N2/N2-unit-12.json",
+          "csv": "theo-unit/N2/N2-unit-12.csv"
+        }
+      ]
+    },
+    {
+      "level": "N1",
+      "count": 138,
+      "unit_count": 11,
+      "json": "theo-cap/N1.json",
+      "csv": "theo-cap/N1.csv",
+      "reference_url": "https://jlptsensei.com/jlpt-n1-grammar-list/",
+      "units": [
+        {
+          "level": "N1",
+          "unit": 1,
+          "unit_title_vi": "Sự việc nối tiếp và mốc chuyển",
+          "count": 12,
+          "stt_start": 1,
+          "stt_end": 12,
+          "json": "theo-unit/N1/N1-unit-01.json",
+          "csv": "theo-unit/N1/N1-unit-01.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 2,
+          "unit_title_vi": "Kết hợp công việc và mục đích",
+          "count": 12,
+          "stt_start": 13,
+          "stt_end": 24,
+          "json": "theo-unit/N1/N1-unit-02.json",
+          "csv": "theo-unit/N1/N1-unit-02.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 3,
+          "unit_title_vi": "Điều kiện và hệ quả",
+          "count": 13,
+          "stt_start": 25,
+          "stt_end": 37,
+          "json": "theo-unit/N1/N1-unit-03.json",
+          "csv": "theo-unit/N1/N1-unit-03.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 4,
+          "unit_title_vi": "Nhượng bộ và nghịch lý",
+          "count": 14,
+          "stt_start": 38,
+          "stt_end": 51,
+          "json": "theo-unit/N1/N1-unit-04.json",
+          "csv": "theo-unit/N1/N1-unit-04.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 5,
+          "unit_title_vi": "Đánh giá, tiêu chuẩn và giá trị",
+          "count": 13,
+          "stt_start": 52,
+          "stt_end": 64,
+          "json": "theo-unit/N1/N1-unit-05.json",
+          "csv": "theo-unit/N1/N1-unit-05.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 6,
+          "unit_title_vi": "Mức độ cần thiết và khả năng",
+          "count": 14,
+          "stt_start": 65,
+          "stt_end": 78,
+          "json": "theo-unit/N1/N1-unit-06.json",
+          "csv": "theo-unit/N1/N1-unit-06.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 7,
+          "unit_title_vi": "Giới hạn, số lượng và lựa chọn",
+          "count": 14,
+          "stt_start": 79,
+          "stt_end": 92,
+          "json": "theo-unit/N1/N1-unit-07.json",
+          "csv": "theo-unit/N1/N1-unit-07.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 8,
+          "unit_title_vi": "Đối chiếu và bổ sung",
+          "count": 12,
+          "stt_start": 93,
+          "stt_end": 104,
+          "json": "theo-unit/N1/N1-unit-08.json",
+          "csv": "theo-unit/N1/N1-unit-08.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 9,
+          "unit_title_vi": "Quy phạm và ứng xử",
+          "count": 11,
+          "stt_start": 105,
+          "stt_end": 115,
+          "json": "theo-unit/N1/N1-unit-09.json",
+          "csv": "theo-unit/N1/N1-unit-09.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 10,
+          "unit_title_vi": "Hình ảnh, tính chất và trạng thái",
+          "count": 11,
+          "stt_start": 116,
+          "stt_end": 126,
+          "json": "theo-unit/N1/N1-unit-10.json",
+          "csv": "theo-unit/N1/N1-unit-10.csv"
+        },
+        {
+          "level": "N1",
+          "unit": 11,
+          "unit_title_vi": "Cảm xúc và đánh giá mạnh",
+          "count": 12,
+          "stt_start": 127,
+          "stt_end": 138,
+          "json": "theo-unit/N1/N1-unit-11.json",
+          "csv": "theo-unit/N1/N1-unit-11.csv"
+        }
+      ]
+    }
+  ]
+}

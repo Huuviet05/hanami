@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n5-u08-001","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":89,"stt_unit":1,"structure":"Nを + số lượng + V","meaning_vi":"Đếm đối tượng của hành động","example_ja":"切手を三枚買います。","example_vi":"Tôi mua ba con tem."},
+  {"id":"jlpt-n5-u08-002","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":90,"stt_unit":2,"structure":"期間 + V","meaning_vi":"Khoảng thời gian kéo dài","example_ja":"二時間寝ました。","example_vi":"Tôi đã ngủ hai tiếng."},
+  {"id":"jlpt-n5-u08-003","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":91,"stt_unit":3,"structure":"期間に〜回","meaning_vi":"Số lần trong một khoảng thời gian","example_ja":"週に二回泳ぎます。","example_vi":"Tôi bơi hai lần mỗi tuần."},
+  {"id":"jlpt-n5-u08-004","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":92,"stt_unit":4,"structure":"時刻ごろ","meaning_vi":"Khoảng một thời điểm","example_ja":"六時ごろ着きます。","example_vi":"Khoảng sáu giờ tôi đến."},
+  {"id":"jlpt-n5-u08-005","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":93,"stt_unit":5,"structure":"数量ぐらい / くらい","meaning_vi":"Khoảng chừng một lượng","example_ja":"十分ぐらい歩きます。","example_vi":"Tôi đi bộ chừng mười phút."},
+  {"id":"jlpt-n5-u08-006","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":94,"stt_unit":6,"structure":"Nだけ","meaning_vi":"Chỉ, giới hạn phạm vi","example_ja":"水だけ飲みました。","example_vi":"Tôi chỉ uống nước."},
+  {"id":"jlpt-n5-u08-007","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":95,"stt_unit":7,"structure":"あまり〜ない","meaning_vi":"Không mấy, không thường","example_ja":"テレビはあまり見ません。","example_vi":"Tôi không hay xem tivi."},
+  {"id":"jlpt-n5-u08-008","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":96,"stt_unit":8,"structure":"全然〜ない","meaning_vi":"Hoàn toàn không","example_ja":"全然分かりません。","example_vi":"Tôi chẳng hiểu gì cả."},
+  {"id":"jlpt-n5-u08-009","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":97,"stt_unit":9,"structure":"とても + A","meaning_vi":"Rất","example_ja":"この花はとてもきれいです。","example_vi":"Hoa này rất đẹp."},
+  {"id":"jlpt-n5-u08-010","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":98,"stt_unit":10,"structure":"疑問詞 + も〜ない","meaning_vi":"Không ai, không gì","example_ja":"誰もいません。","example_vi":"Không có ai cả."},
+  {"id":"jlpt-n5-u08-011","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":99,"stt_unit":11,"structure":"いつも / よく / 時々 + V","meaning_vi":"Luôn, thường, thỉnh thoảng","example_ja":"時々パンを焼きます。","example_vi":"Thỉnh thoảng tôi nướng bánh mì."},
+  {"id":"jlpt-n5-u08-012","level":"N5","unit":8,"unit_title_vi":"Số lượng, mức độ và tần suất","stt":100,"stt_unit":12,"structure":"NかN","meaning_vi":"Hoặc, một trong hai","example_ja":"土曜か日曜に行きます。","example_vi":"Tôi đi thứ bảy hoặc chủ nhật."}
+]

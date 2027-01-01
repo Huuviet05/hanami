@@ -33,7 +33,7 @@ const tools: Destination[] = [
   ["/bo-the", "Bộ thẻ", Layers],
 ];
 const mobileMore = [vocabulary, lookup, ...tools, listening, exam, library, mistakes, stats, settings];
-const guest: Destination[] = [vocabulary, primary[2], ["/bo-tu-vung#lookup", "Tra từ", Search]];
+const guest: Destination[] = [vocabulary, ["/ngu-phap", "Ngữ pháp", Languages], primary[2], ["/bo-tu-vung#lookup", "Tra từ", Search]];
 
 function current(path: string, href: string) {
   if (href === "/lo-trinh/n3" && path.startsWith("/luyen-nghe/")) return true;

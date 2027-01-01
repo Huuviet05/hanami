@@ -1,0 +1,13 @@
+[
+  {"id":"jlpt-n3-u10-001","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":100,"stt_unit":1,"structure":"Nによると / によれば","meaning_vi":"Theo nguồn thông tin","example_ja":"予報によると明日は雪だ。","example_vi":"Theo dự báo mai có tuyết."},
+  {"id":"jlpt-n3-u10-002","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":101,"stt_unit":2,"structure":"Sということだ（伝聞）","meaning_vi":"Được biết rằng","example_ja":"来月開店するということだ。","example_vi":"Được biết tháng sau cửa hàng sẽ mở."},
+  {"id":"jlpt-n3-u10-003","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":102,"stt_unit":3,"structure":"Sとのことだ","meaning_vi":"Lời nhắn hoặc tin được thuật lại","example_ja":"部長は遅れるとのことです。","example_vi":"Trưởng phòng nhắn sẽ đến trễ."},
+  {"id":"jlpt-n3-u10-004","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":103,"stt_unit":4,"structure":"Sということだ（結論）","meaning_vi":"Có nghĩa là, suy ra","example_ja":"つまり無料だということだ。","example_vi":"Tức là miễn phí."},
+  {"id":"jlpt-n3-u10-005","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":104,"stt_unit":5,"structure":"Nによって（手段）","meaning_vi":"Bằng phương pháp","example_ja":"投票によって代表を選ぶ。","example_vi":"Chọn đại diện bằng bỏ phiếu."},
+  {"id":"jlpt-n3-u10-006","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":105,"stt_unit":6,"structure":"Nによって（差異）","meaning_vi":"Khác nhau tùy theo","example_ja":"人によって好みが違う。","example_vi":"Sở thích tùy từng người."},
+  {"id":"jlpt-n3-u10-007","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":106,"stt_unit":7,"structure":"Nによって（原因）","meaning_vi":"Do một nguyên nhân","example_ja":"台風によって橋が壊れた。","example_vi":"Bão làm hỏng cầu."},
+  {"id":"jlpt-n3-u10-008","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":107,"stt_unit":8,"structure":"Nによっては","meaning_vi":"Trong một số trường hợp","example_ja":"店によってはカードが使えない。","example_vi":"Một số cửa hàng không nhận thẻ."},
+  {"id":"jlpt-n3-u10-009","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":108,"stt_unit":9,"structure":"Nによって（受身）","meaning_vi":"Tác nhân trong câu bị động","example_ja":"この絵は祖父によって描かれた。","example_vi":"Bức tranh này do ông tôi vẽ."},
+  {"id":"jlpt-n3-u10-010","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":109,"stt_unit":10,"structure":"V辞 / Vた / Nの + とおりに","meaning_vi":"Đúng như","example_ja":"教わったとおりに作った。","example_vi":"Tôi làm đúng như đã học."},
+  {"id":"jlpt-n3-u10-011","level":"N3","unit":10,"unit_title_vi":"Nguồn tin và phương thức","stt":110,"stt_unit":11,"structure":"Nといえば","meaning_vi":"Nhắc đến thì liên tưởng","example_ja":"夏といえば海だ。","example_vi":"Nói đến mùa hè là nghĩ đến biển."}
+]

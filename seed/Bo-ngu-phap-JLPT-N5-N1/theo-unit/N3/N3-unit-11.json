@@ -1,0 +1,11 @@
+[
+  {"id":"jlpt-n3-u11-001","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":111,"stt_unit":1,"structure":"Sに違いない","meaning_vi":"Chắc hẳn, suy đoán mạnh","example_ja":"彼は道に迷ったに違いない。","example_vi":"Chắc hẳn anh ấy lạc đường."},
+  {"id":"jlpt-n3-u11-002","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":112,"stt_unit":2,"structure":"Sに決まっている","meaning_vi":"Chắc chắn, tin theo chủ quan","example_ja":"絶対喜ぶに決まっている。","example_vi":"Chắc chắn cô ấy sẽ vui."},
+  {"id":"jlpt-n3-u11-003","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":113,"stt_unit":3,"structure":"Sとみえる","meaning_vi":"Xem chừng, suy từ dấu hiệu","example_ja":"疲れたとみえて、すぐ寝た。","example_vi":"Có vẻ mệt nên anh ấy ngủ ngay."},
+  {"id":"jlpt-n3-u11-004","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":114,"stt_unit":4,"structure":"V辞 / Nの + おそれがある","meaning_vi":"Có nguy cơ xảy ra điều xấu","example_ja":"川があふれるおそれがある。","example_vi":"Có nguy cơ nước sông tràn bờ."},
+  {"id":"jlpt-n3-u11-005","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":115,"stt_unit":5,"structure":"Sわけだ / というわけだ","meaning_vi":"Thảo nào, kết luận có lý do","example_ja":"雪か。寒いわけだ。","example_vi":"Tuyết à. Thảo nào lạnh thế."},
+  {"id":"jlpt-n3-u11-006","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":116,"stt_unit":6,"structure":"Sわけではない / わけじゃない","meaning_vi":"Không hẳn là","example_ja":"嫌いなわけではない。","example_vi":"Không hẳn là tôi ghét."},
+  {"id":"jlpt-n3-u11-007","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":117,"stt_unit":7,"structure":"Sわけがない","meaning_vi":"Không đời nào, phủ định mạnh","example_ja":"一日で終わるわけがない。","example_vi":"Không đời nào xong trong một ngày."},
+  {"id":"jlpt-n3-u11-008","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":118,"stt_unit":8,"structure":"Sはずがない（根拠）","meaning_vi":"Có căn cứ để bác bỏ dự đoán","example_ja":"定休日だから開いているはずがない。","example_vi":"Hôm nay là ngày nghỉ nên không thể mở cửa."},
+  {"id":"jlpt-n3-u11-009","level":"N3","unit":11,"unit_title_vi":"Phán đoán và suy luận","stt":119,"stt_unit":9,"structure":"Sだろう（推量）","meaning_vi":"Có lẽ, nhận định trong văn viết","example_ja":"需要は増えるだろう。","example_vi":"Nhu cầu có lẽ sẽ tăng."}
+]

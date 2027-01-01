@@ -1,0 +1,15 @@
+[
+  {"id":"jlpt-n4-u09-001","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":101,"stt_unit":1,"structure":"人にNをあげる","meaning_vi":"Tặng cho người khác","example_ja":"友達に花をあげた。","example_vi":"Tôi tặng hoa cho bạn."},
+  {"id":"jlpt-n4-u09-002","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":102,"stt_unit":2,"structure":"人がNをくれる","meaning_vi":"Ai đó cho tôi hoặc người bên tôi","example_ja":"兄が時計をくれた。","example_vi":"Anh tôi tặng tôi đồng hồ."},
+  {"id":"jlpt-n4-u09-003","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":103,"stt_unit":3,"structure":"人に / からNをもらう","meaning_vi":"Nhận từ ai","example_ja":"母に本をもらった。","example_vi":"Tôi được mẹ tặng sách."},
+  {"id":"jlpt-n4-u09-004","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":104,"stt_unit":4,"structure":"Vてあげる","meaning_vi":"Làm giúp người khác","example_ja":"妹に本を読んであげた。","example_vi":"Tôi đọc sách cho em gái."},
+  {"id":"jlpt-n4-u09-005","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":105,"stt_unit":5,"structure":"Vてくれる","meaning_vi":"Ai đó làm giúp mình","example_ja":"友達が手伝ってくれた。","example_vi":"Bạn đã giúp tôi."},
+  {"id":"jlpt-n4-u09-006","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":106,"stt_unit":6,"structure":"Vてもらう","meaning_vi":"Được ai làm giúp","example_ja":"先生に直してもらった。","example_vi":"Tôi được thầy sửa giúp."},
+  {"id":"jlpt-n4-u09-007","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":107,"stt_unit":7,"structure":"Vていただけませんか","meaning_vi":"Lịch sự nhờ vả","example_ja":"もう一度言っていただけませんか。","example_vi":"Anh có thể nói lại giúp tôi được không ạ?"},
+  {"id":"jlpt-n4-u09-008","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":108,"stt_unit":8,"structure":"Vてくださる","meaning_vi":"Bề trên làm giúp mình","example_ja":"先生が教えてくださった。","example_vi":"Thầy đã chỉ cho tôi."},
+  {"id":"jlpt-n4-u09-009","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":109,"stt_unit":9,"structure":"おVます–になる","meaning_vi":"Tôn kính hành động người khác","example_ja":"先生はお帰りになりました。","example_vi":"Thầy đã về rồi."},
+  {"id":"jlpt-n4-u09-010","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":110,"stt_unit":10,"structure":"おVます–する","meaning_vi":"Hạ mình khi giúp người khác","example_ja":"私がお持ちします。","example_vi":"Để tôi cầm giúp ạ."},
+  {"id":"jlpt-n4-u09-011","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":111,"stt_unit":11,"structure":"おVます–ください","meaning_vi":"Kính mời, xin hãy","example_ja":"こちらでお待ちください。","example_vi":"Xin vui lòng chờ ở đây."},
+  {"id":"jlpt-n4-u09-012","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":112,"stt_unit":12,"structure":"いらっしゃる","meaning_vi":"Kính ngữ của đi, đến, ở","example_ja":"社長はいらっしゃいますか。","example_vi":"Giám đốc có ở đây không ạ?"},
+  {"id":"jlpt-n4-u09-013","level":"N4","unit":9,"unit_title_vi":"Cho nhận và kính ngữ","stt":113,"stt_unit":13,"structure":"申す / 申し上げる","meaning_vi":"Khiêm nhường khi nói","example_ja":"リンと申します。","example_vi":"Tôi tên là Linh ạ."}
+]

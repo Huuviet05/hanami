@@ -1,0 +1,15 @@
+[
+  {"id":"jlpt-n4-u04-001","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":38,"stt_unit":1,"structure":"V辞と、S","meaning_vi":"Cứ làm là có kết quả tự nhiên","example_ja":"春になると花が咲く。","example_vi":"Cứ xuân đến là hoa nở."},
+  {"id":"jlpt-n4-u04-002","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":39,"stt_unit":2,"structure":"Vたら、S","meaning_vi":"Nếu hoặc sau khi điều kiện xảy ra","example_ja":"着いたら電話して。","example_vi":"Đến nơi thì gọi nhé!"},
+  {"id":"jlpt-n4-u04-003","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":40,"stt_unit":3,"structure":"Vば / Aければ、S","meaning_vi":"Nếu thỏa điều kiện","example_ja":"安ければ買います。","example_vi":"Nếu rẻ tôi sẽ mua."},
+  {"id":"jlpt-n4-u04-004","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":41,"stt_unit":4,"structure":"N / S thường + なら","meaning_vi":"Nếu đang nói đến chuyện đó","example_ja":"京都なら秋がいいです。","example_vi":"Nếu đi Kyoto thì mùa thu đẹp."},
+  {"id":"jlpt-n4-u04-005","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":42,"stt_unit":5,"structure":"Vても / Aくても / Nでも","meaning_vi":"Dù cho","example_ja":"雨でも行きます。","example_vi":"Dù mưa tôi vẫn đi."},
+  {"id":"jlpt-n4-u04-006","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":43,"stt_unit":6,"structure":"Vたらどうですか","meaning_vi":"Thử làm xem sao","example_ja":"先生に聞いたらどうですか。","example_vi":"Bạn thử hỏi thầy xem sao?"},
+  {"id":"jlpt-n4-u04-007","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":44,"stt_unit":7,"structure":"疑問詞 + Vたらいいですか","meaning_vi":"Hỏi nên làm thế nào","example_ja":"どこで降りたらいいですか。","example_vi":"Tôi nên xuống ở đâu?"},
+  {"id":"jlpt-n4-u04-008","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":45,"stt_unit":8,"structure":"Vたほうがいい","meaning_vi":"Nên làm","example_ja":"早く寝たほうがいい。","example_vi":"Bạn nên ngủ sớm."},
+  {"id":"jlpt-n4-u04-009","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":46,"stt_unit":9,"structure":"Vないほうがいい","meaning_vi":"Tốt hơn đừng làm","example_ja":"無理しないほうがいい。","example_vi":"Bạn đừng cố quá."},
+  {"id":"jlpt-n4-u04-010","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":47,"stt_unit":10,"structure":"V辞必要がある","meaning_vi":"Có nhu cầu, cần thiết","example_ja":"予約する必要があります。","example_vi":"Cần đặt trước."},
+  {"id":"jlpt-n4-u04-011","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":48,"stt_unit":11,"structure":"Vます–なさい","meaning_vi":"Bảo ai đó làm, từ trên xuống","example_ja":"手を洗いなさい。","example_vi":"Rửa tay đi con!"},
+  {"id":"jlpt-n4-u04-012","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":49,"stt_unit":12,"structure":"V辞な","meaning_vi":"Cấm, mệnh lệnh mạnh","example_ja":"そこに入るな。","example_vi":"Cấm vào đó!"},
+  {"id":"jlpt-n4-u04-013","level":"N4","unit":4,"unit_title_vi":"Điều kiện và lời khuyên","stt":50,"stt_unit":13,"structure":"V命令形","meaning_vi":"Ra lệnh trực tiếp","example_ja":"急げ！","example_vi":"Nhanh lên!"}
+]

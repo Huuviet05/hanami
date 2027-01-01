@@ -1,0 +1,12 @@
+﻿id,level,unit,unit_title_vi,stt,stt_unit,structure,meaning_vi,example_ja,example_vi
+"jlpt-n5-u02-001","N5","2","Chỉ vật và xác định vị trí","12","1","これ / それ / あれ / どれ","Cái này, cái đó, cái kia, cái nào","どれが好きですか。","Bạn thích cái nào?"
+"jlpt-n5-u02-002","N5","2","Chỉ vật và xác định vị trí","13","2","この / その / あの / どの + N","Chỉ rõ vật hoặc người","この傘は軽いです。","Chiếc ô này nhẹ."
+"jlpt-n5-u02-003","N5","2","Chỉ vật và xác định vị trí","14","3","ここ / そこ / あそこ / どこ","Ở đây, đó, kia, đâu","駅はあそこです。","Ga ở đằng kia."
+"jlpt-n5-u02-004","N5","2","Chỉ vật và xác định vị trí","15","4","こちら / そちら / あちら / どちら","Phía nào, vị nào, cách nói lịch sự","受付はこちらです。","Quầy lễ tân ở phía này."
+"jlpt-n5-u02-005","N5","2","Chỉ vật và xác định vị trí","16","5","どんなN","Loại nào, như thế nào","どんな本を読みますか。","Bạn đọc loại sách nào?"
+"jlpt-n5-u02-006","N5","2","Chỉ vật và xác định vị trí","17","6","どう / いかが","Thế nào, hỏi cảm nhận","味はいかがですか。","Hương vị thế nào ạ?"
+"jlpt-n5-u02-007","N5","2","Chỉ vật và xác định vị trí","18","7","場所にNがある","Có đồ vật ở một nơi","庭に池があります。","Trong vườn có ao."
+"jlpt-n5-u02-008","N5","2","Chỉ vật và xác định vị trí","19","8","場所にNがいる","Có người hoặc con vật ở một nơi","外に犬がいます。","Có con chó ở ngoài."
+"jlpt-n5-u02-009","N5","2","Chỉ vật và xác định vị trí","20","9","Nは場所にある / いる","Nêu vị trí của đối tượng đã biết","鍵は机の上にあります。","Chìa khóa ở trên bàn."
+"jlpt-n5-u02-010","N5","2","Chỉ vật và xác định vị trí","21","10","Nの上 / 下 / 中 / 隣","Vị trí tương đối","箱の中に何がありますか。","Trong hộp có gì?"
+"jlpt-n5-u02-011","N5","2","Chỉ vật và xác định vị trí","22","11","NとNの間","Giữa hai đối tượng","家は駅と川の間です。","Nhà tôi ở giữa ga và sông."

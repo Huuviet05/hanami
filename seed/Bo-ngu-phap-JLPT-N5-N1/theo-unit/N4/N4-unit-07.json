@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n4-u07-001","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":77,"stt_unit":1,"structure":"Vます– / A + すぎる","meaning_vi":"Quá mức, bỏ い cuối tính từ đuôi い","example_ja":"食べすぎました。","example_vi":"Tôi ăn nhiều quá."},
+  {"id":"jlpt-n4-u07-002","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":78,"stt_unit":2,"structure":"Vます–やすい","meaning_vi":"Dễ thực hiện","example_ja":"この字は読みやすい。","example_vi":"Chữ này dễ đọc."},
+  {"id":"jlpt-n4-u07-003","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":79,"stt_unit":3,"structure":"Vます–にくい","meaning_vi":"Khó thực hiện","example_ja":"この靴は歩きにくい。","example_vi":"Đôi giày này khó đi."},
+  {"id":"jlpt-n4-u07-004","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":80,"stt_unit":4,"structure":"Aく / Aな＋に + する","meaning_vi":"Làm cho trở nên","example_ja":"音を小さくしてください。","example_vi":"Xin vặn nhỏ âm thanh."},
+  {"id":"jlpt-n4-u07-005","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":81,"stt_unit":5,"structure":"Nしか〜ない","meaning_vi":"Chỉ có, nhấn mạnh sự ít ỏi","example_ja":"百円しかない。","example_vi":"Tôi chỉ có một trăm yên."},
+  {"id":"jlpt-n4-u07-006","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":82,"stt_unit":6,"structure":"Nばかり / Vてばかりいる","meaning_vi":"Toàn, suốt ngày chỉ","example_ja":"弟は遊んでばかりいる。","example_vi":"Em trai tôi suốt ngày chỉ chơi."},
+  {"id":"jlpt-n4-u07-007","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":83,"stt_unit":7,"structure":"数量 + も","meaning_vi":"Nhiều đến mức bất ngờ","example_ja":"三時間も待った。","example_vi":"Tôi đợi đến ba tiếng."},
+  {"id":"jlpt-n4-u07-008","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":84,"stt_unit":8,"structure":"AはBほど〜ない","meaning_vi":"A không bằng B","example_ja":"今日は昨日ほど暑くない。","example_vi":"Hôm nay không nóng bằng hôm qua."},
+  {"id":"jlpt-n4-u07-009","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":85,"stt_unit":9,"structure":"なかなか〜ない","meaning_vi":"Mãi mà không","example_ja":"バスがなかなか来ない。","example_vi":"Mãi mà xe buýt chưa đến."},
+  {"id":"jlpt-n4-u07-010","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":86,"stt_unit":10,"structure":"Aは〜が、Bは〜","meaning_vi":"Đối chiếu hai đối tượng","example_ja":"魚は食べるが、肉は食べない。","example_vi":"Tôi ăn cá nhưng không ăn thịt."},
+  {"id":"jlpt-n4-u07-011","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":87,"stt_unit":11,"structure":"Nでも","meaning_vi":"Chẳng hạn, gợi ý nhẹ","example_ja":"お茶でも飲みましょう。","example_vi":"Mình uống trà gì đó nhé!"},
+  {"id":"jlpt-n4-u07-012","level":"N4","unit":7,"unit_title_vi":"Mức độ, giới hạn và đánh giá","stt":88,"stt_unit":12,"structure":"Nずつ","meaning_vi":"Mỗi lần hoặc mỗi người một lượng đều nhau","example_ja":"一人二枚ずつ取ってください。","example_vi":"Mỗi người lấy hai tờ."}
+]

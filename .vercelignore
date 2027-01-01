@@ -34,6 +34,9 @@ next-env.d.ts
 playwright.config.ts
 seed/*
 !seed/LES-N5-001.json
+!seed/Bo-ngu-phap-JLPT-N5-N1
+seed/Bo-ngu-phap-JLPT-N5-N1/*
+!seed/Bo-ngu-phap-JLPT-N5-N1/jlpt-grammar-n5-n1.json
 !seed/bo-tu-vung-full-N5-N1
 seed/bo-tu-vung-full-N5-N1/*
 !seed/bo-tu-vung-full-N5-N1/Tu-vung-N5-N4-N3.json

@@ -68,6 +68,9 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     const pace = Object.hasOwn(dbCopy.manifest, "n3_pace_digest");
     if (!pace && await db.sql("select count(*) from hanami_private.n3_pace") !== "0")
       throw Error("Thiếu đối soát thời gian N3");
+    const includeGrammar = Object.hasOwn(dbCopy.manifest, "grammar_digest");
+    if (!includeGrammar && await db.sql("select count(*) from hanami_private.grammar_progress") !== "0")
+      throw Error("Thiếu đối soát tiến độ ngữ pháp theo tài khoản");
     const plans = Object.hasOwn(dbCopy.manifest, "n3_plan_digest");
     if (!plans && await db.sql("select count(*) from hanami_private.n3_plans") !== "0")
       throw Error("Thiếu đối soát lịch ôn N3");
@@ -98,7 +101,7 @@ export async function restoreCheck(folder, latest, identity, { check, exportRoot
     const includesStudio = Object.hasOwn(dbCopy.manifest, "studio");
     if (!includesStudio && await db.sql("select (select count(*) from hanami_private.quiz_sets)+(select count(*) from hanami_private.quiz_reports)") !== "0")
       throw Error("Thiếu đối soát quiz và kết quả trận");
-    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio, includesAssignments, includesJournal, includesWardrobe, includesRewards, includesN3, exams, retries, drills, plans, pace);
+    const before = await inspect(db, false, legacy, includesNotes, includesWordSets, includesCourse, includesMedia, includesSharing, includesTree, includesStudio, includesAssignments, includesJournal, includesWardrobe, includesRewards, includesN3, exams, retries, drills, plans, pace, includeGrammar);
     if (legacy && (await db.sql("select count(*) from hanami_private.review_presets")) !== "0")
       throw Error("Thiếu đối soát cấu hình FSRS");
     if (!includesWordSets && (await db.sql("select (select count(*) from hanami_private.word_set_placements)+(select count(*) from hanami_private.word_set_progress)")) !== "0")

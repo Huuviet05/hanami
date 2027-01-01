@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JLPT Grammar",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^jlpt-n[1-5]-u[0-9]{2}-[0-9]{3}$"
+      },
+      "level": {
+        "type": "string",
+        "minLength": 1,
+        "enum": [
+          "N5",
+          "N4",
+          "N3",
+          "N2",
+          "N1"
+        ]
+      },
+      "unit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "unit_title_vi": {
+        "type": "string",
+        "minLength": 1
+      },
+      "stt": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "stt_unit": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "structure": {
+        "type": "string",
+        "minLength": 1
+      },
+      "meaning_vi": {
+        "type": "string",
+        "minLength": 1
+      },
+      "example_ja": {
+        "type": "string",
+        "minLength": 1
+      },
+      "example_vi": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id",
+      "level",
+      "unit",
+      "unit_title_vi",
+      "stt",
+      "stt_unit",
+      "structure",
+      "meaning_vi",
+      "example_ja",
+      "example_vi"
+    ],
+    "additionalProperties": false
+  }
+}

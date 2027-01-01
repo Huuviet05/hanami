@@ -88,7 +88,7 @@ export function AccountChrome({ children, role, initialCompact, initial, summary
   const data = summary ?? progress;
   const staff = !!role && editorial(role);
   const loadProgress = !!role && !summary && path !== "/muc-tieu" && path !== "/dang-nhap";
-  const showNav = !!role || path === "/bo-tu-vung" || path === "/on-the";
+  const showNav = !!role || path === "/bo-tu-vung" || path === "/on-the" || path === "/ngu-phap" || path.startsWith("/ngu-phap/");
   const nav = { signedIn: !!role, staff, due: data?.due };
   // Keep course rendering independent of the dashboard. Only the signed-in
   // learner can request these counts, and no data is persisted in the browser.

@@ -1,0 +1,12 @@
+[
+  {"id":"jlpt-n3-u09-001","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":90,"stt_unit":1,"structure":"Nこそ","meaning_vi":"Chính, nhấn mạnh tiêu điểm","example_ja":"今年こそ合格したい。","example_vi":"Chính năm nay tôi muốn thi đỗ."},
+  {"id":"jlpt-n3-u09-002","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":91,"stt_unit":2,"structure":"Nさえ","meaning_vi":"Ngay cả","example_ja":"名前さえ忘れた。","example_vi":"Tôi quên cả tên."},
+  {"id":"jlpt-n3-u09-003","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":92,"stt_unit":3,"structure":"Nくらい / ぐらい","meaning_vi":"Cỡ đó thôi, xem nhẹ","example_ja":"水くらい自分で買える。","example_vi":"Đến nước thì tôi tự mua được."},
+  {"id":"jlpt-n3-u09-004","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":93,"stt_unit":4,"structure":"Nなど / なんか / なんて","meaning_vi":"Nêu ví dụ, khiêm nhường hoặc xem nhẹ","example_ja":"私なんかまだまだです。","example_vi":"Người như tôi còn kém lắm."},
+  {"id":"jlpt-n3-u09-005","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":94,"stt_unit":5,"structure":"AとかBとか","meaning_vi":"Kể vài ví dụ thân mật","example_ja":"パンとか果物とかを買った。","example_vi":"Tôi mua bánh mì, trái cây và vài thứ khác."},
+  {"id":"jlpt-n3-u09-006","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":95,"stt_unit":6,"structure":"AだけでなくBも","meaning_vi":"Không chỉ A mà B cũng","example_ja":"母だけでなく父も来た。","example_vi":"Cả mẹ lẫn bố đều đến."},
+  {"id":"jlpt-n3-u09-007","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":96,"stt_unit":7,"structure":"AばかりでなくBも","meaning_vi":"Không chỉ, cách nói trang trọng hơn","example_ja":"国内ばかりでなく海外でも人気だ。","example_vi":"Nổi tiếng cả trong và ngoài nước."},
+  {"id":"jlpt-n3-u09-008","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":97,"stt_unit":8,"structure":"AはもちろんBも","meaning_vi":"A đương nhiên, B cũng","example_ja":"味はもちろん香りもいい。","example_vi":"Vị đã ngon mà hương cũng thơm."},
+  {"id":"jlpt-n3-u09-009","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":98,"stt_unit":9,"structure":"S + 上に","meaning_vi":"Hơn nữa, hai tính chất cùng chiều","example_ja":"広い上に明るい。","example_vi":"Vừa rộng lại sáng."},
+  {"id":"jlpt-n3-u09-010","level":"N3","unit":9,"unit_title_vi":"Nhấn mạnh và liệt kê","stt":99,"stt_unit":10,"structure":"Aも〜ばBも〜","meaning_vi":"Vừa có A vừa có B","example_ja":"笑う人もいれば泣く人もいる。","example_vi":"Có người cười, có người khóc."}
+]

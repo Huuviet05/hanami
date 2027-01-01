@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n4-u02-001","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":13,"stt_unit":1,"structure":"Vている / Nの + 間","meaning_vi":"Suốt trong lúc","example_ja":"夏休みの間、祖母の家にいた。","example_vi":"Suốt kỳ nghỉ hè tôi ở nhà bà."},
+  {"id":"jlpt-n4-u02-002","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":14,"stt_unit":2,"structure":"Vている / Nの + 間に","meaning_vi":"Trong lúc đó có việc xảy ra","example_ja":"寝ている間に雪が降った。","example_vi":"Tuyết rơi trong lúc tôi ngủ."},
+  {"id":"jlpt-n4-u02-003","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":15,"stt_unit":3,"structure":"時点までに","meaning_vi":"Chậm nhất vào một mốc","example_ja":"金曜までに出してください。","example_vi":"Hãy nộp chậm nhất vào thứ sáu."},
+  {"id":"jlpt-n4-u02-004","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":16,"stt_unit":4,"structure":"Vます–始める","meaning_vi":"Bắt đầu làm","example_ja":"子供が歩き始めた。","example_vi":"Em bé bắt đầu biết đi."},
+  {"id":"jlpt-n4-u02-005","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":17,"stt_unit":5,"structure":"Vます–出す","meaning_vi":"Đột ngột bắt đầu","example_ja":"急に雨が降り出した。","example_vi":"Trời chợt đổ mưa."},
+  {"id":"jlpt-n4-u02-006","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":18,"stt_unit":6,"structure":"Vます–続ける","meaning_vi":"Tiếp tục làm","example_ja":"一時間走り続けた。","example_vi":"Tôi chạy liên tục một giờ."},
+  {"id":"jlpt-n4-u02-007","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":19,"stt_unit":7,"structure":"Vます–終わる","meaning_vi":"Làm xong","example_ja":"小説を読み終わった。","example_vi":"Tôi đọc xong cuốn tiểu thuyết."},
+  {"id":"jlpt-n4-u02-008","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":20,"stt_unit":8,"structure":"Vていく","meaning_vi":"Thay đổi dần từ nay về sau","example_ja":"これから暑くなっていく。","example_vi":"Từ giờ trời sẽ nóng dần."},
+  {"id":"jlpt-n4-u02-009","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":21,"stt_unit":9,"structure":"Vてくる（変化）","meaning_vi":"Đổi dần đến hiện tại","example_ja":"空が明るくなってきた。","example_vi":"Trời bắt đầu sáng dần."},
+  {"id":"jlpt-n4-u02-010","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":22,"stt_unit":10,"structure":"Vてくる（往復）","meaning_vi":"Đi làm rồi quay lại","example_ja":"パンを買ってきます。","example_vi":"Tôi đi mua bánh mì rồi về."},
+  {"id":"jlpt-n4-u02-011","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":23,"stt_unit":11,"structure":"Vていく（移動）","meaning_vi":"Làm rồi đi hoặc mang đi","example_ja":"傘を持っていきます。","example_vi":"Tôi mang ô đi."},
+  {"id":"jlpt-n4-u02-012","level":"N4","unit":2,"unit_title_vi":"Thời gian và chuyển biến","stt":24,"stt_unit":12,"structure":"V辞 / Vない + ことがある","meaning_vi":"Đôi khi có chuyện","example_ja":"時々眠れないことがある。","example_vi":"Đôi khi tôi không ngủ được."}
+]

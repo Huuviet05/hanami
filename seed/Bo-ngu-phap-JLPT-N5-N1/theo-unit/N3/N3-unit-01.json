@@ -1,0 +1,14 @@
+[
+  {"id":"jlpt-n3-u01-001","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":1,"stt_unit":1,"structure":"V / Aい / Aな＋な / Nの + うちに","meaning_vi":"Tranh thủ khi còn","example_ja":"温かいうちに飲んで。","example_vi":"Uống khi còn ấm nhé!"},
+  {"id":"jlpt-n3-u01-002","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":2,"stt_unit":2,"structure":"Vている / Nの + 最中に","meaning_vi":"Đúng lúc đang làm dở","example_ja":"会議の最中に電話が鳴った。","example_vi":"Điện thoại reo giữa cuộc họp."},
+  {"id":"jlpt-n3-u01-003","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":3,"stt_unit":3,"structure":"V辞 / Vた / Nの + 際に","meaning_vi":"Khi, vào dịp, trang trọng","example_ja":"帰国の際に寄ります。","example_vi":"Tôi sẽ ghé khi về nước."},
+  {"id":"jlpt-n3-u01-004","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":4,"stt_unit":4,"structure":"V辞 / Nの + 途中で","meaning_vi":"Giữa chừng","example_ja":"帰る途中で雨に降られた。","example_vi":"Tôi gặp mưa trên đường về."},
+  {"id":"jlpt-n3-u01-005","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":5,"stt_unit":5,"structure":"Vたとたんに","meaning_vi":"Vừa mới thì bất ngờ","example_ja":"立ったとたんに目が回った。","example_vi":"Vừa đứng lên tôi liền chóng mặt."},
+  {"id":"jlpt-n3-u01-006","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":6,"stt_unit":6,"structure":"Vたところ","meaning_vi":"Làm thử thì phát hiện","example_ja":"調べたところ、偽物だった。","example_vi":"Kiểm tra thì thấy là hàng giả."},
+  {"id":"jlpt-n3-u01-007","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":7,"stt_unit":7,"structure":"Vて初めて","meaning_vi":"Chỉ sau khi mới nhận ra","example_ja":"離れて初めて良さが分かった。","example_vi":"Xa rồi tôi mới thấy cái hay."},
+  {"id":"jlpt-n3-u01-008","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":8,"stt_unit":8,"structure":"Vてからでないと〜ない","meaning_vi":"Phải làm trước rồi mới có thể","example_ja":"見てからでないと決められない。","example_vi":"Phải xem rồi tôi mới quyết được."},
+  {"id":"jlpt-n3-u01-009","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":9,"stt_unit":9,"structure":"V辞 / Vた / Nの + ついでに","meaning_vi":"Tiện thể","example_ja":"買い物のついでに本を返した。","example_vi":"Tiện đi mua đồ tôi trả sách."},
+  {"id":"jlpt-n3-u01-010","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":10,"stt_unit":10,"structure":"V辞 / Nの + たびに","meaning_vi":"Mỗi lần","example_ja":"会うたびに元気をもらう。","example_vi":"Mỗi lần gặp bạn tôi lại thấy phấn chấn."},
+  {"id":"jlpt-n3-u01-011","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":11,"stt_unit":11,"structure":"期間ぶりに","meaning_vi":"Sau khoảng thời gian dài mới lại","example_ja":"三年ぶりに帰国した。","example_vi":"Ba năm rồi tôi mới về nước."},
+  {"id":"jlpt-n3-u01-012","level":"N3","unit":1,"unit_title_vi":"Thời điểm và trình tự","stt":12,"stt_unit":12,"structure":"V移動＋ている","meaning_vi":"Đã đi và hiện ở nơi khác","example_ja":"父は出張で東京に行っている。","example_vi":"Bố đang đi công tác ở Tokyo."}
+]
