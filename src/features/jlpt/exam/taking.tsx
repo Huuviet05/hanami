@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Clock3, LayoutGrid, Send } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,13 @@ export function Taking({ api, initial, items, display, home }: {
   const at = pos - start;
   const item = items[at];
   const book = useMemo(() => ({ asset: (name: string) => api.asset(run.id, name) }), [api, run.id]);
-  const locked = expired || busy || !!failure || listening && run.played >= items.length;
+  const heardAll = listening && run.played >= items.length;
+  const locked = expired || busy || !!failure || heardAll;
+  const submit = <Button className="w-full" disabled={!!failure || expired || busy || saving}
+    onClick={()=>confirmSubmit(true)}><Send/>{listening ? tr("Nộp bài thi") : tr("Nộp phần này")}</Button>;
+  useLayoutEffect(()=>{
+    if(heardAll) jumpTo("listening-complete");
+  },[heardAll]);
   const filled = marks.filter(Boolean).length;
   const move = (i: number) => {
     if (locked || listening) return;
@@ -92,7 +98,12 @@ export function Taking({ api, initial, items, display, home }: {
           const target=event.target.closest<HTMLElement>("[data-question]");
           if(target)setActive(Number(target.dataset.question));
         }}>
-          {!listening ? <WrittenPaper items={items} sheet={sheet} locked={locked} save={save}/> : <>
+          {!listening ? <WrittenPaper items={items} sheet={sheet} locked={locked} save={save}/> :
+            heardAll ? <section id="listening-complete" tabIndex={-1} className={s.listening}
+              style={{scrollMarginTop:"var(--timer-height,78px)"}}>
+              <p role="status" className="mb-3 font-semibold">{tr("Đã nghe hết {0} câu. Hãy nộp bài.",items.length)}</p>
+              {submit}
+            </section> : <>
             <Listening key={run.played} exam={exam} api={api} name={item.sound!}/>
             <Question key={pos} item={item} book={book} mark={marks[at]} locked={locked} choose={choose}/>
             {!item.options.some(Boolean) && <div className={s.numbers}>
@@ -111,12 +122,11 @@ export function Taking({ api, initial, items, display, home }: {
           {!listening && <button type="button" className={s.return} onClick={backToPaper}>
             <ArrowLeft size={16}/>{tr("Quay lại đề")}
           </button>}
-          {listening && <p className={s.muted}>{tr("Nghe một lượt theo thứ tự. Chọn đáp án ngay khi nghe. Không thể tua hoặc quay lại.")}</p>}
-          <SheetPanel items={items} sheet={sheet} current={listening || editing ? pos : active}
+          {listening && !heardAll && <p className={s.muted}>{tr("Nghe một lượt theo thứ tự. Chọn đáp án ngay khi nghe. Không thể tua hoặc quay lại.")}</p>}
+          <SheetPanel items={items} sheet={sheet} current={heardAll ? -1 : listening || editing ? pos : active}
             locked={locked} editing={editing} changeMode={edit} move={move} save={save}/>
           <div className={s.finish}>
-            <Button className="w-full" disabled={!!failure || expired || busy || saving}
-              onClick={()=>confirmSubmit(true)}><Send/>{listening ? tr("Nộp bài thi") : tr("Nộp phần này")}</Button>
+            {!heardAll && submit}
             <button className={s.minor} disabled={busy || saving || !!failure} onClick={() => {
               if (confirm(tr("Bỏ lượt thi này? Bạn sẽ không nhận được điểm."))) void action("abort");
             }}>{tr("Bỏ lượt thi")}</button>

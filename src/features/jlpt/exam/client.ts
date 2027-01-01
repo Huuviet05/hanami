@@ -1,4 +1,4 @@
-import type { Item, Lobby, Run } from "./model";
+import { examDeadline, type Item, type Lobby, type Run, type Timing } from "./model";
 
 export class ExamError extends Error {
   constructor(public status: number) { super("Exam request failed"); }
@@ -20,10 +20,8 @@ export function examApi(account: string, drill = false) {
     async list(offset = 0): Promise<Lobby> { return (await request({ op: "list", offset })).json(); },
     async send(cmd: object) {
       const sent = performance.now();
-      const { run, items }: { run: Run; items?: Item[] } = await (await request(cmd)).json();
-      const received = performance.now();
-      // Account for round-trip latency without trusting the wall clock of the device.
-      const until = received + Date.parse(run.deadline) - Date.parse(run.now) - (received - sent) / 2;
+      const { run, items, timing }: { run: Run; items?: Item[]; timing?: Timing } = await (await request(cmd)).json();
+      const until = examDeadline(run, sent, performance.now(), timing);
       return { run, items, until };
     },
     async asset(id: string, name: string) { return (await request({ op: "asset", id, name },drill ? "coach" : "exam")).blob(); },

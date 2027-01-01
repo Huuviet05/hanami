@@ -54,6 +54,17 @@ export function validatePaper(items: Item[], period: Session) {
   if ([...texts.values()].join() !== groups) throw Error("Incomplete passage");
 }
 
+export type Timing = { before: number; after: number };
+
+export function examDeadline(run: Pick<Run,"deadline"|"now">, sent: number, received: number, timing?: Timing) {
+  const rtt = received - sent;
+  const valid = timing && timing.before >= 0 && timing.after >= 0 && timing.before + timing.after <= rtt;
+  // Estimate only the unknown network and database round trip symmetrically.
+  // Keep the whole computation on the monotonic clock of the current tab.
+  const sampled = (sent + received + (valid ? timing.before - timing.after : 0)) / 2;
+  return sampled + (Date.parse(run.deadline) - Date.parse(run.now));
+}
+
 export function clock(seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
   return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");

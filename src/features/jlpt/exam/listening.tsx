@@ -56,7 +56,6 @@ export function Listening({ api, exam, name }: { api: Api; exam: ReturnType<type
     if (el) void el.play().catch(() => set("ready"));
   }
 
-  if (run.played === total) return <p>{tr("Đã nghe hết {0} câu. Hãy nộp bài.", total)}</p>;
   return <div className={s.listening}>
     <audio ref={audio} preload="auto"
       onLoadedMetadata={e => {

@@ -1442,3 +1442,14 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Trước khi nộp, hộp xác nhận nhắc số câu trống, cờ và thời gian còn lại. Đóng hộp để tiếp tục làm bài. Giữ hạn giờ, khóa phần và chấm bài trên máy chủ. Không thay đổi đề, đáp án, dữ liệu cũ hay cấu trúc cơ sở dữ liệu.
 - Đạt lint, typecheck, build, 281 kiểm thử tự động và 9 ca Chrome N3. Đã kiểm tra các nhóm câu trong 29 kỳ và phiên bản cũ, chọn và xóa đáp án, lọc, tải lại, không lộ đáp án đúng, chuyển phần, phiếu nghe chỉ đọc, bàn phím, 360/820/1440 px, chế độ tối và phóng chữ 200%.
 - Beta `1fa33f9` đạt 50 kiểm tra. Dùng phiên của học viên tạm trên Chrome với kỳ 12/2024. Đổi đáp án trên phiếu, tải lại, vào lại bài, kiểm tra lựa chọn, cờ và lọc, hủy xác nhận rồi nộp, kiểm tra 7 nhóm ngữ pháp và đọc hiểu, quay từ đoạn đọc về câu 23, chuyển sang nghe và xác nhận tệp đầu phát được. Chưa chạy trọn 140 phút, chưa dùng điện thoại vật lý. Đã thu hồi phiên, xóa đúng học viên tạm và kiểm tra không còn hồ sơ, lượt thi, buổi luyện, lịch hay số đo thử.
+
+<a id="n3-full-run"></a>
+
+### Thi thử N3 · Kiểm thử trọn 140 phút trên Beta · 01–02/01/2027
+
+- Lượt chính chạy trên Beta `1fa33f9` với học viên tạm và đề 12/2024, từ 21:48 đến 00:08 giờ Việt Nam. Để từng phần tự hết hạn, không chỉnh đồng hồ, không rút ngắn thời gian. Máy chủ ghi 1.800, 4.200 và 2.400 giây. Thời gian chuyển phần nằm ngoài 140 phút.
+- Dùng Chrome mô phỏng cảm ứng 360 × 800, 390 × 844 và ngang 812 × 375, kiểm tra chế độ tối, cỡ chữ 200%, chuyển giữa đề và phiếu, hủy nộp, đổi lựa chọn, đánh dấu, lọc, đi tới đoạn đọc và quay về câu hỏi. Sau hai lần mở lại, bài giữ 8 rồi 43 lựa chọn và đúng hạn ban đầu. Chưa dùng điện thoại vật lý hay kiểm tra đăng nhập Google.
+- Một lần bấm phát cho 28 đoạn ở tốc độ 1×. Cả 28 phát đến cuối, không ghi nhận dừng đệm giữa đoạn. Tổng thời lượng MP3 khoảng 25 phút 12 giây. Tính cả chuyển câu, đồng hồ còn 11 phút 24 giây sau đoạn cuối. Kiểm tra giải mã và tín hiệu âm thanh bằng phần mềm, chưa nghe qua loa thật.
+- Đã lưu 101/101 lựa chọn định sẵn để thử chấm. Sau khi nộp, 101 đáp án khớp bản lưu cùng phiên bản của đề. Tính lại được 27/101, gồm từ vựng 8/35, ngữ pháp 7/22, đọc 4/16 và nghe 8/28, đúng với giao diện và máy chủ. Mở lại lịch sử thấy 140:00, đúng điểm và xem được lời giải. Đây là dữ liệu thử kỹ thuật.
+- Sửa ba vấn đề quan sát được. Khi mạng trở lại trước hạn, tự thử lưu một lần nếu còn thay đổi chưa ghi trong tab. Hết giờ thì đọc kết quả máy chủ, không chuyển đáp án lưu trễ sang phần mới. Đồng hồ bù thời gian chuẩn bị và tải đề ở máy chủ để giảm sai lệch khi vào bài. Khi nghe xong, chuyển tiêu điểm đến thông báo và nút nộp ngay phía trên phiếu.
+- Bản sửa đạt lint, typecheck, build, 282 kiểm thử tự động và 10 ca Chrome N3 trong môi trường cách ly, gồm mất mạng cả trước và sau hạn, tải lại bài, xác nhận nộp sau khi hết âm thanh. Không thay đổi dữ liệu đề, quy tắc tính điểm hoặc schema.

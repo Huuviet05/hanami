@@ -24,6 +24,7 @@ const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options"
 const reply = (status: number, body: unknown = {}) => Response.json(body, { status, headers });
 
 export async function POST(req: Request) {
+  const arrived = performance.now();
   const env = settings();
   if (!env) return reply(503);
   if (req.headers.get("origin") !== env.origin) return reply(403);
@@ -37,9 +38,11 @@ export async function POST(req: Request) {
     if (!user) return reply(401);
     if (user.id !== account) return reply(403);
     const timed=("activity" in cmd && cmd.activity?.length && ["save","advance","finish"].includes(cmd.op));
-    const data = timed ? await rpc(user,env,{...cmd,mode:"exam"},"n3_timed") :
-      await rpc(user, env, cmd.op === "start" ? { ...cmd, ...await prepare(env, cmd.period) }
-      : cmd.op === "asset" ? { op: "read", id: cmd.id } : cmd);
+    const payload = cmd.op === "start" ? { ...cmd, ...await prepare(env, cmd.period) }
+      : cmd.op === "asset" ? { op: "read", id: cmd.id } : cmd;
+    const dispatched = performance.now();
+    const data = timed ? await rpc(user,env,{...cmd,mode:"exam"},"n3_timed") : await rpc(user,env,payload);
+    const returned = performance.now();
     if (data.error) return reply(data.error === "conflict" ? 409 : data.error === "missing" ? 404 :
       data.error === "invalid" ? 400 : 403);
     if (cmd.op === "list") return reply(200, data);
@@ -48,9 +51,14 @@ export async function POST(req: Request) {
       const blob = await media(env, run, cmd.name);
       return blob ? new Response(blob, { headers: { ...headers, "Content-Type": blob.type } }) : reply(403);
     }
-    if (cmd.op === "read" || cmd.op === "start" || cmd.op === "next" || run.status === "done") {
-      return reply(200, { run, items: await questions(env, run) });
-    }
-    return reply(200, { run });
+    const items = cmd.op === "read" || cmd.op === "start" || cmd.op === "next" || run.status === "done"
+      ? await questions(env, run) : undefined;
+    // The database timestamp lies inside the RPC, not halfway through loading
+    // a paper. Report only the time spent before and after that RPC.
+    const timing = {
+      before: Math.round(dispatched - arrived),
+      after: Math.round(performance.now() - returned),
+    };
+    return reply(200, { run, items, timing });
   } catch { return reply(503); }
 }

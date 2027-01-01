@@ -97,7 +97,13 @@ export function n3Store(path: string, variant: "default"|"readiness"|"empty"|"lo
       streak = Number(cmd.mark === key[cmd.index]);
       return { revision:++revision, streak, correct:key[cmd.index] };
     },
-    expire() { exam.deadline = new Date(0).toISOString(); },
+    finishAudio() {
+      if (exam.stage!==2) throw Error("Not listening");
+      exam.played=28;
+      exam.pos=100;
+      exam.revision++;
+    },
+    expire(inMs=0) { exam.deadline = new Date(inMs ? Date.now()+inMs : 0).toISOString(); },
     exam(cmd: { op:string; period:string; edition?:number; marks:number[]; pos:number; flags:number[]; solution:number[] }) {
       const now = new Date().toISOString();
       if (exam.status === "done") {

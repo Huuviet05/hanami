@@ -8,7 +8,7 @@ import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
 import { openSessions, sessionBook } from "../src/features/jlpt/session/cache.ts";
 import { sections } from "../src/features/jlpt/workbook/plan.ts";
 import { bookletItem, toggleMark } from "../src/features/jlpt/exam/answer-sheet.ts";
-import { periods, range, minutes, clock, stats, sliceSheet, validatePaper } from "../src/features/jlpt/exam/model.ts";
+import { periods, range, minutes, clock, examDeadline, stats, sliceSheet, validatePaper } from "../src/features/jlpt/exam/model.ts";
 
 test("N3 mock exams only cover complete dated sets and preserve section boundaries", () => {
   assert.equal(periods.length, 29);
@@ -229,4 +229,14 @@ test("N3 answer sheet · filling, changing and clearing use section offsets with
   assert.deepEqual(toggleMark({...sheet,marks:first},1,2),[2,2,3]);
   assert.deepEqual(toggleMark({...sheet,marks:first},1,4),sheet.marks);
   assert.deepEqual(sheet,{marks:[2,0,3],pos:36,flags:[36]});
+});
+
+test("N3 clock · slow paper preparation and slow reads do not distort the same server deadline",()=>{
+  const run={deadline:"2027-01-01T04:30:00Z",now:"2027-01-01T04:00:00Z"};
+  const target=1800000+2100;
+  assert.equal(examDeadline(run,0,2200,{before:2000,after:0}),target);
+  assert.equal(examDeadline(run,2000,4200,{before:0,after:2000}),target);
+  assert.equal(examDeadline(run,2000,2200),target);
+  assert.equal(examDeadline(run,2000,2200,{before:300,after:0}),target);
+  assert.equal(examDeadline({...run,now:run.deadline},1802000,1802200),target);
 });

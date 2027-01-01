@@ -343,6 +343,75 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await expect(btn("Nộp bài thi")).toBeEnabled();
   await fit(page);
   await examShot(page,"exam-listening");
+  state.n3!.finishAudio();
+  await page.goto("/jlpt/n3/thi-thu?luot="+data.run.id);
+  await expect(page.locator("#listening-complete")).toBeFocused();
+  await expect(btn("Nộp bài thi")).toBeInViewport({ratio:1});
+  await expect(page.locator("audio")).toHaveCount(0);
+  await expect(sheet.locator("[aria-current]")).toHaveCount(0);
+  await btn("Nộp bài thi").click();
+  await expect(page.getByRole("dialog",{name:"Nộp bài thi N3?"})).toBeVisible();
+  await btn("Quay lại làm bài").click();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await fit(page);
+});
+
+test("Thi thử N3 · tự tiếp tục lưu sau mất mạng và giữ hạn giờ", async ({page}) => {
+  const pack=process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack,"Requires the approved N3 session data");
+  state.n3=n3Store(pack!);
+  await login(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/jlpt/n3/thi-thu");
+  const btn=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.getByLabel("Chọn kỳ thi").selectOption("2021-12");
+  await btn("Thử loa").click();
+  await page.getByLabel(/Tôi nghe rõ/).check();
+  const event=(op:string)=>page.waitForResponse(r=>r.url().endsWith("/api/v1/jlpt/exam")&&r.request().postDataJSON()?.op===op,{timeout:12000});
+  const initial=event("start");
+  await btn("Bắt đầu thi").click();
+  const {run}=await (await initial).json();
+  const first=page.locator("[data-question]").first().getByRole("group").getByRole("button").nth(2);
+  await first.waitFor();
+  await page.context().setOffline(true);
+  try {
+    await first.press("Space");
+    await expect(btn("Lưu lại")).toBeVisible();
+    await expect(first).toHaveAttribute("aria-pressed","true");
+    await expect(btn("Nộp phần này")).toBeDisabled();
+  } finally {
+    await page.context().setOffline(false);
+  }
+  await expect(btn("Nộp phần này")).toBeEnabled({timeout:8000});
+  await expect(btn("Lưu lại")).toHaveCount(0);
+  const read=event("read");
+  await page.goto("/jlpt/n3/thi-thu?luot="+run.id);
+  const restored=await (await read).json();
+  expect(restored.run.deadline).toBe(run.deadline);
+  expect(restored.run.marks[0]).toBe(3);
+  await expect(first).toHaveAttribute("aria-pressed","true");
+  await fit(page);
+
+  // Only this local fixture shortens the deadline. Coming back online after it
+  // expires should read the locked section, never replay an unaccepted choice.
+  state.n3!.expire(6000);
+  await page.reload();
+  const second=page.locator("[data-question]").nth(1).getByRole("group").getByRole("button").first();
+  await second.waitFor();
+  await page.context().setOffline(true);
+  let lateSaves=0;
+  try {
+    await second.press("Space");
+    await expect(btn("Lưu lại")).toBeVisible();
+    await expect(page.getByRole("timer")).toHaveText("00:00",{timeout:10000});
+    page.on("request",r=>{
+      if(r.url().endsWith("/api/v1/jlpt/exam")&&r.postDataJSON()?.op==="save")lateSaves++;
+    });
+  } finally {
+    await page.context().setOffline(false);
+  }
+  await expect(btn("Bắt đầu phần thi")).toBeVisible({timeout:9000});
+  expect(lateSaves).toBe(0);
 });
 
 test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi", async ({page}) => {

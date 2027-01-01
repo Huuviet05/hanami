@@ -15,6 +15,7 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
   const local = useRef(sheet);
   const pending = useRef<Sheet | null>(null);
   const queue = useRef<Promise<boolean> | null>(null);
+  const reconnect = useRef(false);
   const locked = useRef(false);
   const expired = seconds <= 0;
   const listeningIndex=sheet.pos-range(run.period,run.stage)[0];
@@ -33,7 +34,7 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
   }, [display, initial.run.stage]);
 
   const read = useCallback(async (force = false) => {
-    if (locked.current || (!force && (pending.current || queue.current))) return;
+    if (locked.current || queue.current || (!force && pending.current)) return;
     locked.current = true;
     setBusy(true);
     try {
@@ -55,7 +56,9 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     function update() {
       const left = Math.ceil((current.current.until - performance.now()) / 1000);
       tick(left);
-      if (left <= 0 && !checking && !locked.current && !queue.current && !failure) {
+      // A failed save cannot keep a timed section open. At the deadline the
+      // server decides what was received. Never replay old marks into the next part.
+      if (left <= 0 && !checking && !locked.current && !queue.current && navigator.onLine && failure !== "action") {
         checking = true;
         void read(true).finally(() => { checking = false; });
       }
@@ -71,7 +74,11 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
       if (pending.current || queue.current) event.preventDefault();
     }
     document.addEventListener("visibilitychange", visible);
-    const check = () => { setOffline(!navigator.onLine); if (navigator.onLine) visible(); };
+    const check = () => {
+      reconnect.current = navigator.onLine;
+      setOffline(!navigator.onLine);
+      if (navigator.onLine) visible();
+    };
     window.addEventListener("online", check);
     window.addEventListener("offline", check);
     window.addEventListener("beforeunload", guard);
@@ -91,6 +98,10 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
     const write = async () => {
       try {
         while (pending.current) {
+          if (performance.now() >= current.current.until) {
+            fail("network");
+            return false;
+          }
           const snapshot: Sheet = pending.current;
           const { id, revision } = current.current.run;
           const activity=pace.snapshot();
@@ -105,9 +116,21 @@ export function useExam(api: Api, initial: PageData, display: (next: PageData) =
         return false;
       } finally { queue.current = null; setSaving(false); }
     };
-    queue.current = write();
+    queue.current = Promise.resolve().then(write);
     return queue.current;
   }, [api, receive, pace]);
+
+  useEffect(() => {
+    // A disconnect may finish rejecting an in-flight fetch after the browser
+    // comes back online. Wait for that write, then try just once per reconnect.
+    if (!reconnect.current || offline || saving || busy) return;
+    reconnect.current = false;
+    if (failure === "action") {
+      void read(true);
+    } else if (failure === "network" && pending.current && performance.now() < current.current.until) {
+      void flush();
+    }
+  }, [offline, saving, busy, failure, flush, read]);
 
   const save = useCallback((patch: Partial<Sheet> | ((sheet: Sheet) => Partial<Sheet>)) => {
     if (locked.current || expired || failure === "conflict" || failure === "action") return;
