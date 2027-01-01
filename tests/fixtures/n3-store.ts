@@ -7,7 +7,7 @@ import { directory } from "../../src/features/jlpt/session/catalog";
 
 type RecordDraft = { period: string; subject: string; revision: number; marks: number[]; at: number };
 
-export function n3Store(path: string) {
+export function n3Store(path: string, variant: "default"|"readiness"|"empty"|"locked"="default") {
   // Fake metadata, never a substitute question or answer key. The server
   // selects the actual items from the same verified archive as production.
   const papers:Paper[] = (["2022-12","2021-12"] as const).map((period,i)=>({
@@ -17,6 +17,11 @@ export function n3Store(path: string) {
   const calendar={today:"2027-01-04",zone:"Asia/Ho_Chi_Minh",budget:15,revision:0,
     goal:null as Record<string,unknown>|null,learned:[]};
   for (const [i,p] of papers.entries()) p.ended="2027-01-0"+(4-i)+"T08:00:00Z";
+  if(variant==="empty") papers.length=0;
+  if(variant==="readiness") for(const p of papers) {
+    p.elapsed=[1750,4100,2400];
+    p.states=p.states.slice(0,61)+"WWWWWW"+p.states.slice(67);
+  }
   let drill:Drill|undefined;
   let answerKey:number[]=[];
   const objects = readObjects(path, directory);
@@ -56,8 +61,9 @@ export function n3Store(path: string) {
     },
     coach(cmd:{op:string;id:string;source_id:string;period:Paper["period"];kind:Kind;
       positions:number[];solution:number[];marks:number[];revision:number}) {
+      if (cmd.op==="overview" && variant==="locked") return {error:"locked"};
       if (cmd.op==="overview") return {papers,drills:drill?[drill]:[],excluded:[],
-        activity:{[papers[0].id]:[50000,40000,60000,...Array(98).fill(0)]}};
+        activity:papers.length?{[papers[0].id]:[50000,40000,60000,...Array(98).fill(0)]}:{}};
       if (cmd.op==="create" && !drill) {
         answerKey=cmd.solution;
         drill={id:randomUUID(),source_id:cmd.source_id,period:cmd.period,edition:1,kind:cmd.kind,

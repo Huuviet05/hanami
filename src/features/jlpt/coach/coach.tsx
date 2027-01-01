@@ -45,6 +45,7 @@ export function Coach({owner,kind,source}:{owner:string;kind?:Kind;source?:strin
   if(page) return <Practice key={page.drill.id} api={api} initial={page} home={home}/>;
   return <div className={s.root}>
     <nav><Link href="/jlpt/n3/thi-thu"><ArrowLeft size={17}/>{tr("Thi thử JLPT N3")}</Link>
+      <Link href="/jlpt/n3/san-sang">{tr("Sẵn sàng thi N3")}</Link>
       <Link href="/jlpt/n3/lich-on">{tr("Lịch ôn thi N3")}</Link>
       <Link href="/so-loi/n3">{tr("Sổ lỗi thi thử N3")}<ArrowRight size={17}/></Link></nav>
     <h1>{tr("Năng lực N3")}</h1>

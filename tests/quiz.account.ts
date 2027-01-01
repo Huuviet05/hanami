@@ -384,6 +384,76 @@ test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi",
   await expect(page.getByRole("status").filter({hasText:"Chưa trả lời"})).toBeVisible();
 });
 
+test("Sẵn sàng N3 · kỹ năng, chiến lược theo đồng hồ và luyện đúng dạng",async({page})=>{
+  const pack=process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack || !process.env.HANAMI_N3_SOLUTIONS,"Requires verified N3 archive");
+  state.n3=n3Store(pack!,"readiness");
+  await login(page);
+  await page.goto("/jlpt/n3/thi-thu");
+  const request=page.waitForResponse(r=>r.url().endsWith("/api/v1/jlpt/planner")&&r.request().postDataJSON()?.op==="readiness");
+  await page.getByRole("link",{name:"Sẵn sàng thi N3"}).click();
+  const response=await request;
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  const report=await response.json();
+  expect(report).toMatchObject({level:"skills",primary:"R",mode:0,complete:2});
+  expect(JSON.stringify(report)).not.toMatch(/"(activity|states|key|marks|solution|positions|papers|drills)":/);
+  await expect(page.getByRole("heading",{name:"Ưu tiên đọc hiểu"})).toBeVisible();
+  const focus=page.getByRole("heading",{name:"Đọc đoạn vừa"});
+  await expect(focus).toBeVisible();
+  await expect(page.getByText(/Còn 1 câu trống ở những lượt sát giờ/)).toBeVisible();
+  await fit(page);
+  await capture(page,"n3-ready-desk");
+  await expect(page.getByText("62,5%")).toBeVisible();
+  await page.getByRole("link",{name:"Xem cảnh báo thời gian"}).press("Enter");
+  await expect(page.locator("#n3-time")).toBeFocused();
+  await page.getByRole("button",{name:/Từ vựng Đúng/}).press("Enter");
+  await expect(focus).toHaveCount(0);
+  await page.getByRole("button",{name:/Đọc hiểu Đúng/}).press("Space");
+  await expect(focus).toBeVisible();
+  await page.setViewportSize({width:360,height:800});
+  await page.getByRole("button",{name:/Soát kỹ/}).press("Space");
+  await expect(page.getByText(/Còn .* chuyển sang đọc hiểu. Còn 07:00/)).toBeVisible();
+  await page.getByText("Hanami đánh giá thế nào?").press("Enter");
+  await expect(page.getByText("Các lượt đã dùng")).toBeVisible();
+  await page.evaluate(()=>document.documentElement.classList.add("dark"));
+  await fit(page);
+  await capture(page,"n3-ready");
+  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+  await fit(page);
+  await page.getByRole("link",{name:/Xem bài luyện 3 câu/}).click();
+  await expect(page.getByRole("button",{name:"Luyện 3 câu mới"})).toBeVisible();
+  await expect(page).toHaveURL(/dang=R2&luot=/);
+  for(const [value,title] of [["en","Exam time allocation"],["ja","試験の時間配分"]]){
+    await page.context().addCookies([{name:"hanami-language",value,url:new URL(page.url()).origin}]);
+    await page.goto("/jlpt/n3/san-sang");
+    await expect(page.getByRole("heading",{name:title})).toBeVisible();
+    await fit(page);
+  }
+});
+
+test("Sẵn sàng N3 · phiên riêng, chưa có bài, lỗi tạm thời và khóa giữa giờ thi",async({page})=>{
+  const pack=process.env.HANAMI_N3_SESSIONS;
+  test.skip(!pack,"Requires verified N3 archive");
+  state.n3=n3Store(pack!,"empty");
+  await login(page);
+  const api="/api/v1/jlpt/planner";
+  await page.route("**"+api,r=>r.fulfill({status:503,json:{}}),{times:1});
+  await page.goto("/jlpt/n3/san-sang");
+  await page.getByRole("button",{name:"Thử lại"}).click();
+  await expect(page.getByRole("heading",{name:"Bắt đầu với một đề N3"})).toBeVisible();
+  const wrong=await page.evaluate(async ({api,account})=>(await fetch(api,{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"readiness",account})})).status,
+  {api,account:randomUUID()});
+  expect(wrong).toBe(403);
+  state.n3=n3Store(pack!,"locked");
+  const request=page.waitForResponse(r=>r.url().endsWith(api));
+  await page.reload();
+  expect((await request).status()).toBe(423);
+  await expect(page.getByText(/Hãy kết thúc lượt thi đang mở/)).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Bốn kỹ năng"})).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Phòng thi N3"})).toBeVisible();
+});
+
 test("Lịch ôn thi N3 · xem trước, dời lịch, đồng bộ, đổi dạng và mở buổi luyện",async({page})=>{
   const pack=process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack || !process.env.HANAMI_N3_SOLUTIONS,"Requires verified N3 archive");

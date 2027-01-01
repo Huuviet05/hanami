@@ -66,6 +66,9 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
       className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent hover:underline">
       <ChartNoAxesCombined size={18}/>{tr("So sánh nhiều kỳ và luyện cùng dạng")}<ArrowRight size={16}/>
     </Link>}
+    {!retry && <Link href="/jlpt/n3/san-sang" className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent sm:ml-6">
+      {tr("Sẵn sàng thi N3")}<ArrowRight size={16}/>
+    </Link>}
     {!retry && <Analysis run={run} items={items} open={g => { start("all"); focus(g); }}/>}
     {(wrong.length > 0 || blank.length > 0) && <div className={s.row + " my-4 border-b border-line pb-3"}>
       <p className={s.muted}>{tr("Câu sai và câu bỏ trống đã vào Sổ lỗi N3. Luyện trong sổ để lưu tiến độ.")}</p>

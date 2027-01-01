@@ -71,6 +71,7 @@ export function Planner({owner}:{owner:string}) {
   return <div className={s.root}>
     <nav>
       <Link href="/jlpt/n3/thi-thu"><ArrowLeft size={17}/>{tr("Thi thử JLPT N3")}</Link>
+      <Link href="/jlpt/n3/san-sang">{tr("Sẵn sàng thi N3")}</Link>
       <Link href="/jlpt/n3/nang-luc"><ChartNoAxesCombined size={18}/>{tr("Năng lực N3")}</Link>
     </nav>
     <h1>{tr("Lịch ôn thi N3")}</h1>
