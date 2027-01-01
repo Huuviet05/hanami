@@ -1425,3 +1425,10 @@ Mốc trên GitHub trước đợt này là `68060e9`. Máy có mã học từ v
 - Phân biệt câu sai với câu bỏ trống. Chọn một kỹ năng để tìm dạng thường sai trong các dạng đã trả lời ít nhất 5 câu. Mở buổi luyện từ kho đã kiểm tra, tiếp tục buổi đang dở hoặc quay lại Sổ lỗi.
 - Nhận diện nộp sát giờ, còn câu trống và dự báo vượt giờ. Có ba phương án chia thời gian làm bài và soát bài, mốc chuyển sang đọc hiểu tính theo đồng hồ đếm ngược. Phần nghe theo nhịp phát. Không thay đổi thời hạn thi, điểm, lịch ôn hoặc FSRS.
 - Kiểm tra cục bộ đạt lint, build, typecheck, 279 ca tự động và 9 ca Chrome N3. Đã thử các mốc của 29 kỳ, thi lại, dữ liệu cũ, nộp quá nhanh, sát giờ và thiếu thời gian. Kiểm tra tài khoản khác, khóa khi đang thi, tải lại sau lỗi, bàn phím, màn hình máy tính, 360 px, phóng chữ 200%, chế độ tối và bản dịch Anh, Nhật.
+
+### Kiểm tra đợt 15.9 trên Beta
+
+- Đã phát hành mã `80196e4` trên Vercel. Đạt 50 kiểm tra Beta, trong đó khách mở báo cáo được chuyển tới đăng nhập.
+- Dùng học viên kỹ thuật tạm qua phiên Hanami, nộp hai kỳ 12/2020 và 12/2021 bằng lựa chọn kiểm thử. Kiểm tra trạng thái chưa có bài, sai tài khoản (403), khóa báo cáo trong khi thi (423) và cần thêm kỳ sau lần nộp đầu tiên.
+- Cả hai lượt được 95/101. Báo cáo tính đúng 190/202, ưu tiên đọc hiểu với 20/32 câu đúng (62,5%) và nhận diện 12 câu sai thuộc dạng đọc đoạn vừa. Kiểm tra chuyển kỹ năng, chọn phương án soát kỹ và mở xem trước nhóm 3 câu đúng dạng. Kết quả không thay đổi sau khi xem. Thời lượng nộp nhanh bị loại đúng quy tắc. Tình huống sát giờ và dự báo vượt giờ được kiểm tra cách ly.
+- Thử Chrome máy tính và khung nhìn 360 px, bàn phím, tăng chữ 200%. Chưa thử điện thoại vật lý hoặc đăng nhập Google trong đợt này. Đã thu hồi phiên, xóa đúng một học viên kỹ thuật và kiểm tra bằng mã tài khoản cùng mã hai lượt thi. Không còn tài khoản, hồ sơ, phiên, lượt thi, buổi luyện, số đo hay lịch thử.
