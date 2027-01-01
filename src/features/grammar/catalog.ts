@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { annotateGrammar } from "./annotations";
+import { connectContrasts } from "./contrasts";
 import { normalizeJa, stripVietnameseDiacritics } from "../content/shared/text";
 import {
   GRAMMAR_LEVELS,
@@ -44,7 +46,7 @@ export function buildGrammarCatalog(raw: unknown) {
     seenIds.add(row.id);
   }
 
-  const entries = [...parsed].sort(
+  const entries = parsed.map(annotateGrammar).sort(
     (a, b) => levelOrder[a.level] - levelOrder[b.level] || a.stt - b.stt || a.stt_unit - b.stt_unit,
   );
 
@@ -92,6 +94,7 @@ export function buildGrammarCatalog(raw: unknown) {
     return { level, count, unit_count: units.length, units };
   });
 
+  connectContrasts(byId);
   const orderedUnits = levels.flatMap((lv) => lv.units);
   const unitIndexByKey = new Map(orderedUnits.map((u, i) => [u.key, i]));
 

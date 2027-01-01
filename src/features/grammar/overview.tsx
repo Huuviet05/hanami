@@ -29,6 +29,7 @@ import {
   courseProgressStats,
   grammarDetailHref,
   grammarFocusHref,
+  grammarPracticeHref,
   grammarUnitHref,
   levelProgress,
   parseGrammarLevel,
@@ -43,6 +44,7 @@ import { useGrammarProgress } from "./use-grammar-progress";
 import { GuestGrammarImport } from "./guest-grammar-import";
 import {
   FavoriteButton,
+  ExampleSentence,
   GrammarFormula,
   HighlightText,
   LevelBadge,
@@ -701,7 +703,7 @@ export function GrammarOverview({
                                 className="group inline-block w-fit"
                               >
                                 <GrammarFormula
-                                  text={item.structure}
+                                  entry={item}
                                   query={debouncedQuery}
                                   className="text-lg font-bold group-hover:text-accent sm:text-xl"
                                 />
@@ -710,9 +712,7 @@ export function GrammarOverview({
                                 <HighlightText text={item.meaning_vi} query={debouncedQuery} />
                               </p>
                               <div className="grm-example-box mt-1">
-                                <p lang="ja" className="text-sm leading-7 sm:text-base">
-                                  <HighlightText text={item.example_ja} query={debouncedQuery} />
-                                </p>
+                                <ExampleSentence parts={item.sentence} query={debouncedQuery} className="text-sm leading-7 sm:text-base" />
                                 <p className="text-xs leading-5 text-muted sm:text-sm">
                                   <HighlightText text={item.example_vi} query={debouncedQuery} />
                                 </p>
@@ -843,21 +843,24 @@ export function GrammarOverview({
                         Unit {String(preview.unit).padStart(2, "0")} · {preview.unit_title_vi}
                       </Link>
                     </div>
-                    <GrammarFormula text={preview.structure} className="text-2xl font-bold sm:text-[1.9rem]" />
+                    <GrammarFormula entry={preview} className="text-2xl font-bold sm:text-[1.9rem]" />
                     <p className="text-sm text-muted">{preview.meaning_vi}</p>
                   </div>
                   <div className="grm-preview-example">
-                    <p lang="ja" className="text-lg font-medium leading-relaxed">{preview.example_ja}</p>
+                    <ExampleSentence parts={preview.sentence} className="text-lg font-medium leading-relaxed" />
                     <p className="text-sm text-muted">{preview.example_vi}</p>
                   </div>
-                  <Link
-                    href={grammarFocusHref(preview.level, preview.unit, { id: preview.id })}
-                    onClick={rememberScroll}
-                    className={buttonVariants()}
-                  >
-                    <Play size={16} fill="currentColor" aria-hidden="true" />
-                    {resume ? tr("Tiếp tục học") : tr("Bắt đầu học")}
-                  </Link>
+                  <div className="grid gap-2">
+                    <Link href={grammarFocusHref(preview.level, preview.unit, { id: preview.id })}
+                      onClick={rememberScroll} className={buttonVariants()}>
+                      <Play size={16} fill="currentColor" aria-hidden="true" />
+                      {resume ? tr("Tiếp tục học") : tr("Bắt đầu học")}
+                    </Link>
+                    <Link href={grammarPracticeHref(preview.level, preview.unit, preview.id)}
+                      onClick={rememberScroll} className={buttonVariants({ variant: "outline" })}>
+                      <PenLine size={16} aria-hidden="true" />{tr("Luyện đặt câu")}
+                    </Link>
+                  </div>
                 </section>
               )}
 
@@ -1108,13 +1111,11 @@ export function GrammarOverview({
                             <StatusPill state={st} />
                           </div>
                           <Link href={grammarDetailHref(item.id)} onClick={rememberScroll} className="w-fit hover:text-accent">
-                            <GrammarFormula text={item.structure} />
+                            <GrammarFormula entry={item} />
                           </Link>
                           <p className="text-sm font-medium">{item.meaning_vi}</p>
                           <div className="grm-example-box mt-1">
-                            <p lang="ja" className="text-sm leading-7 sm:text-base">
-                              {item.example_ja}
-                            </p>
+                            <ExampleSentence parts={item.sentence} className="text-sm leading-7 sm:text-base" />
                             <p className="text-xs leading-5 text-muted sm:text-sm">{item.example_vi}</p>
                           </div>
                         </div>

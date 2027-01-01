@@ -21,6 +21,7 @@ import { Start } from "@/features/study/catalog";
 import {
   grammarDetailHref,
   grammarFocusHref,
+  grammarPracticeHref,
   grammarUnitHref,
   unitProgress,
   type GrammarEntry,
@@ -31,14 +32,15 @@ import { useGrammarProgress } from "./use-grammar-progress";
 import { GuestGrammarImport } from "./guest-grammar-import";
 import {
   ExampleSentence,
+  PatternComparison,
   FavoriteButton,
   GrammarFormula,
   LevelBadge,
   MasteredButton,
   NotationContent,
   SpeakJapaneseButton,
+  spokenExample,
   StatusPill,
-  useGrammarReadings,
 } from "./ui-parts";
 
 export type RelatedLessonItem = {
@@ -73,8 +75,6 @@ export function GrammarDetailView({
   const [showFurigana, setShowFurigana] = useState(defaultFurigana);
   const [showTranslation, setShowTranslation] = useState(true);
 
-  const singleList = useMemo(() => [entry], [entry]);
-  const { readings, pending: furiganaPending, failed: furiganaFailed, retry: retryFurigana } = useGrammarReadings(singleList, showFurigana);
 
   const { recordPosition } = prog;
 
@@ -161,7 +161,7 @@ export function GrammarDetailView({
                 {entry.structure} — {entry.meaning_vi}
               </h1>
               <GrammarFormula
-                text={entry.structure}
+                entry={entry} show={showFurigana}
                 className="text-[clamp(1.55rem,4vw,2.25rem)] font-bold"
               />
               <div className="rounded-2xl bg-soft/75 px-4 py-3.5">
@@ -180,15 +180,11 @@ export function GrammarDetailView({
                   <button
                     type="button"
                     className="grm-filter-chip"
-                    aria-pressed={showFurigana && !furiganaFailed}
-                    onClick={() => furiganaFailed ? retryFurigana() : setShowFurigana((v) => !v)}
+                    aria-pressed={showFurigana}
+                    onClick={() => setShowFurigana((v) => !v)}
                   >
                     <Languages size={14} aria-hidden="true" />
-                    {furiganaFailed ? tr("Thử lại Furigana") : showFurigana
-                      ? furiganaPending
-                        ? tr("Đang tạo Furigana…")
-                        : tr("Furigana")
-                      : tr("Bật Furigana")}
+                    {showFurigana ? tr("Furigana") : tr("Bật Furigana")}
                   </button>
                   <button
                     type="button"
@@ -214,11 +210,10 @@ export function GrammarDetailView({
               <div className="grm-example-box p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <ExampleSentence
-                    text={entry.example_ja}
-                    parts={readings?.get(entry.id)}
+                    parts={entry.sentence} show={showFurigana}
                     className="text-lg leading-9 sm:text-xl"
                   />
-                  <SpeakJapaneseButton text={entry.example_ja} label={entry.structure} />
+                  <SpeakJapaneseButton text={spokenExample(entry.sentence)} label={entry.structure} />
                 </div>
                 {showTranslation ? (
                   <p className="grm-trans-reveal mt-1 text-sm leading-7 text-muted sm:text-base">
@@ -231,6 +226,8 @@ export function GrammarDetailView({
                 )}
               </div>
             </section>
+
+            {showTranslation && <PatternComparison entry={entry} show={showFurigana} />}
 
             {/* Primary study status bar */}
             <div className="flex flex-wrap items-center gap-2.5 border-t pt-5">
@@ -252,6 +249,9 @@ export function GrammarDetailView({
                 onClick={() => void prog.toggleMastered(entry.id, { setLast: true })}
               />
 
+              <Link href={grammarPracticeHref(entry.level, entry.unit, entry.id)} className={buttonVariants({ variant: "outline" })}>
+                {tr("Luyện đặt câu")}
+              </Link>
               <Link
                 href={grammarFocusHref(entry.level, entry.unit, { id: entry.id })}
                 className={buttonVariants({ variant: "soft", className: "ml-auto" })}

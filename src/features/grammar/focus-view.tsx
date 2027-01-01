@@ -32,6 +32,7 @@ import { duration, ease } from "@/lib/motion";
 import {
   grammarDetailHref,
   grammarFocusHref,
+  grammarPracticeHref,
   grammarUnitHref,
   unitProgress,
   type GrammarEntry,
@@ -46,8 +47,8 @@ import {
   LevelBadge,
   NotationDialog,
   SpeakJapaneseButton,
+  spokenExample,
   StatusPill,
-  useGrammarReadings,
 } from "./ui-parts";
 
 type RevealState = {
@@ -135,8 +136,6 @@ export function FocusView({
   const hasPrev = safeIndex > 0;
   const hasNext = safeIndex < deck.length - 1;
 
-  // Preload Furigana for this Unit's 8-16 entries once on mount so revealing examples renders <ruby><rt> instantly
-  const { readings, failed: furiganaFailed, retry: retryFurigana } = useGrammarReadings(entries, showFurigana);
 
   // Record last studied position after snapshot loads
   useEffect(() => {
@@ -160,7 +159,7 @@ export function FocusView({
       const bottom = container.getBoundingClientRect().bottom;
       if (end > bottom - 12) container.scrollTop += end - bottom + 12;
     }
-  }, [current.id, reveal, readings]);
+  }, [current.id, reveal, showFurigana]);
 
   const x = useMotionValue(0);
   const cardRotate = useTransform(x, [-220, 0, 220], reduced ? [0, 0, 0] : [-2, 0, 2]);
@@ -344,11 +343,11 @@ export function FocusView({
             <button
               type="button"
               className="grm-filter-chip"
-              aria-pressed={showFurigana && !furiganaFailed}
-              onClick={() => furiganaFailed ? retryFurigana() : setShowFurigana((v) => !v)}
+              aria-pressed={showFurigana}
+              onClick={() => setShowFurigana((v) => !v)}
             >
               <Languages size={14} aria-hidden="true" />
-              {furiganaFailed ? tr("Thử lại Furigana") : tr("Furigana")}
+              {tr("Furigana")}
             </button>
             <Button variant="ghost" size="small" onClick={() => setShowNotation(true)}>
               <HelpCircle size={15} aria-hidden="true" />
@@ -473,6 +472,9 @@ export function FocusView({
               </Button>
             )}
 
+            <Link href={grammarPracticeHref(unit.level, unit.unit)} className={buttonVariants({ variant: "outline" })}>
+              {tr("Luyện đặt câu")}
+            </Link>
             {nextUnit && (
               <Link
                 href={grammarFocusHref(nextUnit.level, nextUnit.unit)}
@@ -547,7 +549,7 @@ export function FocusView({
                 {/* Prominent Japanese Pattern */}
                 <div className="py-1 text-center" aria-live="polite">
                   <GrammarFormula
-                    text={current.structure}
+                    entry={current} show={showFurigana}
                     className="text-[clamp(1.5rem,4vw,2.2rem)] font-bold"
                   />
                 </div>
@@ -592,7 +594,7 @@ export function FocusView({
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-muted">{tr("Ví dụ tiếng Nhật")}</span>
                         <div className="flex items-center gap-2">
-                          <SpeakJapaneseButton text={current.example_ja} label={current.structure} />
+                          <SpeakJapaneseButton text={spokenExample(current.sentence)} label={current.structure} />
                           <button
                             type="button"
                             className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted hover:text-ink"
@@ -604,8 +606,7 @@ export function FocusView({
                         </div>
                       </div>
                       <ExampleSentence
-                        text={current.example_ja}
-                        parts={readings?.get(current.id)}
+                        parts={current.sentence} show={showFurigana}
                         className="text-lg leading-9 sm:text-xl"
                       />
 

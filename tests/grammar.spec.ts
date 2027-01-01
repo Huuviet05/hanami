@@ -97,25 +97,139 @@ test.describe("Hệ thống Ngữ pháp JLPT N5–N1 (khách)", () => {
     await expect(page.getByText("Trang 2 / 7")).toBeVisible();
   });
 
-  test("Furigana có thể tải lại nếu trình duyệt chặn lần đầu", async ({ page }) => {
+  test("Furigana theo ngữ cảnh có sẵn cả khi Web Worker bị chặn", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, "Worker", { value: undefined }));
+    await page.goto("/ngu-phap/n5/2");
+    const between = page.locator(".grm-pattern-row").last();
+    await expect(between.locator(".grm-sentence rt")).toHaveText(["いえ", "えき", "かわ", "あいだ"]);
+    await expect(between.locator(".grm-formula rt")).toHaveText(["あいだ"]);
+    await page.goto("/ngu-phap/n5/8");
+    const minutes = page.locator(".grm-pattern-row").filter({ hasText: "じゅっぷん" }).first();
+    await expect(minutes.locator(".grm-sentence rt").first()).toHaveText("じゅっぷん");
+    await expect(page.locator("#jlpt-n5-u08-011 .grm-formula rt")).toHaveText(["ときどき"]);
+    await page.goto("/ngu-phap/n4/1");
+    const pair = page.locator(".grm-compare").first();
+    await pair.locator("summary").click();
+    await expect(pair.locator(".grm-sentence")).toHaveCount(2);
+    await page.getByRole("button", { name: /Furigana/ }).click();
+    await expect(page.locator("ruby rt")).toHaveCount(0);
+  });
+
+  test("Tự đặt câu lưu nháp, giữ bản đầu, cho sửa và chỉ mở mẫu sau khi nộp", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const response = await page.goto("/ngu-phap/n5/1/luyen?mode=viet");
+    const html = await response!.text();
+    expect(html).not.toContain("父は医者です");
+    expect(html).not.toContain("いしゃ");
+    const posts: string[] = [];
+    page.on("request", req => { if (req.method() === "POST") posts.push(req.postData() ?? ""); });
+    const field = page.getByRole("textbox", { name: "Câu bạn viết" });
+    const submit = page.getByRole("button", { name: "Nộp và đối chiếu" });
+    const comparison = page.locator(".grm-writing-compare");
+    await expect(submit).toBeDisabled();
+    await field.fill("abc");
+    await expect(submit).toBeDisabled();
+    await field.fill("父はいしゃです。");
+    await field.dispatchEvent("keydown", { key: "Enter", ctrlKey: true, isComposing: true });
+    await field.press("Enter");
+    await expect(comparison).toHaveCount(0);
+    await field.fill("父はいしゃです。");
+    await fit(page);
+    await page.reload();
+    await expect(field).toHaveValue("父はいしゃです。");
+    await field.press("Control+Enter");
+    await expect(comparison).toContainText("父はいしゃです。");
+    await expect(page.getByText("Chờ phản hồi")).toBeVisible();
+    await expect(comparison.locator(".grm-target")).toHaveText(["は", "です"]);
+    await page.getByRole("button", { name: "Viết lại" }).click();
+    await expect(field).toBeFocused();
+    await field.fill("私の父は医者です。");
+    await submit.click();
+    await expect(comparison).toContainText("Câu đầu tiên");
+    await expect(comparison).toContainText("父はいしゃです。");
+    await expect(comparison).toContainText("私の父は医者です。");
+    expect(posts.join("")).not.toMatch(/父はいしゃ|私の父/);
+    await fit(page);
+    await page.getByRole("button", { name: "Câu tiếp theo" }).click();
+    await expect(field).toHaveValue("");
+    await expect(page).toHaveURL(/id=jlpt-n5-u01-002/);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Hôm nay được nghỉ." })).toBeVisible();
+    await page.goto("/ngu-phap/n5/1/luyen?mode=viet");
+    await page.getByText("Xem bài đã viết").click();
+    await expect(page.locator(".grm-history")).toContainText("父はいしゃです。");
+    await page.getByRole("button", { name: "Xóa bài viết" }).click();
+    await page.getByRole("button", { name: "Hủy", exact: true }).click();
+    await expect(field).toHaveValue("私の父は医者です。");
+    await page.getByRole("button", { name: "Xóa bài viết" }).click();
+    await page.getByRole("button", { name: "Xóa bài viết" }).click();
+    await page.reload();
+    await expect(field).toHaveValue("");
+    await expect(page.locator(".grm-history")).toHaveCount(0);
+  });
+
+  test("Đổi chế độ giữ đúng mẫu, báo lỗi lưu và cho thử lại khi mất mạng", async ({ page }) => {
     await page.addInitScript(() => {
-      const original = window.Worker;
-      window.Worker = new Proxy(original, {
-        construct(target, args) {
-          if (String(args[0]).endsWith("/hanami-reading.js") && !sessionStorage.getItem("allow-readings")) {
-            throw new DOMException("Unavailable", "SecurityError");
-          }
-          return Reflect.construct(target, args);
-        },
-      });
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith("hanami:writing:")) throw new DOMException("Full", "QuotaExceededError");
+        return original.call(this, key, value);
+      };
     });
-    await page.goto("/ngu-phap/n5/1");
-    await expect(page.locator(".grm-pattern-row").first()).toContainText("父は医者です");
-    const retry = page.getByRole("button", { name: "Thử lại Furigana" });
-    await expect(retry).toBeVisible();
-    await page.evaluate(() => sessionStorage.setItem("allow-readings", "1"));
-    await retry.click();
-    await expect(page.locator("ruby rt").first()).toBeVisible({ timeout: 15000 });
+    await page.goto("/ngu-phap/mau/jlpt-n5-u01-002");
+    await page.getByRole("link", { name: "Luyện đặt câu" }).click();
+    await expect(page.locator(".grm-writing header")).toContainText("#2");
+    await page.getByRole("link", { name: "Điền khuyết" }).click();
+    await expect(page.locator(".grm-cloze")).toContainText("#2");
+    await page.getByRole("link", { name: "Tự đặt câu" }).click();
+    const field = page.locator("#grm-writing");
+    await field.fill("今日は休みです。");
+    await expect(page.getByText(/Chưa lưu được thay đổi/)).toBeVisible();
+    await page.route("**/luyen?*", route => route.request().method() === "POST" ? route.abort() : route.continue());
+    const submit = page.getByRole("button", { name: "Nộp và đối chiếu" });
+    await submit.click();
+    await expect(page.getByText("Chưa tải được nội dung. Hãy thử lại.")).toBeVisible();
+    await expect(field).toHaveValue("今日は休みです。");
+    await page.unroute("**/luyen?*");
+    await submit.click();
+    await expect(page.locator(".grm-writing-compare")).toContainText("今日は休みです。");
+  });
+
+  test("Luyện điền câu giấu đáp án, tôn trọng IME, cho tự đối chiếu và luyện lại", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const response = await page.goto("/ngu-phap/n5/1/luyen", { waitUntil: "networkidle" });
+    const html = await response!.text();
+    expect(html).not.toContain("父は医者です");
+    expect(html).not.toContain("NはNです");
+    const blanks = page.locator(".grm-blank");
+    await expect(blanks).toHaveCount(2);
+    const boxes = await blanks.evaluateAll(fields => fields.map(field => field.getBoundingClientRect().top));
+    expect(Math.abs(boxes[0]! - boxes[1]!)).toBeLessThan(3);
+    await page.getByRole("button", { name: "Gợi ý", exact: true }).click();
+    await expect(page.locator(".grm-hint")).toContainText("nói lịch sự");
+    await expect(page.locator(".grm-feedback")).toHaveCount(0);
+    await blanks.first().fill("は");
+    await blanks.last().fill("です");
+    await blanks.last().dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    await expect(page.locator(".grm-feedback")).toHaveCount(0);
+    await fit(page);
+    await blanks.last().press("Enter");
+    await expect(page.getByText("Khớp với câu mẫu")).toBeVisible();
+    await expect(page.locator(".grm-target")).toHaveText(["は", "です"]);
+    await fit(page);
+    await page.getByRole("button", { name: "Ôn lại cuối lượt" }).click();
+    await blanks.first().fill("です");
+    await page.getByRole("button", { name: "Đối chiếu" }).click();
+    await expect(page.getByText("So sánh với câu mẫu")).toBeVisible();
+    await page.getByRole("button", { name: "Câu tiếp theo" }).click();
+    for (let i = 3; i <= 11; i++) {
+      await page.getByRole("button", { name: "Xem câu mẫu" }).click();
+      await page.getByRole("button", { name: i === 11 ? "Xem tổng kết" : "Câu tiếp theo" }).click();
+    }
+    await page.getByRole("button", { name: "Luyện lại 1 câu" }).click();
+    await expect(blanks).toHaveCount(2);
+    await expect(blanks.first()).toHaveValue("");
+    expect(await page.evaluate(() => localStorage.getItem("hanami:grammar:v1:guest"))).toBeNull();
   });
 
   test("Trang học Unit, chi tiết mẫu, ký hiệu, lưu tiến độ localStorage & đồng bộ lại trang Tổng quan", async ({ page }) => {
@@ -265,7 +379,7 @@ test.describe("Hệ thống Ngữ pháp JLPT N5–N1 (khách)", () => {
 
   test("Responsive 360/390/768/1440px, nút chạm >= 44px, Dark mode & prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const path of ["/ngu-phap", "/ngu-phap/n5/1", "/ngu-phap/mau/jlpt-n5-u01-001", "/ngu-phap/n5/1/hoc"]) {
+    for (const path of ["/ngu-phap/n1/3/luyen", "/ngu-phap", "/ngu-phap/n5/1", "/ngu-phap/mau/jlpt-n5-u01-001", "/ngu-phap/n5/1/hoc"]) {
       await page.goto(path);
       await expect(page.locator("main")).toBeVisible();
       for (const width of [360, 390, 768, 1440]) {

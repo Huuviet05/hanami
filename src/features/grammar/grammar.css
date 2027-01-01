@@ -476,6 +476,176 @@
   color: var(--ink);
 }
 
+.grm-root :is(.grm-formula, .grm-sentence, .grm-complete) ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+.grm-root :is(.grm-formula, .grm-sentence, .grm-complete) rt {
+  font-size: .54em;
+  letter-spacing: .02em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.grm-root .grm-formula:has(ruby) { line-height: 1.95; }
+.grm-root .grm-sentence { min-width: 0; overflow-wrap: anywhere; }
+.grm-root .grm-sentence:has(ruby) { line-height: 2.1; }
+.grm-root.grm-practice {
+  width: min(100%, 61rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.grm-steps { display: flex; gap: .25rem; }
+.grm-steps span { flex: 1; height: 5px; border-radius: 5px; background: var(--line); }
+.grm-steps [data-step="done"] { background: var(--success); }
+.grm-steps [data-step="now"] { background: var(--accent); }
+.grm-practice :is(.btn, .grm-filter-chip) { min-height: 44px; }
+.grm-practice :is(.btn, nav a) { max-width: 100%; white-space: normal; }
+.grm-practice :is(a, button, input, textarea, summary, [tabindex]) { scroll-margin-block: 6rem; }
+.grm-modes {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: .2rem;
+  gap: .25rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.grm-modes a {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .4rem .95rem;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.grm-modes a:hover { color: var(--accent); }
+.grm-modes a[aria-current] { background: var(--tint); color: var(--accent); }
+.grm-writing {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.grm-writing-pattern {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+  margin-top: .35rem;
+}
+.grm-writing-pattern .grm-formula { min-width: 0; line-height: 1.65; }
+.grm-writing .grm-paper {
+  display: block;
+  width: 100%;
+  min-height: 7.75rem;
+  padding: .6rem 1rem;
+  font: 500 1.25rem/2.25rem "Noto Sans JP Variable", sans-serif;
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  resize: vertical;
+  background: repeating-linear-gradient(transparent 0 calc(2.25rem - 1px), var(--line) 0 2.25rem) 0 .6rem / 100% 2.25rem local var(--panel);
+}
+.grm-writing .grm-paper:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grm-writing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+.grm-writing-actions > p { margin-right: auto; }
+.grm-writing-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.grm-writing-compare > div { min-width: 0; padding: .25rem 1rem 1rem; }
+.grm-writing-compare h3 { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
+.grm-writing-sample { background: var(--soft); border-radius: 12px; }
+.grm-writing :is(.grm-writing-compare, .grm-history) p[lang="ja"] { font-size: 1.2rem; white-space: pre-wrap; line-height: 2.1; }
+.grm-history { color: var(--muted); font-size: .875rem; }
+.grm-history summary { min-height: 44px; padding-block: .75rem; cursor: pointer; font-weight: 600; color: var(--accent); }
+.grm-history p[lang="ja"] { color: var(--ink); margin-bottom: .5rem; }
+@media (max-width: 540px) {
+  .grm-root.grm-practice { gap: .75rem; }
+  .grm-modes { width: 100%; }
+  .grm-modes a { padding-inline: .5rem; }
+  .grm-writing { gap: 1rem; }
+  .grm-writing .grm-paper { min-height: 6rem; height: 6rem; }
+  .grm-writing-pattern { margin-top: 0; }
+  .grm-writing-actions > p { flex-basis: 100%; }
+  .grm-writing-actions > button:not([aria-label]) { flex-grow: 1; }
+}
+.grm-cloze { padding: clamp(1rem, 3vw, 2rem); }
+.grm-prompt { text-align: center; padding: clamp(1.75rem, 7vh, 4.75rem) 0; }
+.grm-complete {
+  font-family: "Noto Sans JP Variable", sans-serif;
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+  line-height: 2.35;
+  overflow-wrap: anywhere;
+}
+.grm-complete .grm-blank {
+  display: inline-block;
+  vertical-align: baseline;
+  min-width: 44px;
+  max-width: min(95%, 16em);
+  min-height: 44px;
+  padding: .1em .25em;
+  text-align: center;
+  margin: 0 .12em;
+  font: inherit;
+  font-size: .9em;
+  line-height: 1.5;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 8px 8px 3px 3px;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+}
+.grm-blank::placeholder { color: var(--accent); opacity: .7; font-size: .75em; }
+.grm-hint { color: var(--blue); font-size: .95rem; line-height: 1.6; padding: .65rem 1rem; border-radius: .8rem; margin: 1rem auto 0; width: fit-content; background: var(--soft); }
+@media (max-width: 480px) {
+  .grm-prompt { padding-block: 1.75rem; }
+  .grm-cloze { padding: .85rem; }
+  .grm-cloze > div:last-child > button { flex-grow: 1; }
+}
+.grm-feedback { display: grid; gap: .5rem; padding: 1rem 1.2rem .45rem; border-radius: 14px; background: var(--soft); }
+.grm-feedback .grm-formula-slot { background: var(--panel); }
+.grm-compare { min-width: 0; }
+.grm-compare summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 44px;
+  font-size: .9rem;
+  gap: .35rem .65rem;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.grm-compare summary::-webkit-details-marker { display: none; }
+.grm-compare summary::before { content: "+"; font-size: 1.15rem; }
+.grm-compare[open] summary::before { content: "−"; }
+.grm-compare-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); border-radius: 14px; overflow: hidden; }
+.grm-compare-pair > div { background: var(--panel); padding: 1rem; overflow-wrap: anywhere; }
+.grm-compare-pair > div:first-child { background: color-mix(in srgb, var(--tint) 45%, var(--panel)); }
+.grm-target {
+  color: var(--accent);
+  font-weight: 700;
+  background: linear-gradient(transparent 76%, color-mix(in srgb, var(--accent) 12%, transparent) 76%);
+}
+
 .grm-formula-slot {
   display: inline-block;
   padding: 0 0.16em;

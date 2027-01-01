@@ -21,6 +21,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
   grammarDetailHref,
   grammarFocusHref,
+  grammarPracticeHref,
   grammarUnitHref,
   unitProgress,
   type GrammarEntry,
@@ -31,14 +32,15 @@ import { useGrammarProgress } from "./use-grammar-progress";
 import { GuestGrammarImport } from "./guest-grammar-import";
 import {
   ExampleSentence,
+  PatternComparison,
   FavoriteButton,
   GrammarFormula,
   LevelBadge,
   MasteredButton,
   NotationDialog,
   SpeakJapaneseButton,
+  spokenExample,
   StatusPill,
-  useGrammarReadings,
 } from "./ui-parts";
 
 export function UnitView({
@@ -64,7 +66,6 @@ export function UnitView({
   const [showFurigana, setShowFurigana] = useState(defaultFurigana);
   const [showNotation, setShowNotation] = useState(false);
 
-  const { readings, pending: furiganaPending, failed: furiganaFailed, retry: retryFurigana } = useGrammarReadings(entries, showFurigana);
   const stats = useMemo(() => unitProgress(unit.ids, prog.progress), [unit.ids, prog.progress]);
   const unmasteredCount = stats.total - stats.mastered;
   const [query, setQuery] = useState("");
@@ -150,6 +151,9 @@ export function UnitView({
               <Play size={16} fill="currentColor" aria-hidden="true" />
               {tr("Học tập trung")}
             </Link>
+            <Link href={grammarPracticeHref(unit.level, unit.unit)} className={buttonVariants({ variant: "outline" })}>
+              {tr("Luyện đặt câu")}
+            </Link>
             {unmasteredCount > 0 && stats.mastered > 0 && (
               <Link
                 href={grammarFocusHref(unit.level, unit.unit, { mode: "chua-nho" })}
@@ -204,16 +208,12 @@ export function UnitView({
             <button
               type="button"
               className="grm-filter-chip"
-              aria-pressed={showFurigana && !furiganaFailed}
-              onClick={() => furiganaFailed ? retryFurigana() : setShowFurigana((v) => !v)}
+              aria-pressed={showFurigana}
+              onClick={() => setShowFurigana((v) => !v)}
             >
               <Languages size={15} aria-hidden="true" />
-              <span className="grm-short-label">{furiganaFailed ? tr("Thử lại Furigana") : tr("Furigana")}</span>
-              <span className="grm-long-label">{furiganaFailed ? tr("Thử lại Furigana") : showFurigana
-                ? furiganaPending
-                  ? tr("Đang tạo Furigana…")
-                  : tr("Đang bật Furigana")
-                : tr("Bật Furigana")}</span>
+              <span className="grm-short-label">{tr("Furigana")}</span>
+              <span className="grm-long-label">{showFurigana ? tr("Đang bật Furigana") : tr("Bật Furigana")}</span>
             </button>
           </div>
           <Button variant="ghost" size="small" aria-label={tr("Ký hiệu")} onClick={() => setShowNotation(true)}>
@@ -306,7 +306,7 @@ export function UnitView({
                       className="group w-fit"
                     >
                       <GrammarFormula
-                        text={entry.structure}
+                        entry={entry} show={showFurigana}
                         className="text-xl font-bold group-hover:text-accent sm:text-[1.35rem]"
                       />
                     </Link>
@@ -319,11 +319,10 @@ export function UnitView({
                     <div className="grm-example-box mt-1">
                       <div className="flex items-start justify-between gap-2">
                         <ExampleSentence
-                          text={entry.example_ja}
-                          parts={readings?.get(entry.id)}
+                          parts={entry.sentence} show={showFurigana}
                           className="text-base leading-8 sm:text-[1.06rem]"
                         />
-                        <SpeakJapaneseButton text={entry.example_ja} label={entry.structure} />
+                        <SpeakJapaneseButton text={spokenExample(entry.sentence)} label={entry.structure} />
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         {transOpen ? (
@@ -355,6 +354,7 @@ export function UnitView({
                         </button>
                       </div>
                     </div>
+                    {transOpen && <PatternComparison entry={entry} show={showFurigana} />}
                   </div>
 
                   {/* Row Actions */}

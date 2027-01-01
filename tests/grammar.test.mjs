@@ -1,3 +1,6 @@
+import { grammarGuide } from "../src/features/grammar/guide.ts";
+import { makePrompt, makeWritingPrompt } from "../src/features/grammar/annotations.ts";
+import { canCompareSentence, compareGaps, parseWriting, submitWriting, writingKey } from "../src/features/grammar/practice-model.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -22,6 +25,31 @@ const manifest = JSON.parse(
 );
 
 const catalog = buildGrammarCatalog(rawData);
+
+test("Writing prompts give a situation and a formula without the model answer or contrasts", () => {
+  for (const row of catalog.entries) {
+    const prompt = makeWritingPrompt(row);
+    assert.deepEqual(Object.keys(prompt).sort(), ["formula", "id", "meaning", "structure", "stt", "translation"]);
+    assert.equal(prompt.translation, row.example_vi);
+    assert.equal(prompt.structure, row.structure);
+    assert.ok(!JSON.stringify(prompt).includes(row.example_ja), row.id);
+    assert.ok(canCompareSentence(row.example_ja), row.id);
+  }
+});
+
+test("Writing drafts separate learner and pattern, preserve the first version, and bound text", () => {
+  const id = catalog.entries[0].id;
+  assert.equal(new Set([writingKey(undefined, id), writingKey("a", id), writingKey("b", id),
+    writingKey("a", catalog.entries[1].id)]).size, 4);
+  for (const invalid of ["", "。！", "abc", "  ", "あ".repeat(281)]) assert.equal(canCompareSentence(invalid), false);
+  assert.deepEqual(parseWriting('{"draft":42,"first":[],"latest":false}'), parseWriting(null));
+  const first = submitWriting({ ...parseWriting(null), draft: " 父はいしゃです。 " });
+  const edit = submitWriting({ ...first, draft: "父は医者です。" });
+  const latest = submitWriting({ ...edit, draft: "私の父は医者です。" });
+  assert.deepEqual(parseWriting(JSON.stringify(latest)), {
+    draft: "私の父は医者です。", first: "父はいしゃです。", latest: "私の父は医者です。",
+  });
+});
 
 test("JLPT N5–N1 grammar dataset has exact 632 unique entries and 53 units matching manifest", () => {
   assert.equal(catalog.totalCount, 632);
@@ -212,4 +240,51 @@ test("Notation guide includes all 10 standard JLPT notation rules", () => {
   assert.equal(GRAMMAR_NOTATIONS.length, 10);
   assert.ok(GRAMMAR_NOTATIONS.some((n) => n.symbol.includes("Aい")));
   assert.ok(GRAMMAR_NOTATIONS.some((n) => n.symbol.includes("Vて")));
+});
+
+test("All 632 annotations preserve both source strings, every kanji and the full practice answer", () => {
+  assert.deepEqual(Object.keys(grammarGuide).sort(), [...catalog.byId.keys()].sort());
+  for (const e of catalog.entries) {
+    for (const [source, parts] of [[e.structure, e.formula], [e.example_ja, e.sentence]]) {
+      assert.equal(parts.map(([base]) => base).join(""), source, e.id);
+      for (const [base, reading] of parts) {
+        if (/[\p{Script=Han}々]/u.test(base)) {
+          assert.match(base, /^[\p{Script=Han}々]+$/u, e.id);
+          assert.match(reading, /^[ぁ-ゖー]+$/u, e.id);
+        } else assert.equal(reading, "", e.id);
+      }
+    }
+    const q = makePrompt(e);
+    assert.deepEqual(Object.keys(q).sort(), ["id", "parts", "stt", "translation"]);
+    const blanks = q.parts.filter(x => !x).length;
+    assert.ok(blanks >= 1 && !q.parts.some(x => x?.[2]), e.id);
+    const answers = compareGaps(e.sentence, []).map(a => a.expected);
+    assert.equal(answers.length, blanks, e.id);
+    let index = 0;
+    assert.equal(q.parts.map(p => p ? p[0] : answers[index++]).join(""), e.example_ja);
+    assert.ok(compareGaps(e.sentence, answers).every(r => r.matches), e.id);
+  }
+  for (const entry of catalog.entries) for (const other of entry.contrasts ?? []) {
+    const opposite = catalog.byId.get(other.id).contrasts.find(x => x.id === entry.id);
+    assert.equal(opposite.difference, other.note);
+    assert.equal(opposite.note, other.difference);
+  }
+});
+
+test("Context readings distinguish time, counters, homographs, speech and suffixes", () => {
+  for (const [n, kanji, reading] of [
+    [22,"間","あいだ"],[28,"七","しち"],[34,"九","く"],[93,"十分","じゅっぷん"],
+    [107,"開","あ"],[113,"間","あいだ"],[114,"間","あいだ"],[196,"空","から"],
+    [242,"黙","だま"],[249,"間","ま"],[331,"開","あ"],[380,"声","こえ"],
+    [404,"得","う"],[436,"一","いっ"],[471,"米","こめ"],[472,"開","あ"],
+    [496,"人","ひと"],[521,"入","はい"],[524,"何","なん"],[529,"間","ま"],
+    [538,"一","いっ"],[554,"堪","た"],[555,"堪","た"],[578,"一目","ひとめ"],
+    [586,"九","く"],[590,"形","かたち"],[598,"十","じゅっ"],[623,"堪","た"],
+  ]) {
+    const entry = catalog.entries[n - 1];
+    assert.ok(entry.sentence.some(([w, y]) => w === kanji && y === reading), entry.id);
+  }
+  const parts = catalog.entries[112].sentence;
+  for (const value of ["のあいだ", "の間", "のアイダ"]) assert.ok(compareGaps(parts, [value])[0].matches);
+  assert.equal(compareGaps(parts, ["のま"])[0].matches, false);
 });

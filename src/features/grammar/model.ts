@@ -20,7 +20,18 @@ export const grammarEntrySchema = z
   })
   .strict();
 
-export type GrammarEntry = z.infer<typeof grammarEntrySchema>;
+export type GrammarPart = [base: string, reading: string, target?: boolean];
+export type GrammarSource = z.infer<typeof grammarEntrySchema>;
+export type GrammarEntry = GrammarSource & {
+  formula: GrammarPart[];
+  sentence: GrammarPart[];
+  contrasts?: (Pick<GrammarSource, "id" | "structure" | "example_vi"> & {
+    formula: GrammarPart[];
+    sentence: GrammarPart[];
+    note: string;
+    difference: string;
+  })[];
+};
 
 export type GrammarUnitSummary = {
   key: string; // e.g. "N5-01"
@@ -101,6 +112,13 @@ export function unitKey(level: GrammarLevel, unit: number) {
 
 export function grammarUnitHref(level: GrammarLevel, unit: number) {
   return `/ngu-phap/${level.toLowerCase()}/${unit}`;
+}
+
+export function grammarPracticeHref(level: GrammarLevel, unit: number, id?: string, writing = true) {
+  const params = new URLSearchParams();
+  if (writing) params.set("mode", "viet");
+  if (id) params.set("id", id);
+  return grammarUnitHref(level, unit) + "/luyen" + (params.size ? "?" + params : "");
 }
 
 export function grammarFocusHref(

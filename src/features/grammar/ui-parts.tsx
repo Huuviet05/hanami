@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { BookMarked, Check, Circle, Clock3, ExternalLink, Star, Volume2, Square } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Dialog } from "@/components/ui/dialog";
 import { stripVietnameseDiacritics } from "@/features/content/shared/text";
-import { rubyParts, type Reading } from "@/features/private-library/transcript";
 import { useJapaneseSpeech } from "@/features/lesson/speech";
 import {
   GRAMMAR_NOTATIONS,
   GRAMMAR_NOTATION_NOTE,
   GRAMMAR_SOURCES,
   type GrammarEntry,
+  type GrammarPart,
   type GrammarLevel,
   type GrammarStatus,
 } from "./model";
@@ -104,144 +103,124 @@ export function HighlightText({ text, query }: { text: string; query?: string })
   );
 }
 
-const SLOT_REGEX =
-  /(V未然形|V可能|V意向|V受身|Vます–|Vます|Vて|Vた|Vない|Vば|V辞|V普通|V常体|Aい|Aな|場所|数量|期間|時点|疑問詞|自動詞|他動詞|時刻|時|人|N|V|S|A|B|[+/／〜～])/g;
+const SLOT = /^(?:V未然形|V可能形|V命令形|V意向形|V受身|Vます–|Vます|Vて|Vた|Vない|Vば|V辞|V普通|V常体|Aい|Aな|場所|数量|期間|時点|疑問詞|自動詞|他動詞|時刻|時|人|N|V|S|A|B)$/;
+const SLOT_SPLIT = new RegExp("(" + SLOT.source.slice(1, -1) + "|[+/／〜～])", "g");
 
-/** Hiển thị công thức ngữ pháp nổi bật, tách nhẹ ký hiệu ngữ pháp khỏi phần chữ Nhật */
+export function RubyPart({ part, show = true }: { part: GrammarPart; show?: boolean }) {
+  const [text, reading] = part;
+  return show && reading ? <ruby>{text}<rt>{reading}</rt></ruby> : <>{text}</>;
+}
+
+function lineNodes(parts: GrammarPart[], show: boolean, query?: string) {
+  const str = parts.map(([base]) => base).join("");
+  const q = query?.trim();
+  const start = q ? str.indexOf(q) : -1;
+  const end = start + (q?.length ?? 0);
+  let position = 0;
+  return parts.map((part, i) => {
+    const [base, kana, target] = part;
+    const offset = position;
+    position += base.length;
+    const hit = start !== -1 && offset < end && position > start;
+    const content = <RubyPart part={part} show={show} />;
+    if (hit && kana) return <mark key={i} className="grm-mark">{content}</mark>;
+    return (
+      <span key={i} className={target ? "grm-target" : undefined}>
+        {hit ? <>{base.slice(0, Math.max(0, start - offset))}<mark className="grm-mark">{base.slice(Math.max(0, start - offset), end - offset)}</mark>{base.slice(end - offset)}</> : content}
+      </span>
+    );
+  });
+}
+
 export function GrammarFormula({
-  text,
+  entry,
+  show = true,
   query,
   className = "text-lg font-bold sm:text-xl",
 }: {
-  text: string;
+  entry: Pick<GrammarEntry, "structure" | "formula">;
+  show?: boolean;
   query?: string;
   className?: string;
 }) {
-  if (query?.trim()) {
-    return (
-      <span lang="ja" className={"grm-formula " + className}>
-        <HighlightText text={text} query={query} />
-      </span>
-    );
+  const { structure, formula } = entry;
+  if (query && structure.includes(query.trim())) {
+    return <span lang="ja" className={"grm-formula " + className}>{lineNodes(formula, show, query)}</span>;
   }
-  const parts = text.split(SLOT_REGEX);
+  // Preserve existing slot styles, including slots made of multiple kanji.
+  const spans = formula.map(([base, kana], i) => {
+    const start = formula.slice(0, i).reduce((sum, [value]) => sum + value.length, 0);
+    return { start, end: start + base.length, kana };
+  });
+  // A symbol such as 時 can also occur inside 時々. Never split a ruby base
+  // or repeat the compound reading over each fragment.
+  const text: string[] = [];
+  let offset = 0;
+  for (const token of structure.split(SLOT_SPLIT)) {
+    if (!token) continue;
+    if (spans.some(s => s.kana && s.start < offset && s.end > offset)) {
+      text[text.length - 1] += token;
+    } else {
+      text.push(token);
+    }
+    offset += token.length;
+  }
   return (
     <span lang="ja" className={"grm-formula " + className}>
-      {parts.map((part, i) => {
+      {text.map((part, i) => {
         if (!part) return null;
-        if (/^[+/／]$/.test(part)) {
-          return (
-            <span key={i} className="grm-formula-sep">
-              {part}
-            </span>
-          );
-        }
-        if (
-          /^(V未然形|V可能|V意向|V受身|Vます–|Vます|Vて|Vた|Vない|Vば|V辞|V普通|V常体|Aい|Aな|場所|数量|期間|時点|疑問詞|自動詞|他動詞|時刻|時|人|N|V|S)$/.test(
-            part,
-          )
-        ) {
-          return (
-            <span key={i} className="grm-formula-slot">
-              {part}
-            </span>
-          );
-        }
-        return <span key={i}>{part}</span>;
+        const begin = text.slice(0, i).join("").length;
+        const cursor = begin + part.length;
+        const cls = SLOT.test(part) ? "grm-formula-slot" : /^[+/／]$/.test(part) ? "grm-formula-sep" : undefined;
+        return (
+          <span key={i} className={cls}>
+            {show ? spans.filter(s => s.start < cursor && s.end > begin).map(({ start, end, kana }) =>
+              <RubyPart key={start} part={[structure.slice(Math.max(start, begin), Math.min(end, cursor)), kana]} />
+            ) : part}
+          </span>
+        );
       })}
     </span>
   );
 }
 
-/** Tạo furigana <ruby><rt> bằng Web Worker Kuromoji có sẵn của Hanami chỉ cho 1–16 câu đang hiển thị */
-export function useGrammarReadings(entries: readonly GrammarEntry[], enabled: boolean) {
-  const key = useMemo(() => entries.map((e) => e.id).join(","), [entries]);
-  const [state, setState] = useState<{ key: string; map: Map<string, Reading[]>; failed?: boolean }>();
-
-  useEffect(() => {
-    if (!enabled || !entries.length) return;
-    if (state?.key === key) return;
-    let active = true;
-    let worker: Worker;
-    try {
-      worker = new Worker("/hanami-reading.js");
-    } catch {
-      // Browsers with workers disabled should still show the original example.
-      const frame = requestAnimationFrame(() => setState({ key, map: new Map(), failed: true }));
-      return () => cancelAnimationFrame(frame);
-    }
-    const fail = () => {
-      if (active) setState({ key, map: new Map(), failed: true });
-      worker.terminate();
-    };
-    const timer = window.setTimeout(fail, 30000);
-    worker.onerror = (error) => {
-      error.preventDefault();
-      fail();
-    };
-    worker.onmessageerror = fail;
-    worker.onmessage = ({ data }) => {
-      if (!active) return;
-      if (!Array.isArray(data?.tokens)) return fail();
-      const map = new Map<string, Reading[]>();
-      entries.forEach((entry, idx) => {
-        const tokens = data.tokens[idx];
-        if (Array.isArray(tokens)) {
-          map.set(entry.id, rubyParts(entry.example_ja, tokens));
-        }
-      });
-      setState({ key, map });
-      worker.terminate();
-    };
-    worker.postMessage(entries.map((e) => e.example_ja));
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-      worker.terminate();
-    };
-  }, [enabled, entries, key, state?.key]);
-
-  const matched = state?.key === key;
-  return {
-    readings: enabled && matched ? state.map : undefined,
-    pending: enabled && entries.length > 0 && !matched,
-    failed: enabled && matched && !!state.failed,
-    retry: () => setState(undefined),
-  };
-}
-
 export function ExampleSentence({
-  text,
   parts,
+  show = true,
   query,
   className = "text-base leading-8 sm:text-[1.05rem]",
 }: {
-  text: string;
-  parts?: Reading[];
+  parts: GrammarPart[];
+  show?: boolean;
   query?: string;
   className?: string;
 }) {
-  if (query?.trim() || !parts?.length) {
-    return (
-      <p lang="ja" className={className}>
-        <HighlightText text={text} query={query} />
-      </p>
-    );
-  }
-  return (
-    <p lang="ja" className={className}>
-      {parts.map(([base, reading], i) =>
-        reading ? (
-          <ruby key={i}>
-            {base}
-            <rt>{reading}</rt>
-          </ruby>
-        ) : (
-          <span key={i}>{base}</span>
-        ),
-      )}
-    </p>
-  );
+  return <p lang="ja" className={"grm-sentence " + className}>{lineNodes(parts, show, query)}</p>;
+}
+
+export function PatternComparison({ entry, show }: { entry: GrammarEntry; show: boolean }) {
+  const tr = useI18n();
+  return entry.contrasts?.map(other => (
+    <details key={other.id} className="grm-compare">
+      <summary>
+        <span>{tr("Phân biệt với")}</span>
+        <GrammarFormula entry={other} show={show} className="font-semibold" />
+      </summary>
+      <div className="grm-compare-pair">
+        {[entry, other].map((row, i) => (
+          <div key={row.id} className="grid min-w-0 content-start gap-2">
+            <GrammarFormula entry={row} show={show} className="font-bold" />
+            <p className="text-sm leading-6">{i === 0 ? other.note : other.difference}</p>
+            <div className="flex items-center justify-between gap-2">
+              <ExampleSentence parts={row.sentence} show={show} />
+              <SpeakJapaneseButton text={spokenExample(row.sentence)} label={row.structure} />
+            </div>
+            <p className="text-sm text-muted">{row.example_vi}</p>
+          </div>
+        ))}
+      </div>
+    </details>
+  ));
 }
 
 export function FavoriteButton({
@@ -315,6 +294,13 @@ export function MasteredButton({
       {!compact && <span>{mastered ? tr("Đã thuộc") : tr("Đã thuộc?")}</span>}
     </button>
   );
+}
+
+// Use the reviewed reading for ambiguous words. Leave the rest of the sentence
+// in its original script so the speech engine can distinguish particles and phrasing.
+const voiceHints = new Set("間 七 九 描 十分 開 黙 空 声 得 一 米 人 入 何 堪 一目 日本 形 十".split(" "));
+export function spokenExample(parts: GrammarPart[]) {
+  return parts.map(([base, reading]) => reading && voiceHints.has(base) ? reading : base).join("");
 }
 
 export function SpeakJapaneseButton({ text, label }: { text: string; label?: string }) {
