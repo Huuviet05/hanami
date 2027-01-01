@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { openAsBlob } from "node:fs";
 import { shape, extraDirectory } from "../src/features/jlpt/exam/edition.ts";
+import { sheetGroups } from "../src/features/jlpt/exam/answer-sheet.ts";
 import { periods } from "../src/features/jlpt/exam/model.ts";
 import { errataDirectory, readingDirectory, sectionEdition } from "../src/features/jlpt/session/errata.ts";
 import { directory } from "../src/features/jlpt/session/catalog.ts";
@@ -64,6 +65,15 @@ test("N3 private solution packs bind every current and legacy explanation to the
           const group = await book.section(period,subject);
           items.push(...group.rows.map(item => ({...item,subject})));
           key.push(...(await group.submit()).key);
+        }
+        for(const [subjects,count] of [["V",5],["GR",7],["L",5]]){
+          const part=items.filter(item=>subjects.includes(item.subject));
+          const groups=sheetGroups(part);
+          assert.deepEqual(groups.map(g=>g.group),Array.from({length:count},(_,i)=>i+1),period+" "+subjects);
+          assert.deepEqual(groups.flatMap(g=>g.rows.map(r=>r.offset)),part.map((_,i)=>i));
+          if(subjects==="L") for(const g of groups) {
+            assert.deepEqual(g.rows.map(r=>r.item.number),g.rows.map((_,i)=>i+1),period+" listening");
+          }
         }
         for (const {kind,subject,start,length} of layout(period)) {
           const group=items.slice(start,start+length);

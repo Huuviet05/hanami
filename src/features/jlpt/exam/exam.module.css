@@ -126,3 +126,47 @@
 @media (max-width: 630px) and (max-height: 430px) {
   .timer small { display:none; }
 }
+
+/* Keep the paper and the section clock visible while working through a timed test. */
+.timer .part { margin-right:auto; }
+.timer .exit,.return { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
+.timer .exit { color:var(--muted); border:1px solid var(--line); border-radius:50%; }
+.timer .exit:hover,.timer .shortcut:hover,.return:hover { color:var(--accent); background:var(--tint); }
+.timer .shortcut { min-width:44px; border-radius:8px; padding-inline:8px; background:var(--soft); }
+.timer button:focus-visible,.form button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.form { display:flex; flex-direction:column; padding:16px 14px 6px; }
+.form > * + * { margin-top:10px; }
+.form .sheetTop { gap:10px; }
+.form h3 { font-weight:600; }
+.form button { scroll-margin-top:0; }
+.form .return { display:none; gap:6px; color:var(--accent); font-size:.9rem; font-weight:600; }
+.form h3 { margin-bottom:6px; }
+.finish { padding-top:10px; border-top:1px solid var(--line); text-align:center; }
+.finish > button:first-child { height:auto; min-height:44px; }
+.finish .minor { font-size:.85rem; }
+@container hanami (max-width:930px) {
+  .form { padding:14px 12px 4px; min-height:calc(100dvh - var(--timer-height,78px) - 22px); }
+  .form .return { display:flex; }
+  .form button { scroll-margin-top:var(--timer-height,78px); }
+}
+@media (max-width:930px), (max-height:580px) {
+  .workspace { grid-template-columns:minmax(0,1fr); }
+  .form { position:static; max-height:none; overflow:visible; }
+  .form .return,.timer .shortcut { display:flex; }
+  .form button { scroll-margin-top:var(--timer-height,78px); }
+}
+@media (max-width:630px) {
+  .timer { padding:6px 4px; gap:6px; }
+  .timer .exit { border:0; }
+  .timer .shortcut { padding-inline:5px; gap:4px; font-size:.9rem; }
+  .timer .shortcut span { display:none; }
+  .timer { flex-wrap:wrap; }
+  .timer .part { flex:1 1 6rem; }
+  .timer small { font-size:.71rem; }
+  .timer strong { font-size:1.18rem; }
+}
+@media (max-width:22rem) {
+  .timer { flex-wrap:wrap; }
+  .timer .part { min-width:36%; }
+  .timer strong { margin-left:auto; }
+}

@@ -113,11 +113,13 @@ export function n3Store(path: string, variant: "default"|"readiness"|"empty"|"lo
         exam.deadline = new Date(Date.now()+1800000).toISOString();
       } else if (cmd.op === "read" && exam.deadline < now) {
         exam = { ...exam, stage:1, pos:35, status:"break" };
+      } else if (cmd.op === "finish" && exam.stage===1) {
+        exam = { ...exam, stage:2, pos:73, status:"break", flags:[] };
       } else if (cmd.op === "next") {
         exam.status = "running";
-        exam.deadline = new Date(Date.now()+4200000).toISOString();
+        exam.deadline = new Date(Date.now()+(exam.stage===2?2400000:4200000)).toISOString();
       } else if (cmd.op === "save") {
-        exam.marks.splice(exam.stage ? 35 : 0, cmd.marks.length,...cmd.marks);
+        exam.marks.splice([0,35,73][exam.stage], cmd.marks.length,...cmd.marks);
         exam.pos=cmd.pos;
         exam.flags=cmd.flags;
       }

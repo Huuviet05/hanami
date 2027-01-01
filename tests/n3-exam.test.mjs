@@ -7,6 +7,7 @@ import { catalog, directory } from "../src/features/jlpt/session/catalog.ts";
 import { readEntry } from "../src/features/jlpt/workbook/slice.ts";
 import { openSessions, sessionBook } from "../src/features/jlpt/session/cache.ts";
 import { sections } from "../src/features/jlpt/workbook/plan.ts";
+import { bookletItem, toggleMark } from "../src/features/jlpt/exam/answer-sheet.ts";
 import { periods, range, minutes, clock, stats, sliceSheet, validatePaper } from "../src/features/jlpt/exam/model.ts";
 
 test("N3 mock exams only cover complete dated sets and preserve section boundaries", () => {
@@ -206,3 +207,26 @@ test("December 2020 scan revision keeps the three matching texts and both origin
     const damaged = new Blob([await file.slice(0,-1).arrayBuffer(), "X"]);
     await assert.rejects(index(damaged, readingDirectory));
   });
+
+test("N3 answer sheet · combined reading numbers match the paper, leaving archive IDs untouched",()=>{
+  for(const period of periods) {
+    const {V,G,R}=shape(period);
+    const first={index:V+G,subject:"R",group:1,number:1};
+    const last={index:V+G+R-1,subject:"R",group:4,number:R};
+    assert.deepEqual(bookletItem(first,period),{...first,group:4,number:G+1});
+    assert.deepEqual(bookletItem(last,period),{...last,group:7,number:G+R});
+    assert.equal(first.group,1);
+    assert.equal(last.number,R);
+    const audio={index:V+G+R+6,subject:"L",group:2,number:1};
+    assert.equal(bookletItem(audio,period),audio);
+  }
+});
+
+test("N3 answer sheet · filling, changing and clearing use section offsets without losing other answers",()=>{
+  const sheet={marks:[2,0,3],pos:36,flags:[36]};
+  const first=toggleMark(sheet,1,4);
+  assert.deepEqual(first,[2,4,3]);
+  assert.deepEqual(toggleMark({...sheet,marks:first},1,2),[2,2,3]);
+  assert.deepEqual(toggleMark({...sheet,marks:first},1,4),sheet.marks);
+  assert.deepEqual(sheet,{marks:[2,0,3],pos:36,flags:[36]});
+});

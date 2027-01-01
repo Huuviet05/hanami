@@ -347,3 +347,14 @@ html:has(.app-shell) {
   .nav-item:hover svg:first-child { transform: translateY(-2px); }
   .streak:hover svg { transform: rotate(-8deg); }
 }
+
+/* The active N3 section supplies its own sticky clock and a way back to the lobby. */
+html:has([data-n3-timed]) { scroll-padding-top:12px; scroll-padding-bottom:18px; }
+.app-shell:has([data-n3-timed]) {
+  --rail:0px;
+  --header-height:0px;
+  --bottom-height:env(safe-area-inset-bottom);
+}
+.app-shell:has([data-n3-timed]) > :is(.site-header,.sidebar,.mobile-nav,.back-to-top) { display:none; }
+.app-shell main:has([data-n3-timed]) { padding-top:0; }
+[data-n3-timed] > :first-child { padding-top:max(10px,env(safe-area-inset-top)); }

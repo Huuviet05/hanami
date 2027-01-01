@@ -1,10 +1,11 @@
-import { useMemo } from "react";
-import { Check, Clock3, Flag, LayoutGrid, Send } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ArrowLeft, Clock3, LayoutGrid, Send } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { Button } from "@/components/ui/button";
 import { Question } from "../session/question";
 import { label } from "../session/cache";
-import { subjects } from "../workbook/plan";
+import { SheetPanel } from "./sheet-panel";
+import { SubmitSection } from "./submit-section";
 import { clock, parts, range, type Item } from "./model";
 import { useExam } from "./use-exam";
 import type { Api, PageData } from "./client";
@@ -20,7 +21,11 @@ export function Taking({ api, initial, items, display, home }: {
   const [start] = range(initial.run.period, initial.run.stage);
   const listening = initial.run.stage === 2;
   const { root, timer, active, setActive } = usePaperNav(start, initial.run.pos, listening);
-  const exam = useExam(api, initial, display, active-start);
+  const [editing,edit] = useState(false);
+  const [confirming,confirmSubmit] = useState(false);
+  const readingPosition = useRef<{top:number;index:number} | null>(null);
+  const [onSheet,setOnSheet] = useState(false);
+  const exam = useExam(api, initial, display, onSheet || confirming ? -1 : active-start);
   const { run, seconds, sheet, busy, saving, failure, expired, action, save } = exam;
   const { marks, flags, pos } = sheet;
   const at = pos - start;
@@ -30,19 +35,39 @@ export function Taking({ api, initial, items, display, home }: {
   const filled = marks.filter(Boolean).length;
   const move = (i: number) => {
     if (locked || listening) return;
+    readingPosition.current = null;
+    edit(false);
     save({ pos: start + i });
     setActive(start + i);
     jumpTo("question-" + (start + i));
   };
+  function showSheet() {
+    const sheet = document.getElementById("exam-sheet");
+    if (!readingPosition.current && sheet && sheet.getBoundingClientRect().top > (timer.current?.offsetHeight ?? 0) + 24) {
+      readingPosition.current = {top: window.scrollY, index: active};
+    }
+    jumpTo("exam-sheet");
+  }
+  function backToPaper() {
+    const saved = readingPosition.current;
+    readingPosition.current = null;
+    edit(false);
+    if (!saved) return jumpTo("question-" + pos);
+    document.getElementById("question-" + saved.index)?.focus({preventScroll:true});
+    window.scrollTo({top:saved.top,behavior:"instant"});
+  }
   function choose(value: number) {
     if (!locked) save({ marks: marks.map((m,i) => i === at ? m === value ? 0 : value : m) });
   }
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} className={s.root} data-n3-timed="">
       <div ref={timer} className={s.timer}>
-        <div><small>N3 · {label(run.period)}　/　{run.stage+1} / 3</small><h1>{tr(parts[run.stage])}</h1></div>
+        <button type="button" className={s.exit} disabled={saving || !!failure || busy} onClick={home}
+          aria-label={tr("Về phòng thi")} title={tr("Về phòng thi")}><ArrowLeft size={20}/></button>
+        <div className={s.part}><small>N3 · {label(run.period)} · {run.stage+1}/3</small><h1>{tr(parts[run.stage])}</h1></div>
         {!listening && <button type="button" className={s.shortcut} aria-label={tr("Phiếu trả lời")}
-          onClick={() => jumpTo("exam-sheet")}><LayoutGrid size={18} aria-hidden/>{filled}/{marks.length}</button>}
+          aria-controls="exam-sheet" onClick={showSheet}><LayoutGrid size={18} aria-hidden/>
+          <span>{tr("Phiếu")}</span>{filled}/{marks.length}</button>}
         <strong role="timer" data-low={seconds <= 300}><Clock3 aria-hidden/>{clock(seconds)}</strong>
         {exam.offline && !failure && <p role="alert" className={s.error}>{tr("Hãy kết nối lại. Đồng hồ vẫn chạy, chỉ đáp án đã lưu trước hạn được chấm.")}</p>}
         {failure && <div className={s.error} role="alert">
@@ -63,7 +88,10 @@ export function Taking({ api, initial, items, display, home }: {
           saving ? tr("Đang lưu…") : tr("Đã lưu lúc {0}", new Date(run.saved).toLocaleTimeString("vi-VN"))}
       </div>
       <div className={s.workspace}>
-        <div className={s.main}>
+        <div className={s.main} onFocusCapture={event=>{
+          const target=event.target.closest<HTMLElement>("[data-question]");
+          if(target)setActive(Number(target.dataset.question));
+        }}>
           {!listening ? <WrittenPaper items={items} sheet={sheet} locked={locked} save={save}/> : <>
             <Listening key={run.played} exam={exam} api={api} name={item.sound!}/>
             <Question key={pos} item={item} book={book} mark={marks[at]} locked={locked} choose={choose}/>
@@ -73,33 +101,31 @@ export function Taking({ api, initial, items, display, home }: {
             </div>}
           </>}
         </div>
-        <aside className={s.aside} id="exam-sheet" tabIndex={-1} aria-label={tr("Phiếu trả lời")}>
+        <aside className={s.aside+" "+s.form} id="exam-sheet" tabIndex={-1}
+          onFocus={()=>setOnSheet(true)} onBlur={event=>{
+            if(!event.currentTarget.contains(event.relatedTarget))setOnSheet(false);
+          }} aria-label={tr("Phiếu trả lời")}>
           <div className={s.sheetTop}>
             <strong>{tr("Phiếu trả lời")}</strong><span>{filled} / {marks.length}</span>
           </div>
-          {!listening && [...new Set(items.map(i => i.subject))].map(subject =>
-            <div key={subject}>
-              <h3>{tr(subjects[subject])}</h3>
-              <div className={s.numbers}>{items.map((row,i) => row.subject !== subject ? null :
-                <button key={i} disabled={locked} aria-current={active === row.index ? "step" : undefined}
-                  aria-label={tr("Câu hỏi {0}", i+1) + " · " + (marks[i] ? tr("Đã chọn {0}", marks[i]) : tr("Chưa trả lời")) + (flags.includes(row.index) ? " · " + tr("Xem lại") : "")}
-                  data-answered={!!marks[i]} onClick={() => move(i)}>
-                  {i+1}{flags.includes(row.index) ? <Flag aria-hidden size={13}/> : !!marks[i] && <Check aria-hidden size={12}/>}
-                </button>)}</div>
-            </div>)}
-          {listening && <p>{tr("Nghe một lượt theo thứ tự. Chọn đáp án ngay khi nghe. Không thể tua hoặc quay lại.")}</p>}
-          <Button className="w-full" disabled={!!failure || expired || busy || saving} onClick={() => {
-            if (confirm(tr("Còn {0} câu trống và {1} câu đánh dấu. Nộp ngay và khóa phần này?", marks.length-filled, flags.length)))
-              void action("finish");
-          }}><Send/>{listening ? tr("Nộp bài thi") : tr("Nộp phần này")}</Button>
-          <div className={s.row}>
-            <button className={s.minor} disabled={saving || !!failure || busy} onClick={home}>{tr("Về phòng thi")}</button>
+          {!listening && <button type="button" className={s.return} onClick={backToPaper}>
+            <ArrowLeft size={16}/>{tr("Quay lại đề")}
+          </button>}
+          {listening && <p className={s.muted}>{tr("Nghe một lượt theo thứ tự. Chọn đáp án ngay khi nghe. Không thể tua hoặc quay lại.")}</p>}
+          <SheetPanel items={items} sheet={sheet} current={listening || editing ? pos : active}
+            locked={locked} editing={editing} changeMode={edit} move={move} save={save}/>
+          <div className={s.finish}>
+            <Button className="w-full" disabled={!!failure || expired || busy || saving}
+              onClick={()=>confirmSubmit(true)}><Send/>{listening ? tr("Nộp bài thi") : tr("Nộp phần này")}</Button>
             <button className={s.minor} disabled={busy || saving || !!failure} onClick={() => {
               if (confirm(tr("Bỏ lượt thi này? Bạn sẽ không nhận được điểm."))) void action("abort");
             }}>{tr("Bỏ lượt thi")}</button>
           </div>
         </aside>
       </div>
+      <SubmitSection open={confirming && !expired && !failure} stage={run.stage} seconds={seconds}
+        blank={marks.length-filled} marked={flags.length} disabled={busy || saving || expired || !!failure}
+        close={()=>confirmSubmit(false)} submit={()=>{confirmSubmit(false);void action("finish");}}/>
     </div>
   );
 }

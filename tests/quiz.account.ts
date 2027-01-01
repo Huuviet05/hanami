@@ -198,6 +198,11 @@ test("JLPT N3 · đủ 28 MP3 tập 2 và lời thoại nối trang, giữ nháp
   expect(requests).toEqual([]);
 });
 
+const examShot = async (page:Page,name:string) => {
+  if(process.env.HANAMI_ARTIFACTS)
+    await page.screenshot({path:process.env.HANAMI_ARTIFACTS+"/"+name+".png"});
+};
+
 test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và khóa phần", async ({ page }) => {
   const pack = process.env.HANAMI_N3_SESSIONS;
   test.skip(!pack, "Requires the approved N3 session data");
@@ -214,6 +219,7 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await periods.selectOption("2011-12");
   await expect(page.getByText(/27 câu · 40 phút/)).toBeVisible();
   await periods.selectOption(process.env.HANAMI_N3_ERRATA ? "2024-12" : "2021-12");
+  await examShot(page,"room-mobile");
   await expect(btn("Bắt đầu thi")).toBeDisabled();
   await btn("Thử loa").click();
   await page.getByLabel(/Tôi nghe rõ/).check();
@@ -228,6 +234,7 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await expect(page.getByRole("timer")).toHaveText(/30:00|29:5\d/);
   const questions = page.locator("[data-question]");
   await expect(questions).toHaveCount(35);
+  await examShot(page,"exam-mobile");
   await expect(btn("Câu tiếp theo")).toHaveCount(0);
   await questions.first().getByRole("button", { name: "Xem lại" }).press("Space");
   await expect(btn("Bỏ đánh dấu")).toHaveAttribute("aria-pressed","true");
@@ -238,6 +245,18 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await fit(page);
   await expect(page.locator("#exam-sheet")).toBeInViewport();
   await expect(questions.nth(1)).toBeInViewport();
+  await examShot(page,"exam-desk");
+  await expect(page.locator(".mobile-nav")).toBeHidden();
+  await btn("Tô đáp án").click();
+  await expect(btn("Câu 1, phương án 1")).toHaveAttribute("aria-pressed","true");
+  await btn("Câu 1, phương án 3").press("Space");
+  const firstAnswers=questions.first().getByRole("group").getByRole("button");
+  await expect(firstAnswers.nth(2)).toHaveAttribute("aria-pressed","true");
+  await examShot(page,"sheet-desk");
+  await btn("Câu 1, phương án 3").click();
+  await expect(firstAnswers.nth(2)).toHaveAttribute("aria-pressed","false");
+  await btn("Câu 1, phương án 1").click();
+  await btn("Bảng số").click();
   await page.setViewportSize({width:820,height:900});
   await fit(page);
   await page.setViewportSize({width:360,height:800});
@@ -247,6 +266,21 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await expect(questions.first().getByRole("group").getByRole("button").first()).toHaveAttribute("aria-pressed","true");
   await btn("Phiếu trả lời").click();
   await expect(page.locator("#exam-sheet")).toBeInViewport();
+  await examShot(page,"sheet-mobile");
+  const sheet=page.locator("#exam-sheet");
+  await btn("Cờ (1)").click();
+  await expect(sheet.locator("button[aria-label^='Câu hỏi']")).toHaveCount(1);
+  await expect(btn("Câu hỏi 1 · Đã chọn 1 · Xem lại")).toBeVisible();
+  await btn("Trống (33)").click();
+  await expect(sheet.locator("button[aria-label^='Câu hỏi']")).toHaveCount(33);
+  await btn("Tất cả").click();
+  await btn("Tô đáp án").click();
+  await examShot(page,"sheet-mark");
+  await expect(btn("Câu 13, phương án 2")).toHaveAttribute("aria-pressed","true");
+  await fit(page);
+  await btn("Quay lại đề").click();
+  await expect(questions.nth(12)).toBeInViewport();
+  await btn("Phiếu trả lời").click();
   await btn("Câu hỏi 13 · Đã chọn 2").click();
   await expect(questions.nth(12)).toBeFocused();
   await expect(questions.nth(12)).toBeInViewport();
@@ -256,14 +290,24 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await expect(page.getByRole("alert").filter({hasText:"Hãy kết nối lại"})).toBeInViewport();
   await page.context().setOffline(false);
   await expect(btn("Nộp phần này")).toBeEnabled();
-  page.once("dialog", dialog => dialog.dismiss());
   await btn("Nộp phần này").click();
+  const confirm=page.getByRole("dialog",{name:"Nộp và khóa phần này?"});
+  await expect(confirm.getByText("Còn 33 câu trống")).toBeVisible();
+  await expect(confirm.getByText("1 câu đánh dấu")).toBeVisible();
+  await expect.poll(()=>confirm.evaluate(el=>getComputedStyle(el).opacity)).toBe("1");
+  await fit(page);
+  await examShot(page,"confirm");
+  await btn("Quay lại làm bài").click();
+  await expect(confirm).toBeHidden();
   await expect(questions).toHaveCount(35);
   await fit(page);
   await expect(btn("Nộp phần này")).toBeEnabled();
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   await fit(page);
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.goto("/jlpt/n3/thi-thu?luot="+data.run.id);
+  await expect(questions.nth(12).getByRole("group").getByRole("button").nth(1)).toHaveAttribute("aria-pressed","true");
+  await expect(btn("Câu hỏi 1 · Đã chọn 1 · Xem lại")).toBeVisible();
   state.n3!.expire();
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(btn("Bắt đầu phần thi")).toBeVisible();
@@ -272,13 +316,33 @@ test("Thi thử N3 · kiểm tra loa, đồng hồ, giữ câu, hết giờ và 
   await btn("Bắt đầu phần thi").click();
   await expect(page.getByRole("timer")).toHaveText(/70:00|69:5\d/);
   await expect(questions).toHaveCount(38);
+  await expect(sheet.locator("h3 [lang=ja]")).toHaveText(Array.from({length:7},(_,i)=>"問題 "+(i+1)));
+  await expect(page.locator("h2 [lang=ja]:first-child")).toHaveText(Array.from({length:7},(_,i)=>"問題 "+(i+1)));
   await btn("Câu hỏi 23 · Chưa trả lời").click();
   await expect(questions.nth(22)).toBeFocused();
   await questions.nth(22).getByRole("button", {name:"Đọc lại đoạn văn"}).click();
   await expect(page.locator("#text-57")).toBeInViewport();
+  await examShot(page,"exam-text");
+  await page.locator("#text-57").getByRole("button",{name:"23",exact:true}).press("Enter");
+  await expect(questions.nth(22)).toBeFocused();
   await btn("Câu hỏi 23 · Chưa trả lời").click();
   await expect(page.getByRole("button", {name:"Câu hỏi 23 · Chưa trả lời"})).toHaveAttribute("aria-current","step");
+  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";document.documentElement.classList.add("dark");});
+  await btn("Phiếu trả lời").click();
+  await btn("Tô đáp án").click();
   await fit(page);
+  await examShot(page,"sheet-large");
+  await page.evaluate(()=>{document.documentElement.style.fontSize="";});
+  await btn("Nộp phần này").click();
+  await btn("Nộp và khóa phần").click();
+  await btn("Bắt đầu phần thi").click();
+  await expect(page.getByRole("timer")).toHaveText(/40:00|39:5\d/);
+  await expect(sheet.locator("h3 [lang=ja]")).toHaveText(Array.from({length:5},(_,i)=>"問題 "+(i+1)));
+  await expect(btn("Tô đáp án")).toHaveCount(0);
+  await expect(sheet.locator("button[aria-label^='Câu hỏi']")).toHaveCount(0);
+  await expect(btn("Nộp bài thi")).toBeEnabled();
+  await fit(page);
+  await examShot(page,"exam-listening");
 });
 
 test("Thi thử N3 · lời giải sau nộp và luyện lại từ sổ lỗi", async ({page}) => {

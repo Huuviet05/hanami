@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { Asset, Question } from "../session/question";
 import { label, reference } from "../session/cache";
+import { bookletItem } from "./answer-sheet";
 import { supplements, shape } from "./edition";
 import { sections, subjects } from "../workbook/plan";
 import { clock, stats, type Item, type Run } from "./model";
@@ -96,7 +97,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
             {tr("Luyện câu khác cùng dạng")}<ArrowRight size={16}/></Link>
           <Button variant="ghost" onClick={() => start("all")}>{tr("Bỏ lọc dạng câu")}</Button></div>}
         <StudyTools api={api} id={run.id} period={run.period} item={item} enabled={locked}>
-        <Question key={index} item={item} book={book} mark={value} correct={locked ? key[index] : undefined} locked={locked} choose={choose}/>
+        <Question key={index} item={bookletItem(item,run.period)} book={book} mark={value} correct={locked ? key[index] : undefined} locked={locked} choose={choose}/>
         {item.sound && <Asset name={item.sound} book={book} key={index}/>}
         {locked && <Explanation key={run.id} api={api} id={run.id} period={run.period} item={item} mark={value}/>}
         </StudyTools>
@@ -113,7 +114,7 @@ export function Report({ run, items, api }: { run: Run; items: Item[]; api: Api 
         <div className={s.row}>
           <Button variant="outline" aria-label={tr("Câu trước")} disabled={!at} onClick={() => move(at-1)}><ArrowLeft/></Button>
           <select aria-label={tr("Chọn câu")} value={at} onChange={e => move(Number(e.target.value))}>
-            {rows.map((row,i) => <option key={row.index} value={i}>{tr(subjects[row.subject])} · {tr("Câu {0}",row.number)}</option>)}
+            {rows.map((row,i) => <option key={row.index} value={i}>{tr(subjects[row.subject])} · {tr("Câu {0}",bookletItem(row,run.period).number)}</option>)}
           </select>
           <Button variant="outline" aria-label={tr("Câu tiếp theo")} disabled={at===rows.length-1} onClick={() => move(at+1)}><ArrowRight/></Button>
         </div>
