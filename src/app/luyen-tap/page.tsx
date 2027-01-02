@@ -2,10 +2,10 @@ import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { Frame } from "@/features/account/frame";
 import { learner } from "@/features/study/repository";
-import { getPracticeOverview } from "@/features/quiz/repository";
+import { getPracticeGuide, getPracticeOverview } from "@/features/quiz/repository";
 import { PracticeSetup } from "@/features/quiz/setup";
 import { ActivityTracker } from "@/features/study/activity-tracker";
-import { jlptGroup, jlptLevel, type JlptLevel } from "@/features/quiz/model";
+import { jlptGroup, jlptLevel } from "@/features/quiz/model";
 
 export async function generateMetadata() {
   const tr = await getI18n();
@@ -16,8 +16,13 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const query = await searchParams;
   const group = jlptGroup.safeParse(query.group).data;
   const user = await learner();
-  const overview = await getPracticeOverview(user);
-  const { data: prof } = await user.db.from("profiles").select("timezone").eq("user_id", user.id).maybeSingle();
+  const bank = getPracticeOverview(user);
+  const target = jlptLevel.parse(user.target);
+  const [overview, guide, { data: prof }] = await Promise.all([
+    bank,
+    query.level || query.topic || group ? undefined : getPracticeGuide(user, bank, target),
+    user.db.from("profiles").select("timezone").eq("user_id", user.id).maybeSingle(),
+  ]);
   return (
     <Frame role={user.role}>
       <ActivityTracker />
@@ -27,8 +32,9 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
       {overview ? (
         <PracticeSetup
           overview={overview}
-          key={JSON.stringify([query.level, query.topic, group])}
-          defaultLevel={jlptLevel.safeParse(query.level).data ?? user.target as JlptLevel}
+          guide={guide}
+          key={JSON.stringify([user.id, query.level, query.topic, group])}
+          defaultLevel={jlptLevel.safeParse(query.level).data ?? target}
           defaultTopic={query.topic}
           defaultGroup={group}
           timezone={prof?.timezone ?? "Asia/Ho_Chi_Minh"}

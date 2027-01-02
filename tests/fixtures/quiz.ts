@@ -495,7 +495,12 @@ export function quizFixture(source = fixtureBank) {
           total_questions: bank.length,
           particle_count: bank.filter((q) => q.particle).length,
           levels: [...new Set(bank.map(q => q.level))].map(level => ({ level, count: bank.filter(q => q.level === level).length })),
-          topics: bank.length ? [{ topic: bank[0].topic, level: bank[0].level, count: bank.length }] : [],
+          topics: [...new Set(bank.map(q => q.level))].flatMap(level => {
+            const entries = bank.filter(q => q.level === level);
+            return [...new Set(entries.map(q => q.topic))].map(topic => ({
+              topic, level, count: entries.filter(q => q.topic === topic).length,
+            }));
+          }),
           jlpt_n5: {
             total: n5.length,
             vocab: n5.filter((q) => q.jlpt_group === "vocab").length,

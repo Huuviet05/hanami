@@ -73,10 +73,15 @@ export function SkillsAnalyticsView({ initial }: { initial: SkillAnalytics }) {
           <p className="kicker">{tr("Đánh giá tiến bộ")}</p>
           <h1>{tr("Thống kê theo kỹ năng")}</h1>
         </div>
-        <Link href="/so-loi" className={buttonVariants({ variant: "outline" })}>
-          <NotebookPen />
-          {tr("Mở sổ lỗi")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/so-loi" className={buttonVariants({ variant: "outline" })}>
+            <NotebookPen />
+            {tr("Mở sổ lỗi")}
+          </Link>
+          <Link href="/luyen-tap#goi-y" prefetch={false} className={buttonVariants({ variant: "soft" })}>
+            {tr("Luyện theo kết quả 14 ngày")} <ArrowRight />
+          </Link>
+        </div>
       </div>
 
       <section className="analytics-filters surface grid gap-4 p-4 sm:p-6" aria-label={tr("Bộ lọc thống kê")}>

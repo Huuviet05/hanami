@@ -2,9 +2,12 @@
 
 import { localizedError } from "@/i18n/service-errors";
 import { useI18n } from "@/i18n/client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import s from "./practice-focus.module.css";
+import { PracticeFocus } from "./practice-focus";
+import { practiceSize, type FocusTopic, type PracticeGuide } from "./recommendations";
 import { AlertCircle, ArrowRight, BookOpen, Filter, Grid2X2, NotebookPen, Play, Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -23,6 +26,7 @@ const counts = [5, 10, 20] as const;
 
 export function PracticeSetup({
   overview,
+  guide,
   defaultLevel,
   defaultTopic,
   defaultGroup,
@@ -30,6 +34,7 @@ export function PracticeSetup({
   mode = "quick",
 }: {
   overview: PracticeOverview;
+  guide?: PracticeGuide;
   defaultLevel: JlptLevel;
   defaultTopic?: string;
   defaultGroup?: JlptGroup;
@@ -49,7 +54,11 @@ export function PracticeSetup({
       ? overview.particle_count
       : overview.levels.find((l) => l.level === defaultLevel)?.count ?? 0,
   );
-  const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState<"guide" | "manual" | null>(null);
+  const [navigating, transition] = useTransition();
+  const busy = !!creating || navigating;
+  const [guideError, setGuideError] = useState("");
+  const requests = useRef(new Map<string, string>());
   const [error, setError] = useState("");
   const [insufficient, setInsufficient] = useState<{ available: number; requested: number } | null>(null);
   const queryKey = `${mode}|${level}|${topic}|${group}|${retryCount}`;
@@ -79,46 +88,60 @@ export function PracticeSetup({
     return () => controller.abort();
   }, [mode, level, topic, group, queryKey]);
 
-  async function start(allowFewer = false) {
-    if (busy || loadingCount || failedKey === queryKey) return;
-    setBusy(true);
+  async function start(allowFewer = false, focus?: FocusTopic) {
+    if (busy || (!focus && (loadingCount || failedKey === queryKey))) return;
+    setCreating(focus ? "guide" : "manual");
+    setGuideError("");
+    const report = focus ? setGuideError : setError;
+    const input = focus ? {
+      mode: "quick", level: focus.level, topic: focus.topic, count: practiceSize,
+      allow_fewer: focus.available < practiceSize,
+    } : {
+      mode,
+      ...(group ? { jlpt_group: group } : {}),
+      ...(level ? { level } : {}),
+      ...(topic ? { topic } : {}),
+      count,
+      allow_fewer: allowFewer,
+    };
+    const signature = JSON.stringify(input);
     setError("");
     setInsufficient(null);
     try {
+      // Reuse the request id when the server may have started a quiz but the reply was lost.
+      const id = requests.current.get(signature) ?? crypto.randomUUID();
+      requests.current.set(signature, id);
       const res = await fetch("/api/v1/attempts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode,
-          ...(group ? { jlpt_group: group } : {}),
-          ...(level ? { level } : {}),
-          ...(topic ? { topic } : {}),
-          count,
-          allow_fewer: allowFewer,
-          request_id: crypto.randomUUID(),
-        }),
+        body: JSON.stringify({ ...input, request_id: id }),
       });
       const body = (await res.json().catch(() => null)) as
         | { attempt_id?: string; code?: string; available?: number; requested?: number; message_vi?: string }
         | null;
+      if (focus && (body?.code === "NO_QUESTIONS" || body?.code === "INSUFFICIENT_QUESTIONS")) {
+        report("Số câu có thể luyện đã thay đổi. Hãy cập nhật gợi ý.");
+        return;
+      }
       if (res.status === 409 && body?.code === "INSUFFICIENT_QUESTIONS") {
         setInsufficient({ available: body.available ?? available, requested: body.requested ?? count });
         return;
       }
       if (!res.ok || !body?.attempt_id) {
-        setError(body?.message_vi ?? "Chưa tạo được bài luyện. Hãy thử lại.");
+        report(body?.message_vi ?? "Chưa tạo được bài luyện. Hãy thử lại.");
         return;
       }
-      router.push("/luyen-tap/" + body.attempt_id);
+      requests.current.delete(signature);
+      transition(() => router.push("/luyen-tap/" + body.attempt_id));
     } catch {
-      setError("Mất kết nối khi tạo bài luyện. Hãy thử lại.");
+      report("Mất kết nối khi tạo bài luyện. Hãy thử lại.");
     } finally {
-      setBusy(false);
+      setCreating(null);
     }
   }
 
   return (
-    <div className="grid gap-8">
+    <div className={s.setup + " grid gap-8"}>
       <div className="mode-tabs" role="navigation" aria-label={tr("Chọn dạng luyện tập")}>
         <Link href="/luyen-tap" aria-current={mode === "quick" ? "page" : undefined}>
           {tr("Luyện nhanh")}
@@ -133,6 +156,16 @@ export function PracticeSetup({
         <Link href="/jlpt">{tr("Tra cứu JLPT")}</Link>
         <Link href="/bang-chu?tab=luyen">{tr("Luyện bảng chữ")}</Link>
       </div>
+
+      {guide && <PracticeFocus
+        guide={guide}
+        busy={busy}
+        starting={creating === "guide"}
+        error={guideError ? localizedError(tr, guideError) : ""}
+        refresh={() => { setGuideError(""); transition(() => router.refresh()); }}
+        change={() => setGuideError("")}
+        start={selection => void start(false, selection)}
+      />}
 
       <section className="surface grid gap-5 p-5 sm:p-7">
         <div>
@@ -233,11 +266,12 @@ export function PracticeSetup({
             )}
             <Button
               type="button"
-              disabled={busy || loadingCount || available === 0}
+              variant={guide?.kind === "topics" ? "outline" : "default"}
+              disabled={busy || loadingCount || failedKey === queryKey || available === 0}
               onClick={() => void start(false)}
             >
               <Play />
-              {busy ? tr("Đang tạo…") : tr("Bắt đầu ({0} câu)", Math.min(count, available))}
+              {creating === "manual" ? tr("Đang tạo…") : tr("Bắt đầu ({0} câu)", Math.min(count, available))}
             </Button>
           </div>
         </div>

@@ -1,0 +1,70 @@
+.setup { min-width: 0; container: practice / inline-size; }
+.setup :global(.btn) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.focus, .nudge {
+  scroll-margin-top: 8rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  min-width: 0;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.nudge {
+  padding-block: .875rem;
+  font-size: .875rem;
+  background: var(--soft);
+}
+.nudge > svg { color: var(--accent); width: 21px; flex-shrink: 0; }
+.focus {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  background: color-mix(in srgb, var(--tint) 62%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--panel));
+}
+.reason { display: grid; gap: .25rem; }
+.reason h2 { font-size: 1.375rem; line-height: 1.35; }
+.score {
+  position: relative;
+  width: 4.625rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.score svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 5;
+  stroke: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.score circle + circle { stroke: var(--accent); }
+.actions, .notice {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.actions label { display: grid; flex: 1; min-width: 0; gap: .25rem; font-size: .8125rem; font-weight: 600; }
+.actions label select { margin-top: 0; width: 100%; min-width: 0; max-width: 14rem; min-height: 44px; text-overflow: ellipsis; }
+.notice { align-items: center; grid-column: 1 / -1; font-size: .875rem; }
+@container practice (max-width: 50em) {
+  .focus { grid-template-columns: auto minmax(0, 1fr); }
+  .actions { grid-column: 1 / -1; }
+  .actions label select { max-width: none; }
+}
+@container practice (max-width: 33em) {
+  .focus, .nudge { gap: .75rem; padding: 1rem; }
+  .reason h2 { font-size: 1.125rem; }
+  .score { width: 3.625rem; font-size: .875rem; }
+  .actions, .notice, .nudge { flex-direction: column; align-items: stretch; }
+  .nudge > svg { display: none; }
+}
+@container practice (max-width: 18em) {
+  .setup :global(.btn) { padding-inline: 10px; }
+  .focus { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .score { display: none; }
+  .nudge { padding: 16px; }
+}

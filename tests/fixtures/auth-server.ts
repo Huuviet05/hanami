@@ -455,7 +455,7 @@ export function fixture(live?: (payload: unknown, rpc:string, token?:string) => 
       return send({
         timezone: tz,
         filters: {
-          days: 30,
+          days: input.payload?.days ? Number(input.payload.days) : null,
           skill: null,
           topic: null,
           mode: null,
